@@ -1,26 +1,60 @@
 <?php
 
-use App\Http\Controllers\MedquestController;
+use App\Http\Controllers\AgreementController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CronController;
+use App\Http\Controllers\ExportController;
+use App\Http\Controllers\ImportController;
+use App\Http\Controllers\LegacyRedirectController;
+use App\Http\Controllers\NotificationsController;
+use App\Http\Controllers\SmtpSettingsController;
+use App\Http\Controllers\UserApprovalsController;
 use Illuminate\Support\Facades\Route;
 
-Route::match(['get', 'post'], '/', [MedquestController::class, 'handleRoot'])->name('home');
+Route::match(['get', 'post'], '/', [LegacyRedirectController::class, 'root'])->name('home');
 
-Route::match(['get', 'post'], '/login', [MedquestController::class, 'loginPage'])->name('login');
-Route::match(['get', 'post'], '/register', [MedquestController::class, 'registerPage'])->name('register');
-Route::get('/register-pending', [MedquestController::class, 'registerPendingPage'])->name('register.pending');
-Route::match(['get', 'post'], '/logout', [MedquestController::class, 'logout'])->name('logout');
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
+Route::match(['get', 'post'], '/register', [AuthController::class, 'register'])->name('register');
+Route::get('/register-pending', [AuthController::class, 'registerPending'])->name('register.pending');
+Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
+Route::post('/change-password', [AuthController::class, 'changePassword'])->name('password.change');
 
-Route::match(['get', 'post'], '/dashboard', [MedquestController::class, 'agreementsPage'])->name('dashboard');
-Route::match(['get', 'post'], '/agreements', [MedquestController::class, 'agreementsPage'])->name('agreements.index');
-Route::match(['get', 'post'], '/create', [MedquestController::class, 'createPage'])->name('agreements.create');
-Route::match(['get', 'post'], '/import', [MedquestController::class, 'importPage'])->name('agreements.import');
-Route::match(['get', 'post'], '/edit/{routeId?}', [MedquestController::class, 'editPage'])->name('agreements.edit');
-Route::match(['get', 'post'], '/detail/{routeId?}', [MedquestController::class, 'detailPage'])->name('agreements.detail');
+Route::redirect('/dashboard', '/agreements')->name('dashboard');
 
-Route::match(['get', 'post'], '/notifications', [MedquestController::class, 'notificationsPage'])->name('notifications.index');
-Route::match(['get', 'post'], '/export', [MedquestController::class, 'exportPage'])->name('export.index');
-Route::match(['get', 'post'], '/smtp-settings', [MedquestController::class, 'smtpSettingsPage'])->name('smtp.settings');
-Route::match(['get', 'post'], '/user-approvals', [MedquestController::class, 'userApprovalsPage'])->name('user.approvals');
+Route::match(['get', 'post'], '/agreements', [AgreementController::class, 'index'])->name('agreements.index');
+Route::get('/create', [AgreementController::class, 'create'])->name('agreements.create');
+Route::post('/create', [AgreementController::class, 'store'])->name('agreements.store');
+Route::get('/edit/{id?}', [AgreementController::class, 'edit'])->name('agreements.edit');
+Route::post('/edit/{id}', [AgreementController::class, 'update'])->name('agreements.update');
+Route::get('/detail/{id?}', [AgreementController::class, 'show'])->name('agreements.detail');
+Route::post('/detail/{id}/upload', [AgreementController::class, 'uploadFile'])->name('agreements.upload');
 
-Route::match(['get', 'post'], '/cron_notify.php', [MedquestController::class, 'cronNotify'])->name('cron.legacy');
-Route::match(['get', 'post'], '/cron-notify', [MedquestController::class, 'cronNotify'])->name('cron.notify');
+Route::match(['get', 'post'], '/import', [ImportController::class, 'index'])->name('import.index');
+Route::post('/import/preview', [ImportController::class, 'preview'])->name('import.preview');
+Route::post('/import/confirm', [ImportController::class, 'confirm'])->name('import.confirm');
+Route::post('/import/clear-preview', [ImportController::class, 'clearPreview'])->name('import.clear');
+
+Route::match(['get', 'post'], '/export', [ExportController::class, 'index'])->name('export.index');
+
+Route::match(['get', 'post'], '/notifications', [NotificationsController::class, 'index'])->name('notifications.index');
+Route::post('/notifications/recipients', [NotificationsController::class, 'addRecipient'])->name('notifications.recipients');
+Route::post('/notifications/recipients/{recipientId}/toggle', [NotificationsController::class, 'toggleRecipient'])->name('notifications.recipients.toggle');
+Route::post('/notifications/recipients/{recipientId}/delete', [NotificationsController::class, 'deleteRecipient'])->name('notifications.recipients.delete');
+Route::post('/notifications/run-now', [NotificationsController::class, 'runNow'])->name('notifications.run-now');
+Route::post('/notifications/clear-logs', [NotificationsController::class, 'clearLogs'])->name('notifications.clear-logs');
+
+Route::match(['get', 'post'], '/smtp-settings', [SmtpSettingsController::class, 'index'])->name('smtp.settings');
+Route::post('/smtp-settings/save', [SmtpSettingsController::class, 'save'])->name('smtp.save');
+Route::post('/smtp-settings/test', [SmtpSettingsController::class, 'test'])->name('smtp.test');
+
+Route::match(['get', 'post'], '/user-approvals', [UserApprovalsController::class, 'index'])->name('user.approvals');
+Route::post('/user-approvals/create-account', [UserApprovalsController::class, 'createAccount'])->name('user.approvals.create');
+Route::post('/user-approvals/{userId}/approve', [UserApprovalsController::class, 'approve'])->name('user.approvals.approve');
+Route::post('/user-approvals/{userId}/reject', [UserApprovalsController::class, 'reject'])->name('user.approvals.reject');
+Route::post('/user-approvals/{userId}/delete', [UserApprovalsController::class, 'delete'])->name('user.approvals.delete');
+Route::post('/user-approvals/{userId}/role', [UserApprovalsController::class, 'setRole'])->name('user.approvals.role');
+Route::post('/user-approvals/{userId}/departments', [UserApprovalsController::class, 'updateDepartments'])->name('user.approvals.departments');
+
+Route::match(['get', 'post'], '/cron_notify.php', [CronController::class, 'notify'])->name('cron.legacy');
+Route::match(['get', 'post'], '/cron-notify', [CronController::class, 'notify'])->name('cron.notify');

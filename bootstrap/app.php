@@ -12,18 +12,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->web(append: [
+            \App\Http\Middleware\EnsureMedquestDatabase::class,
+            \App\Http\Middleware\HandleInertiaRequests::class,
+        ]);
+
         $middleware->validateCsrfTokens(except: [
-            '/',
-            'login',
-            'register',
-            'agreements',
-            'create',
-            'import',
-            'edit*',
-            'detail*',
-            'notifications',
-            'smtp-settings',
-            'user-approvals',
             'cron_notify.php',
             'cron-notify',
         ]);

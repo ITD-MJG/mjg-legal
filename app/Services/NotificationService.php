@@ -119,7 +119,7 @@ class NotificationService
         $docNoHtml  = nl2br(e($agreement['document_number'] ?? 'N/A'));
         $noteHtml   = nl2br(e(($agreement['note'] ?? '') ?: 'N/A'));
         $createdLog = nl2br(e($agreement['created_by_log'] ?? ''));
-        $appUrl     = base_url('?page=agreements&dept=' . urlencode((string) ($agreement['department'] ?? 'ALL')));
+        $appUrl     = route('agreements.index', ['dept' => (string) ($agreement['department'] ?? 'ALL')]);
 
         $schedule = get_deadline_schedule($agreement['expiry_date'] ?? null, $agreement);
         $scheduleHtml = '';
@@ -752,7 +752,7 @@ class NotificationService
             return false;
         }
 
-        $loginUrl = base_url('?page=login');
+        $loginUrl = route('login');
         $subject = '[MEDQUEST] Your Account Has Been Approved - ' . $user->kode_singkatan;
         $html = '<!DOCTYPE html><html><body style="font-family:Arial,sans-serif;background:#f8fafc;padding:24px;">'
             . '<div style="max-width:560px;margin:auto;background:#ffffff;border:1px solid #cbd5e1;padding:24px;">'
