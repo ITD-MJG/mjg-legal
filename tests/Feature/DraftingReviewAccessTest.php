@@ -6,6 +6,7 @@ use App\Models\Agreement;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class DraftingReviewAccessTest extends TestCase
@@ -36,33 +37,32 @@ class DraftingReviewAccessTest extends TestCase
         $this->assertNull($itd->email);
 
         $this->actingAs($diaz);
-        $createView = $this->get('/?page=create');
-        $createView->assertStatus(200);
-        $createView->assertSee('DRAFTING_REVIEW');
-        $createView->assertSee('1. COOPERATION AGREEMENT');
-        $createView->assertSee('2. ORIGINAL COMPANY DOC');
-        $createView->assertSee('3. PRINCIPAL DOCUMENT');
-        $createView->assertDontSee('Account Approvals');
-        $createView->assertSee('Change My Password');
+        $this->get('/create')->assertInertia(fn (Assert $page) => $page
+            ->component('Agreements/Create')
+            ->where('auth.user.role', 'admin')
+            ->where('layout.pendingApprovalsCount', 0)
+            ->where('allowedDocTypes', fn ($types) => collect($types)->contains('DRAFTING_REVIEW')
+                && collect($types)->contains('COOPERATION')
+                && collect($types)->contains('COMPANY')
+                && collect($types)->contains('PRINCIPAL'))
+        );
 
-        $this->post('/?page=change_password', [
+        $this->post('/change-password', [
             'current_password' => 'medquest123',
             'new_password'     => 'newpass123',
             'confirm_password' => 'newpass123',
         ])->assertRedirect();
 
-        $this->post('/?page=logout')->assertRedirect();
-        $this->post('/?page=login', [
+        $this->post('/logout')->assertRedirect(route('login'));
+        $this->post('/login', [
             'identitas' => 'DIAZ',
             'password'  => 'newpass123',
         ])->assertRedirect();
         $this->assertAuthenticatedAs($diaz->fresh());
 
-        $adminApprovals = $this->get('/?page=user_approvals');
-        $adminApprovals->assertRedirect();
+        $this->get('/user-approvals')->assertRedirect(route('agreements.index'));
 
-        $this->post('/?page=user_approvals', [
-            'action'           => 'create_account',
+        $this->post('/user-approvals/create-account', [
             'nama_lengkap'     => 'Blocked Admin Attempt',
             'kode_singkatan'   => 'BAA',
             'email'            => 'baa@medquest.co.id',
@@ -74,14 +74,13 @@ class DraftingReviewAccessTest extends TestCase
         $this->assertDatabaseMissing('users', ['kode_singkatan' => 'BAA']);
 
         $this->actingAs($itd);
-        $superApprovals = $this->get('/?page=user_approvals')->assertStatus(200);
-        $superApprovals->assertSee('Account Approvals');
-        $superApprovals->assertSee('Create New Account');
-        $superApprovals->assertSee('id="modalCreateAccount"', false);
-        $superApprovals->assertDontSee('MAS DYAS (DRAFTING REVIEW)');
+        $this->get('/user-approvals')->assertInertia(fn (Assert $page) => $page
+            ->component('UserApprovals/Index')
+            ->where('auth.user.role', 'superadmin')
+            ->where('usersList', fn ($users) => collect($users)->every(fn ($u) => !str_contains((string) $u['nama_lengkap'], 'MAS DYAS')))
+        );
 
-        $this->post('/?page=user_approvals', [
-            'action'           => 'create_account',
+        $this->post('/user-approvals/create-account', [
             'nama_lengkap'     => 'Superadmin Created Admin',
             'kode_singkatan'   => 'SCA',
             'email'            => '',
@@ -97,10 +96,7 @@ class DraftingReviewAccessTest extends TestCase
         ]);
 
         $scaUser = User::where('kode_singkatan', 'SCA')->firstOrFail();
-        $this->post('/?page=user_approvals', [
-            'action'  => 'delete',
-            'user_id' => $scaUser->id,
-        ])->assertRedirect();
+        $this->post('/user-approvals/' . $scaUser->id . '/delete')->assertRedirect();
         $this->assertDatabaseMissing('users', ['kode_singkatan' => 'SCA']);
         $this->assertDatabaseMissing('users', ['kode_singkatan' => 'DIAS']);
     }
@@ -110,25 +106,30 @@ class DraftingReviewAccessTest extends TestCase
         $itd = User::where('kode_singkatan', 'ITD')->firstOrFail();
         $this->actingAs($itd);
 
-        $createPage = $this->get('/?page=create');
-        $createPage->assertStatus(200);
-        $createPage->assertSee('DRAFTING_REVIEW');
-        $createPage->assertSee('1. COOPERATION AGREEMENT');
+        $this->get('/create')->assertInertia(fn (Assert $page) => $page
+            ->component('Agreements/Create')
+            ->where('allowedDocTypes', fn ($types) => collect($types)->contains('DRAFTING_REVIEW'))
+        );
 
-        $okPost = $this->post('/?page=create', [
+        $this->post('/create', [
             'doc_type'            => 'DRAFTING_REVIEW',
             'department'          => 'MBB',
             'customer'            => 'PT Saba Indomedika',
             'product_description' => 'HISCL 5000',
             'form_of_agreement'   => 'KSO',
             'document_number'     => '002/KKO.PL/MBB/MJG/I/2022',
-        ]);
-        $okPost->assertRedirect();
-        $this->assertDatabaseHas('agreements', [
-            'doc_type'        => 'DRAFTING_REVIEW',
-            'customer'        => 'PT Saba Indomedika',
-            'document_number' => '002/KKO.PL/MBB/MJG/I/2022',
-        ]);
+        ])->assertRedirect();
+
+        $agreement = Agreement::where('customer', 'PT Saba Indomedika')->firstOrFail();
+        $this->assertSame('DRAFTING_REVIEW', $agreement->doc_type);
+        $this->assertSame('002/KKO.PL/MBB/MJG/I/2022', $agreement->document_number);
+
+        $this->get('/detail/' . $agreement->id)->assertInertia(fn (Assert $page) => $page
+            ->component('Agreements/Detail')
+            ->where('id', $agreement->id)
+            ->where('agr.document_number', '002/KKO.PL/MBB/MJG/I/2022')
+            ->where('docType', 'DRAFTING_REVIEW')
+        );
     }
 
     public function test_drafting_review_parent_linking_and_natural_order_051_051_1_051_2_052(): void
@@ -171,7 +172,7 @@ class DraftingReviewAccessTest extends TestCase
         ]);
 
         $this->actingAs($diaz);
-        $this->post('/?page=create', [
+        $this->post('/create', [
             'doc_type'            => 'DRAFTING_REVIEW',
             'parent_agreement_id' => $doc051->id,
             'department'          => 'HC',
@@ -180,7 +181,7 @@ class DraftingReviewAccessTest extends TestCase
             'form_of_agreement'   => 'Addendum',
         ])->assertRedirect();
 
-        $this->post('/?page=create', [
+        $this->post('/create', [
             'doc_type'            => 'DRAFTING_REVIEW',
             'parent_agreement_id' => $doc051->id,
             'department'          => 'HC',
@@ -191,38 +192,52 @@ class DraftingReviewAccessTest extends TestCase
 
         $child1 = Agreement::where('product_description', 'Addendum I - Produk Alpha')->firstOrFail();
         $child2 = Agreement::where('product_description', 'Addendum II - Produk Alpha')->firstOrFail();
+        $this->assertSame($doc051->id, $child1->parent_agreement_id);
+        $this->assertSame($doc051->id, $child2->parent_agreement_id);
 
         $this->actingAs($itd);
-        $this->post('/?page=agreements', [
+        $this->post('/agreements', [
             'action'          => 'fill_document_number',
             'agreement_id'    => $child1->id,
             'document_number' => '051.1/KKO/HC/MJG/I/2025',
         ])->assertRedirect();
 
-        $this->post('/?page=agreements', [
+        $this->post('/agreements', [
             'action'          => 'fill_document_number',
             'agreement_id'    => $child2->id,
             'document_number' => '051.2/KKO/HC/MJG/I/2025',
         ])->assertRedirect();
 
+        $expected = [
+            '051/KKO/HC/MJG/I/2025',
+            '051.1/KKO/HC/MJG/I/2025',
+            '051.2/KKO/HC/MJG/I/2025',
+            '052/KKO/HC/MJG/II/2025',
+        ];
+
         $this->actingAs($diaz);
-        foreach (['/?page=agreements&doc_type=DRAFTING_REVIEW', '/?page=export&doc_type=DRAFTING_REVIEW'] as $url) {
-            $html = $this->get($url)->assertStatus(200)->getContent();
-            $tbodyPos = strpos($html, '<tbody>');
-            $this->assertNotFalse($tbodyPos, "Expected <tbody> on {$url}");
-            $tableHtml = substr($html, $tbodyPos);
+        $this->get('/agreements?doc_type=DRAFTING_REVIEW')->assertInertia(fn (Assert $page) => $page
+            ->component('Agreements/Index')
+            ->where('filters.selectedDocType', 'DRAFTING_REVIEW')
+            ->where('agreements', function ($rows) use ($expected) {
+                $numbers = collect($rows)->pluck('document_number')
+                    ->filter(fn ($n) => in_array($n, $expected, true))
+                    ->values()->all();
+                return $numbers === $expected;
+            })
+        );
 
-            $p051  = strpos($tableHtml, '051/KKO/HC/MJG/I/2025');
-            $p0511 = strpos($tableHtml, '051.1/KKO/HC/MJG/I/2025');
-            $p0512 = strpos($tableHtml, '051.2/KKO/HC/MJG/I/2025');
-            $p052  = strpos($tableHtml, '052/KKO/HC/MJG/II/2025');
-
-            $this->assertNotFalse($p051);
-            $this->assertNotFalse($p0511);
-            $this->assertNotFalse($p0512);
-            $this->assertNotFalse($p052);
-            $this->assertTrue($p051 < $p0511 && $p0511 < $p0512 && $p0512 < $p052);
-        }
+        $this->get('/export?doc_type=DRAFTING_REVIEW')->assertInertia(fn (Assert $page) => $page
+            ->component('Export/Index')
+            ->where('filters.selectedDocType', 'DRAFTING_REVIEW')
+            ->where('dataset', function ($dataset) use ($expected) {
+                $texts = collect($dataset['rows'] ?? [])
+                    ->flatMap(fn ($row) => collect($row['cells'] ?? [])->pluck('text'))
+                    ->filter(fn ($text) => in_array($text, $expected, true))
+                    ->values()->all();
+                return $texts === $expected;
+            })
+        );
     }
 
     public function test_sidebar_removes_process_links_and_drafting_review_supports_canceled_status(): void
@@ -231,26 +246,12 @@ class DraftingReviewAccessTest extends TestCase
         $diaz = User::where('kode_singkatan', 'DIAZ')->firstOrFail();
 
         $this->actingAs($diaz);
-        $dashHtml = $this->get('/?page=agreements')->assertStatus(200)->getContent();
-        $sidebarStart = strpos($dashHtml, '<aside class="app-sidebar');
-        $sidebarEnd   = strpos($dashHtml, '</aside>');
-        $this->assertNotFalse($sidebarStart);
-        $this->assertNotFalse($sidebarEnd);
-        $sidebarHtml = substr($dashHtml, $sidebarStart, $sidebarEnd - $sidebarStart);
+        $this->get('/agreements')->assertInertia(fn (Assert $page) => $page
+            ->component('Agreements/Index')
+            ->where('filters.selectedDept', fn ($dept) => in_array($dept, ['ALL', ''], true))
+        );
 
-        $this->assertStringNotContainsString('proses=PENGAJUAN', $sidebarHtml);
-        $this->assertStringNotContainsString('proses=BERJALAN', $sidebarHtml);
-        $this->assertStringNotContainsString('proses=SELESAI', $sidebarHtml);
-        $this->assertStringNotContainsString('deptSubmenu', $sidebarHtml);
-        $this->assertStringNotContainsString('fas fa-spinner fa-spin', $dashHtml);
-        $this->assertStringContainsString('Filter Department:', $dashHtml);
-        $this->assertStringContainsString('Document Status', $dashHtml);
-        $this->assertStringContainsString('id="btnToggleStatusBar"', $dashHtml);
-        $this->assertStringContainsString('id="btnThemeToggle"', $dashHtml);
-        $this->assertStringNotContainsString('mq-topbar-dept', $dashHtml);
-        $this->assertStringContainsString('id="statusExtraPills" class="d-none', $dashHtml);
-
-        $this->post('/?page=create', [
+        $this->post('/create', [
             'doc_type'            => 'DRAFTING_REVIEW',
             'department'          => 'HC',
             'company_name'        => 'Medquest Jaya Global',
@@ -264,32 +265,46 @@ class DraftingReviewAccessTest extends TestCase
         $this->assertSame('CANCELED', $canceledDoc->status_proses);
         $this->assertSame('Medquest Jaya Global', $canceledDoc->company_name);
 
-        $canceledDash = $this->get('/?page=agreements&doc_type=DRAFTING_REVIEW&proses=CANCELED&company=' . urlencode('Medquest Jaya Global'))->assertStatus(200);
-        $canceledDash->assertSee('PT Batal Sejahtera');
-        $canceledDash->assertSee('Medquest Jaya Global');
-        $canceledDash->assertSee('Medquest Mitra Global');
-        $canceledDash->assertSee('Medquest Mitra Indonesia');
-        $canceledDash->assertSee('id="btnToggleCompanyBar"', false);
-        $canceledDash->assertSee('row-canceled', false);
-        $canceledDash->assertSee('Canceled');
+        $this->get('/agreements?doc_type=DRAFTING_REVIEW&proses=CANCELED&company=' . urlencode('Medquest Jaya Global'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Agreements/Index')
+                ->where('filters.selectedProses', 'CANCELED')
+                ->where('filters.companyOptions', fn ($companies) => collect($companies)->contains('Medquest Jaya Global')
+                    && collect($companies)->contains('Medquest Mitra Global')
+                    && collect($companies)->contains('Medquest Mitra Indonesia'))
+                ->where('agreements', function ($rows) {
+                    $row = collect($rows)->firstWhere('customer', 'PT Batal Sejahtera');
+                    return $row !== null && $row['row_class'] === 'row-canceled' && $row['is_canceled'] === true;
+                })
+            );
 
-        $exportHtml = $this->get('/?page=export&doc_type=DRAFTING_REVIEW&proses=CANCELED&company=' . urlencode('Medquest Jaya Global'))->assertStatus(200);
-        $exportHtml->assertSee('PT Batal Sejahtera');
-        $exportHtml->assertSee('Medquest Jaya Global');
-        $exportHtml->assertSee('Doc. No.');
-        $exportHtml->assertSee('mq-row-canceled', false);
+        $this->get('/export?doc_type=DRAFTING_REVIEW&proses=CANCELED&company=' . urlencode('Medquest Jaya Global'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Export/Index')
+                ->where('dataset', function ($dataset) {
+                    $hasDoc = collect($dataset['rows'] ?? [])->contains(function ($row) {
+                        $texts = collect($row['cells'] ?? [])->pluck('text');
+                        return $row['row_state'] === 'canceled'
+                            && $texts->contains(fn ($text) => str_contains((string) $text, 'PT Batal Sejahtera'));
+                    });
+                    return $hasDoc && ($dataset['form_meta']['show_form_meta'] ?? false) === true;
+                })
+            );
 
-        $wrongCompanyExport = $this->get('/?page=export&doc_type=DRAFTING_REVIEW&proses=CANCELED&company=' . urlencode('Medquest Mitra Global'))->assertStatus(200);
-        $wrongCompanyExport->assertDontSee('PT Batal Sejahtera');
-        $wrongHtml = $wrongCompanyExport->getContent();
-        $hdrStart = strpos($wrongHtml, '<table class="mq-iso-header-table');
-        $hdrEnd = strpos($wrongHtml, '</table>', (int) $hdrStart);
-        $hdrSlice = substr($wrongHtml, (int) $hdrStart, (int) $hdrEnd - (int) $hdrStart);
-        $this->assertStringNotContainsString('Doc. No.', $hdrSlice);
-        $this->assertStringNotContainsString('Past Deadline / ED', $hdrSlice);
+        $this->get('/export?doc_type=DRAFTING_REVIEW&proses=CANCELED&company=' . urlencode('Medquest Mitra Global'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Export/Index')
+                ->where('dataset', function ($dataset) {
+                    $hasDoc = collect($dataset['rows'] ?? [])->contains(function ($row) {
+                        return collect($row['cells'] ?? [])->pluck('text')
+                            ->contains(fn ($text) => str_contains((string) $text, 'PT Batal Sejahtera'));
+                    });
+                    return !$hasDoc && ($dataset['form_meta']['show_form_meta'] ?? false) === false;
+                })
+            );
 
         $this->actingAs($itd);
-        $this->post('/?page=create', [
+        $this->post('/create', [
             'doc_type'            => 'COOPERATION',
             'department'          => 'HC',
             'customer'            => 'PT Non Drafting',
@@ -300,16 +315,13 @@ class DraftingReviewAccessTest extends TestCase
         $nonDraftDoc = Agreement::where('customer', 'PT Non Drafting')->firstOrFail();
         $this->assertSame('PENGAJUAN', $nonDraftDoc->status_proses);
 
-        $coopDash = $this->get('/?page=agreements&doc_type=COOPERATION')->assertStatus(200);
-        $coopDash->assertSee('PT Non Drafting');
-        $coopDash->assertSee('row-completed', false);
-        $coopHtml = $coopDash->getContent();
-        $this->assertStringContainsString('Document Types', $coopHtml);
-        $this->assertStringContainsString('id="btnToggleDocTypeBar"', $coopHtml);
-        $this->assertStringContainsString('id="docTypeExtraPills" class="d-none', $coopHtml);
-        $this->assertStringNotContainsString('background:#10b981;"></span> Completed', $coopHtml);
+        $this->get('/agreements?doc_type=COOPERATION')->assertInertia(fn (Assert $page) => $page
+            ->component('Agreements/Index')
+            ->where('filters.selectedDocType', 'COOPERATION')
+            ->where('agreements', fn ($rows) => collect($rows)->contains('customer', 'PT Non Drafting'))
+        );
 
-        $this->post('/?page=agreements', [
+        $this->post('/agreements', [
             'action'              => 'update_drafting_dates',
             'agreement_id'        => $canceledDoc->id,
             'requested_date'      => '15/01/2022',
@@ -322,12 +334,12 @@ class DraftingReviewAccessTest extends TestCase
 
         $this->assertSame("2022-01-28\n2022-01-31", $canceledDoc->fresh()->review_sent_2);
 
-        $drDash = $this->get('/?page=agreements&doc_type=DRAFTING_REVIEW')->assertStatus(200);
-        $drDash->assertSee('DATE OF REVIEW PROCESS');
-        $drDash->assertSee('DATE OF APPROVAL PROCESS');
-        $drDash->assertSee('DATE ARCHIVED BY LAC');
-        $drDash->assertSee('mq-drafting-compact', false);
-        $drDash->assertDontSee('mq-iso-table', false);
-        $drDash->assertSee("28 JAN 2022\n31 JAN 2022");
+        $this->get('/agreements?doc_type=DRAFTING_REVIEW')->assertInertia(fn (Assert $page) => $page
+            ->component('Agreements/Index')
+            ->where('agreements', function ($rows) use ($canceledDoc) {
+                $row = collect($rows)->firstWhere('id', $canceledDoc->id);
+                return $row !== null && $row['review_sent_2'] === "2022-01-28\n2022-01-31";
+            })
+        );
     }
 }

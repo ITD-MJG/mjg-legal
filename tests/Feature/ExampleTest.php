@@ -13,7 +13,6 @@ class ExampleTest extends TestCase
     {
         $response = $this->get('/');
 
-        $response->assertStatus(200);
-        $response->assertSee('Sign In');
+        $response->assertRedirect(route('login'));
     }
 }

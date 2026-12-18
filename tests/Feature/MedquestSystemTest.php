@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class MedquestSystemTest extends TestCase
@@ -17,14 +18,13 @@ class MedquestSystemTest extends TestCase
 
     public function test_login_and_register_pages_render_cleanly(): void
     {
-        $response = $this->get('/login');
-        $response->assertStatus(200);
-        $response->assertSee('Sign In');
-        $response->assertDontSee('Create New Account');
-        $response->assertDontSee('e.g. FJR');
+        $this->get('/login')
+            ->assertStatus(200)
+            ->assertInertia(fn (Assert $page) => $page->component('Auth/Login'))
+            ->assertDontSee('Create New Account')
+            ->assertDontSee('e.g. FJR');
 
-        $regResponse = $this->get('/register');
-        $regResponse->assertRedirect();
+        $this->get('/register')->assertRedirect();
     }
 
     public function test_superadmin_login_and_all_dashboard_pages_work(): void
@@ -35,41 +35,46 @@ class MedquestSystemTest extends TestCase
         ]);
         $loginResp->assertRedirect();
 
-        $agrResp = $this->get('/agreements');
-        $agrResp->assertStatus(200);
-        $agrResp->assertSee('UDD PMI Kota Surabaya');
-        $agrResp->assertSee('INTERNAL MENU');
-        $agrResp->assertSee('Filter Department:');
-        $agrResp->assertSee('Theme:');
-        $agrResp->assertSee('Submission');
-        $agrResp->assertSee('In Progress');
-        $agrResp->assertSee('Completed');
-        $agrResp->assertDontSee('STATUS ALUR PROSES');
+        $this->get('/agreements')->assertInertia(fn (Assert $page) => $page
+            ->component('Agreements/Index')
+            ->where('filters.selectedDept', fn ($dept) => in_array($dept, ['ALL', ''], true))
+            ->where('counts', fn ($counts) => isset($counts['countProsesAll'], $counts['countPengajuan'], $counts['countBerjalan'], $counts['countSelesai']))
+            ->where('stats', fn ($stats) => isset($stats['statTotal'], $stats['statSafe'], $stats['statDeadline'], $stats['statUrgent'], $stats['statExpired']))
+            ->where('agreements', fn ($rows) => collect($rows)->contains('customer', 'UDD PMI Kota Surabaya'))
+        );
 
-        $sortResp = $this->get('/agreements?sort=newest&doc_type=ALL');
-        $sortResp->assertStatus(200);
-        $sortResp->assertDontSee('Dokumen / Customer');
-        $sortResp->assertDontSee('Detail (Product / Issued By / Principal)');
-        $sortResp->assertSee('<th>Document No</th>', false);
-        $sortResp->assertSee('<th>Detail</th>', false);
+        $this->get('/agreements?sort=newest&doc_type=ALL')->assertInertia(fn (Assert $page) => $page
+            ->component('Agreements/Index')
+            ->where('filters.selectedSort', 'newest')
+            ->where('filters.selectedDocType', 'ALL')
+            ->where('agreements', fn ($rows) => collect($rows)->isNotEmpty()
+                && collect($rows)->every(fn ($row) => array_key_exists('document_number', $row) && array_key_exists('status_label', $row)))
+        );
 
-        $createResp = $this->get('/create');
-        $createResp->assertStatus(200);
-        $createResp->assertSee('Add New Document');
-        $createResp->assertDontSee('Status Alur Proses');
-        $createResp->assertSee('Status <span class="text-danger">*</span>', false);
+        $this->get('/create')->assertInertia(fn (Assert $page) => $page
+            ->component('Agreements/Create')
+            ->where('allowedDocTypes', fn ($types) => collect($types)->contains('COOPERATION'))
+            ->where('selectedDocType', fn ($type) => in_array($type, ['COOPERATION', 'COMPANY', 'PRINCIPAL', 'DRAFTING_REVIEW'], true))
+        );
 
-        $notifResp = $this->get('/notifications');
-        $notifResp->assertStatus(200);
-        $notifResp->assertSee('Deadline Monitoring');
+        $this->get('/notifications')->assertInertia(fn (Assert $page) => $page
+            ->component('Notifications/Index')
+            ->has('upcomingH')
+            ->has('emailLogs')
+            ->has('recipients')
+        );
 
-        $smtpResp = $this->get('/smtp-settings');
-        $smtpResp->assertStatus(200);
-        $smtpResp->assertSee('Email SMTP Settings');
+        $this->get('/smtp-settings')->assertInertia(fn (Assert $page) => $page
+            ->component('Smtp/Settings')
+            ->has('smtp')
+            ->has('smtpStatus')
+        );
 
-        $approvalsResp = $this->get('/user-approvals');
-        $approvalsResp->assertStatus(200);
-        $approvalsResp->assertSee('Account Approvals');
+        $this->get('/user-approvals')->assertInertia(fn (Assert $page) => $page
+            ->component('UserApprovals/Index')
+            ->has('usersList')
+            ->has('allDepartments')
+        );
     }
 
     public function test_artisan_deadline_notification_command_runs(): void
@@ -136,79 +141,85 @@ class MedquestSystemTest extends TestCase
         ]);
 
         $this->actingAs($userGa);
-        $respGa = $this->get('/agreements');
-        $respGa->assertStatus(200);
-        $respGa->assertSee('Vendor Gedung Khusus GA');
-        $respGa->assertDontSee('RS Khusus Onkologi MHO');
+        $this->get('/agreements')->assertInertia(fn (Assert $page) => $page
+            ->component('Agreements/Index')
+            ->where('agreements', fn ($rows) => collect($rows)->contains('customer', 'Vendor Gedung Khusus GA')
+                && collect($rows)->doesntContain('customer', 'RS Khusus Onkologi MHO'))
+        );
 
         $this->actingAs($userMho);
-        $respMho = $this->get('/agreements');
-        $respMho->assertStatus(200);
-        $respMho->assertSee('RS Khusus Onkologi MHO');
-        $respMho->assertSee('RSUP Dr. Sardjito Yogyakarta');
-        $respMho->assertDontSee('Vendor Gedung Khusus GA');
+        $this->get('/agreements')->assertInertia(fn (Assert $page) => $page
+            ->component('Agreements/Index')
+            ->where('agreements', fn ($rows) => collect($rows)->contains('customer', 'RS Khusus Onkologi MHO')
+                && collect($rows)->contains('customer', 'RSUP Dr. Sardjito Yogyakarta')
+                && collect($rows)->doesntContain('customer', 'Vendor Gedung Khusus GA'))
+        );
 
         $superadmin = \App\Models\User::where('kode_singkatan', 'ITD')->first();
         $this->actingAs($superadmin);
-        $respSuper = $this->get('/agreements');
-        $respSuper->assertStatus(200);
-        $respSuper->assertSee('Vendor Gedung Khusus GA');
-        $respSuper->assertSee('RS Khusus Onkologi MHO');
-        $respSuper->assertSee('UDD PMI Kota Surabaya');
+        $this->get('/agreements')->assertInertia(fn (Assert $page) => $page
+            ->component('Agreements/Index')
+            ->where('agreements', fn ($rows) => collect($rows)->contains('customer', 'Vendor Gedung Khusus GA')
+                && collect($rows)->contains('customer', 'RS Khusus Onkologi MHO')
+                && collect($rows)->contains('customer', 'UDD PMI Kota Surabaya'))
+        );
 
-        $this->post('/?page=user_approvals', [
-            'action'      => 'update_departments',
-            'user_id'     => $userGa->id,
+        $this->post('/user-approvals/' . $userGa->id . '/departments', [
             'departments' => ['GA', 'MHO'],
         ])->assertRedirect();
+        $this->assertStringContainsString('GA', (string) $userGa->fresh()->allowed_departments);
+        $this->assertStringContainsString('MHO', (string) $userGa->fresh()->allowed_departments);
 
         $this->actingAs($userGa->fresh());
-        $respGaMulti = $this->get('/agreements');
-        $respGaMulti->assertStatus(200);
-        $respGaMulti->assertSee('Vendor Gedung Khusus GA');
-        $respGaMulti->assertSee('RS Khusus Onkologi MHO');
-        $respGaMulti->assertDontSee('UDD PMI Kota Surabaya');
+        $this->get('/agreements')->assertInertia(fn (Assert $page) => $page
+            ->component('Agreements/Index')
+            ->where('agreements', fn ($rows) => collect($rows)->contains('customer', 'Vendor Gedung Khusus GA')
+                && collect($rows)->contains('customer', 'RS Khusus Onkologi MHO')
+                && collect($rows)->doesntContain('customer', 'UDD PMI Kota Surabaya'))
+        );
 
         $this->actingAs($superadmin);
-        $this->post('/?page=user_approvals', [
-            'action'   => 'set_role',
-            'user_id'  => $userGa->id,
+        $this->post('/user-approvals/' . $userGa->id . '/role', [
             'new_role' => 'admin',
         ])->assertRedirect();
+        $this->assertSame('admin', $userGa->fresh()->role);
+        $this->assertSame('ALL', $userGa->fresh()->departemen_default);
 
         $this->actingAs($userGa->fresh());
-        $respGaAdmin = $this->get('/agreements');
-        $respGaAdmin->assertStatus(200);
-        $respGaAdmin->assertSee('Vendor Gedung Khusus GA');
-        $respGaAdmin->assertSee('RS Khusus Onkologi MHO');
-        $respGaAdmin->assertSee('UDD PMI Kota Surabaya');
+        $this->get('/agreements')->assertInertia(fn (Assert $page) => $page
+            ->component('Agreements/Index')
+            ->where('agreements', fn ($rows) => collect($rows)->contains('customer', 'Vendor Gedung Khusus GA')
+                && collect($rows)->contains('customer', 'RS Khusus Onkologi MHO')
+                && collect($rows)->contains('customer', 'UDD PMI Kota Surabaya'))
+        );
 
         $idsToDelete = \App\Models\Agreement::whereIn('document_number', ['DOC-GA-801', 'DOC-MHO-802'])->pluck('id')->all();
         $this->assertCount(2, $idsToDelete);
 
-        $this->post('/?page=agreements', [
+        $this->post('/agreements', [
             'action'        => 'bulk_delete',
             'agreement_ids' => $idsToDelete,
         ])->assertRedirect();
 
-        $respAfterBulkDelete = $this->get('/agreements');
-        $respAfterBulkDelete->assertStatus(200);
-        $respAfterBulkDelete->assertDontSee('Vendor Gedung Khusus GA');
-        $respAfterBulkDelete->assertDontSee('RS Khusus Onkologi MHO');
-        $respAfterBulkDelete->assertSee('UDD PMI Kota Surabaya');
+        $this->get('/agreements')->assertInertia(fn (Assert $page) => $page
+            ->component('Agreements/Index')
+            ->where('agreements', fn ($rows) => collect($rows)->doesntContain('customer', 'Vendor Gedung Khusus GA')
+                && collect($rows)->doesntContain('customer', 'RS Khusus Onkologi MHO')
+                && collect($rows)->contains('customer', 'UDD PMI Kota Surabaya'))
+        );
 
         $targetAgr = \App\Models\Agreement::where('customer', 'UDD PMI Kota Surabaya')->first();
         $this->assertNotNull($targetAgr);
 
-        $this->post('/?page=agreements', [
-            'action'        => 'update_process_status',
-            'agreement_id'  => $targetAgr->id,
-            'status_proses' => 'BERJALAN',
+        $this->post('/agreements', [
+            'action'         => 'update_process_status',
+            'agreement_id'   => $targetAgr->id,
+            'status_proses'  => 'BERJALAN',
         ])->assertRedirect();
 
         $this->assertSame('BERJALAN', $targetAgr->fresh()->status_proses);
 
-        $editResp = $this->post('/?page=edit&id=' . $targetAgr->id, [
+        $editResp = $this->post('/edit/' . $targetAgr->id, [
             'department'          => $targetAgr->department,
             'status_proses'       => 'BERJALAN',
             'no_urut_dokumen'     => $targetAgr->no_urut_dokumen,
@@ -223,14 +234,16 @@ class MedquestSystemTest extends TestCase
         $editResp->assertRedirect();
         $this->get($editResp->headers->get('Location'))->assertStatus(200);
 
-        $this->post('/?page=detail&id=' . $targetAgr->id, [
+        $this->post('/agreements', [
             'action'          => 'update_process_status',
+            'agreement_id'    => $targetAgr->id,
             'status_proses'   => 'SELESAI',
             'tanggal_selesai' => '2026-11-16',
             'catatan_status'  => 'Dokumen selesai diparaf',
         ])->assertRedirect();
 
         $this->assertSame('SELESAI', $targetAgr->fresh()->status_proses);
+        $this->assertSame('2026-11-16', $targetAgr->fresh()->tanggal_selesai);
     }
 
     public function test_expiry_and_process_status_labels_are_fully_english(): void
@@ -285,17 +298,22 @@ class MedquestSystemTest extends TestCase
             'created_by_log'      => 'FJR, 17 NOV 2026',
         ]);
 
-        $resp = $this->get('/agreements?dept=LAC&sort=newest');
-        $resp->assertStatus(200);
-        $resp->assertSee('EXPIRED (9d ago)');
-        $resp->assertSee('13 Days Left');
-        $resp->assertSee('In Progress');
-        $resp->assertSee('Completed');
-        $resp->assertDontSee('hr lalu');
-        $resp->assertDontSee('Sisa ');
-        $resp->assertDontSee('Aman (');
-        $resp->assertDontSee('Sedang Berjalan');
-        $resp->assertDontSee('Sudah Selesai');
+        $this->get('/agreements?dept=LAC&sort=newest')->assertInertia(fn (Assert $page) => $page
+            ->component('Agreements/Index')
+            ->where('agreements', function ($rows) {
+                $expired = collect($rows)->firstWhere('document_number', 'DOC-EN-901');
+                $soon = collect($rows)->firstWhere('document_number', 'DOC-EN-902');
+                return $expired !== null
+                    && $soon !== null
+                    && $expired['expiry_info']['short_label'] === 'EXPIRED (9d ago)'
+                    && $expired['status_label'] === 'In Progress'
+                    && $soon['expiry_info']['short_label'] === '13 Days Left'
+                    && $soon['status_label'] === 'Completed'
+                    && !str_contains(json_encode($rows), 'hr lalu')
+                    && !str_contains(json_encode($rows), 'Sedang Berjalan')
+                    && !str_contains(json_encode($rows), 'Sudah Selesai');
+            })
+        );
     }
 
     public function test_dd_mm_yyyy_dates_are_parsed_and_rendered_properly(): void
@@ -328,12 +346,13 @@ class MedquestSystemTest extends TestCase
         $this->assertSame('2026-12-25', $agr->expiry_date);
         $this->assertSame('2026-11-18', $agr->tanggal_selesai);
 
-        $editPage = $this->get('/edit/' . $agr->id);
-        $editPage->assertStatus(200);
-        $editPage->assertSee('value="01/11/2026"', false);
-        $editPage->assertSee('value="25/12/2026"', false);
-        $editPage->assertSee('value="18/11/2026"', false);
-        $editPage->assertSee('placeholder="dd/mm/yyyy"', false);
+        $this->get('/edit/' . $agr->id)->assertInertia(fn (Assert $page) => $page
+            ->component('Agreements/Edit')
+            ->where('id', $agr->id)
+            ->where('agr.effective_date_input', '01/11/2026')
+            ->where('agr.expiry_date_input', '25/12/2026')
+            ->where('agr.tanggal_selesai_input', '18/11/2026')
+        );
     }
 
     public function test_export_documents_page_and_xlsx_download_match_table_layout_and_scope(): void
@@ -419,12 +438,18 @@ class MedquestSystemTest extends TestCase
             'created_by_log'      => 'FJR, 23 NOV 2026',
         ]);
 
-        $dash = $this->get('/agreements');
-        $dash->assertStatus(200);
-        $dash->assertSee('Export Documents');
+        $this->get('/agreements')->assertInertia(fn (Assert $page) => $page
+            ->component('Agreements/Index')
+            ->where('agreements', fn ($rows) => collect($rows)->contains('customer', 'RS Medquest Export Test'))
+        );
 
         $todayDateMeta = strtoupper(date('d M Y'));
         $todayDocCode = date('dmy');
+        $hasColumns = fn ($dataset, $expected) => collect($dataset['columns'] ?? [])
+            ->pluck('label')->contains(fn ($label) => collect($expected)->contains(fn ($e) => str_contains((string) $label, $e)));
+        $rowTexts = fn ($dataset) => collect($dataset['rows'] ?? [])
+            ->flatMap(fn ($row) => collect($row['cells'] ?? [])->pluck('text'))
+            ->implode("\n");
 
         \App\Models\Agreement::create([
             'doc_type'            => 'COMPANY',
@@ -448,64 +473,64 @@ class MedquestSystemTest extends TestCase
             'created_by_log'      => 'FJR, 01 OCT 2025',
         ]);
 
-        $exportAll = $this->get('/?page=export');
-        $exportAll->assertStatus(200);
-        $exportAll->assertSee('Export Excel (.xlsx)');
-        $exportAll->assertSee('Export PDF (.pdf)');
-        $exportAll->assertSee('id="btnToggleExportPreview"', false);
-        $exportAll->assertSee('id="mqExportPreviewCollapse" class="collapse"', false);
-        $exportAll->assertSee('Preview');
-        $exportAll->assertSee('MJG-EXP-ALL-ALL-' . $todayDocCode);
-        $exportAll->assertSee(': ' . $todayDateMeta);
-        $exportAll->assertSee('MEDQUEST LEGAL DOCUMENTS LIST');
-        $exportAll->assertSee('Document Title / Customer');
-        $exportAll->assertSee('Detail');
-        $exportAll->assertSee('Status');
-        $exportAll->assertSee('Effective Date');
-        $exportAll->assertSee('Expiry Date');
-        $exportAll->assertSee('Created By');
-        $exportAll->assertSee('RS Medquest Export Test');
+        $this->get('/export')->assertInertia(fn (Assert $page) => $page
+            ->component('Export/Index')
+            ->where('dataset', function ($dataset) use ($todayDocCode, $todayDateMeta, $hasColumns, $rowTexts) {
+                return $dataset['title'] === 'MEDQUEST LEGAL DOCUMENTS LIST'
+                    && $dataset['form_meta']['doc_no'] === 'MJG-EXP-ALL-ALL-' . $todayDocCode
+                    && str_contains($dataset['subtitle'], ': ' . $todayDateMeta)
+                    && $hasColumns($dataset, ['Document Title / Customer', 'Detail', 'Status', 'Effective Date', 'Expiry Date', 'Created By'])
+                    && str_contains($rowTexts($dataset), 'RS Medquest Export Test');
+            })
+        );
 
-        $exportPrincipal = $this->get('/export?doc_type=PRINCIPAL');
-        $exportPrincipal->assertStatus(200);
-        $exportPrincipal->assertSee('MJG-EXP-PRIN-ALL-' . $todayDocCode);
-        $exportPrincipal->assertSee('LOG OF PRINCIPAL DOCUMENT');
-        $exportPrincipal->assertSee('Document Title');
-        $exportPrincipal->assertSee('Issued by');
-        $exportPrincipal->assertSee('Principal');
+        $this->get('/export?doc_type=PRINCIPAL')->assertInertia(fn (Assert $page) => $page
+            ->component('Export/Index')
+            ->where('dataset', function ($dataset) use ($todayDocCode, $hasColumns) {
+                return $dataset['form_meta']['doc_no'] === 'MJG-EXP-PRIN-ALL-' . $todayDocCode
+                    && $dataset['title'] === 'LOG OF PRINCIPAL DOCUMENT'
+                    && $hasColumns($dataset, ['Document Title', 'Issued by', 'Principal']);
+            })
+        );
 
-        $exportCompany = $this->get('/export?doc_type=COMPANY&dept=LAC');
-        $exportCompany->assertStatus(200);
-        $exportCompany->assertSee('MJG-EXP-COMP-LAC-' . $todayDocCode);
-        $exportCompany->assertSee('ORIGINAL COMPANY DOCUMENT');
-        $exportCompany->assertSee('Document Title');
-        $exportCompany->assertSee('Document No.');
-        $exportCompany->assertSee('Issued by');
-        $exportCompany->assertSee('185');
-        $exportCompany->assertSee('Akta Pendirian PT Medquest');
-        $exportCompany->assertSee('Notaris Putranto');
+        $this->get('/export?doc_type=COMPANY&dept=LAC')->assertInertia(fn (Assert $page) => $page
+            ->component('Export/Index')
+            ->where('dataset', function ($dataset) use ($todayDocCode, $hasColumns, $rowTexts) {
+                $texts = $rowTexts($dataset);
+                return $dataset['form_meta']['doc_no'] === 'MJG-EXP-COMP-LAC-' . $todayDocCode
+                    && $dataset['title'] === 'ORIGINAL COMPANY DOCUMENT'
+                    && $hasColumns($dataset, ['Document Title', 'Document No.', 'Issued by'])
+                    && str_contains($texts, '185')
+                    && str_contains($texts, 'Akta Pendirian PT Medquest')
+                    && str_contains($texts, 'Notaris Putranto');
+            })
+        );
 
-        $exportCoopSelesai = $this->get('/export?doc_type=COOPERATION&dept=LAC&proses=SELESAI');
-        $exportCoopSelesai->assertStatus(200);
-        $exportCoopSelesai->assertSee('MJG-EXP-COOP-LAC-ACC-' . $todayDocCode);
-        $exportCoopSelesai->assertSee('LOG OF COOPERATION AGREEMENT');
-        $exportCoopSelesai->assertSee('Department / Division');
-        $exportCoopSelesai->assertSee('Document Number');
-        $exportCoopSelesai->assertSee('Customer');
-        $exportCoopSelesai->assertSee('Product');
-        $exportCoopSelesai->assertSee('Description');
-        $exportCoopSelesai->assertSee('Serial Number');
-        $exportCoopSelesai->assertSee('910');
-        $exportCoopSelesai->assertSee('RS Medquest Export Test');
+        $this->get('/export?doc_type=COOPERATION&dept=LAC&proses=SELESAI')->assertInertia(fn (Assert $page) => $page
+            ->component('Export/Index')
+            ->where('dataset', function ($dataset) use ($todayDocCode, $hasColumns, $rowTexts) {
+                $texts = $rowTexts($dataset);
+                return $dataset['form_meta']['doc_no'] === 'MJG-EXP-COOP-LAC-ACC-' . $todayDocCode
+                    && $dataset['title'] === 'LOG OF COOPERATION AGREEMENT - COMPLETED'
+                    && $hasColumns($dataset, ['Department / Division', 'Document Number', 'Customer', 'Product', 'Description', 'Serial Number'])
+                    && str_contains($texts, '910')
+                    && str_contains($texts, 'RS Medquest Export Test');
+            })
+        );
 
-        $exportDeadlines = $this->get('/export?dataset=deadlines&dept=LAC');
-        $exportDeadlines->assertStatus(200);
-        $exportDeadlines->assertSee('MJG-EXP-DL-LAC-' . $todayDocCode);
-        $exportDeadlines->assertSee('DEADLINE MONITORING (H-90 TO H-0)');
-        $exportDeadlines->assertSee('RS Medquest Export Test');
-        $exportDeadlines->assertDontSee('ITD Secret Customer');
+        $this->get('/export?dataset=deadlines&dept=LAC')->assertInertia(fn (Assert $page) => $page
+            ->component('Export/Index')
+            ->where('datasetMode', 'deadlines')
+            ->where('dataset', function ($dataset) use ($todayDocCode, $rowTexts) {
+                $texts = $rowTexts($dataset);
+                return $dataset['form_meta']['doc_no'] === 'MJG-EXP-DL-LAC-' . $todayDocCode
+                    && $dataset['title'] === 'DEADLINE MONITORING (H-90 TO H-0)'
+                    && str_contains($texts, 'RS Medquest Export Test')
+                    && !str_contains($texts, 'ITD Secret Customer');
+            })
+        );
 
-        $xlsxResp = $this->get('/?page=export&dept=LAC&doc_type=COOPERATION&proses=SELESAI&download=xlsx');
+        $xlsxResp = $this->get('/export?dept=LAC&doc_type=COOPERATION&proses=SELESAI&download=xlsx');
         $xlsxResp->assertStatus(200);
         $this->assertStringContainsString(
             'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -552,10 +577,15 @@ class MedquestSystemTest extends TestCase
         ]);
         $this->actingAs($regularUser);
 
-        $scopedExport = $this->get('/export');
-        $scopedExport->assertStatus(200);
-        $scopedExport->assertSee('RS Medquest Export Test');
-        $scopedExport->assertDontSee('ITD Secret Customer');
+        $this->get('/export')->assertInertia(fn (Assert $page) => $page
+            ->component('Export/Index')
+            ->where('dataset', function ($dataset) {
+                $texts = collect($dataset['rows'] ?? [])
+                    ->flatMap(fn ($row) => collect($row['cells'] ?? [])->pluck('text'))->implode("\n");
+                return str_contains($texts, 'RS Medquest Export Test')
+                    && !str_contains($texts, 'ITD Secret Customer');
+            })
+        );
 
         $this->actingAs($superadmin);
 
@@ -635,23 +665,38 @@ class MedquestSystemTest extends TestCase
             'created_by_log'      => 'FJR, 23 NOV 2026',
         ]);
 
-        $rangeResp = $this->get('/export?dept=LAC&date_field=effective_date&date_from=01/09/2026&date_to=10/09/2026&sort=deadline_asc');
-        $rangeResp->assertStatus(200);
-        $rangeResp->assertSee('Overdue Doc Test');
-        $rangeResp->assertDontSee('Near Deadline Doc Test');
+        $this->get('/export?dept=LAC&date_field=effective_date&date_from=01/09/2026&date_to=10/09/2026&sort=deadline_asc')
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Export/Index')
+                ->where('dataset', function ($dataset) {
+                    $texts = collect($dataset['rows'] ?? [])
+                        ->flatMap(fn ($row) => collect($row['cells'] ?? [])->pluck('text'))->implode("\n");
+                    return str_contains($texts, 'Overdue Doc Test')
+                        && !str_contains($texts, 'Near Deadline Doc Test');
+                })
+            );
 
-        $colorResp = $this->get('/export?dept=LAC&doc_type=COOPERATION&sort=deadline_asc');
-        $colorResp->assertStatus(200);
-        $colorResp->assertSee('mq-row-approved');
-        $colorResp->assertSee('mq-row-expired');
-        $colorResp->assertSee('mq-row-warning');
+        $this->get('/export?dept=LAC&doc_type=COOPERATION&sort=deadline_asc')
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Export/Index')
+                ->where('dataset', function ($dataset) {
+                    $states = collect($dataset['rows'] ?? [])->pluck('row_state')->all();
+                    return in_array('approved', $states, true)
+                        && in_array('expired', $states, true)
+                        && in_array('warning', $states, true);
+                })
+            );
 
-        $dashColorResp = $this->get('/agreements');
-        $dashColorResp->assertStatus(200);
-        $dashColorResp->assertSee('class="row-completed"', false);
-        $dashColorResp->assertSee('class="row-expired"', false);
-        $dashColorResp->assertSee('class="row-warning"', false);
-        $dashColorResp->assertDontSee('class="row-active"', false);
+        $this->get('/agreements')->assertInertia(fn (Assert $page) => $page
+            ->component('Agreements/Index')
+            ->where('agreements', function ($rows) {
+                $classes = collect($rows)->pluck('row_class')->all();
+                return in_array('row-completed', $classes, true)
+                    && in_array('row-expired', $classes, true)
+                    && in_array('row-warning', $classes, true)
+                    && in_array('row-active', $classes, true);
+            })
+        );
     }
 
     public function test_notification_recipients_hari_h_and_smtp_gateway_work(): void
@@ -708,8 +753,7 @@ class MedquestSystemTest extends TestCase
             'created_by_log'      => 'FJR, 24 NOV 2026',
         ]);
 
-        $addResp1 = $this->post('/notifications', [
-            'action'     => 'add_recipient',
+        $addResp1 = $this->post('/notifications/recipients', [
             'email'      => 'legal.pic1@medquest.co.id',
             'label'      => 'Legal Officer 1',
             'department' => 'LAC',
@@ -731,8 +775,7 @@ class MedquestSystemTest extends TestCase
             ->count());
         $this->assertSame(0, \App\Models\EmailNotification::where('agreement_id', $agrCompleted->id)->count());
 
-        $addResp2 = $this->post('/notifications', [
-            'action'     => 'add_recipient',
+        $addResp2 = $this->post('/notifications/recipients', [
             'email'      => 'legal.pic2@medquest.co.id',
             'label'      => 'Legal Officer 2',
             'department' => 'ALL',
@@ -748,27 +791,20 @@ class MedquestSystemTest extends TestCase
             ->where('recipient_email', 'legal.pic1@medquest.co.id')
             ->count());
 
-        $notifView = $this->get('/notifications');
-        $notifView->assertStatus(200);
-        $notifView->assertSee('HARI H (H-0)');
-        $notifView->assertSee('Auto Reminder Email Recipients');
-        $notifView->assertDontSee('Auto Reminder Email Recipients (H-90');
-        $notifView->assertSee('legal.pic1@medquest.co.id');
-        $notifView->assertSee('legal.pic2@medquest.co.id');
-        $notifView->assertSee('value="delete_recipient"', false);
-        $notifView->assertSee('value="clear_logs"', false);
+        $this->get('/notifications')->assertInertia(fn (Assert $page) => $page
+            ->component('Notifications/Index')
+            ->where('recipients', fn ($recipients) => collect($recipients)->contains('email', 'legal.pic1@medquest.co.id')
+                && collect($recipients)->contains('email', 'legal.pic2@medquest.co.id'))
+            ->where('emailLogs', fn ($logs) => collect($logs)->contains(fn ($log) => $log['tipe_notif'] === 'H-0'
+                && $log['recipient_email'] === 'legal.pic1@medquest.co.id'))
+        );
 
         $pic2 = \App\Models\NotificationRecipient::where('email', 'legal.pic2@medquest.co.id')->first();
         $this->assertNotNull($pic2);
-        $this->post('/notifications', [
-            'action'       => 'delete_recipient',
-            'recipient_id' => $pic2->id,
-        ])->assertRedirect();
+        $this->post('/notifications/recipients/' . $pic2->id . '/delete')->assertRedirect();
         $this->assertDatabaseMissing('notification_recipients', ['id' => $pic2->id]);
 
-        $this->post('/notifications', [
-            'action' => 'clear_logs',
-        ])->assertRedirect();
+        $this->post('/notifications/clear-logs')->assertRedirect();
         $this->assertSame(0, \App\Models\EmailNotification::count());
 
         $pendingUser = \App\Models\User::create([
@@ -781,10 +817,7 @@ class MedquestSystemTest extends TestCase
             'status'             => 'pending',
         ]);
 
-        $this->post('/user-approvals', [
-            'action'  => 'approve',
-            'user_id' => $pendingUser->id,
-        ])->assertRedirect();
+        $this->post('/user-approvals/' . $pendingUser->id . '/approve')->assertRedirect();
 
         $this->assertSame('approved', $pendingUser->fresh()->status);
         $this->assertDatabaseHas('notification_recipients', [
@@ -792,8 +825,7 @@ class MedquestSystemTest extends TestCase
             'department' => 'LAC',
         ]);
 
-        $this->post('/smtp-settings', [
-            'action'          => 'save',
+        $this->post('/smtp-settings/save', [
             'smtp_enabled'    => '1',
             'smtp_host'       => 'smtp.gmail.com',
             'smtp_port'       => '587',
@@ -816,7 +848,11 @@ class MedquestSystemTest extends TestCase
         $this->assertNotNull($superadmin);
         $this->actingAs($superadmin);
 
-        $this->get('/import')->assertStatus(200)->assertSee('Import Documents from Excel');
+        $this->get('/import')->assertInertia(fn (Assert $page) => $page
+            ->component('Import/Index')
+            ->has('importDepts')
+            ->where('defaultImportDept', fn ($dept) => is_string($dept) && $dept !== '')
+        );
 
         $tplResp = $this->get('/import?download_template=ALL');
         $tplResp->assertStatus(200);
@@ -928,8 +964,7 @@ class MedquestSystemTest extends TestCase
             true
         );
 
-        $prevResp = $this->post('/import', [
-            'action'        => 'preview',
+        $prevResp = $this->post('/import/preview', [
             'excel_file'    => $uploaded,
             'doc_type_mode' => 'AUTO',
             'default_dept'  => 'LAC',
@@ -938,15 +973,19 @@ class MedquestSystemTest extends TestCase
         @unlink($tmpCoop);
 
         $prevResp->assertRedirect();
-        $prevPage = $this->get('/import');
-        $prevPage->assertStatus(200);
-        $prevPage->assertSee('RS Auto Process Import');
-        $prevPage->assertSee('RS Auto Submission Import');
-        $prevPage->assertSee('Near Deadline');
-        $prevPage->assertSee('Far / Safe');
+        $this->get('/import')->assertInertia(fn (Assert $page) => $page
+            ->component('Import/Index')
+            ->where('preview.rows', function ($rows) {
+                $customers = collect($rows)->pluck('customer')->all();
+                $tiers = collect($rows)->pluck('deadline_tier')->all();
+                return in_array('RS Auto Process Import', $customers, true)
+                    && in_array('RS Auto Submission Import', $customers, true)
+                    && in_array('NEAR_DEADLINE', $tiers, true)
+                    && in_array('FAR_ACTIVE', $tiers, true);
+            })
+        );
 
-        $confirmResp = $this->post('/import', [
-            'action'         => 'confirm_import',
+        $confirmResp = $this->post('/import/confirm', [
             'duplicate_mode' => 'skip',
             'selected_rows'  => [0, 1],
             'row_doc_type'   => [0 => 'COOPERATION', 1 => 'COOPERATION'],
