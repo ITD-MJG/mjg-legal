@@ -4,6 +4,7 @@ import { router, useForm, usePage } from '@inertiajs/vue3'
 
 const props = defineProps({
     mode: { type: String, default: 'create' },
+    method: { type: String, default: 'post' },
     action: { type: String, required: true },
     departments: { type: Array, default: () => [] },
     allowedDocTypes: { type: Array, default: () => [] },
@@ -19,8 +20,9 @@ const props = defineProps({
 })
 
 const page = usePage()
-const authUser = computed(() => page.props.auth?.user || null)
-const isSuperadmin = computed(() => authUser.value?.role === 'superadmin')
+const permissions = computed(() => page.props.permissions || {})
+const canManageDepartments = computed(() => !!permissions.value.canManageDepartments)
+const canFillDocumentNumber = computed(() => !!permissions.value.canFillDocumentNumber)
 const isEdit = computed(() => props.mode === 'edit')
 const today = new Date()
 const pad = (n) => String(n).padStart(2, '0')
@@ -134,7 +136,10 @@ const submit = () => {
             if (payload.status_proses !== 'SELESAI') payload.tanggal_selesai = ''
             return payload
         })
-        .post(props.action, { forceFormData: true, preserveScroll: true })
+
+    const options = { forceFormData: true, preserveScroll: true }
+    if (props.method === 'patch') form.patch(props.action, options)
+    else form.post(props.action, options)
 }
 </script>
 
@@ -155,9 +160,9 @@ const submit = () => {
                     <select id="department" v-model="form.department" class="select w-full" required>
                         <option value="">-- Select Department --</option>
                         <option v-for="dept in departments" :key="dept.kode_dept" :value="dept.kode_dept">{{ dept.kode_dept }} - {{ dept.nama_dept }}</option>
-                        <option v-if="isSuperadmin" value="OTHER">+ Add Another Department...</option>
+                        <option v-if="canManageDepartments" value="OTHER">+ Add Another Department...</option>
                     </select>
-                    <input v-if="form.department === 'OTHER' && isSuperadmin" v-model="form.custom_dept" type="text" class="input w-full" placeholder="New department code/name" required />
+                    <input v-if="form.department === 'OTHER' && canManageDepartments" v-model="form.custom_dept" type="text" class="input w-full" placeholder="New department code/name" required />
                 </div>
                 <div class="space-y-1">
                     <label class="label" for="no_urut_dokumen">No. Urut Dokumen <span class="text-destructive">*</span></label>
@@ -194,7 +199,7 @@ const submit = () => {
                 </div>
                 <div class="space-y-1">
                     <label class="label" for="document_number">Document Number</label>
-                    <textarea v-if="isDrafting" id="document_number" v-model="form.document_number" class="textarea w-full" rows="3" :readonly="!isSuperadmin" :placeholder="suggestedChildDocNo || 'Generated after review'"></textarea>
+                    <textarea v-if="isDrafting" id="document_number" v-model="form.document_number" class="textarea w-full" rows="3" :readonly="!canFillDocumentNumber" :placeholder="suggestedChildDocNo || 'Generated after review'"></textarea>
                     <input v-else id="document_number" v-model="form.document_number" type="text" class="input w-full" placeholder="N/A" />
                 </div>
                 <div class="space-y-1">

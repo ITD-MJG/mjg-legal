@@ -22,7 +22,7 @@ defineProps({
         </div>
         <AgreementForm
             mode="create"
-            action="/create"
+            action="/agreements"
             :departments="departments"
             :next-nums="nextNums"
             :selected-doc-type="selectedDocType"

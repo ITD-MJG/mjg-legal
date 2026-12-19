@@ -1,6 +1,9 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
 import { Head, Link, router, usePage } from '@inertiajs/vue3'
+import HistoryTimeline from '../../Components/agreements/HistoryTimeline.vue'
+import FileField from '../../Components/agreements/FileField.vue'
+import DraftingFields from '../../Components/agreements/DraftingFields.vue'
 
 const props = defineProps({
     id: { type: Number, required: true },
@@ -26,8 +29,8 @@ const props = defineProps({
     note: { type: String, default: '' },
 })
 const page = usePage()
-const authUser = computed(() => page.props.auth?.user || null)
-const isSuperadmin = computed(() => authUser.value?.role === 'superadmin')
+const permissions = computed(() => page.props.permissions || {})
+const canFillDocumentNumber = computed(() => !!permissions.value.canFillDocumentNumber)
 const statusChoices = computed(() => props.docType === 'DRAFTING_REVIEW' ? ['PENGAJUAN', 'BERJALAN', 'SELESAI', 'CANCELED'] : ['PENGAJUAN', 'BERJALAN', 'SELESAI'])
 
 const statusForm = reactive({ status_proses: props.agr?.status_proses || 'PENGAJUAN', tanggal_selesai: props.tanggalSelesaiInput || '', catatan_status: '' })
@@ -35,14 +38,12 @@ const docNoForm = reactive({ document_number: props.agr?.document_number || prop
 const noteForm = reactive({ catatan_baru: '', tanggal_input: '', new_expiry_date: '' })
 const fileInput = ref(null)
 
-const postAction = (data) => router.post('/agreements', data, { preserveScroll: true })
-const saveStatus = () => postAction({ action: 'update_process_status', agreement_id: props.id, ...statusForm })
-const saveDocNo = () => postAction({ action: 'fill_document_number', agreement_id: props.id, document_number: docNoForm.document_number })
-const saveNote = () => postAction({ action: 'add_note', agreement_id: props.id, ...noteForm })
-const upload = (event) => {
-    const file = event.target.files?.[0]
+const saveStatus = () => router.post(`/agreements/${props.id}/status`, { ...statusForm }, { preserveScroll: true })
+const saveDocNo = () => router.post(`/agreements/${props.id}/document-number`, { document_number: docNoForm.document_number }, { preserveScroll: true })
+const saveNote = () => router.post(`/agreements/${props.id}/notes`, { ...noteForm }, { preserveScroll: true })
+const upload = (file) => {
     if (!file) return
-    router.post(`/detail/${props.id}/upload`, { file_dokumen: file }, { forceFormData: true, preserveScroll: true })
+    router.post(`/agreements/${props.id}/file`, { file_dokumen: file }, { forceFormData: true, preserveScroll: true })
 }
 const draftFields = [
     'requested_date', 'review_sent_1', 'review_received_1', 'review_sent_2', 'review_received_2',
@@ -93,13 +94,7 @@ const printPage = () => window.print()
 
         <div v-if="docType === 'DRAFTING_REVIEW'" class="card">
             <div class="card-header"><h2 class="card-title">Drafting / Review Log</h2></div>
-            <div class="card-content grid gap-3 md:grid-cols-2">
-                <div class="md:col-span-2"><div class="text-xs text-muted-foreground">Form of Agreement</div><div class="font-medium">{{ agr.form_of_agreement || '-' }}</div></div>
-                <div v-for="field in draftFields" :key="field">
-                    <div class="text-xs text-muted-foreground">{{ field.replaceAll('_', ' ') }}</div>
-                    <div class="whitespace-pre-wrap font-medium">{{ agr[field] || '-' }}</div>
-                </div>
-            </div>
+            <DraftingFields :agr="agr" :fields="draftFields" />
         </div>
 
         <div class="card print:hidden">
@@ -113,7 +108,7 @@ const printPage = () => window.print()
                     <button type="submit" class="btn">Update Status</button>
                 </form>
                 <div class="space-y-4">
-                    <form v-if="isSuperadmin" class="space-y-2" @submit.prevent="saveDocNo">
+                    <form v-if="canFillDocumentNumber" class="space-y-2" @submit.prevent="saveDocNo">
                         <div class="text-sm font-medium">Fill Document Number</div>
                         <input v-model="docNoForm.document_number" class="input w-full" required />
                         <button type="submit" class="btn">Save Document Number</button>
@@ -126,7 +121,7 @@ const printPage = () => window.print()
                     </form>
                     <div class="space-y-2">
                         <div class="text-sm font-medium">Upload Document File</div>
-                        <input ref="fileInput" type="file" class="input w-full" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx" @change="upload" />
+                        <FileField @selected="upload" />
                     </div>
                 </div>
             </div>
@@ -134,20 +129,7 @@ const printPage = () => window.print()
 
         <div class="card">
             <div class="card-header"><h2 class="card-title">History</h2></div>
-            <div class="card-content overflow-x-auto">
-                <table class="table w-full text-sm">
-                    <thead><tr class="border-b text-left"><th class="p-2">Date</th><th class="p-2">By</th><th class="p-2">Action</th><th class="p-2">Note</th></tr></thead>
-                    <tbody>
-                        <tr v-for="h in histories" :key="h.id" class="border-b align-top">
-                            <td class="p-2">{{ h.tanggal_input || h.created_at }}</td>
-                            <td class="p-2">{{ h.kode_singkatan }}</td>
-                            <td class="p-2">{{ h.aksi }}</td>
-                            <td class="p-2 whitespace-pre-wrap">{{ h.catatan }}</td>
-                        </tr>
-                        <tr v-if="!histories.length"><td colspan="4" class="p-4 text-center text-muted-foreground">No history yet.</td></tr>
-                    </tbody>
-                </table>
-            </div>
+            <HistoryTimeline :histories="histories" />
         </div>
     </div>
 </template>

@@ -25,7 +25,8 @@ const props = defineProps({
         </div>
         <AgreementForm
             mode="edit"
-            :action="`/edit/${props.id}`"
+            method="patch"
+            :action="`/agreements/${props.id}`"
             :agr="agr"
             :doc-type="docType"
             :is-exp-na="isExpNa"
