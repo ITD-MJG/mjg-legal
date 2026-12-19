@@ -22,6 +22,8 @@ const props = defineProps({
 })
 const page = usePage()
 const permissions = computed(() => page.props.permissions || {})
+const authUser = computed(() => page.props.auth?.user || {})
+const dashboardGreeting = computed(() => `Selamat Datang, ${authUser.value.nama_lengkap || authUser.value.kode_singkatan || 'User'}!`)
 const { f, visit, applyFilters, resetFilters, setProses, pageHref } = useAgreementFilters(props.filters)
 
 const pctWidth = (value) => `${Math.min(100, Math.max(0, Number(value) || 0))}%`
@@ -46,7 +48,7 @@ const statusChoices = computed(() => currentRow.value?.doc_type === 'DRAFTING_RE
     <div class="space-y-5">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div class="space-y-1">
-                <h1 class="text-2xl font-semibold tracking-tight">{{ isDocumentsResource ? 'Documents' : 'Legal Documents Dashboard' }}</h1>
+                <h1 class="text-2xl font-semibold tracking-tight">{{ isDocumentsResource ? 'Documents' : dashboardGreeting }}</h1>
                 <p class="text-sm text-muted-foreground">{{ isDocumentsResource ? 'Manage legal documents, monitor statuses, and track expiry dates.' : 'Selamat datang di Dashboard Monitoring Sistem Arsip Legal' }}</p>
             </div>
             <div class="flex flex-wrap gap-2">
