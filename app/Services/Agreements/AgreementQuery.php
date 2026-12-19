@@ -126,7 +126,10 @@ class AgreementQuery
         $offset = ($currentPage - 1) * $perPage;
         $pageRows = array_slice($matching, $offset, $perPage);
 
-        $draftingMeta = $this->drafting->docMapAndSuggestions($pageRows);
+        $canDrafting = in_array('DRAFTING_REVIEW', $user->allowedDocTypes(), true);
+        $draftingMeta = $canDrafting
+            ? $this->drafting->docMapAndSuggestions($pageRows)
+            : ['doc_map' => [], 'suggestions' => []];
         $presented = $this->presenter->presentRows(
             $pageRows,
             $draftingMeta['doc_map'],

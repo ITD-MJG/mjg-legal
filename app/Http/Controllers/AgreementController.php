@@ -115,7 +115,7 @@ class AgreementController extends Controller
         $meta = DocType::from($agreement->doc_type)->meta();
 
         if ($agreement->doc_type === DocType::DRAFTING_REVIEW->value && trim((string) $agreement->document_number) === '') {
-            $this->flash('success', "Document <strong>{$meta['title']}</strong> saved to department <strong>{$agreement->department}</strong> and forwarded to <strong>Bu Fajar (Superadmin)</strong> to fill the Document Number.");
+            $this->flash('success', 'Document <strong>'.e($meta['title']).'</strong> saved to department <strong>'.e($agreement->department).'</strong> and forwarded to <strong>Bu Fajar (Superadmin)</strong> to fill the Document Number.');
         } else {
             $extraMsg = '';
             if (! $agreement->expiry_date_na && $agreement->expiry_date && ! in_array($agreement->status_proses, ['SELESAI', 'CANCELED'], true)) {
@@ -131,7 +131,7 @@ class AgreementController extends Controller
                 } catch (\Throwable) {
                 }
             }
-            $this->flash('success', "Document <strong>{$meta['title']}</strong> was saved to department <strong>{$agreement->department}</strong> stamped Created By: <strong>{$agreement->created_by_log}</strong>.{$extraMsg}");
+            $this->flash('success', 'Document <strong>'.e($meta['title']).'</strong> was saved to department <strong>'.e($agreement->department).'</strong> stamped Created By: <strong>'.e($agreement->created_by_log)."</strong>.{$extraMsg}");
         }
 
         return redirect()->route('agreements.index', [
@@ -339,18 +339,32 @@ class AgreementController extends Controller
     public function storeNote(StoreNoteRequest $request, Agreement $agreement, RecordAgreementNote $action)
     {
         $user = $request->user();
-        $action->execute($agreement, $request->all(), $user);
+        try {
+            $saved = $action->execute($agreement, $request->all(), $user);
+        } catch (ValidationException $e) {
+            $this->flash('error', $e->validator->errors()->first());
 
-        $tanggalInput = $this->dates->parse((string) $request->input('tanggal_input', '')) ?? date('Y-m-d');
-        $stamp = $this->dates->createdByStamp((string) $user->kode_singkatan, $tanggalInput);
-        $this->flash('success', "New note saved and stamped with <strong>{$stamp}</strong>.");
+            return redirect()->back();
+        }
+
+        if ($saved) {
+            $tanggalInput = $this->dates->parse((string) $request->input('tanggal_input', '')) ?? date('Y-m-d');
+            $stamp = $this->dates->createdByStamp((string) $user->kode_singkatan, $tanggalInput);
+            $this->flash('success', 'New note saved and stamped with <strong>'.e($stamp).'</strong>.');
+        }
 
         return redirect()->back();
     }
 
     public function updateDraftingDates(UpdateDraftingDatesRequest $request, Agreement $agreement, UpdateDraftingDates $action)
     {
-        $action->execute($agreement, $request->all(), $request->user());
+        try {
+            $action->execute($agreement, $request->all(), $request->user());
+        } catch (ValidationException $e) {
+            $this->flash('error', $e->validator->errors()->first());
+
+            return redirect()->back();
+        }
         $this->flash('success', 'Review / Approval / Archive dates updated successfully.');
 
         return redirect()->back();
@@ -360,7 +374,13 @@ class AgreementController extends Controller
     {
         $user = $request->user();
         $docNo = trim((string) $request->input('document_number', ''));
-        $action->execute($agreement, $docNo, $user);
+        try {
+            $action->execute($agreement, $docNo, $user);
+        } catch (ValidationException $e) {
+            $this->flash('error', $e->validator->errors()->first());
+
+            return redirect()->back();
+        }
 
         $agreement->refresh();
         $uCode = strtoupper((string) $user->kode_singkatan);

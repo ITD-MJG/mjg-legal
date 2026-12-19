@@ -5,7 +5,9 @@ namespace App\Http\Requests\Agreements;
 use App\Models\Agreement;
 use App\Models\User;
 use App\Policies\AgreementPolicy;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class UpdateDraftingDatesRequest extends FormRequest
 {
@@ -43,5 +45,15 @@ class UpdateDraftingDatesRequest extends FormRequest
             'archived_lac_date' => $nullable,
             'archived_lac_date_na' => ['nullable'],
         ];
+    }
+
+    protected function failedValidation(Validator $validator): void
+    {
+        session()->flash('medquest_flash', [
+            'type' => 'error',
+            'message' => $validator->errors()->first(),
+        ]);
+
+        throw new HttpResponseException(redirect()->back());
     }
 }

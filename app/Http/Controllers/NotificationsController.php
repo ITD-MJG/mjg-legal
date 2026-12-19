@@ -58,13 +58,8 @@ class NotificationsController extends Controller
         $logs = DB::table('email_notifications as e')
             ->leftJoin('agreements as a', 'a.id', '=', 'e.agreement_id')
             ->select('e.*', 'a.department', 'a.customer', 'a.document_title', 'a.document_number', 'a.expiry_date');
-        if (! $privileged && ! in_array('ALL', $allowedDepts, true)) {
-            $logs->where(function ($q) use ($uId, $uCode, $allowedDepts) {
-                $q->where('e.user_id', $uId)->orWhere('e.recipient_code', $uCode);
-                if (! empty($allowedDepts)) {
-                    $q->orWhereIn('a.department', $allowedDepts);
-                }
-            });
+        if (! $privileged) {
+            $this->queries->visibleTo($logs, $user, 'a');
         }
         $emailLogs = $logs->orderByDesc('e.id')->limit(100)->get()->map(fn ($r) => (array) $r)->all();
 

@@ -98,7 +98,7 @@ class UserApprovalsController extends Controller
 
         $created = $action->execute($request->all(), $actor);
 
-        $this->flash('success', "Account <strong>{$created->nama_lengkap} ({$created->kode_singkatan})</strong> created and approved.");
+        $this->flash('success', 'Account <strong>'.e($created->nama_lengkap).' ('.e($created->kode_singkatan).')</strong> created and approved.');
 
         return redirect()->route('user.approvals', ['tab' => $request->query('tab', 'approved')]);
     }
@@ -122,7 +122,7 @@ class UserApprovalsController extends Controller
         }
 
         $action->execute($target, $actor);
-        $this->flash('success', "Account <strong>{$target->nama_lengkap} ({$target->kode_singkatan})</strong> has been <strong>APPROVED</strong>! Notification email dispatched. The user can now sign in.");
+        $this->flash('success', 'Account <strong>'.e($target->nama_lengkap).' ('.e($target->kode_singkatan).')</strong> has been <strong>APPROVED</strong>! Notification email dispatched. The user can now sign in.');
 
         return redirect()->route('user.approvals', ['tab' => $request->query('tab', 'approved')]);
     }
@@ -146,7 +146,7 @@ class UserApprovalsController extends Controller
         }
 
         $action->execute($target, $actor);
-        $this->flash('error', "Account registration for <strong>{$target->nama_lengkap} ({$target->kode_singkatan})</strong> has been <strong>REJECTED</strong>.");
+        $this->flash('error', 'Account registration for <strong>'.e($target->nama_lengkap).' ('.e($target->kode_singkatan).')</strong> has been <strong>REJECTED</strong>.');
 
         return redirect()->route('user.approvals', ['tab' => $request->query('tab', 'approved')]);
     }
@@ -178,7 +178,7 @@ class UserApprovalsController extends Controller
             return redirect()->route('user.approvals', ['tab' => $request->query('tab', 'approved')]);
         }
 
-        $this->flash('success', "Account <strong>{$target->nama_lengkap} ({$target->kode_singkatan})</strong> deleted successfully.");
+        $this->flash('success', 'Account <strong>'.e($target->nama_lengkap).' ('.e($target->kode_singkatan).')</strong> deleted successfully.');
 
         return redirect()->route('user.approvals', ['tab' => $request->query('tab', 'approved')]);
     }
@@ -204,9 +204,9 @@ class UserApprovalsController extends Controller
         $newRole = $action->execute($target, (string) $request->input('new_role', 'admin'), $actor);
 
         if ($newRole === 'superadmin') {
-            $message = "Account role for <strong>{$target->nama_lengkap} ({$target->kode_singkatan})</strong> updated to <strong>SUPERADMIN</strong>. Full access including Create New Account.";
+            $message = 'Account role for <strong>'.e($target->nama_lengkap).' ('.e($target->kode_singkatan).')</strong> updated to <strong>SUPERADMIN</strong>. Full access including Create New Account.';
         } else {
-            $message = "Account role for <strong>{$target->nama_lengkap} ({$target->kode_singkatan})</strong> updated to <strong>ADMIN</strong>. Full access across all features (except Create New Account).";
+            $message = 'Account role for <strong>'.e($target->nama_lengkap).' ('.e($target->kode_singkatan).')</strong> updated to <strong>ADMIN</strong>. Full access across all features (except Create New Account).';
         }
         $this->flash('success', $message);
 
@@ -235,10 +235,10 @@ class UserApprovalsController extends Controller
         $departments = $action->execute($target, is_array($raw) ? $raw : [], $actor);
 
         if ($departments === []) {
-            $this->flash('info', "All department checkboxes for <strong>{$target->nama_lengkap} ({$target->kode_singkatan})</strong> were cleared. This user can only view documents they created themselves.");
+            $this->flash('info', 'All department checkboxes for <strong>'.e($target->nama_lengkap).' ('.e($target->kode_singkatan).')</strong> were cleared. This user can only view documents they created themselves.');
         } else {
-            $list = implode(', ', $departments);
-            $this->flash('success', "Department access for User <strong>{$target->nama_lengkap} ({$target->kode_singkatan})</strong> updated: <strong>{$list}</strong>.");
+            $list = e(implode(', ', $departments));
+            $this->flash('success', 'Department access for User <strong>'.e($target->nama_lengkap).' ('.e($target->kode_singkatan).')</strong> updated: <strong>'.$list.'</strong>.');
         }
 
         return redirect()->route('user.approvals', ['tab' => $request->query('tab', 'approved')]);

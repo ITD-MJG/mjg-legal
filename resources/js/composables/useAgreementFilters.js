@@ -12,8 +12,8 @@ export function useAgreementFilters(initial = {}) {
         date_from: initial.dateFrom || '',
         date_to: initial.dateTo || '',
         q: initial.searchQuery || '',
-        sort: initial.selectedSort || 'newest',
-        pending_doc_no: initial.pendingDocNoOnly ? '1' : '',
+        sort: initial.selectedSort || 'default',
+        pending_docno: initial.pendingDocNoOnly ? '1' : '',
     })
 
     const queryParams = (overrides = {}) => {

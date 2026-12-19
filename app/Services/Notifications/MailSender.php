@@ -32,14 +32,15 @@ class MailSender
             return false;
         }
 
+        $lastError = null;
+
         if (trim((string) env('BREVO_API_KEY', '')) !== '') {
             if ($this->brevo->send($to, $subject, $html, $error)) {
                 $channel = 'SENT_BREVO_API';
 
                 return true;
             }
-
-            return false;
+            $lastError = $error;
         }
 
         if (trim((string) env('RESEND_API_KEY', '')) !== '') {
@@ -48,8 +49,7 @@ class MailSender
 
                 return true;
             }
-
-            return false;
+            $lastError = $error ?: $lastError;
         }
 
         $defaultMailer = config('mail.default', 'log');
@@ -59,8 +59,7 @@ class MailSender
 
                 return true;
             }
-
-            return false;
+            $lastError = $error ?: $lastError;
         }
 
         try {
@@ -77,8 +76,7 @@ class MailSender
 
                 return true;
             }
-
-            return false;
+            $lastError = $error ?: $lastError;
         }
 
         $status = $this->smtpStatus();
@@ -88,11 +86,11 @@ class MailSender
 
                 return true;
             }
-
-            return false;
+            $lastError = $error ?: $lastError;
         }
 
         $channel = 'NEEDS_RELAY';
+        $error = $lastError;
 
         return false;
     }

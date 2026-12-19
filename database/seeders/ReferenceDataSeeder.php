@@ -24,13 +24,13 @@ class ReferenceDataSeeder extends Seeder
         ];
 
         foreach ($departments as $dept) {
-            Department::updateOrCreate(
+            Department::firstOrCreate(
                 ['kode_dept' => $dept['kode_dept']],
                 ['nama_dept' => $dept['nama_dept'], 'deskripsi' => $dept['deskripsi']]
             );
         }
 
-        SmtpSetting::updateOrCreate(
+        SmtpSetting::firstOrCreate(
             ['id' => 1],
             [
                 'smtp_enabled' => 0,

@@ -110,7 +110,7 @@ class AgreementMutationActionsTest extends TestCase
         $this->assertSame('2027-02-20', $agreement->expiry_date);
         $this->assertFalse($agreement->expiry_date_na);
         $this->assertNull($agreement->notif_h90_sent_at);
-        $this->assertNotNull($agreement->notif_h0_sent_at);
+        $this->assertNull($agreement->notif_h0_sent_at);
         $this->assertStringContainsString('ABC, 15 JAN 2026', $agreement->created_by_log);
 
         $history = AgreementHistory::where('agreement_id', $agreement->id)->firstOrFail();

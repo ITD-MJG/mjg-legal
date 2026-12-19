@@ -15,7 +15,7 @@ class RecordAgreementNote
 {
     public function __construct(private readonly DateFormatter $dates) {}
 
-    public function execute(Agreement $agreement, array $input, User $user): void
+    public function execute(Agreement $agreement, array $input, User $user): bool
     {
         if (! app(AgreementPolicy::class)->update($user, $agreement)) {
             throw new AuthorizationException;
@@ -34,7 +34,7 @@ class RecordAgreementNote
         }
 
         if ($catatanBaru === '') {
-            return;
+            return false;
         }
 
         DB::transaction(function () use ($agreement, $user, $userCode, $catatanBaru, $tanggalInput, $newExpiry): void {
@@ -60,7 +60,7 @@ class RecordAgreementNote
             if ($newExpiry !== null) {
                 $updateData['expiry_date'] = $newExpiry;
                 $updateData['expiry_date_na'] = false;
-                foreach (['notif_h90_sent_at', 'notif_h60_sent_at', 'notif_h30_sent_at', 'notif_h14_sent_at', 'notif_h7_sent_at', 'notif_h3_sent_at', 'notif_h1_sent_at'] as $col) {
+                foreach (['notif_h90_sent_at', 'notif_h60_sent_at', 'notif_h30_sent_at', 'notif_h14_sent_at', 'notif_h7_sent_at', 'notif_h3_sent_at', 'notif_h1_sent_at', 'notif_h0_sent_at'] as $col) {
                     $updateData[$col] = null;
                 }
             }
@@ -76,5 +76,7 @@ class RecordAgreementNote
                 'aksi' => 'ADD_NOTE',
             ]);
         });
+
+        return true;
     }
 }

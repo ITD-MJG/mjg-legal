@@ -37,7 +37,7 @@ class NotificationDispatcher
             : ($agreement['customer'] ?? '-');
 
         $smtpStatus = $this->smtpStatus();
-        $deliveredStatuses = ['SENT_GMAIL_SMTP', 'SENT_ENV_SMTP', 'SENT_LARAVEL_MAIL', 'SENT TO GMAIL'];
+        $deliveredStatuses = ['SENT_GMAIL_SMTP', 'SENT_ENV_SMTP', 'SENT_LARAVEL_MAIL', 'SENT TO GMAIL', 'SENT_BREVO_API', 'SENT_RESEND_API'];
         $existingLogs = EmailNotification::where('agreement_id', $agreement['id'])
             ->where('tipe_notif', $tipeNotif)
             ->get(['recipient_email', 'status_kirim']);

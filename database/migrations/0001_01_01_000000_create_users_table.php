@@ -24,8 +24,20 @@ return new class extends Migration
             });
         } else {
             Schema::table('users', function (Blueprint $table) {
+                if (! Schema::hasColumn('users', 'departemen_default')) {
+                    $table->string('departemen_default', 30)->default('ALL');
+                }
                 if (! Schema::hasColumn('users', 'allowed_departments')) {
                     $table->text('allowed_departments')->nullable();
+                }
+                if (! Schema::hasColumn('users', 'role')) {
+                    $table->string('role', 30)->default('user');
+                }
+                if (! Schema::hasColumn('users', 'status')) {
+                    $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
+                }
+                if (! Schema::hasColumn('users', 'email')) {
+                    $table->string('email', 150)->nullable();
                 }
                 if (! Schema::hasColumn('users', 'remember_token')) {
                     $table->rememberToken();
@@ -34,6 +46,18 @@ return new class extends Migration
                     $table->timestamp('updated_at')->nullable();
                 }
             });
+            try {
+                Schema::table('users', function (Blueprint $table) {
+                    $table->string('email', 150)->nullable()->change();
+                });
+            } catch (Throwable) {
+            }
+            try {
+                Schema::table('users', function (Blueprint $table) {
+                    $table->string('role', 30)->default('user')->change();
+                });
+            } catch (Throwable) {
+            }
         }
 
         if (! Schema::hasTable('password_reset_tokens')) {

@@ -10,7 +10,7 @@ Sistem informasi monitoring dokumen legal dan masa berlaku perjanjian kerjasama 
 - **Responsive Interface:** Antarmuka responsif yang nyaman diakses dari perangkat desktop maupun mobile.
 
 ## Persyaratan Sistem
-- PHP >= 8.2
+- PHP >= 8.3
 - Composer
 - MySQL / MariaDB
 - Web Server (Nginx / Apache)
@@ -30,10 +30,13 @@ Sistem informasi monitoring dokumen legal dan masa berlaku perjanjian kerjasama 
    cp .env.example .env
    php artisan key:generate
    ```
-4. Jalankan migrasi & seeder:
+4. Jalankan migrasi & seeder referensi (jangan jalankan demo seeder di produksi):
    ```bash
-   php artisan migrate --seed
+   php artisan migrate --force
+   php artisan db:seed --class=RolesAndPermissionsSeeder --force
+   php artisan db:seed --class=ReferenceDataSeeder --force
    ```
+   Untuk data demo lokal saja, jalankan `php artisan db:seed --class=DemoSeeder --force`. Jangan pernah menjalankan `DemoSeeder` atau `DatabaseSeeder` di produksi. Lihat [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 5. Jalankan server lokal:
    ```bash
    php artisan serve

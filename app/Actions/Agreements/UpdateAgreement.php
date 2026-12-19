@@ -55,10 +55,11 @@ class UpdateAgreement
         $noUrutRaw = array_key_exists('no_urut_dokumen', $input) ? trim((string) ($input['no_urut_dokumen'] ?? '')) : '';
         $noUrut = $noUrutRaw !== '' ? (int) $noUrutRaw : ($data['no_urut_dokumen'] ?? null);
 
-        $rawDocNumber = trim((string) ($input['document_number'] ?? ''));
+        $hasDocNumber = array_key_exists('document_number', $input);
+        $rawDocNumber = $hasDocNumber ? trim((string) ($input['document_number'] ?? '')) : trim((string) ($data['document_number'] ?? ''));
         $documentNumber = $docType === DocType::DRAFTING_REVIEW->value
             ? ($user->isPrivileged() ? $rawDocNumber : (string) ($data['document_number'] ?? ''))
-            : ($rawDocNumber ?: 'N/A');
+            : ($hasDocNumber ? ($rawDocNumber ?: 'N/A') : (string) ($data['document_number'] ?? 'N/A'));
 
         $documentTitle = trim((string) (array_key_exists('document_title', $input) ? $input['document_title'] : ($data['document_title'] ?? '')));
         $companyName = trim((string) (array_key_exists('company_name', $input) ? $input['company_name'] : ($data['company_name'] ?? '')));
@@ -69,7 +70,9 @@ class UpdateAgreement
         $principalName = trim((string) (array_key_exists('principal_name', $input) ? $input['principal_name'] : ($data['principal_name'] ?? '')));
         $customer = trim((string) (array_key_exists('customer', $input) ? $input['customer'] : ($data['customer'] ?? '')));
         $productDescription = trim((string) (array_key_exists('product_description', $input) ? $input['product_description'] : ($data['product_description'] ?? '')));
-        $serialNumber = trim((string) ($input['serial_number'] ?? '')) ?: 'N/A';
+        $serialNumber = array_key_exists('serial_number', $input)
+            ? (trim((string) ($input['serial_number'] ?? '')) ?: 'N/A')
+            : (string) ($data['serial_number'] ?? 'N/A');
 
         $draftingPayload = [];
         if ($docType === DocType::COMPANY->value) {
@@ -100,40 +103,54 @@ class UpdateAgreement
             $expiryDateNa = 1;
             $expiryDate = null;
         } else {
-            $effectiveDateNa = array_key_exists('effective_date_na', $input) && $input['effective_date_na'] !== null ? 1 : 0;
-            if ($effectiveDateNa) {
-                $effectiveDate = null;
+            $hasEffective = array_key_exists('effective_date', $input) || array_key_exists('effective_date_na', $input);
+            if (! $hasEffective) {
+                $effectiveDate = $data['effective_date'] ?? null;
+                $effectiveDateNa = ! empty($data['effective_date_na']) ? 1 : 0;
             } else {
-                $rawEffective = trim((string) ($input['effective_date'] ?? ''));
-                $effectiveDate = $this->dates->parse($rawEffective);
-                if ($rawEffective !== '' && $effectiveDate === null) {
-                    throw ValidationException::withMessages([
-                        'effective_date' => ['Invalid Effective Date format. Please use dd/mm/yyyy.'],
-                    ]);
-                }
-                if ($effectiveDate === null) {
-                    $effectiveDateNa = 1;
+                $effectiveDateNa = array_key_exists('effective_date_na', $input) && $input['effective_date_na'] !== null ? 1 : 0;
+                if ($effectiveDateNa) {
+                    $effectiveDate = null;
+                } else {
+                    $rawEffective = trim((string) (array_key_exists('effective_date', $input) ? $input['effective_date'] : ($data['effective_date'] ?? '')));
+                    $effectiveDate = $this->dates->parse($rawEffective);
+                    if ($rawEffective !== '' && $effectiveDate === null) {
+                        throw ValidationException::withMessages([
+                            'effective_date' => ['Invalid Effective Date format. Please use dd/mm/yyyy.'],
+                        ]);
+                    }
+                    if ($effectiveDate === null) {
+                        $effectiveDateNa = 1;
+                    }
                 }
             }
 
-            $expiryDateNa = array_key_exists('expiry_date_na', $input) && $input['expiry_date_na'] !== null ? 1 : 0;
-            if ($expiryDateNa) {
-                $expiryDate = null;
+            $hasExpiry = array_key_exists('expiry_date', $input) || array_key_exists('expiry_date_na', $input);
+            if (! $hasExpiry) {
+                $expiryDate = $data['expiry_date'] ?? null;
+                $expiryDateNa = ! empty($data['expiry_date_na']) ? 1 : 0;
             } else {
-                $rawExpiry = trim((string) ($input['expiry_date'] ?? ''));
-                $expiryDate = $this->dates->parse($rawExpiry);
-                if ($rawExpiry !== '' && $expiryDate === null) {
-                    throw ValidationException::withMessages([
-                        'expiry_date' => ['Invalid Expiry Date format. Please use dd/mm/yyyy.'],
-                    ]);
-                }
-                if ($expiryDate === null) {
-                    $expiryDateNa = 1;
+                $expiryDateNa = array_key_exists('expiry_date_na', $input) && $input['expiry_date_na'] !== null ? 1 : 0;
+                if ($expiryDateNa) {
+                    $expiryDate = null;
+                } else {
+                    $rawExpiry = trim((string) (array_key_exists('expiry_date', $input) ? $input['expiry_date'] : ($data['expiry_date'] ?? '')));
+                    $expiryDate = $this->dates->parse($rawExpiry);
+                    if ($rawExpiry !== '' && $expiryDate === null) {
+                        throw ValidationException::withMessages([
+                            'expiry_date' => ['Invalid Expiry Date format. Please use dd/mm/yyyy.'],
+                        ]);
+                    }
+                    if ($expiryDate === null) {
+                        $expiryDateNa = 1;
+                    }
                 }
             }
         }
 
-        $note = trim((string) ($input['note'] ?? '')) ?: 'N/A';
+        $note = array_key_exists('note', $input)
+            ? (trim((string) ($input['note'] ?? '')) ?: 'N/A')
+            : ($data['note'] ?? null);
         $createdByLog = trim((string) (array_key_exists('created_by_log', $input) ? $input['created_by_log'] : ($data['created_by_log'] ?? '')));
         if ($this->hasFlag($input, 'append_my_stamp')) {
             $stamp = $this->dates->createdByStamp($userCode, date('Y-m-d'));

@@ -92,6 +92,33 @@ return new class extends Migration
                     }
                 }
             });
+            foreach (['requested_date', 'review_sent_1', 'review_received_1', 'review_sent_2', 'review_received_2', 'approval_print_date', 'approval_signed_mjg_date', 'approval_sent_date', 'archived_lac_date'] as $col) {
+                try {
+                    Schema::table('agreements', function (Blueprint $table) use ($col) {
+                        $table->text($col)->nullable()->change();
+                    });
+                } catch (Throwable) {
+                }
+            }
+            try {
+                Schema::table('agreements', function (Blueprint $table) {
+                    foreach (['parent_agreement_id', 'company_name', 'status_proses', 'expiry_date', 'created_by_user_id', 'department'] as $col) {
+                        if (! Schema::hasIndex('agreements', [$col])) {
+                            $table->index($col);
+                        }
+                    }
+                });
+            } catch (Throwable) {
+            }
+        }
+
+        if (Schema::hasTable('agreement_histories') && Schema::hasColumn('agreement_histories', 'aksi')) {
+            try {
+                Schema::table('agreement_histories', function (Blueprint $table) {
+                    $table->string('aksi', 50)->default('CREATE')->change();
+                });
+            } catch (Throwable) {
+            }
         }
 
         if (! Schema::hasTable('agreement_histories')) {
@@ -156,6 +183,11 @@ return new class extends Migration
 
     public function down(): void
     {
+        Schema::dropIfExists('email_notifications');
+        Schema::dropIfExists('agreement_histories');
         Schema::dropIfExists('notification_recipients');
+        Schema::dropIfExists('agreements');
+        Schema::dropIfExists('departments');
+        Schema::dropIfExists('smtp_settings');
     }
 };

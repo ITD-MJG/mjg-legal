@@ -28,10 +28,12 @@ defineEmits(['apply', 'reset'])
                 <label class="label text-xs">Status</label>
                 <select v-model="f.status" class="select w-full">
                     <option value="ALL">All Status</option>
-                    <option value="SAFE">Safe</option>
-                    <option value="DEADLINE">Deadline</option>
-                    <option value="URGENT">Urgent</option>
                     <option value="EXPIRED">Expired</option>
+                    <option value="H90_60">H-90 to H-60</option>
+                    <option value="H30_14">H-30 to H-14</option>
+                    <option value="H7_3">H-7 to H-3</option>
+                    <option value="DEADLINE_ALL">Deadline (H-90 to H-0)</option>
+                    <option value="ACTIVE">Active / No Expiry</option>
                 </select>
             </div>
             <div class="space-y-1">
@@ -53,17 +55,20 @@ defineEmits(['apply', 'reset'])
             <div class="space-y-1">
                 <label class="label text-xs">Sort</label>
                 <select v-model="f.sort" class="select w-full">
+                    <option value="default">Default</option>
                     <option value="newest">Newest</option>
                     <option value="oldest">Oldest</option>
-                    <option value="expiry_asc">Expiry Soonest</option>
-                    <option value="expiry_desc">Expiry Latest</option>
-                    <option value="doc_number">Document Number</option>
+                    <option value="deadline_asc">Deadline Soonest</option>
+                    <option value="deadline_desc">Deadline Latest</option>
+                    <option value="effective_asc">Effective Soonest</option>
+                    <option value="effective_desc">Effective Latest</option>
+                    <option value="completed_desc">Completed Newest</option>
                 </select>
             </div>
             <div class="space-y-1"><label class="label text-xs">Date From</label><input v-model="f.date_from" class="input w-full" placeholder="dd/mm/yyyy" /></div>
             <div class="space-y-1"><label class="label text-xs">Date To</label><input v-model="f.date_to" class="input w-full" placeholder="dd/mm/yyyy" /></div>
             <div class="space-y-1 md:col-span-2"><label class="label text-xs">Search</label><input v-model="f.q" type="search" class="input w-full" placeholder="Document no, title, customer..." /></div>
-            <label class="flex items-center gap-2 pt-5 text-sm"><input v-model="f.pending_doc_no" type="checkbox" true-value="1" false-value="" /> Pending Doc No Only</label>
+            <label class="flex items-center gap-2 pt-5 text-sm"><input v-model="f.pending_docno" type="checkbox" true-value="1" false-value="" /> Pending Doc No Only</label>
             <div class="flex items-end gap-2">
                 <button type="submit" class="btn w-full">Apply Filters</button>
                 <button type="button" class="btn" data-variant="outline" @click="$emit('reset')">Reset</button>

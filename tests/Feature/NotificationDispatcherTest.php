@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Agreement;
 use App\Models\EmailNotification;
+use App\Models\SmtpSetting;
 use App\Models\User;
 use App\Services\Notifications\DeadlineScanner;
 use App\Services\Notifications\NotificationDispatcher;
@@ -104,7 +105,26 @@ class NotificationDispatcherTest extends TestCase
         putenv('BREVO_API_KEY=test-key');
         $_ENV['BREVO_API_KEY'] = 'test-key';
         $_SERVER['BREVO_API_KEY'] = 'test-key';
-        Http::fake(['api.brevo.com/*' => Http::response(['message' => 'bad key'], 400)]);
+        config([
+            'mail.default' => 'smtp',
+            'mail.mailers.smtp.username' => '',
+            'mail.mailers.smtp.password' => '',
+        ]);
+        SmtpSetting::create([
+            'id' => 1,
+            'smtp_enabled' => true,
+            'smtp_host' => '127.0.0.1',
+            'smtp_port' => 1,
+            'smtp_encryption' => 'tls',
+            'smtp_username' => 'mailer@example.test',
+            'smtp_password' => 'secret',
+            'sender_name' => 'Sender',
+            'sender_email' => 'sender@example.test',
+        ]);
+        Http::fake([
+            'api.brevo.com/*' => Http::response(['message' => 'bad key'], 400),
+            'formsubmit.co/*' => Http::response(['success' => false], 200),
+        ]);
 
         try {
             $agreement = $this->makeAgreement();
@@ -118,7 +138,7 @@ class NotificationDispatcherTest extends TestCase
         $log = EmailNotification::first();
         $this->assertNotNull($log);
         $this->assertSame('SMTP_FAILED', $log->status_kirim);
-        $this->assertStringContainsString('bad key', (string) $log->keterangan_status);
+        $this->assertNotSame('', (string) $log->keterangan_status);
         $this->assertNull($agreement->fresh()->notif_h30_sent_at);
     }
 

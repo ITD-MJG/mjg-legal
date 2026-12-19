@@ -52,6 +52,12 @@ class NotificationPolicy
             return true;
         }
 
+        $agreement = $log->agreement;
+        if ($agreement && strtoupper(trim((string) $agreement->doc_type)) === 'DRAFTING_REVIEW'
+            && ! in_array('DRAFTING_REVIEW', $user->allowedDocTypes(), true)) {
+            return false;
+        }
+
         if ((int) $log->user_id === (int) $user->id) {
             return true;
         }

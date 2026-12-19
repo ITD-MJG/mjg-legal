@@ -6,12 +6,17 @@ use App\Models\Agreement;
 use App\Models\AgreementHistory;
 use App\Models\Department;
 use App\Models\User;
+use App\Services\Agreements\AgreementQuery;
 use App\Services\Agreements\DateFormatter;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 
 class ImportExecutor
 {
-    public function __construct(private readonly DateFormatter $dates) {}
+    public function __construct(
+        private readonly DateFormatter $dates,
+        private readonly AgreementQuery $queries,
+    ) {}
 
     public function confirm(array $preview, array $selectedRows, array $overrides, string $duplicateMode, User $user): array
     {
@@ -30,6 +35,7 @@ class ImportExecutor
         $uCode = strtoupper((string) $user->kode_singkatan);
         $privileged = $user->isPrivileged();
         $allowedDepts = $user->allowedDepartments();
+        $allowedDocTypes = $user->allowedDocTypes();
         $defaultImportDept = strtoupper((string) ($preview['options']['default_dept'] ?? ($user->departemen_default ?: 'LAC'))) ?: 'LAC';
         if (! $privileged && ! in_array('ALL', $allowedDepts, true) && ! in_array($defaultImportDept, $allowedDepts, true)) {
             $defaultImportDept = ($allowedDepts[0] ?? null) ?: $defaultImportDept;
@@ -51,7 +57,7 @@ class ImportExecutor
         DB::transaction(function () use (
             $rows, $selectedIndices, $overrideTypes, $overrideDepts, $overrideCompanies, $overrideStatuses,
             $dupMode, &$nextOrderByType, &$importedCount, &$updatedCount, &$skippedCount,
-            $uId, $uCode, $privileged, $allowedDepts, $defaultImportDept, $importFileLabel
+            $uId, $uCode, $privileged, $allowedDepts, $allowedDocTypes, $defaultImportDept, $importFileLabel, $user
         ) {
             foreach ($selectedIndices as $idx) {
                 if (! isset($rows[$idx])) {
@@ -62,6 +68,9 @@ class ImportExecutor
                 $docType = strtoupper(trim((string) ($overrideTypes[$idx] ?? $row['doc_type'] ?? 'COOPERATION')));
                 if (! in_array($docType, ['COOPERATION', 'COMPANY', 'PRINCIPAL', 'DRAFTING_REVIEW'], true)) {
                     $docType = 'COOPERATION';
+                }
+                if (! in_array($docType, $allowedDocTypes, true)) {
+                    throw new AuthorizationException('You do not have permission to import this document type.');
                 }
 
                 $department = strtoupper(preg_replace('/[^A-Za-z0-9_-]/', '', trim((string) ($overrideDepts[$idx] ?? $row['department'] ?? $defaultImportDept))) ?: '') ?: $defaultImportDept;
@@ -121,13 +130,18 @@ class ImportExecutor
                 $dupModel = null;
                 if ($dupMode !== 'insert') {
                     if (! empty($row['duplicate_id'])) {
-                        $dupModel = Agreement::find((int) $row['duplicate_id']);
+                        $dupModel = $this->findVisibleAgreement((int) $row['duplicate_id'], $user);
                     }
                     if (! $dupModel && strtoupper(trim((string) ($row['document_number'] ?? ''))) !== '' && strtoupper(trim((string) $row['document_number'])) !== 'N/A') {
-                        $dupModel = Agreement::where('doc_type', $docType)
+                        $query = DB::table('agreements')
+                            ->where('doc_type', $docType)
                             ->where('department', $department)
-                            ->where('document_number', $row['document_number'])
-                            ->first();
+                            ->where('document_number', $row['document_number']);
+                        $this->queries->visibleTo($query, $user);
+                        $foundId = $query->value('id');
+                        if ($foundId) {
+                            $dupModel = Agreement::find((int) $foundId);
+                        }
                     }
                 }
 
@@ -226,5 +240,13 @@ class ImportExecutor
         });
 
         return ['imported' => $importedCount, 'updated' => $updatedCount, 'skipped' => $skippedCount];
+    }
+
+    private function findVisibleAgreement(int $id, User $user): ?Agreement
+    {
+        $query = DB::table('agreements')->where('id', $id);
+        $this->queries->visibleTo($query, $user);
+
+        return $query->exists() ? Agreement::find($id) : null;
     }
 }

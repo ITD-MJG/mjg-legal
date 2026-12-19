@@ -51,8 +51,29 @@ class ImportPreview
                 : (($allowedDepts[0] ?? null) ?: 'LAC');
         }
 
+        $allowedDocTypes = $user->allowedDocTypes();
+        if ($docTypeMode !== 'AUTO' && ! in_array($docTypeMode, $allowedDocTypes, true)) {
+            return ['ok' => false, 'error' => 'Access denied. You do not have permission to import this document type.'];
+        }
+
         $uCode = strtoupper((string) $user->kode_singkatan);
         $mapped = $this->mapper->map($sheets, $docTypeMode, $defaultDept, $statusMode, ['fallbackCreatorCode' => $uCode]);
+        $allowedRows = [];
+        $skipped = $mapped['skipped'] ?? [];
+        foreach ($mapped['rows'] as $mappedRow) {
+            if (! in_array($mappedRow['doc_type'] ?? '', $allowedDocTypes, true)) {
+                $skipped[] = [
+                    'sheet' => $mappedRow['source_sheet'] ?? 'Sheet1',
+                    'row' => $mappedRow['source_row'] ?? 0,
+                    'reason' => 'Document type not permitted for this account.',
+                ];
+
+                continue;
+            }
+            $allowedRows[] = $mappedRow;
+        }
+        $mapped['rows'] = $allowedRows;
+        $mapped['skipped'] = $skipped;
         if (empty($mapped['rows'])) {
             return [
                 'ok' => false,

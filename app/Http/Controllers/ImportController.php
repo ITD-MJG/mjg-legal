@@ -8,6 +8,7 @@ use App\Models\Department;
 use App\Services\Import\ImportExecutor;
 use App\Services\Import\ImportPreview;
 use App\Services\Import\TemplateBuilder;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -30,7 +31,7 @@ class ImportController extends Controller
         }
 
         $user = Auth::user();
-        if (method_exists($user, 'isDraftingReview') && $user->isDraftingReview() && ! $user->can('import-agreements')) {
+        if (! $user->can('import-agreements')) {
             $this->flash('error', 'Access denied. Excel Import is not available for Drafting / Review exclusive accounts.');
 
             return redirect()->route('agreements.index');
@@ -38,11 +39,17 @@ class ImportController extends Controller
 
         $uCode = strtoupper((string) $user->kode_singkatan);
         $allowedDepts = $user->allowedDepartments();
+        $allowedDocTypes = $user->allowedDocTypes();
 
         if ($request->isMethod('get') && $request->filled('download_template')) {
             $tplType = strtoupper(trim((string) $request->query('download_template', 'ALL')));
             if (! in_array($tplType, ['ALL', 'COOPERATION', 'COMPANY', 'PRINCIPAL', 'DRAFTING_REVIEW'], true)) {
                 $tplType = 'ALL';
+            }
+            if ($tplType !== 'ALL' && ! in_array($tplType, $allowedDocTypes, true)) {
+                $this->flash('error', 'Access denied. You do not have permission to download this template.');
+
+                return redirect()->route('import.index');
             }
             $xlsxBytes = $this->templates->generate($tplType, $uCode, public_path('assets/img/logo_medquest.png'));
 
@@ -145,7 +152,13 @@ class ImportController extends Controller
             $dupMode = 'skip';
         }
 
-        $result = $this->executor->confirm($preview, $selectedIndices, $overrides, $dupMode, Auth::user());
+        try {
+            $result = $this->executor->confirm($preview, $selectedIndices, $overrides, $dupMode, Auth::user());
+        } catch (AuthorizationException) {
+            $this->flash('error', 'Access denied. You do not have permission to import this document type.');
+
+            return redirect()->route('import.index');
+        }
 
         session()->forget('medquest_import_preview');
         $imported = $result['imported'];
