@@ -13,18 +13,17 @@ const showPasswordModal = ref(false)
 const passwordForm = ref({ current_password: '', new_password: '', confirm_password: '' })
 
 const isSuperadmin = computed(() => !!permissions.value.isSuperadmin)
-const isStrictSuperadmin = computed(() => !!permissions.value.isStrictSuperadmin)
-const canImport = computed(() => permissions.value.canImport !== false)
-const deptCount = (code) => layout.value.userDeptCounts?.[code] ?? 0
-const navQuery = (params = {}) => {
-    const search = new URLSearchParams()
-    Object.entries(params).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') search.set(key, value)
-    })
-    const qs = search.toString()
-    return qs ? `?${qs}` : ''
-}
-const deptHref = (code) => `/agreements${navQuery({ dept: code })}`
+const currentPath = computed(() => (page.url || '').split('?')[0])
+const isDashboardActive = computed(() => currentPath.value === '/agreements')
+const userInitials = computed(() => {
+    const name = authUser.value?.nama_lengkap || authUser.value?.kode_singkatan || '?'
+    return name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0].toUpperCase())
+        .join('')
+})
 const submitPassword = () => {
     router.post('/change-password', passwordForm.value, {
         preserveScroll: true,
@@ -35,89 +34,92 @@ const submitPassword = () => {
     })
 }
 const logout = () => router.post('/logout')
-const toggleSidebar = () => document.getElementById('sidebar')?.toggle()
+const toggleSidebar = () => document.getElementById('sidebar')?.toggle?.()
 </script>
 
 <template>
-    <div class="flex min-h-screen bg-muted/20 text-foreground">
-        <aside id="sidebar" class="sidebar w-72 shrink-0 border-r bg-background" data-side="left" aria-hidden="false">
-            <div class="flex h-full flex-col gap-4 p-4">
-                <div class="flex items-center gap-2 px-2 py-1 font-semibold">
-                    <img src="/assets/img/logo_medquest.png" alt="Medquest" class="h-8 w-auto" />
-                    <span>Medquest Legal</span>
-                </div>
+    <div class="min-h-screen bg-muted/20 text-foreground">
+        <aside id="sidebar" class="sidebar" data-side="left" aria-hidden="false">
+            <nav aria-label="Main navigation">
+                <header>
+                    <div class="space-y-1.5 px-1 py-1.5">
+                        <img src="/assets/img/logo_medquest.png" alt="Medquest" class="h-8 w-auto" />
+                        <div class="text-xs text-sidebar-foreground/65">Medquest Legal · Document Monitoring</div>
+                    </div>
+                </header>
 
-                <nav class="flex-1 space-y-4 overflow-y-auto text-sm">
-                    <div>
-                        <div class="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Internal Menu</div>
-                        <ul class="space-y-1">
+                <section>
+                    <div role="group">
+                        <h3>Workspace</h3>
+                        <ul>
                             <li>
-                                <Link href="/agreements" class="flex items-center justify-between rounded-md px-2 py-1.5 hover:bg-muted" :class="{ 'bg-muted font-medium': layout.currPage === 'agreements' && (layout.currDept === 'ALL' || !layout.currDept) }">
+                                <Link
+                                    href="/agreements"
+                                    data-size="lg"
+                                    :aria-current="isDashboardActive ? 'page' : undefined"
+                                >
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect width="7" height="9" x="3" y="3" rx="1" />
+                                        <rect width="7" height="5" x="14" y="3" rx="1" />
+                                        <rect width="7" height="9" x="14" y="12" rx="1" />
+                                        <rect width="7" height="5" x="3" y="16" rx="1" />
+                                    </svg>
                                     <span>Dashboard</span>
-                                    <span v-if="isSuperadmin && layout.pendingDraftingDocNoCount > 0" class="badge" data-variant="destructive">{{ layout.pendingDraftingDocNoCount }}</span>
-                                </Link>
-                            </li>
-                            <li v-for="dept in layout.sidebarDepts || []" :key="dept.kode_dept">
-                                <Link :href="deptHref(dept.kode_dept)" class="flex items-center justify-between rounded-md px-2 py-1.5 hover:bg-muted" :class="{ 'bg-muted font-medium': layout.currPage === 'agreements' && layout.currDept === dept.kode_dept }">
-                                    <span class="truncate">{{ dept.nama_dept || dept.kode_dept }}</span>
-                                    <span v-if="deptCount(dept.kode_dept)" class="badge">{{ deptCount(dept.kode_dept) }}</span>
+                                    <span
+                                        v-if="isSuperadmin && layout.pendingDraftingDocNoCount > 0"
+                                        class="badge ml-auto"
+                                        data-variant="destructive"
+                                    >{{ layout.pendingDraftingDocNoCount }}</span>
                                 </Link>
                             </li>
                         </ul>
                     </div>
 
-                    <div>
-                        <div class="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Actions &amp; Notifications</div>
-                        <ul class="space-y-1">
-                            <li><Link href="/create" class="block rounded-md px-2 py-1.5 hover:bg-muted">Add Document</Link></li>
-                            <li v-if="canImport && !layout.isDraftingReviewUser"><Link href="/import" class="block rounded-md px-2 py-1.5 hover:bg-muted">Import Excel</Link></li>
-                            <li><Link href="/export" class="block rounded-md px-2 py-1.5 hover:bg-muted">Export Documents</Link></li>
-                            <li>
-                                <Link href="/notifications" class="flex items-center justify-between rounded-md px-2 py-1.5 hover:bg-muted">
-                                    <span>Deadlines</span>
-                                    <span v-if="layout.alertHCount > 0" class="badge" data-variant="destructive">{{ layout.alertHCount }}</span>
-                                </Link>
-                            </li>
-                            <li v-if="isStrictSuperadmin">
-                                <Link href="/user-approvals" class="flex items-center justify-between rounded-md px-2 py-1.5 hover:bg-muted">
-                                    <span>Account Approvals</span>
-                                    <span v-if="layout.pendingApprovalsCount > 0" class="badge" data-variant="destructive">{{ layout.pendingApprovalsCount }}</span>
-                                </Link>
-                            </li>
-                        </ul>
-                    </div>
-                </nav>
+                </section>
 
-                <div v-if="authUser" class="space-y-3 border-t pt-3 text-sm">
-                    <div>
-                        <div class="font-medium">{{ authUser.nama_lengkap }}</div>
-                        <div class="text-xs text-muted-foreground">Code: {{ authUser.kode_singkatan }}</div>
-                        <div class="mt-1 text-xs text-muted-foreground">
-                            {{ layout.userTotalDocs ?? 0 }} docs · {{ layout.userPengajuanDocs ?? 0 }} submission · {{ layout.userBerjalanDocs ?? 0 }} in progress · {{ layout.userSelesaiDocs ?? 0 }} completed
+                <footer>
+                    <div v-if="authUser" class="border-t border-sidebar-border/60 px-1 pt-2">
+                        <div class="flex items-center gap-2.5 py-1">
+                            <div class="flex size-8 shrink-0 items-center justify-center rounded-full bg-sidebar-primary text-xs font-semibold text-sidebar-primary-foreground">
+                                {{ userInitials }}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="truncate text-sm font-medium">{{ authUser.nama_lengkap }}</div>
+                                <div class="truncate text-xs text-sidebar-foreground/65">Code: {{ authUser.kode_singkatan }}</div>
+                            </div>
+                        </div>
+                        <div class="mt-1 grid gap-1.5">
+                            <button type="button" class="btn w-full" data-variant="outline" data-size="sm" @click="showPasswordModal = true">Change My Password</button>
+                            <button type="button" class="btn w-full" data-variant="ghost" data-size="sm" @click="logout">Log Out</button>
                         </div>
                     </div>
-                    <div class="flex gap-2">
-                        <button type="button" class="btn flex-1" data-variant="outline" data-size="sm" @click="showPasswordModal = true">Change My Password</button>
-                    </div>
-                    <button type="button" class="btn w-full" data-variant="outline" data-size="sm" @click="logout">Log Out</button>
-                </div>
-            </div>
+                </footer>
+            </nav>
         </aside>
 
-        <div class="flex min-w-0 flex-1 flex-col">
-            <header class="flex items-center gap-3 border-b bg-background px-4 py-3">
-                <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="Toggle sidebar" @click="toggleSidebar">
-                    <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></svg>
-                </button>
-                <form action="/agreements" method="get" class="flex min-w-0 flex-1 items-center gap-2">
-                    <input type="hidden" name="dept" :value="layout.currDept || 'ALL'" />
-                    <input type="hidden" name="doc_type" :value="layout.currDocType || 'ALL'" />
-                    <input type="search" name="q" class="input h-9 max-w-md" placeholder="Search Documents" :value="layout.searchQuery || ''" />
-                </form>
-                <ThemeSwitcher />
+        <div class="app-shell flex min-h-screen min-w-0 flex-col">
+            <header class="sticky top-0 z-30 border-b bg-background">
+                <div class="app-header-inner mx-auto flex h-16 w-full max-w-[1440px] items-center gap-3 pl-4 pr-4 md:pl-0 md:pr-6">
+                    <button
+                        type="button"
+                        class="btn shrink-0"
+                        data-variant="ghost"
+                        data-size="icon-sm"
+                        aria-label="Toggle sidebar"
+                        aria-controls="sidebar"
+                        aria-expanded="true"
+                        @click="toggleSidebar"
+                    >
+                        <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></svg>
+                    </button>
+                    <div class="hidden h-5 w-px bg-border sm:block" aria-hidden="true"></div>
+                    <div class="ml-auto flex items-center gap-2">
+                        <ThemeSwitcher />
+                    </div>
+                </div>
             </header>
 
-            <main class="min-w-0 flex-1 space-y-4 p-4 md:p-6">
+            <main class="app-main mx-auto w-full min-w-0 max-w-[1440px] flex-1 space-y-5 py-5 pl-4 pr-4 md:py-6 md:pl-0 md:pr-6">
                 <FlashMessage />
                 <slot />
             </main>
