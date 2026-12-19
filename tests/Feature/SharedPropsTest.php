@@ -1,0 +1,107 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Agreement;
+use App\Models\Department;
+use App\Models\User;
+use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Tests\TestCase;
+
+class SharedPropsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(RolesAndPermissionsSeeder::class);
+    }
+
+    private function user(string $role, array $overrides = []): User
+    {
+        $n = User::count() + 1;
+        $user = User::create(array_merge([
+            'nama_lengkap' => 'Shared User '.$n,
+            'kode_singkatan' => 'SH'.$n,
+            'email' => 'shared'.$n.'@example.test',
+            'password' => Hash::make('secret123'),
+            'departemen_default' => 'ALL',
+            'role' => $role,
+            'status' => 'approved',
+        ], $overrides));
+        $user->assignRole($role);
+
+        return $user;
+    }
+
+    public function test_shared_props_and_layout_values_follow_server_permissions_on_all_pages(): void
+    {
+        Department::create(['kode_dept' => 'MHO', 'nama_dept' => 'Medical Healthcare']);
+        $admin = $this->user('admin', ['kode_singkatan' => 'ADM']);
+        $legacy = $this->user('user', [
+            'kode_singkatan' => 'LEG',
+            'departemen_default' => 'MHO',
+            'allowed_departments' => 'MHO',
+        ]);
+
+        $mine = Agreement::create([
+            'doc_type' => 'COOPERATION',
+            'status_proses' => 'BERJALAN',
+            'no_urut_dokumen' => 731,
+            'department' => 'MHO',
+            'document_number' => 'S-1',
+            'customer' => 'Customer',
+            'product_description' => 'Product',
+            'serial_number' => 'N/A',
+            'expiry_date' => date('Y-m-d', strtotime('+20 days')),
+            'expiry_date_na' => false,
+            'note' => 'N/A',
+            'created_by_user_id' => $legacy->id,
+            'created_by_code' => 'LEG',
+            'created_by_log' => 'LEG, 15 JAN 2026',
+        ]);
+
+        $this->actingAs($admin)->get('/agreements?dept=MHO&proses=BERJALAN')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('auth.user.kode_singkatan', 'ADM')
+                ->where('permissions.isSuperadmin', true)
+                ->where('permissions.isStrictSuperadmin', false)
+                ->where('permissions.canManageUsers', false)
+                ->where('permissions.canManageDepartments', true)
+                ->where('layout.currDept', 'MHO')
+                ->where('layout.selectedProses', 'BERJALAN')
+                ->where('layout.userTotalDocs', 1)
+                ->where('layout.userDeptCounts.MHO', 1)
+                ->where('layout.sidebarDepts.0.kode_dept', 'MHO')
+                ->where('layout.pendingApprovalsCount', 0));
+
+        $this->actingAs($legacy)->get('/agreements?dept=MHO')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('permissions.isSuperadmin', false)
+                ->where('permissions.isStrictSuperadmin', false)
+                ->where('permissions.canUseDraftingReview', false)
+                ->where('permissions.allowedDepartments', ['MHO'])
+                ->where('layout.currDept', 'MHO')
+                ->where('layout.userTotalDocs', 1));
+
+        $this->actingAs($legacy)->get('/detail/'.$mine->id)
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('permissions.isSuperadmin', false)
+                ->where('layout.userTotalDocs', 1)
+                ->has('flash')
+                ->has('auth.user'));
+
+        $this->actingAs($legacy)->get('/notifications')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('permissions.canRunScan', false)
+                ->where('layout.userTotalDocs', 1)
+                ->has('auth.user'));
+    }
+}

@@ -7,11 +7,14 @@ import Modal from '../Components/Modal.vue'
 
 const page = usePage()
 const authUser = computed(() => page.props.auth?.user || null)
+const permissions = computed(() => page.props.permissions || {})
 const layout = computed(() => page.props.layout || {})
 const showPasswordModal = ref(false)
 const passwordForm = ref({ current_password: '', new_password: '', confirm_password: '' })
 
-const isSuperadmin = computed(() => authUser.value?.role === 'superadmin')
+const isSuperadmin = computed(() => !!permissions.value.isSuperadmin)
+const isStrictSuperadmin = computed(() => !!permissions.value.isStrictSuperadmin)
+const canImport = computed(() => permissions.value.canImport !== false)
 const deptCount = (code) => layout.value.userDeptCounts?.[code] ?? 0
 const navQuery = (params = {}) => {
     const search = new URLSearchParams()
@@ -67,7 +70,7 @@ const toggleSidebar = () => document.getElementById('sidebar')?.toggle()
                         <div class="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Actions &amp; Notifications</div>
                         <ul class="space-y-1">
                             <li><Link href="/create" class="block rounded-md px-2 py-1.5 hover:bg-muted">Add Document</Link></li>
-                            <li v-if="!layout.isDraftingReviewUser"><Link href="/import" class="block rounded-md px-2 py-1.5 hover:bg-muted">Import Excel</Link></li>
+                            <li v-if="canImport && !layout.isDraftingReviewUser"><Link href="/import" class="block rounded-md px-2 py-1.5 hover:bg-muted">Import Excel</Link></li>
                             <li><Link href="/export" class="block rounded-md px-2 py-1.5 hover:bg-muted">Export Documents</Link></li>
                             <li>
                                 <Link href="/notifications" class="flex items-center justify-between rounded-md px-2 py-1.5 hover:bg-muted">
@@ -75,7 +78,7 @@ const toggleSidebar = () => document.getElementById('sidebar')?.toggle()
                                     <span v-if="layout.alertHCount > 0" class="badge" data-variant="destructive">{{ layout.alertHCount }}</span>
                                 </Link>
                             </li>
-                            <li v-if="isSuperadmin">
+                            <li v-if="isStrictSuperadmin">
                                 <Link href="/user-approvals" class="flex items-center justify-between rounded-md px-2 py-1.5 hover:bg-muted">
                                     <span>Account Approvals</span>
                                     <span v-if="layout.pendingApprovalsCount > 0" class="badge" data-variant="destructive">{{ layout.pendingApprovalsCount }}</span>
