@@ -8,12 +8,12 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasTable('users')) {
+        if (! Schema::hasTable('users')) {
             Schema::create('users', function (Blueprint $table) {
                 $table->id();
                 $table->string('nama_lengkap', 120);
                 $table->string('kode_singkatan', 20)->unique();
-                $table->string('email', 150)->unique();
+                $table->string('email', 150)->nullable()->unique();
                 $table->string('password');
                 $table->string('departemen_default', 30)->default('ALL');
                 $table->text('allowed_departments')->nullable();
@@ -24,19 +24,19 @@ return new class extends Migration
             });
         } else {
             Schema::table('users', function (Blueprint $table) {
-                if (!Schema::hasColumn('users', 'allowed_departments')) {
+                if (! Schema::hasColumn('users', 'allowed_departments')) {
                     $table->text('allowed_departments')->nullable();
                 }
-                if (!Schema::hasColumn('users', 'remember_token')) {
+                if (! Schema::hasColumn('users', 'remember_token')) {
                     $table->rememberToken();
                 }
-                if (!Schema::hasColumn('users', 'updated_at')) {
+                if (! Schema::hasColumn('users', 'updated_at')) {
                     $table->timestamp('updated_at')->nullable();
                 }
             });
         }
 
-        if (!Schema::hasTable('password_reset_tokens')) {
+        if (! Schema::hasTable('password_reset_tokens')) {
             Schema::create('password_reset_tokens', function (Blueprint $table) {
                 $table->string('email')->primary();
                 $table->string('token');
@@ -44,7 +44,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('sessions')) {
+        if (! Schema::hasTable('sessions')) {
             Schema::create('sessions', function (Blueprint $table) {
                 $table->string('id')->primary();
                 $table->foreignId('user_id')->nullable()->index();
