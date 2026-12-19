@@ -2,62 +2,79 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\AgreementQueryService;
-use App\Services\ExportDatasetService;
-use App\Services\XlsxExportService;
+use App\Models\Department;
+use App\Services\Agreements\AgreementQuery;
+use App\Services\Export\AgreementReport;
+use App\Services\Export\DeadlineReport;
+use App\Services\Export\XlsxWriter;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 class ExportController extends Controller
 {
     public function __construct(
-        private AgreementQueryService $queries,
-        private ExportDatasetService $datasets
-    ) {
-    }
+        private readonly AgreementQuery $queries,
+        private readonly AgreementReport $agreementReport,
+        private readonly DeadlineReport $deadlineReport,
+    ) {}
 
-    public function index(Request $request)
+    public function index(Request $request): InertiaResponse|RedirectResponse|Response
     {
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             return redirect()->route('login');
         }
 
+        $user = Auth::user();
         $datasetMode = strtolower(trim((string) $request->query('dataset', 'agreements')));
-        if (!in_array($datasetMode, ['agreements', 'deadlines'], true)) {
+        if (! in_array($datasetMode, ['agreements', 'deadlines'], true)) {
             $datasetMode = 'agreements';
         }
 
-        $filtered = $this->queries->queryFilteredAgreements($request);
-        $deadlines = $datasetMode === 'deadlines'
-            ? $this->queries->getUpcomingDeadlineItems(
-                $filtered['selectedDept'],
-                $filtered['dateFromYmd'],
-                $filtered['dateToYmd'],
-                $filtered['selectedCompany']
-            )
-            : [];
+        $filtered = $this->queries->filteredForExport($request, $user);
+        $flatFilters = (array) ($filtered['filters'] ?? []);
+        $selectedDept = (string) ($flatFilters['selectedDept'] ?? $filtered['selectedDept'] ?? 'ALL');
+        $selectedCompany = (string) ($flatFilters['selectedCompany'] ?? $filtered['selectedCompany'] ?? 'ALL');
+        $selectedDocType = (string) ($flatFilters['selectedDocType'] ?? $filtered['selectedDocType'] ?? 'ALL');
+        $selectedProses = (string) ($flatFilters['selectedProses'] ?? $filtered['selectedProses'] ?? 'ALL');
+        $selectedStatus = (string) ($flatFilters['selectedStatus'] ?? $filtered['selectedStatus'] ?? 'ALL');
+        $selectedDateField = (string) ($flatFilters['selectedDateField'] ?? $filtered['selectedDateField'] ?? 'expiry_date');
+        $dateFrom = (string) ($flatFilters['dateFrom'] ?? $filtered['dateFrom'] ?? '');
+        $dateTo = (string) ($flatFilters['dateTo'] ?? $filtered['dateTo'] ?? '');
+        $searchQuery = (string) ($flatFilters['searchQuery'] ?? $filtered['searchQuery'] ?? '');
 
-        $dataset = $this->datasets->buildExportDataset($datasetMode, $filtered['allMatchingAgreements'], $deadlines, $filtered);
-
-        $logoPath = public_path('assets/img/logo_medquest.png');
+        if ($datasetMode === 'deadlines') {
+            $deadlines = $this->queries->upcomingDeadlineItems(
+                $user,
+                $selectedDept,
+                $filtered['dateFromYmd'] ?? null,
+                $filtered['dateToYmd'] ?? null,
+                $selectedCompany,
+            );
+            $dataset = $this->deadlineReport->build($deadlines, array_merge($filtered, $flatFilters));
+        } else {
+            $dataset = $this->agreementReport->build($filtered, $user);
+        }
 
         if (strtolower((string) $request->query('download', '')) === 'xlsx') {
-            $xlsxBytes = XlsxExportService::generate(
+            $xlsxBytes = XlsxWriter::generate(
                 $dataset['sheet_title'],
                 $dataset['title'],
                 $dataset['subtitle'],
                 $dataset['columns'],
                 $dataset['rows'],
                 $dataset['form_meta'] ?? [],
-                $logoPath,
+                public_path('assets/img/logo_medquest.png'),
                 $dataset['header_groups'] ?? []
             );
 
             return response($xlsxBytes, 200, [
-                'Content-Type'        => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                'Content-Disposition' => 'attachment; filename="' . $dataset['filename'] . '.xlsx"',
-                'Cache-Control'       => 'no-store, no-cache, must-revalidate',
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'Content-Disposition' => 'attachment; filename="'.$dataset['filename'].'.xlsx"',
+                'Cache-Control' => 'no-store, no-cache, must-revalidate',
             ]);
         }
 
@@ -65,18 +82,18 @@ class ExportController extends Controller
             'datasetMode' => $datasetMode,
             'dataset' => $dataset,
             'filters' => [
-                'selectedDept' => $filtered['selectedDept'] ?? 'ALL',
-                'selectedCompany' => $filtered['selectedCompany'] ?? 'ALL',
-                'selectedDocType' => $filtered['selectedDocType'] ?? 'ALL',
-                'selectedProses' => $filtered['selectedProses'] ?? 'ALL',
-                'selectedStatus' => $filtered['selectedStatus'] ?? 'ALL',
-                'selectedDateField' => $filtered['selectedDateField'] ?? 'expiry_date',
-                'dateFrom' => $filtered['dateFrom'] ?? '',
-                'dateTo' => $filtered['dateTo'] ?? '',
-                'searchQuery' => $filtered['searchQuery'] ?? '',
+                'selectedDept' => $selectedDept,
+                'selectedCompany' => $selectedCompany,
+                'selectedDocType' => $selectedDocType,
+                'selectedProses' => $selectedProses,
+                'selectedStatus' => $selectedStatus,
+                'selectedDateField' => $selectedDateField,
+                'dateFrom' => $dateFrom,
+                'dateTo' => $dateTo,
+                'searchQuery' => $searchQuery,
             ],
-            'departments' => \App\Models\Department::orderBy('id', 'asc')->get()->map->toArray()->all(),
-            'companyOptions' => get_medquest_companies(),
+            'departments' => Department::orderBy('id', 'asc')->get()->map->toArray()->all(),
+            'companyOptions' => ['Medquest Jaya Global', 'Medquest Mitra Global', 'Medquest Mitra Indonesia'],
         ]);
     }
 }
