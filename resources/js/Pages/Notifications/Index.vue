@@ -11,8 +11,10 @@ defineProps({
     smtpStatus: { type: Object, default: () => ({}) },
 })
 const page = usePage()
-const authUser = computed(() => page.props.auth?.user || null)
-const isSuperadmin = computed(() => authUser.value?.role === 'superadmin')
+const permissions = computed(() => page.props.permissions || {})
+const canRunScan = computed(() => !!permissions.value.canRunScan)
+const canManageSmtp = computed(() => !!permissions.value.canManageSmtp)
+const canClearAllLogs = computed(() => !!permissions.value.canClearAllLogs)
 const layout = computed(() => page.props.layout || {})
 
 const addForm = reactive({ email: '', label: '', department: '' })
@@ -43,12 +45,12 @@ const previewHtml = computed(() => emailPreview.value?.body_html || '')
                 <p class="text-sm text-muted-foreground">Documents expiring within 90 days and notification logs.</p>
             </div>
             <div class="flex gap-2">
-                <button v-if="isSuperadmin" type="button" class="btn" data-variant="outline" @click="runNow">Run Notification Scan Now</button>
-                <Link v-if="isSuperadmin" href="/smtp-settings" class="btn" data-variant="outline">Email SMTP Settings</Link>
+                <button v-if="canRunScan" type="button" class="btn" data-variant="outline" @click="runNow">Run Notification Scan Now</button>
+                <Link v-if="canManageSmtp" href="/smtp-settings" class="btn" data-variant="outline">Email SMTP Settings</Link>
             </div>
         </div>
 
-        <div v-if="smtpStatus && (smtpStatus.enabled === false || smtpStatus.configured === false)" class="alert" data-variant="warning">
+        <div v-if="smtpStatus && (smtpStatus.ready === false || smtpStatus.enabled === false || smtpStatus.configured === false)" class="alert" data-variant="warning">
             <div>SMTP notifications are not fully configured. <Link href="/smtp-settings" class="underline">Open SMTP Settings</Link></div>
         </div>
 
@@ -109,7 +111,7 @@ const previewHtml = computed(() => emailPreview.value?.body_html || '')
         <div class="card overflow-x-auto">
             <div class="card-header flex items-center justify-between">
                 <h2 class="card-title">Email Logs</h2>
-                <button v-if="isSuperadmin" type="button" class="btn" data-variant="outline" data-size="sm" @click="clearLogs">Clear Logs</button>
+                <button v-if="canClearAllLogs" type="button" class="btn" data-variant="outline" data-size="sm" @click="clearLogs">Clear Logs</button>
             </div>
             <div class="card-content">
                 <table class="table w-full text-sm">
