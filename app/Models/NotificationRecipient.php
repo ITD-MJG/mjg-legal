@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class NotificationRecipient extends Model
 {
@@ -20,6 +21,12 @@ class NotificationRecipient extends Model
     {
         return [
             'is_active' => 'boolean',
+            'added_by_user_id' => 'integer',
         ];
+    }
+
+    public function addedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'added_by_user_id');
     }
 }

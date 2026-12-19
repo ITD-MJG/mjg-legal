@@ -54,13 +54,46 @@ class Agreement extends Model
         'notif_h0_sent_at',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'parent_agreement_id' => 'integer',
+            'no_urut_dokumen' => 'integer',
+            'effective_date_na' => 'boolean',
+            'expiry_date_na' => 'boolean',
+            'notif_h90_sent_at' => 'datetime',
+            'notif_h60_sent_at' => 'datetime',
+            'notif_h30_sent_at' => 'datetime',
+            'notif_h14_sent_at' => 'datetime',
+            'notif_h7_sent_at' => 'datetime',
+            'notif_h3_sent_at' => 'datetime',
+            'notif_h1_sent_at' => 'datetime',
+            'notif_h0_sent_at' => 'datetime',
+        ];
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by_user_id');
     }
 
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_agreement_id');
+    }
+
+    public function children(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_agreement_id');
+    }
+
     public function histories(): HasMany
     {
         return $this->hasMany(AgreementHistory::class, 'agreement_id')->orderBy('id', 'asc');
+    }
+
+    public function emailNotifications(): HasMany
+    {
+        return $this->hasMany(EmailNotification::class, 'agreement_id');
     }
 }

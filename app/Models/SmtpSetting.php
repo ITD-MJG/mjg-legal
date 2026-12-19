@@ -24,4 +24,13 @@ class SmtpSetting extends Model
         'sender_email',
         'updated_at',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'smtp_enabled' => 'boolean',
+            'smtp_port' => 'integer',
+            'updated_at' => 'datetime',
+        ];
+    }
 }

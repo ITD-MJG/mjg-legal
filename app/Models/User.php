@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
@@ -36,14 +37,60 @@ class User extends Authenticatable
         ];
     }
 
-    public function isSuperadmin(): bool
+    public function histories(): HasMany
     {
-        return in_array(strtolower((string) $this->role), ['superadmin', 'admin'], true);
+        return $this->hasMany(AgreementHistory::class, 'user_id');
+    }
+
+    public function isPrivileged(): bool
+    {
+        return $this->hasAnyRole(['superadmin', 'admin']);
     }
 
     public function isStrictSuperadmin(): bool
     {
-        return strtolower((string) $this->role) === 'superadmin';
+        return $this->hasRole('superadmin');
+    }
+
+    public function allowedDepartments(): array
+    {
+        if ($this->isPrivileged()) {
+            return ['ALL'];
+        }
+
+        $rawAllowed = $this->allowed_departments;
+        if ($rawAllowed !== null && trim((string) $rawAllowed) !== '') {
+            $trimmed = strtoupper(trim((string) $rawAllowed));
+            if ($trimmed === 'NONE') {
+                return [];
+            }
+
+            return array_values(array_filter(array_map('trim', explode(',', $trimmed))));
+        }
+
+        $defaultDept = strtoupper(trim((string) ($this->departemen_default ?? '')));
+        if ($defaultDept === '' || $defaultDept === 'NONE') {
+            return [];
+        }
+        if ($defaultDept === 'ALL') {
+            return ['ALL'];
+        }
+
+        return array_values(array_filter(array_map('trim', explode(',', $defaultDept))));
+    }
+
+    public function allowedDocTypes(): array
+    {
+        if ($this->isPrivileged()) {
+            return ['COOPERATION', 'COMPANY', 'PRINCIPAL', 'DRAFTING_REVIEW'];
+        }
+
+        return ['COOPERATION', 'COMPANY', 'PRINCIPAL'];
+    }
+
+    public function isSuperadmin(): bool
+    {
+        return in_array(strtolower((string) $this->role), ['superadmin', 'admin'], true);
     }
 
     public function isDraftingReview(): bool
