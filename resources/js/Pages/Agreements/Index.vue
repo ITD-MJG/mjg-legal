@@ -47,7 +47,7 @@ const statusChoices = computed(() => currentRow.value?.doc_type === 'DRAFTING_RE
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div class="space-y-1">
                 <h1 class="text-2xl font-semibold tracking-tight">{{ isDocumentsResource ? 'Documents' : 'Legal Documents Dashboard' }}</h1>
-                <p class="text-sm text-muted-foreground">{{ isDocumentsResource ? 'Manage legal documents, monitor statuses, and track expiry dates.' : 'UDD PMI Kota Surabaya — Legal Document System Monitoring' }}</p>
+                <p class="text-sm text-muted-foreground">{{ isDocumentsResource ? 'Manage legal documents, monitor statuses, and track expiry dates.' : 'Selamat datang di Dashboard Monitoring Sistem Arsip Legal' }}</p>
             </div>
             <div class="flex flex-wrap gap-2">
                 <Link href="/create" class="btn">+ Add New Document</Link>
