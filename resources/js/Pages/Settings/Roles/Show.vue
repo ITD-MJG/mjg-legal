@@ -55,7 +55,7 @@ defineProps({
                     </thead>
                     <tbody>
                         <tr v-for="user in role.users" :key="user.id" class="border-b last:border-0">
-                            <td class="p-3">{{ user.nama_lengkap }}</td>
+                            <td class="p-3"><Link :href="`/settings/users/${user.id}`" class="underline-offset-2 hover:underline">{{ user.nama_lengkap }}</Link></td>
                             <td class="p-3">{{ user.kode_singkatan }}</td>
                             <td class="p-3">{{ user.email || '—' }}</td>
                             <td class="p-3"><span class="badge" data-variant="outline">{{ user.role }}</span></td>
