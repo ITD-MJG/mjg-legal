@@ -16,6 +16,7 @@ const isSuperadmin = computed(() => !!permissions.value.isSuperadmin)
 const currentPath = computed(() => (page.url || '').split('?')[0])
 const isDashboardActive = computed(() => currentPath.value === '/agreements')
 const isDocumentsActive = computed(() => currentPath.value.startsWith('/documents'))
+const isDepartmentsActive = computed(() => currentPath.value === '/departments' || currentPath.value.startsWith('/departments/'))
 const userInitials = computed(() => {
     const name = authUser.value?.nama_lengkap || authUser.value?.kode_singkatan || '?'
     return name
@@ -85,6 +86,27 @@ const logout = () => router.post('/logout')
                                         <path d="M16 17H8" />
                                     </svg>
                                     <span>Documents</span>
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    href="/departments"
+                                    :aria-current="isDepartmentsActive ? 'page' : undefined"
+                                >
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect width="16" height="20" x="4" y="2" rx="2" ry="2" />
+                                        <path d="M9 22v-4h6v4" />
+                                        <path d="M8 6h.01" />
+                                        <path d="M16 6h.01" />
+                                        <path d="M12 6h.01" />
+                                        <path d="M12 10h.01" />
+                                        <path d="M12 14h.01" />
+                                        <path d="M16 10h.01" />
+                                        <path d="M16 14h.01" />
+                                        <path d="M8 10h.01" />
+                                        <path d="M8 14h.01" />
+                                    </svg>
+                                    <span>Departments</span>
                                 </Link>
                             </li>
                         </ul>

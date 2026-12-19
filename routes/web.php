@@ -3,6 +3,7 @@
 use App\Http\Controllers\AgreementController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CronController;
+use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\LegacyRedirectController;
@@ -40,6 +41,13 @@ Route::post('/agreements/{agreement}/drafting-dates', [AgreementController::clas
 Route::post('/agreements/{agreement}/document-number', [AgreementController::class, 'fillDocumentNumber'])->name('agreements.document-number.update');
 Route::post('/agreements/{agreement}/file', [AgreementController::class, 'storeFile'])->name('agreements.file.store');
 Route::post('/departments', [AgreementController::class, 'storeDepartment'])->name('departments.store');
+Route::get('/departments', [DepartmentController::class, 'index'])->name('departments.index');
+Route::get('/departments/create', [DepartmentController::class, 'create'])->name('departments.create');
+Route::post('/departments/create', [DepartmentController::class, 'store'])->name('departments.store.resource');
+Route::get('/departments/{department}/edit', [DepartmentController::class, 'edit'])->name('departments.edit');
+Route::patch('/departments/{department}', [DepartmentController::class, 'update'])->name('departments.update');
+Route::put('/departments/{department}', [DepartmentController::class, 'update']);
+Route::delete('/departments/{department}', [DepartmentController::class, 'destroy'])->name('departments.destroy');
 
 Route::get('/documents', [AgreementController::class, 'index'])->name('documents.index');
 Route::get('/documents/create', [AgreementController::class, 'create'])->name('documents.create');

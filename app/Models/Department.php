@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Department extends Model
 {
@@ -22,5 +23,10 @@ class Department extends Model
         return [
             'created_at' => 'datetime',
         ];
+    }
+
+    public function agreements(): HasMany
+    {
+        return $this->hasMany(Agreement::class, 'department', 'kode_dept');
     }
 }
