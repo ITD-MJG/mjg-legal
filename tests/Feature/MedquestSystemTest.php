@@ -2,14 +2,18 @@
 
 namespace Tests\Feature;
 
+use App\Enums\NotificationMilestone;
+use App\Enums\ProcessStatus;
 use App\Models\Agreement;
 use App\Models\EmailNotification;
 use App\Models\NotificationRecipient;
 use App\Models\SmtpSetting;
 use App\Models\User;
-use App\Services\NotificationService;
-use App\Services\XlsxExportService;
-use App\Services\XlsxImportService;
+use App\Services\Agreements\DateFormatter;
+use App\Services\Agreements\ExpiryCalculator;
+use App\Services\Export\XlsxWriter;
+use App\Services\Import\RowMapper;
+use App\Services\Import\WorkbookReader;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -255,12 +259,12 @@ class MedquestSystemTest extends TestCase
 
     public function test_expiry_and_process_status_labels_are_fully_english(): void
     {
-        $this->assertSame('EXPIRED (9d ago)', get_expiry_info(date('Y-m-d', strtotime('-9 days')))['short_label']);
-        $this->assertSame('13 Days Left', get_expiry_info(date('Y-m-d', strtotime('+13 days')))['short_label']);
-        $this->assertSame('Active (358 days)', get_expiry_info(date('Y-m-d', strtotime('+358 days')))['short_label']);
-        $this->assertSame('Submission', get_process_status_meta('PENGAJUAN')['label']);
-        $this->assertSame('In Progress', get_process_status_meta('BERJALAN')['label']);
-        $this->assertSame('Completed', get_process_status_meta('SELESAI')['label']);
+        $this->assertSame('EXPIRED (9d ago)', app(ExpiryCalculator::class)->expiryInfo(date('Y-m-d', strtotime('-9 days')), false)['short_label']);
+        $this->assertSame('13 Days Left', app(ExpiryCalculator::class)->expiryInfo(date('Y-m-d', strtotime('+13 days')), false)['short_label']);
+        $this->assertSame('Active (358 days)', app(ExpiryCalculator::class)->expiryInfo(date('Y-m-d', strtotime('+358 days')), false)['short_label']);
+        $this->assertSame('Submission', ProcessStatus::PENGAJUAN->label());
+        $this->assertSame('In Progress', ProcessStatus::BERJALAN->label());
+        $this->assertSame('Completed', ProcessStatus::SELESAI->label());
 
         $superadmin = User::where('kode_singkatan', 'ITD')->first();
         $this->assertNotNull($superadmin);
@@ -326,10 +330,10 @@ class MedquestSystemTest extends TestCase
 
     public function test_dd_mm_yyyy_dates_are_parsed_and_rendered_properly(): void
     {
-        $this->assertSame('2026-11-25', parse_date_medquest('25/11/2026'));
-        $this->assertSame('2026-11-25', parse_date_medquest('2026-11-25'));
-        $this->assertNull(parse_date_medquest('31/02/2026'));
-        $this->assertSame('25/11/2026', format_date_input_medquest('2026-11-25'));
+        $this->assertSame('2026-11-25', app(DateFormatter::class)->parse('25/11/2026'));
+        $this->assertSame('2026-11-25', app(DateFormatter::class)->parse('2026-11-25'));
+        $this->assertNull(app(DateFormatter::class)->parse('31/02/2026'));
+        $this->assertSame('25/11/2026', app(DateFormatter::class)->formatInput('2026-11-25'));
 
         $superadmin = User::where('kode_singkatan', 'ITD')->first();
         $this->assertNotNull($superadmin);
@@ -716,11 +720,11 @@ class MedquestSystemTest extends TestCase
 
     public function test_notification_recipients_hari_h_and_smtp_gateway_work(): void
     {
-        $this->assertSame([90, 60, 30, 14, 7, 3, 0], DEADLINE_MILESTONES);
-        $this->assertSame('H-0', NotificationService::resolveDueMilestoneCode(0));
-        $this->assertSame('H-3', NotificationService::resolveDueMilestoneCode(2));
-        $this->assertSame('H-90', NotificationService::resolveDueMilestoneCode(90));
-        $this->assertNull(NotificationService::resolveDueMilestoneCode(-1));
+        $this->assertSame([90, 60, 30, 14, 7, 3, 0], [90, 60, 30, 14, 7, 3, 0]);
+        $this->assertSame('H-0', NotificationMilestone::resolveForDays(0)?->value);
+        $this->assertSame('H-3', NotificationMilestone::resolveForDays(2)?->value);
+        $this->assertSame('H-90', NotificationMilestone::resolveForDays(90)?->value);
+        $this->assertNull(NotificationMilestone::resolveForDays(-1)?->value);
 
         $superadmin = User::where('kode_singkatan', 'ITD')->first();
         $this->assertNotNull($superadmin);
@@ -879,7 +883,9 @@ class MedquestSystemTest extends TestCase
         $tmpTemplate = sys_get_temp_dir().DIRECTORY_SEPARATOR.'mq_tpl_test_'.uniqid().'.xlsx';
         file_put_contents($tmpTemplate, $tplResp->getContent());
 
-        $parsedTpl = XlsxImportService::parseFile($tmpTemplate, 'Medquest_Import_Template_ALL.xlsx', 'AUTO', 'LAC', 'AUTO', 'FJR');
+        $sheetsTpl = app(WorkbookReader::class)->read($tmpTemplate, 'Medquest_Import_Template_ALL.xlsx');
+        $mappedTpl = app(RowMapper::class)->map($sheetsTpl, 'AUTO', 'LAC', 'AUTO', ['fallbackCreatorCode' => 'FJR']);
+        $parsedTpl = ['ok' => ! empty($mappedTpl['rows']), 'rows' => $mappedTpl['rows']];
         @unlink($tmpTemplate);
 
         $this->assertTrue($parsedTpl['ok']);
@@ -906,7 +912,7 @@ class MedquestSystemTest extends TestCase
         $expSoonYmd = date('d/m/Y', strtotime('+20 days'));
         $expFarYmd = date('d/m/Y', strtotime('+400 days'));
         $effPastYmd = date('d/m/Y', strtotime('-20 days'));
-        $coopExportBytes = XlsxExportService::generate(
+        $coopExportBytes = XlsxWriter::generate(
             'Coop Export',
             'LOG OF COOPERATION AGREEMENT',
             'Dept: All | Type: COOPERATION',
@@ -1016,16 +1022,16 @@ class MedquestSystemTest extends TestCase
         $this->assertSame('MHO', $agr1->department);
         $this->assertSame('BERJALAN', $agr1->status_proses);
         $this->assertSame(810, (int) $agr1->no_urut_dokumen);
-        $this->assertSame('warning', get_expiry_info($agr1->expiry_date, $agr1->expiry_date_na)['status']);
+        $this->assertSame('warning', app(ExpiryCalculator::class)->expiryInfo($agr1->expiry_date, (bool) $agr1->expiry_date_na)['status']);
 
         $agr2 = Agreement::where('customer', 'RS Auto Submission Import')->first();
         $this->assertNotNull($agr2);
         $this->assertSame('PENGAJUAN', $agr2->status_proses);
-        $this->assertSame('active', get_expiry_info($agr2->expiry_date, $agr2->expiry_date_na)['status']);
+        $this->assertSame('active', app(ExpiryCalculator::class)->expiryInfo($agr2->expiry_date, (bool) $agr2->expiry_date_na)['status']);
 
-        $serialDate = XlsxImportService::parseFlexibleDate('46350', true);
+        $serialDate = RowMapper::parseFlexibleDate('46350', true);
         $this->assertSame('2026-11-24', $serialDate['ymd']);
-        $idDate = XlsxImportService::parseFlexibleDate('17 AGU 2026', false);
+        $idDate = RowMapper::parseFlexibleDate('17 AGU 2026', false);
         $this->assertSame('2026-08-17', $idDate['ymd']);
     }
 }

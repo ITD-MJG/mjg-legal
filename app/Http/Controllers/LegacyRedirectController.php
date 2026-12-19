@@ -30,7 +30,7 @@ class LegacyRedirectController extends Controller
             'change_password' => 'agreements.index',
         ];
 
-        if ($page === '' || !isset($routeMap[$page])) {
+        if ($page === '' || ! isset($routeMap[$page])) {
             return redirect()->route(Auth::check() ? 'agreements.index' : 'login', $query);
         }
 

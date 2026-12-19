@@ -90,11 +90,6 @@ class User extends Authenticatable
 
     public function isSuperadmin(): bool
     {
-        return in_array(strtolower((string) $this->role), ['superadmin', 'admin'], true);
-    }
-
-    public function isDraftingReview(): bool
-    {
-        return false;
+        return $this->isPrivileged();
     }
 }

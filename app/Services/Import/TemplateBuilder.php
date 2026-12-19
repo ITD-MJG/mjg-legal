@@ -2,6 +2,7 @@
 
 namespace App\Services\Import;
 
+use App\Services\Agreements\DateFormatter;
 use App\Services\Export\XlsxWriter;
 
 class TemplateBuilder
@@ -23,16 +24,17 @@ class TemplateBuilder
 
     public function generate(string $templateType, string $userCode = 'SYS', ?string $logoPath = null): string
     {
+        $dates = new DateFormatter;
         $type = strtoupper(trim($templateType));
         if (! in_array($type, ['ALL', 'COOPERATION', 'COMPANY', 'PRINCIPAL', 'DRAFTING_REVIEW'], true)) {
             $type = 'ALL';
         }
 
-        $todayPlus10 = format_date_medquest(date('Y-m-d', strtotime('+10 days')));
-        $todayMinus15 = format_date_medquest(date('Y-m-d', strtotime('-15 days')));
-        $todayPlus300 = format_date_medquest(date('Y-m-d', strtotime('+300 days')));
-        $effPast = format_date_medquest(date('Y-m-d', strtotime('-65 days')));
-        $stamp = format_created_by_stamp($userCode ?: 'SYS', date('Y-m-d'));
+        $todayPlus10 = $dates->format(date('Y-m-d', strtotime('+10 days')));
+        $todayMinus15 = $dates->format(date('Y-m-d', strtotime('-15 days')));
+        $todayPlus300 = $dates->format(date('Y-m-d', strtotime('+300 days')));
+        $effPast = $dates->format(date('Y-m-d', strtotime('-65 days')));
+        $stamp = $dates->createdByStamp($userCode ?: 'SYS', date('Y-m-d'));
 
         $formMeta = [
             'doc_no' => 'MJG-IMP-'.$type.'-'.date('dmy'),

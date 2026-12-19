@@ -1,11 +1,10 @@
 <?php
 
-use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
 
-if (!file_exists(__DIR__.'/../.env') && file_exists(__DIR__.'/../.env.example')) {
+if (! file_exists(__DIR__.'/../.env') && file_exists(__DIR__.'/../.env.example')) {
     @copy(__DIR__.'/../.env.example', __DIR__.'/../.env');
 }
 
@@ -19,7 +18,7 @@ foreach ([
     __DIR__.'/../storage/logs',
     __DIR__.'/../bootstrap/cache',
 ] as $mqRuntimeDir) {
-    if (!is_dir($mqRuntimeDir)) {
+    if (! is_dir($mqRuntimeDir)) {
         @mkdir($mqRuntimeDir, 0775, true);
     }
 }
@@ -29,7 +28,7 @@ if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php'))
 }
 
 $mqRevFile = __DIR__.'/../storage/framework/medquest_rev.txt';
-if ((!file_exists($mqRevFile) || trim((string) @file_get_contents($mqRevFile)) !== '2026-12-15-v31-drafting-canceled-sidebar') && function_exists('opcache_reset')) {
+if ((! file_exists($mqRevFile) || trim((string) @file_get_contents($mqRevFile)) !== '2026-12-15-v31-drafting-canceled-sidebar') && function_exists('opcache_reset')) {
     @opcache_reset();
 }
 

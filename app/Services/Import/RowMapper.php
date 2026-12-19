@@ -2,6 +2,9 @@
 
 namespace App\Services\Import;
 
+use App\Services\Agreements\DateFormatter;
+use App\Services\Agreements\ExpiryCalculator;
+
 class RowMapper
 {
     public function map(array $rawRows, string $docTypeMode = 'AUTO', string $defaultDept = 'LAC', string $statusMode = 'AUTO', array $context = []): array
@@ -94,7 +97,7 @@ class RowMapper
             }
         }
 
-        $dmyDirect = parse_date_medquest($val);
+        $dmyDirect = (new DateFormatter)->parse($val);
         if ($dmyDirect !== null) {
             return ['ymd' => $dmyDirect, 'is_na' => false];
         }
@@ -548,10 +551,10 @@ class RowMapper
         if ($createdByLog !== '' && preg_match('/^([A-Z0-9_-]{2,15})\b/i', $createdByLog, $cm)) {
             $createdByCode = strtoupper($cm[1]);
         } elseif ($createdByLog === '') {
-            $createdByLog = format_created_by_stamp($createdByCode, date('Y-m-d'));
+            $createdByLog = (new DateFormatter)->createdByStamp($createdByCode, date('Y-m-d'));
         }
 
-        $expInfo = get_expiry_info($expiryDate, $expiryDateNa);
+        $expInfo = (new ExpiryCalculator)->expiryInfo($expiryDate, (bool) $expiryDateNa);
         $deadlineTier = self::resolveDeadlineTier($expInfo, $expiryDateNa);
         $cleanShortLabel = preg_replace('/\s*\(Fase\s+H-\d+\)/i', '', (string) ($expInfo['short_label'] ?? 'Active'));
 
