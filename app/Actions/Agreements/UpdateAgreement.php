@@ -1,0 +1,276 @@
+<?php
+
+namespace App\Actions\Agreements;
+
+use App\Enums\DocType;
+use App\Enums\NotificationMilestone;
+use App\Enums\ProcessStatus;
+use App\Models\Agreement;
+use App\Models\AgreementHistory;
+use App\Models\EmailNotification;
+use App\Models\User;
+use App\Services\Agreements\DateFormatter;
+use App\Services\Agreements\ExpiryCalculator;
+use App\Services\DraftingReview\DraftingCatalog;
+use App\Services\DraftingReview\DraftingPayload;
+use App\Services\Notifications\NotificationDispatcher;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class UpdateAgreement
+{
+    private const NOTIF_COLUMNS = [
+        'notif_h90_sent_at',
+        'notif_h60_sent_at',
+        'notif_h30_sent_at',
+        'notif_h14_sent_at',
+        'notif_h7_sent_at',
+        'notif_h3_sent_at',
+        'notif_h1_sent_at',
+        'notif_h0_sent_at',
+    ];
+
+    public function __construct(
+        private readonly DateFormatter $dates,
+        private readonly DraftingPayload $draftingPayload,
+        private readonly DraftingCatalog $catalog,
+        private readonly AgreementFileStore $files,
+        private readonly NotificationDispatcher $notifications,
+        private readonly ExpiryCalculator $expiry,
+    ) {}
+
+    public function execute(Agreement $agreement, array $input, User $user, ?UploadedFile $file = null): Agreement
+    {
+        if (! $user->can('update', $agreement)) {
+            throw new AuthorizationException('This action is unauthorized.');
+        }
+
+        $data = $agreement->toArray();
+        $userCode = strtoupper(trim((string) $user->kode_singkatan));
+        $docType = strtoupper(trim((string) ($data['doc_type'] ?? DocType::COOPERATION->value)));
+
+        $department = strtoupper(trim((string) (array_key_exists('department', $input) ? $input['department'] : ($data['department'] ?? ''))));
+        $noUrutRaw = array_key_exists('no_urut_dokumen', $input) ? trim((string) ($input['no_urut_dokumen'] ?? '')) : '';
+        $noUrut = $noUrutRaw !== '' ? (int) $noUrutRaw : ($data['no_urut_dokumen'] ?? null);
+
+        $rawDocNumber = trim((string) ($input['document_number'] ?? ''));
+        $documentNumber = $docType === DocType::DRAFTING_REVIEW->value
+            ? ($user->isPrivileged() ? $rawDocNumber : (string) ($data['document_number'] ?? ''))
+            : ($rawDocNumber ?: 'N/A');
+
+        $documentTitle = trim((string) (array_key_exists('document_title', $input) ? $input['document_title'] : ($data['document_title'] ?? '')));
+        $companyName = trim((string) (array_key_exists('company_name', $input) ? $input['company_name'] : ($data['company_name'] ?? '')));
+        if ($companyName === 'OTHER') {
+            $companyName = trim((string) ($input['custom_company'] ?? ''));
+        }
+        $issuedBy = trim((string) (array_key_exists('issued_by', $input) ? $input['issued_by'] : ($data['issued_by'] ?? '')));
+        $principalName = trim((string) (array_key_exists('principal_name', $input) ? $input['principal_name'] : ($data['principal_name'] ?? '')));
+        $customer = trim((string) (array_key_exists('customer', $input) ? $input['customer'] : ($data['customer'] ?? '')));
+        $productDescription = trim((string) (array_key_exists('product_description', $input) ? $input['product_description'] : ($data['product_description'] ?? '')));
+        $serialNumber = trim((string) ($input['serial_number'] ?? '')) ?: 'N/A';
+
+        $draftingPayload = [];
+        if ($docType === DocType::COMPANY->value) {
+            $customer = $issuedBy !== '' ? $issuedBy : 'Original Company Document';
+            $productDescription = $documentTitle;
+        } elseif ($docType === DocType::PRINCIPAL->value) {
+            $customer = $principalName !== '' ? $principalName : $issuedBy;
+            $productDescription = $documentTitle;
+        } elseif ($docType === DocType::DRAFTING_REVIEW->value) {
+            if ($customer === '' || $productDescription === '') {
+                throw ValidationException::withMessages([
+                    'drafting' => ['For Log of Requested Drafting or Review, please complete For (Customer Name) and Product.'],
+                ]);
+            }
+            $extracted = $this->draftingPayload->extract($input);
+            if ($extracted['invalid']) {
+                throw ValidationException::withMessages([
+                    'doc_type' => ['Invalid date format in Review / Approval / Archive dates. Please use dd/mm/yyyy.'],
+                ]);
+            }
+            $draftingPayload = $extracted['data'];
+            $draftingPayload['parent_agreement_id'] = $this->catalog->resolveParentId($input['parent_agreement_id'] ?? null, $agreement->id);
+        }
+
+        if ($docType === DocType::DRAFTING_REVIEW->value) {
+            $effectiveDateNa = 1;
+            $effectiveDate = null;
+            $expiryDateNa = 1;
+            $expiryDate = null;
+        } else {
+            $effectiveDateNa = array_key_exists('effective_date_na', $input) && $input['effective_date_na'] !== null ? 1 : 0;
+            if ($effectiveDateNa) {
+                $effectiveDate = null;
+            } else {
+                $rawEffective = trim((string) ($input['effective_date'] ?? ''));
+                $effectiveDate = $this->dates->parse($rawEffective);
+                if ($rawEffective !== '' && $effectiveDate === null) {
+                    throw ValidationException::withMessages([
+                        'effective_date' => ['Invalid Effective Date format. Please use dd/mm/yyyy.'],
+                    ]);
+                }
+                if ($effectiveDate === null) {
+                    $effectiveDateNa = 1;
+                }
+            }
+
+            $expiryDateNa = array_key_exists('expiry_date_na', $input) && $input['expiry_date_na'] !== null ? 1 : 0;
+            if ($expiryDateNa) {
+                $expiryDate = null;
+            } else {
+                $rawExpiry = trim((string) ($input['expiry_date'] ?? ''));
+                $expiryDate = $this->dates->parse($rawExpiry);
+                if ($rawExpiry !== '' && $expiryDate === null) {
+                    throw ValidationException::withMessages([
+                        'expiry_date' => ['Invalid Expiry Date format. Please use dd/mm/yyyy.'],
+                    ]);
+                }
+                if ($expiryDate === null) {
+                    $expiryDateNa = 1;
+                }
+            }
+        }
+
+        $note = trim((string) ($input['note'] ?? '')) ?: 'N/A';
+        $createdByLog = trim((string) (array_key_exists('created_by_log', $input) ? $input['created_by_log'] : ($data['created_by_log'] ?? '')));
+        if ($this->hasFlag($input, 'append_my_stamp')) {
+            $stamp = $this->dates->createdByStamp($userCode, date('Y-m-d'));
+            $lines = array_map('trim', explode("\n", $createdByLog));
+            if (! in_array($stamp, $lines, true)) {
+                $createdByLog = $createdByLog !== '' ? $createdByLog."\n".$stamp : $stamp;
+            }
+        }
+
+        $statusProses = strtoupper(trim((string) (array_key_exists('status_proses', $input)
+            ? $input['status_proses']
+            : ($data['status_proses'] ?? ProcessStatus::PENGAJUAN->value))));
+        $allowedStatuses = $docType === DocType::DRAFTING_REVIEW->value
+            ? ['PENGAJUAN', 'BERJALAN', 'SELESAI', 'CANCELED']
+            : ['PENGAJUAN', 'BERJALAN', 'SELESAI'];
+        if (! in_array($statusProses, $allowedStatuses, true)) {
+            $statusProses = 'PENGAJUAN';
+        }
+
+        if ($statusProses === 'SELESAI') {
+            $existingTanggalSelesai = $data['tanggal_selesai'] ?? null;
+            if (! empty($input['tanggal_selesai'])) {
+                $tanggalSelesai = $this->dates->parse((string) $input['tanggal_selesai']) ?? $existingTanggalSelesai ?? date('Y-m-d');
+            } else {
+                $tanggalSelesai = $existingTanggalSelesai ?? date('Y-m-d');
+            }
+        } else {
+            $tanggalSelesai = null;
+        }
+
+        $updatePayload = array_merge([
+            'status_proses' => $statusProses,
+            'tanggal_selesai' => $tanggalSelesai,
+            'no_urut_dokumen' => $noUrut,
+            'department' => $department,
+            'company_name' => $companyName ?: null,
+            'document_title' => $documentTitle ?: null,
+            'document_number' => $documentNumber,
+            'issued_by' => $issuedBy ?: null,
+            'principal_name' => $principalName ?: null,
+            'customer' => $customer,
+            'product_description' => $productDescription,
+            'serial_number' => $serialNumber,
+            'effective_date' => $effectiveDate,
+            'effective_date_na' => $effectiveDateNa,
+            'expiry_date' => $expiryDate,
+            'expiry_date_na' => $expiryDateNa,
+            'note' => $note,
+            'created_by_log' => $createdByLog,
+        ], $draftingPayload);
+
+        $oldDocNumber = trim((string) ($data['document_number'] ?? ''));
+        $oldStatus = strtoupper(trim((string) ($data['status_proses'] ?? ProcessStatus::PENGAJUAN->value)));
+        $existingExpiry = $data['expiry_date'] ?? null;
+
+        DB::transaction(function () use ($agreement, $updatePayload, $existingExpiry, $expiryDate, $file, $user, $userCode, $docType, $documentNumber, $oldDocNumber, $oldStatus, $statusProses, $tanggalSelesai): void {
+            $expiryChanged = $expiryDate !== $existingExpiry;
+            if ($expiryChanged) {
+                foreach (self::NOTIF_COLUMNS as $column) {
+                    $updatePayload[$column] = null;
+                }
+                EmailNotification::where('agreement_id', $agreement->id)->delete();
+            }
+
+            $agreement->update($updatePayload);
+
+            if ($file !== null) {
+                $this->files->store($agreement, $file);
+            }
+
+            $today = date('Y-m-d');
+
+            AgreementHistory::create([
+                'agreement_id' => $agreement->id,
+                'user_id' => $user->id,
+                'kode_singkatan' => $userCode,
+                'tanggal_input' => $today,
+                'catatan' => 'Document details updated.',
+                'aksi' => 'EDIT',
+            ]);
+
+            if ($docType === DocType::DRAFTING_REVIEW->value
+                && $user->isPrivileged()
+                && trim($documentNumber) !== ''
+                && $documentNumber !== $oldDocNumber) {
+                AgreementHistory::create([
+                    'agreement_id' => $agreement->id,
+                    'user_id' => $user->id,
+                    'kode_singkatan' => $userCode,
+                    'tanggal_input' => $today,
+                    'catatan' => "Document Number diisi/diperbarui oleh Bu Fajar ({$userCode}): {$documentNumber}",
+                    'aksi' => 'FILL_DOC_NO',
+                ]);
+            }
+
+            if ($statusProses !== $oldStatus) {
+                $oldLabel = ProcessStatus::tryFrom($oldStatus)?->label() ?? $oldStatus;
+                $newLabel = ProcessStatus::tryFrom($statusProses)?->label() ?? $statusProses;
+                $message = "Status changed from [{$oldLabel}] to [{$newLabel}].";
+                if ($statusProses === 'SELESAI' && $tanggalSelesai) {
+                    $message .= ' (Completion Date: '.$this->dates->format($tanggalSelesai).')';
+                }
+                AgreementHistory::create([
+                    'agreement_id' => $agreement->id,
+                    'user_id' => $user->id,
+                    'kode_singkatan' => $userCode,
+                    'tanggal_input' => $today,
+                    'catatan' => $message,
+                    'aksi' => 'STATUS_'.$statusProses,
+                ]);
+            }
+        });
+
+        $agreement->refresh();
+
+        if (! $expiryDateNa && $expiryDate && ! in_array($statusProses, ['SELESAI', 'CANCELED'], true)) {
+            try {
+                $days = $this->expiry->daysUntilExpiry($expiryDate);
+                $milestone = NotificationMilestone::resolveForDays($days);
+                if ($milestone !== null) {
+                    $this->notifications->dispatchAgreementNotification($agreement, $milestone->value, false);
+                }
+            } catch (\Throwable) {
+            }
+        }
+
+        return $agreement;
+    }
+
+    private function hasFlag(array $input, string $key): bool
+    {
+        if (! array_key_exists($key, $input)) {
+            return false;
+        }
+
+        $value = $input[$key];
+
+        return $value !== null && $value !== false && $value !== '' && $value !== 0 && $value !== '0';
+    }
+}
