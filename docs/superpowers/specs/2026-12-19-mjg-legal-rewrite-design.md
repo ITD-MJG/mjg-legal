@@ -20,6 +20,7 @@ The user's goal is a cleaner system with the same behavior and same stack, not a
 - Rewrite the application from scratch **in place** on the same repository and same tech stack.
 - Preserve every existing feature, route/redirect surface, table/column contract, and observable behavior listed in the parity checklist below.
 - Make module boundaries explicit: enums, models, policies, FormRequests, thin controllers, single-purpose write actions, domain services, and thin Vue pages.
+- Introduce `spatie/laravel-permission` as the role/permission layer (approved during design review), replacing ad-hoc role checks while keeping record-level scoping in Policies.
 - Keep existing production MySQL data usable without data migration or column renames.
 - Make the existing feature test suite (ported as a parity acceptance gate) pass before removing legacy code.
 - Remove global helpers, runtime schema mutation middleware, raw action-dispatch endpoints, and duplicated frontend permission logic.
@@ -28,8 +29,8 @@ The user's goal is a cleaner system with the same behavior and same stack, not a
 
 - No visual redesign; keep Basecoat CSS + Tailwind v4 styling and existing page layouts.
 - No new product features or workflow changes.
-- No schema renames, table splits, or data model changes.
-- No new Composer or npm packages beyond the current lockfiles.
+- No changes to existing Medquest table/column names or data model semantics; the only schema addition is the five standard Spatie Permission tables.
+- No new Composer or npm packages beyond the current lockfiles and `spatie/laravel-permission`.
 - No queue workers or async mail infrastructure; notification sending stays synchronous as today.
 - No REST/JSON API for third-party clients.
 - No multi-tenancy, localization framework, or pagination redesign.
@@ -44,7 +45,7 @@ The user's goal is a cleaner system with the same behavior and same stack, not a
 
 ## Constraints and fixed decisions
 
-- Stack stays: PHP 8.3+, Laravel 13, Inertia Laravel 3, Vue 3.5, Inertia Vue 3, Basecoat CSS 1.4, Tailwind CSS 4, Vite 8, PHPUnit 12, Pint. Existing composer/npm dependencies unchanged.
+- Stack stays: PHP 8.3+, Laravel 13, Inertia Laravel 3, Vue 3.5, Inertia Vue 3, Basecoat CSS 1.4, Tailwind CSS 4, Vite 8, PHPUnit 12, Pint. Existing composer/npm dependencies unchanged except adding `spatie/laravel-permission` (^8.6; v8.6.5 supports Laravel 13 / PHP 8.3).
 - Table and column names stay exactly as today (see Data model). Existing production database is the deployment target.
 - Existing GET page URLs and legacy redirect behavior stay (`/`, `/agreements`, `/create`, `/edit/{id}`, `/detail/{id}`, `/import`, `/export`, `/notifications`, `/smtp-settings`, `/user-approvals`, `/login`, `/register`, `/register-pending`, `/logout`, `/dashboard`, cron endpoints).
 - Existing route names used by tests/redirects are kept where possible: `home`, `login`, `login.submit`, `register`, `register.pending`, `logout`, `password.change`, `dashboard`, `agreements.index`, `agreements.create`, `agreements.store`, `agreements.edit`, `agreements.update`, `agreements.detail`, `agreements.upload`, `import.*`, `export.index`, `notifications.*`, `smtp.*`, `user.approvals.*`, `cron.*`.
@@ -111,20 +112,36 @@ Backed string enums matching stored values, with label/meta helpers:
 
 Models keep table names, casts, fillable/guarded rules, and relationships (agreements parent/children, histories, emailNotifications; user histories; etc.). Numeric/bool/date casts declared (`effective_date_na`, `expiry_date_na`, `is_active`, `is_read`, dates/datetimes).
 
-Authorization replaces `AgreementAccessService` + helper role checks:
+Authorization uses `spatie/laravel-permission` for role/permission gates plus Laravel Policies for record-level scope. The package provides RBAC roles/permissions, but does not model department/creator ownership; that stays in policies and query scopes.
 
-- `User::isSuperadmin()` (`role === 'superadmin'`).
-- `User::allowedDepartments()`: superadmin/admin always `['ALL']`; otherwise parse `allowed_departments` (`NONE` => `[]`, comma list), falling back to `departemen_default` (`ALL` => `['ALL']`, empty/NONE => `[]`, else split list).
-- `User::allowedDocTypes()`: superadmin/admin get all four; other roles get COOPERATION/COMPANY/PRINCIPAL.
+- `User` uses `Spatie\Permission\Traits\HasRoles`. Roles: `superadmin`, `admin`, and legacy `user` (existing rows; account-creation UI still only allows `superadmin`/`admin` as today). Seed roles/permissions idempotently and map every existing `users.role` value into Spatie's `model_has_roles`; `users.role` remains as a synchronized legacy column written by the same user actions/seeder, but authorization never reads it.
+- `User::allowedDepartments()`: users with `superadmin`/`admin` role always `['ALL']`; otherwise parse `allowed_departments` (`NONE` => `[]`, comma list), falling back to `departemen_default` (`ALL` => `['ALL']`, empty/NONE => `[]`, else split list).
+- `User::allowedDocTypes()`: roles holding `use-drafting-review-doc-type` (superadmin/admin) get all four; others get COOPERATION/COMPANY/PRINCIPAL.
+- Permissions (names fixed for consistency; `superadmin` gets all):
+  | Permission | superadmin | admin | user |
+  |---|---|---|---|
+  | `manage-agreements` (create/edit/delete/notes/status/drafting dates/upload) | yes | yes | yes (policy-scoped) |
+  | `import-agreements` | yes | yes | yes |
+  | `export-agreements` | yes | yes | yes |
+  | `view-notifications` | yes | yes | yes |
+  | `manage-notification-recipients` | yes | yes | yes (policy-scoped) |
+  | `use-drafting-review-doc-type` | yes | yes | no |
+  | `fill-document-number` | yes | no | no |
+  | `manage-departments` | yes | no | no |
+  | `manage-user-approvals` | yes | no | no |
+  | `manage-smtp-settings` | yes | no | no |
+  | `run-notification-scan` | yes | no | no |
+  | `clear-all-notification-logs` | yes | no | no |
+
+  Permission checks gate privileged actions; policies still enforce record scope and ownership. In particular `fill-document-number` is superadmin-only (keep actual behavior; fix the stale flash wording that says "Superadmin or Admin").
 - `AgreementPolicy::viewAny/view` and an `AgreementQuery::visibleTo(User)` scope implement access scoping:
   - superadmin: all rows.
   - non-superadmin: never `DRAFTING_REVIEW` or null doc_type; if allowedDepartments contains `ALL`, all remaining rows; else rows where `created_by_user_id = user.id` OR `created_by_code = upper(kode_singkatan)` OR `department IN allowedDepartments`.
-  - `manage(User, Agreement)` for edit/update/note/status/dates/upload/delete uses the same visibility scope (no extra restriction today).
-  - `fillDocumentNumber(User)` is superadmin only (keep actual behavior; fix the stale flash wording that says "Superadmin or Admin").
+  - `manage(User, Agreement)` for edit/update/note/status/dates/upload/delete requires `manage-agreements` and the same visibility scope (no extra role restriction today).
   - `destroy/bulkDelete` only affect rows within visibility scope.
-- `UserPolicy`: `manageAccounts` superadmin only; cannot delete self; role changes/department updates superadmin only.
-- Notification recipient/log policies mirror current rules: superadmin full; otherwise add only to allowed departments; toggle/delete allowed when superadmin, department ALL, matching allowed department, added_by_user_id = self, or email = own email. Logs visible when superadmin, own user_id, own recipient_code, or agreement within visible scope. Clear logs: superadmin clears all, others clear own `user_id` rows.
-- SMTP settings: superadmin only.
+- `UserPolicy`: `manageAccounts` (`manage-user-approvals`) superadmin only; cannot delete self; role changes/department updates superadmin only.
+- Notification recipient/log policies mirror current rules: superadmin full; otherwise add only to allowed departments; toggle/delete allowed when superadmin, department ALL, matching allowed department, added_by_user_id = self, or email = own email. Logs visible when superadmin, own user_id, own recipient_code, or agreement within visible scope. Clear logs: permission `clear-all-notification-logs` clears all, others clear own `user_id` rows.
+- SMTP settings: `manage-smtp-settings` (superadmin only). Run scan: `run-notification-scan` (superadmin only). Add department: `manage-departments` (superadmin only).
 
 All controllers use `auth` middleware except public routes (login, register denial, register-pending, legacy root, cron endpoints). Controllers call `$this->authorize()`/policy checks and FormRequests, then one Action/service, then redirect/Inertia response.
 
@@ -193,7 +210,7 @@ Actions are single-purpose, wrap DB writes in transactions, log history atomical
 - `DeleteAgreement`, `BulkDeleteAgreements`: scope-limited deletes (FK cascade histories/email notifications).
 - `UploadAgreementFile`: scope-checked, allowed extension, store `doc_{id}_{time}.{ext}` under `public/assets/uploads`, update `file_attachment`.
 - `AddDepartment`: superadmin, sanitize code, firstOrCreate.
-- User actions preserve approve/reject/role/department rules, recipient creation + approval email + cache clear + auto-scan, and delete reassignment of agreements/histories/recipient `added_by_user_id` to current superadmin.
+- User actions preserve approve/reject/role/department rules, recipient creation + approval email + cache clear + auto-scan, and delete reassignment of agreements/histories/recipient `added_by_user_id` to current superadmin. Account creation and role changes update both Spatie roles (`syncRoles`) and the synchronized legacy `users.role` column.
 
 `Services/Agreements/AgreementQuery` builds dashboard/export filters: dept, doc_type (drafting access constraints), expiry band, proses, company, date_field/date_from/date_to with reversed-date swap, `q` across listed fields, `pending_docno=1`, sort options (`default`, newest, oldest, deadline_asc/desc, effective_asc/desc, completed_desc). Default sort uses `COALESCE(no_urut_dokumen,id) ASC, id ASC`; DRAFTING_REVIEW default uses natural drafting comparator (pending blank doc numbers first, `051` < `051.1` < `051.2` < `052`). Rows/presentation expose the same meta/status/expiry labels and counts to the dashboard and export.
 
@@ -236,13 +253,16 @@ Preserve table names/columns exactly as current final schema:
 - `email_notifications`: id, agreement_id FK cascade, user_id, recipient_email(150), recipient_code(20), tipe_notif(20), days_remaining int, subject(255), body_html longText, status_kirim(50 default SENT), keterangan_status text nullable, is_read bool default false, sent_at datetime useCurrent.
 - `notification_recipients`: id, email(150), label(120 nullable), department(30 default ALL), is_active bool default true, added_by_user_id nullable, timestamps, unique(email, department).
 - `smtp_settings`: id unsigned integer primary, smtp_enabled bool default false, smtp_host(150 default smtp.gmail.com), smtp_port int default 587, smtp_encryption(20 default tls), smtp_username(150 nullable default ''), smtp_password text nullable, sender_name(150 default 'Medquest Agreement Reminder'), sender_email(150 default noreply@medquest.co.id), updated_at timestamp nullable.
+- Spatie Permission tables (standard published migration, `config/permission.php` committed, teams disabled, default web guard): `permissions`, `roles`, `model_has_permissions`, `model_has_roles`, `role_has_permissions`. The package requires its migration/config to be published (`php artisan vendor:publish --provider="Spatie\Permission\PermissionServiceProvider"`); no package tables are duplicated in the baseline migration.
 
 Migration plan:
 
+- Publish and commit the Spatie Permission config and migration. On an existing database, `php artisan migrate` creates the five permission tables; on fresh installs they run after Laravel's base `users` tables.
 - Replace the app's 2026 migrations with one clean baseline migration dated 2026-12-19 that creates the final schema on fresh databases and idempotently adds/aligns missing tables/columns on legacy databases (guard with `Schema::hasTable`/`hasColumn`; no data loss, no column renames). Keep Laravel's base users/cache/jobs migrations aligned to the final `users` schema for fresh installs.
-- Existing production rows: deleting old migration files is safe because existing `migrations` rows are ignored; the new baseline runs once and becomes a no-op when tables/columns already exist. No data migration is required. Do not touch production `.env`.
+- Existing production rows: deleting old migration files is safe because existing `migrations` rows are ignored; the new baseline runs once and becomes a no-op when tables/columns already exist. No data migration is required for existing agreement data. Do not touch production `.env`.
+- After migrate, run the idempotent `RolesAndPermissionsSeeder`: creates the 12 permissions above, creates `superadmin`/`admin`/`user` roles with grants, resets the permission cache, and maps each existing `users.role` value into `model_has_roles` while keeping `users.role` synchronized. This is a required deployment step.
 - Remove `EnsureMedquestDatabase` middleware and `MedquestDatabaseService`, `storage/framework/medquest_rev.txt` logic, runtime `migrate --seed`, `ALTER TABLE`, `view:clear`, and opcache calls.
-- Seeders: split into idempotent reference seeds (10 departments MHO/MBB/MPC/RA/GA/LAC/ITD/MMG/HC/MOS, default SMTP row) and demo/test seeds (FJR/DIAZ/LINTG admin, ITD superadmin, password `medquest123`, approved/ALL/null email, 4 sample agreements + histories). Keep `DatabaseSeeder` running both for tests/dev parity; production deployment never runs demo seeders. Dev/test seed must not delete arbitrary existing users outside the demo seeder context; existing tests relying on seed users/samples must pass.
+- Seeders: split into idempotent reference seeds (10 departments MHO/MBB/MPC/RA/GA/LAC/ITD/MMG/HC/MOS, default SMTP row, roles/permissions/legacy-role mapping) and demo/test seeds (FJR/DIAZ/LINTG admin, ITD superadmin, password `medquest123`, approved/ALL/null email, 4 sample agreements + histories, with Spatie roles assigned). Keep `DatabaseSeeder` running both for tests/dev parity; production deployment runs only the reference role/permission seeder and never demo seeders. Dev/test seed must not delete arbitrary existing users outside the demo seeder context; existing tests relying on seed users/samples must pass.
 
 ## Feature parity checklist
 
@@ -250,7 +270,7 @@ Acceptance requires all of these preserved and covered by ported or new tests:
 
 1. **Auth/account**: login by email or uppercase kode_singkatan; pending/rejected messages and blocks; session regenerate + welcome flash + dept query redirect for non-ALL default dept; logout GET/POST invalidates session; register denied with superadmin-only flash; register-pending page; change password rules/messages (current check, min 6, confirm, hash); seeded users.
 2. **User approvals**: superadmin-only page/actions; tabs pending/approved/rejected/all with counts; search; create account sanitization/uniqueness/approved status; approve creates recipient if valid email + sends approval notification + clears cache + runs auto notifications; reject; delete reassignment + self-delete guard; role validation setting dept ALL; department checkboxes -> comma list or NONE + default first.
-3. **Authorization/scoping**: superadmin all docs; non-superadmin no drafting docs; allowedDepartments ALL means all non-drafting; otherwise own user/code or dept rows; doc type permissions; drafting import blocked; recipient/toggle/delete/logs/clear/run-now/SMTP/user-approval restrictions; Vue receives permissions from server.
+3. **Authorization/scoping**: superadmin all docs; non-superadmin no drafting docs; allowedDepartments ALL means all non-drafting; otherwise own user/code or dept rows; doc type permissions; drafting import blocked; recipient/toggle/delete/logs/clear/run-now/SMTP/user-approval restrictions; Vue receives permissions from server. Spatie roles/permissions seeded correctly, existing `users.role` values migrate into `model_has_roles`, and the legacy `role` column stays synchronized.
 4. **Dashboard**: sidebar/counts/badges; all filters (dept/doc_type/expiry band/proses/company/date field+range reversed/full-text `q`/pending_docno/sort); doc-type forcing for drafting users; hidden import for drafting-only; status counts; modals add note, update status, edit drafting dates, fill doc number, add department; delete/bulk delete; row links/actions and labels; drafting natural order.
 5. **Create/Edit/Detail**: per-type required validation and English error messages; next nomor defaults and override; all derived fields; dates + N/A behavior; drafting blank doc number + update-only superadmin; multiline drafting dates parsing and serialization; note prefix/N/A; created_by_log append stamp; statuses including drafting CANCELED; file upload extension/name/path; history entries and notes; immediate milestone email dispatch on create; detail metadata/history/attachment/parent-child/drafting log/print; edit logs.
 6. **Drafting review**: parent validation/options exclusion, child suggestion logic, natural doc map/suggestions, doc-number fill history/stamp, drafting sorting and cancellation.
@@ -273,18 +293,18 @@ Exact string/HTML details that tests assert (flash messages, email subjects/bodi
 
 - Port `tests/Feature/MedquestSystemTest.php` and `tests/Feature/DraftingReviewAccessTest.php` to the new routes as the parity suite first; do not weaken assertions. Adjust only URLs/route names/implementation details that intentionally change (e.g. explicit agreement mutation endpoints).
 - Add unit tests for enums/meta, date parser/formatter, expiry days/info/deadline schedule, expiry bands, natural drafting sorting/doc-number suggestion, milestone resolution, query filter compilation, form-request rules, import row mapping, export form metadata/state, notification recipient resolution/message selection/channel selection.
-- Add feature tests per action/controller for authorization matrix, validation failures, transactions/history logging, file upload, cron endpoints, SMTP settings, account approvals, and notification gateway paths using `Mail`/HTTP fakes or local outbox.
+- Add feature tests per action/controller for authorization matrix, validation failures, transactions/history logging, file upload, cron endpoints, SMTP settings, account approvals, and notification gateway paths using `Mail`/HTTP fakes or local outbox. Add tests for `RolesAndPermissionsSeeder`: idempotency, permission grants per role, mapping of legacy `role` values, and legacy-column synchronization on user role changes.
 - Old and new implementations coexist only while porting; each module switch must keep parity tests green. Final cleanup deletes old helpers/services/controllers/pages replaced by new ones, removes dead routes/tests, runs `php artisan test` and Pint, and verifies Vite build.
 
 ## Rollout sequence
 
 1. Write new enums/models/date+expiry/query/drafting services and their unit tests.
 2. Port parity tests to target endpoints/contracts; add new unit/feature tests.
-3. Build actions + FormRequests + policies + new controllers; wire routes module by module (auth/users, agreements, drafting, notifications, SMTP, import, export, cron/legacy).
+3. Publish Spatie Permission config/migration, add `HasRoles` and `RolesAndPermissionsSeeder`; build actions + FormRequests + policies + new controllers; wire routes module by module (auth/users, agreements, drafting, notifications, SMTP, import, export, cron/legacy).
 4. Rewrite Vue pages/components against server props; keep appearance.
 5. Replace migrations with guarded baseline; remove `EnsureMedquestDatabase`/`MedquestDatabaseService`; split seeders.
 6. Run full parity suite + Pint + build; delete all legacy helpers/services/controllers/pages/dead code.
-7. Final verification on a fresh DB and a copy/representative legacy schema; document deployment steps (backup DB, deploy code, `php artisan migrate`, build assets; never run demo seeders in production; cron schedule unchanged).
+7. Final verification on a fresh DB and a copy/representative legacy schema; document deployment steps (backup DB, deploy code, `php artisan migrate --force`, `php artisan db:seed --class=RolesAndPermissionsSeeder --force`, build assets; never run demo seeders in production; cron schedule unchanged).
 
 ## Calls made by the assistant (check these while reviewing)
 
@@ -293,7 +313,8 @@ Exact string/HTML details that tests assert (flash messages, email subjects/bodi
 - Seed demo users/samples only for fresh dev/test; reference data seeding is idempotent and non-destructive. Existing production DB is never seeded during deploy.
 - Use a single guarded baseline migration dated 2026-12-19 rather than preserving 2026 migration files; existing `migrations` rows for deleted files are harmless.
 - Keep flash-based `medquest_flash` contract and existing message strings (including current English/Indonesian mixed copy) for parity; add field error bags for form UX.
-- No new packages; hand-rolled XLSX writer/reader stays, but cleanly split into writer/reader/mappers/builders.
+- Only one new package: `spatie/laravel-permission` (approved by user during design review). Hand-rolled XLSX writer/reader stays, but cleanly split into writer/reader/mappers/builders.
+- Spatie permissions/roles are canonical for RBAC; `users.role` is kept as a synchronized legacy column (never read for authorization), with existing values migrated to `model_has_roles`. Record-level scope (departments, creator/code visibility, recipient/log ownership) stays in Policies and query scopes, not Spatie.
 
 ## Left to the builder
 
