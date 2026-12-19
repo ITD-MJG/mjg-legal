@@ -8,6 +8,8 @@ use App\Http\Controllers\ExportController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\LegacyRedirectController;
 use App\Http\Controllers\NotificationsController;
+use App\Http\Controllers\PermissionController;
+use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SmtpSettingsController;
 use App\Http\Controllers\UserApprovalsController;
 use Illuminate\Support\Facades\Route;
@@ -83,6 +85,26 @@ Route::post('/user-approvals/{userId}/reject', [UserApprovalsController::class, 
 Route::post('/user-approvals/{userId}/delete', [UserApprovalsController::class, 'delete'])->name('user.approvals.delete');
 Route::post('/user-approvals/{userId}/role', [UserApprovalsController::class, 'setRole'])->name('user.approvals.role');
 Route::post('/user-approvals/{userId}/departments', [UserApprovalsController::class, 'updateDepartments'])->name('user.approvals.departments');
+
+Route::prefix('settings')->name('settings.')->group(function () {
+    Route::get('/roles', [RoleController::class, 'index'])->name('roles.index');
+    Route::get('/roles/create', [RoleController::class, 'create'])->name('roles.create');
+    Route::post('/roles', [RoleController::class, 'store'])->name('roles.store');
+    Route::get('/roles/{role}', [RoleController::class, 'show'])->name('roles.show');
+    Route::get('/roles/{role}/edit', [RoleController::class, 'edit'])->name('roles.edit');
+    Route::patch('/roles/{role}', [RoleController::class, 'update'])->name('roles.update');
+    Route::put('/roles/{role}', [RoleController::class, 'update']);
+    Route::delete('/roles/{role}', [RoleController::class, 'destroy'])->name('roles.destroy');
+
+    Route::get('/permissions', [PermissionController::class, 'index'])->name('permissions.index');
+    Route::get('/permissions/create', [PermissionController::class, 'create'])->name('permissions.create');
+    Route::post('/permissions', [PermissionController::class, 'store'])->name('permissions.store');
+    Route::get('/permissions/{permission}', [PermissionController::class, 'show'])->name('permissions.show');
+    Route::get('/permissions/{permission}/edit', [PermissionController::class, 'edit'])->name('permissions.edit');
+    Route::patch('/permissions/{permission}', [PermissionController::class, 'update'])->name('permissions.update');
+    Route::put('/permissions/{permission}', [PermissionController::class, 'update']);
+    Route::delete('/permissions/{permission}', [PermissionController::class, 'destroy'])->name('permissions.destroy');
+});
 
 Route::match(['get', 'post'], '/cron_notify.php', [CronController::class, 'notify'])->name('cron.legacy');
 Route::match(['get', 'post'], '/cron-notify', [CronController::class, 'notify'])->name('cron.notify');
