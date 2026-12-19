@@ -15,6 +15,7 @@ const passwordForm = ref({ current_password: '', new_password: '', confirm_passw
 const isSuperadmin = computed(() => !!permissions.value.isSuperadmin)
 const currentPath = computed(() => (page.url || '').split('?')[0])
 const isDashboardActive = computed(() => currentPath.value === '/agreements')
+const isDocumentsActive = computed(() => currentPath.value.startsWith('/documents'))
 const userInitials = computed(() => {
     const name = authUser.value?.nama_lengkap || authUser.value?.kode_singkatan || '?'
     return name
@@ -69,6 +70,21 @@ const logout = () => router.post('/logout')
                                         class="badge ml-auto"
                                         data-variant="destructive"
                                     >{{ layout.pendingDraftingDocNoCount }}</span>
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    href="/documents"
+                                    :aria-current="isDocumentsActive ? 'page' : undefined"
+                                >
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+                                        <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+                                        <path d="M10 9H8" />
+                                        <path d="M16 13H8" />
+                                        <path d="M16 17H8" />
+                                    </svg>
+                                    <span>Documents</span>
                                 </Link>
                             </li>
                         </ul>

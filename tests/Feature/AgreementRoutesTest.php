@@ -76,6 +76,30 @@ class AgreementRoutesTest extends TestCase
                 ->has('pagination'));
     }
 
+    public function test_documents_resource_routes_render_index_and_crud_pages(): void
+    {
+        $admin = $this->user('admin');
+        $agreement = $this->agreement($admin);
+
+        $this->actingAs($admin)->get('/documents')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Agreements/Index')
+                ->where('isDocumentsResource', true)
+                ->has('counts')
+                ->has('stats')
+                ->has('agreements')
+                ->has('filters'));
+
+        $this->actingAs($admin)->get('/documents/'.$agreement->id)
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Agreements/Detail'));
+
+        $this->actingAs($admin)->get('/documents/'.$agreement->id.'/edit')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Agreements/Edit'));
+    }
+
     public function test_create_and_edit_forms_render_with_expected_props(): void
     {
         $admin = $this->user('admin');

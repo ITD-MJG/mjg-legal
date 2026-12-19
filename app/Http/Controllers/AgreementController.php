@@ -65,7 +65,10 @@ class AgreementController extends Controller
         } catch (\Throwable) {
         }
 
-        return Inertia::render('Agreements/Index', $this->queries->dashboard($request, $user, 15));
+        return Inertia::render('Agreements/Index', array_merge(
+            $this->queries->dashboard($request, $user, 15),
+            ['isDocumentsResource' => $request->routeIs('documents.index')]
+        ));
     }
 
     public function create(Request $request)

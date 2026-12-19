@@ -41,6 +41,15 @@ Route::post('/agreements/{agreement}/document-number', [AgreementController::cla
 Route::post('/agreements/{agreement}/file', [AgreementController::class, 'storeFile'])->name('agreements.file.store');
 Route::post('/departments', [AgreementController::class, 'storeDepartment'])->name('departments.store');
 
+Route::get('/documents', [AgreementController::class, 'index'])->name('documents.index');
+Route::get('/documents/create', [AgreementController::class, 'create'])->name('documents.create');
+Route::post('/documents', [AgreementController::class, 'store'])->name('documents.store');
+Route::get('/documents/{id}/edit', [AgreementController::class, 'edit'])->name('documents.edit');
+Route::patch('/documents/{agreement}', [AgreementController::class, 'update'])->name('documents.update');
+Route::put('/documents/{agreement}', [AgreementController::class, 'update']);
+Route::delete('/documents/{agreement}', [AgreementController::class, 'destroy'])->name('documents.destroy');
+Route::get('/documents/{id}', [AgreementController::class, 'show'])->name('documents.show');
+
 Route::match(['get', 'post'], '/import', [ImportController::class, 'index'])->name('import.index');
 Route::post('/import/preview', [ImportController::class, 'preview'])->name('import.preview');
 Route::post('/import/confirm', [ImportController::class, 'confirm'])->name('import.confirm');

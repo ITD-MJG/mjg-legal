@@ -18,6 +18,7 @@ const props = defineProps({
     agreements: { type: Array, default: () => [] },
     departments: { type: Array, default: () => [] },
     pagination: { type: Object, default: () => ({}) },
+    isDocumentsResource: { type: Boolean, default: false },
 })
 const page = usePage()
 const permissions = computed(() => page.props.permissions || {})
@@ -45,8 +46,8 @@ const statusChoices = computed(() => currentRow.value?.doc_type === 'DRAFTING_RE
     <div class="space-y-5">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div class="space-y-1">
-                <h1 class="text-2xl font-semibold tracking-tight">Legal Documents Dashboard</h1>
-                <p class="text-sm text-muted-foreground">UDD PMI Kota Surabaya — Legal Document System Monitoring</p>
+                <h1 class="text-2xl font-semibold tracking-tight">{{ isDocumentsResource ? 'Documents' : 'Legal Documents Dashboard' }}</h1>
+                <p class="text-sm text-muted-foreground">{{ isDocumentsResource ? 'Manage legal documents, monitor statuses, and track expiry dates.' : 'UDD PMI Kota Surabaya — Legal Document System Monitoring' }}</p>
             </div>
             <div class="flex flex-wrap gap-2">
                 <Link href="/create" class="btn">+ Add New Document</Link>
