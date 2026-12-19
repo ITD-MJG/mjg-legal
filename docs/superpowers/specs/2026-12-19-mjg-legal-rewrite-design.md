@@ -102,7 +102,7 @@ Backed string enums matching stored values, with label/meta helpers:
 
 - `DocType`: `COOPERATION`, `COMPANY`, `PRINCIPAL`, `DRAFTING_REVIEW` with existing titles (`LOG OF COOPERATION AGREEMENT`, `ORIGINAL COMPANY DOCUMENT`, `LOG OF PRINCIPAL DOCUMENT`, `LOG OF REQUESTED DRAFTING OR REVIEW AGREEMENT AND COMPANY DOCUMENTS`).
 - `ProcessStatus`: `PENGAJUAN`, `BERJALAN`, `SELESAI`, `CANCELED` with labels `Submission`, `In Progress`, `Completed`, `Canceled`. `CANCELED` only valid for `DRAFTING_REVIEW`.
-- `UserRole`: `superadmin`, `admin`, `user` (legacy value; effectively admin-like doc access unless own/allowed-department rules apply, see authorization).
+- `UserRole`: `superadmin`, `admin`, `user` (legacy value; non-privileged doc access scoped by creator/departments, see authorization).
 - `AccountStatus`: `pending`, `approved`, `rejected`.
 - `ExpiryBand`: ALL, EXPIRED, H90_60, H30_14, H7_3, DEADLINE_ALL, ACTIVE and query/display helpers.
 - `NotificationMilestone`: H-90, H-60, H-30, H-14, H-7, H-3, H-1, H-0 with day ranges and `notif_h*_sent_at` column mapping. Note: `H-1` exists in column mapping/stage list but the current scan resolver sends `1-3 -> H-3`, so H-1 is never auto-selected; preserve current behavior.
@@ -126,22 +126,22 @@ Authorization uses `spatie/laravel-permission` for role/permission gates plus La
   | `view-notifications` | yes | yes | yes |
   | `manage-notification-recipients` | yes | yes | yes (policy-scoped) |
   | `use-drafting-review-doc-type` | yes | yes | no |
-  | `fill-document-number` | yes | no | no |
-  | `manage-departments` | yes | no | no |
+  | `fill-document-number` | yes | yes | no |
+  | `manage-departments` | yes | yes | no |
   | `manage-user-approvals` | yes | no | no |
-  | `manage-smtp-settings` | yes | no | no |
-  | `run-notification-scan` | yes | no | no |
-  | `clear-all-notification-logs` | yes | no | no |
+  | `manage-smtp-settings` | yes | yes | no |
+  | `run-notification-scan` | yes | yes | no |
+  | `clear-all-notification-logs` | yes | yes | no |
 
-  Permission checks gate privileged actions; policies still enforce record scope and ownership. In particular `fill-document-number` is superadmin-only (keep actual behavior; fix the stale flash wording that says "Superadmin or Admin").
+  Permission checks gate privileged actions; policies still enforce record scope and ownership. "Privileged" means superadmin or admin (current `is_superadmin()` behavior). Only Account Approvals (`manage-user-approvals`) is strict superadmin. Current flash wording "Only Superadmin or Admin can fill the Document Number" is accurate.
 - `AgreementPolicy::viewAny/view` and an `AgreementQuery::visibleTo(User)` scope implement access scoping:
-  - superadmin: all rows.
-  - non-superadmin: never `DRAFTING_REVIEW` or null doc_type; if allowedDepartments contains `ALL`, all remaining rows; else rows where `created_by_user_id = user.id` OR `created_by_code = upper(kode_singkatan)` OR `department IN allowedDepartments`.
+  - superadmin/admin (privileged): all rows.
+  - non-privileged: never `DRAFTING_REVIEW` or null doc_type; if allowedDepartments contains `ALL`, all remaining rows; else rows where `created_by_user_id = user.id` OR `created_by_code = upper(kode_singkatan)` OR `department IN allowedDepartments`.
   - `manage(User, Agreement)` for edit/update/note/status/dates/upload/delete requires `manage-agreements` and the same visibility scope (no extra role restriction today).
   - `destroy/bulkDelete` only affect rows within visibility scope.
 - `UserPolicy`: `manageAccounts` (`manage-user-approvals`) superadmin only; cannot delete self; role changes/department updates superadmin only.
-- Notification recipient/log policies mirror current rules: superadmin full; otherwise add only to allowed departments; toggle/delete allowed when superadmin, department ALL, matching allowed department, added_by_user_id = self, or email = own email. Logs visible when superadmin, own user_id, own recipient_code, or agreement within visible scope. Clear logs: permission `clear-all-notification-logs` clears all, others clear own `user_id` rows.
-- SMTP settings: `manage-smtp-settings` (superadmin only). Run scan: `run-notification-scan` (superadmin only). Add department: `manage-departments` (superadmin only).
+- Notification recipient/log policies mirror current rules: privileged full; otherwise add only to allowed departments; toggle/delete allowed when privileged, department ALL, matching allowed department, added_by_user_id = self, or email = own email. Logs visible when privileged, own user_id, own recipient_code, or agreement within visible scope. Clear logs: permission `clear-all-notification-logs` clears all, others clear own `user_id`/recipient_code rows.
+- SMTP settings: `manage-smtp-settings` (superadmin/admin). Run scan: `run-notification-scan` (superadmin/admin). Add department: `manage-departments` (superadmin/admin).
 
 All controllers use `auth` middleware except public routes (login, register denial, register-pending, legacy root, cron endpoints). Controllers call `$this->authorize()`/policy checks and FormRequests, then one Action/service, then redirect/Inertia response.
 
@@ -169,9 +169,9 @@ Preserve page routes and backend action routes for non-agreement modules as-is. 
 | POST | `/agreements/{agreement}/status` | agreements.status.update | process status change + history |
 | POST | `/agreements/{agreement}/notes` | agreements.notes.store | add note (+ optional expiry) |
 | POST | `/agreements/{agreement}/drafting-dates` | agreements.drafting-dates.update | update 9 drafting date fields |
-| POST | `/agreements/{agreement}/document-number` | agreements.document-number.update | superadmin fill doc number |
+| POST | `/agreements/{agreement}/document-number` | agreements.document-number.update | superadmin/admin fill doc number |
 | POST | `/agreements/{agreement}/file` | agreements.file.store | upload attachment |
-| POST | `/departments` | departments.store | superadmin add department |
+| POST | `/departments` | departments.store | superadmin/admin add department |
 | GET/POST | `/import` | import.index | import page |
 | POST | `/import/preview`, `/import/confirm`, `/import/clear-preview` | import.preview / import.confirm / import.clear | import flow (existing names/paths) |
 | GET/POST | `/export` | export.index | export preview; `?download=xlsx` |
@@ -179,7 +179,7 @@ Preserve page routes and backend action routes for non-agreement modules as-is. 
 | POST | `/notifications/recipients` | notifications.recipients | add recipient |
 | POST | `/notifications/recipients/{recipient}/toggle` | notifications.recipients.toggle | toggle active |
 | POST | `/notifications/recipients/{recipient}/delete` | notifications.recipients.delete | delete |
-| POST | `/notifications/run-now` | notifications.run-now | superadmin force scan |
+| POST | `/notifications/run-now` | notifications.run-now | superadmin/admin force scan |
 | POST | `/notifications/clear-logs` | notifications.clear-logs | clear scoped logs |
 | GET/POST | `/smtp-settings` | smtp.settings | SMTP page |
 | POST | `/smtp-settings/save` | smtp.save | save SMTP |
@@ -270,14 +270,14 @@ Acceptance requires all of these preserved and covered by ported or new tests:
 
 1. **Auth/account**: login by email or uppercase kode_singkatan; pending/rejected messages and blocks; session regenerate + welcome flash + dept query redirect for non-ALL default dept; logout GET/POST invalidates session; register denied with superadmin-only flash; register-pending page; change password rules/messages (current check, min 6, confirm, hash); seeded users.
 2. **User approvals**: superadmin-only page/actions; tabs pending/approved/rejected/all with counts; search; create account sanitization/uniqueness/approved status; approve creates recipient if valid email + sends approval notification + clears cache + runs auto notifications; reject; delete reassignment + self-delete guard; role validation setting dept ALL; department checkboxes -> comma list or NONE + default first.
-3. **Authorization/scoping**: superadmin all docs; non-superadmin no drafting docs; allowedDepartments ALL means all non-drafting; otherwise own user/code or dept rows; doc type permissions; drafting import blocked; recipient/toggle/delete/logs/clear/run-now/SMTP/user-approval restrictions; Vue receives permissions from server. Spatie roles/permissions seeded correctly, existing `users.role` values migrate into `model_has_roles`, and the legacy `role` column stays synchronized.
+3. **Authorization/scoping**: superadmin/admin (privileged) all docs; non-privileged no drafting docs; allowedDepartments ALL means all non-drafting; otherwise own user/code or dept rows; doc type permissions; drafting import blocked; recipient/toggle/delete/logs/clear/run-now/SMTP restrictions (privileged except account approvals, which are strict superadmin); Vue receives permissions from server. Spatie roles/permissions seeded correctly, existing `users.role` values migrate into `model_has_roles`, and the legacy `role` column stays synchronized.
 4. **Dashboard**: sidebar/counts/badges; all filters (dept/doc_type/expiry band/proses/company/date field+range reversed/full-text `q`/pending_docno/sort); doc-type forcing for drafting users; hidden import for drafting-only; status counts; modals add note, update status, edit drafting dates, fill doc number, add department; delete/bulk delete; row links/actions and labels; drafting natural order.
 5. **Create/Edit/Detail**: per-type required validation and English error messages; next nomor defaults and override; all derived fields; dates + N/A behavior; drafting blank doc number + update-only superadmin; multiline drafting dates parsing and serialization; note prefix/N/A; created_by_log append stamp; statuses including drafting CANCELED; file upload extension/name/path; history entries and notes; immediate milestone email dispatch on create; detail metadata/history/attachment/parent-child/drafting log/print; edit logs.
 6. **Drafting review**: parent validation/options exclusion, child suggestion logic, natural doc map/suggestions, doc-number fill history/stamp, drafting sorting and cancellation.
 7. **Excel import**: template download for ALL/doc types; upload xlsx/csv; AUTO/fixed doc type + default dept + status mode; legacy website formats, flexible and serial dates, expiry/status inference, skipped rows; session preview; duplicate detection + modes skip/update/insert; per-row overrides; transactional confirm with numbering/history; clear preview; drafting-only blocked.
 8. **Export**: agreements + deadlines datasets using dashboard filters; columns/header groups/title/form metadata/filenames/logo; form meta only for Medquest Jaya Global company; row states and styling; xlsx download; print view.
 9. **Notifications**: auto-scan throttle/cache; statuses English; recipient resolution (creator + subscribers ALL/dept, ALERT label, dedupe); milestone mapping H-90..H-0; already-delivered skip; outbox HTML file; HTML urgency content; channel fallback order/statuses/keterangan; sent_at notif column update; email log rows; upcoming deadlines list; add/toggle/delete recipients permission + cache clear + immediate scan; logs preview/clear/run-now; cron JSON endpoints; hourly command output; approval notification.
-10. **SMTP settings**: superadmin only; defaults/auto row; save validation/password preservation/port+encryption normalization/sender fallback; test email channel/error result; gateway status on notifications page.
+10. **SMTP settings**: superadmin/admin (privileged) only; defaults/auto row; save validation/password preservation/port+encryption normalization/sender fallback; test email channel/error result; gateway status on notifications page.
 11. **Legacy redirect**: every `?page=` mapping and query preservation; unknown fallback.
 
 Exact string/HTML details that tests assert (flash messages, email subjects/bodies, export titles/filenames/form meta, error messages) must be copied from the old implementation or ported tests must fail until matching.
@@ -309,7 +309,7 @@ Exact string/HTML details that tests assert (flash messages, email subjects/bodi
 ## Calls made by the assistant (check these while reviewing)
 
 - Keep non-agreement mutation URL paths and legacy page URLs unchanged; only agreement mutations move to explicit REST-style endpoints, because `POST /agreements` action dispatch is the main source of mess. Canonical agreement routes are in the route table; old route names are kept where feasible.
-- Base authorization on existing **actual** rules: filling document number is superadmin-only; admin role still gets drafting doc types and `ALL` departments; `superadmin`/`admin` always get allowedDepartments `ALL`; `is_drafting_review` helper stays false/removed (no drafting-review-only role behavior beyond doc-type access).
+- Base authorization on existing **actual** rules: privileged = superadmin or admin (current `is_superadmin()`); filling document number, adding departments, SMTP settings, run scan, clear-all logs, notifications, and drafting doc types are available to both superadmin and admin; only Account Approvals is strict superadmin; `superadmin`/`admin` always get allowedDepartments `ALL`; legacy `user` is non-privileged with allowed-department/creator scope; `is_drafting_review` helper stays false/removed (no drafting-review-only role behavior beyond doc-type access).
 - Seed demo users/samples only for fresh dev/test; reference data seeding is idempotent and non-destructive. Existing production DB is never seeded during deploy.
 - Use a single guarded baseline migration dated 2026-12-19 rather than preserving 2026 migration files; existing `migrations` rows for deleted files are harmless.
 - Keep flash-based `medquest_flash` contract and existing message strings (including current English/Indonesian mixed copy) for parity; add field error bags for form UX.
