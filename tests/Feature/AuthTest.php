@@ -1,0 +1,198 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Actions\Users\ChangePassword;
+use App\Models\User;
+use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\TestCase;
+
+class AuthTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(RolesAndPermissionsSeeder::class);
+    }
+
+    private function user(string $role = 'user', array $overrides = []): User
+    {
+        static $n = 0;
+        $n++;
+
+        $user = User::create(array_merge([
+            'nama_lengkap' => 'User '.$n,
+            'kode_singkatan' => 'U'.$n,
+            'email' => 'user'.$n.'@example.test',
+            'password' => 'secret123',
+            'departemen_default' => 'ALL',
+            'allowed_departments' => null,
+            'role' => $role,
+            'status' => 'approved',
+        ], $overrides));
+
+        $user->assignRole($role);
+
+        return $user;
+    }
+
+    public function test_login_validation_pending_rejected_and_successful_login(): void
+    {
+        $this->post('/login', [])->assertRedirect(route('login'));
+        $this->assertSame('Please enter your Email / User Code and Password.', session('medquest_flash.message'));
+
+        $admin = $this->user('admin', [
+            'kode_singkatan' => 'adm',
+            'email' => null,
+            'password' => 'secret123',
+            'departemen_default' => 'MHO',
+        ]);
+
+        $this->post('/login', ['identitas' => 'ADM', 'password' => 'wrong'])->assertRedirect(route('login'));
+        $this->assertSame('Invalid Email / User Code or Password.', session('medquest_flash.message'));
+
+        $pending = $this->user('user', ['kode_singkatan' => 'PND', 'email' => null, 'status' => 'pending']);
+        $this->post('/login', ['identitas' => 'PND', 'password' => 'secret123'])->assertRedirect(route('login'));
+        $this->assertStringContainsString('Account Under Review', session('medquest_flash.message'));
+
+        $rejected = $this->user('user', ['kode_singkatan' => 'REJ', 'email' => null, 'status' => 'rejected']);
+        $this->post('/login', ['identitas' => 'REJ', 'password' => 'secret123'])->assertRedirect(route('login'));
+        $this->assertStringContainsString('Account Registration Rejected', session('medquest_flash.message'));
+
+        $this->post('/login', ['identitas' => 'adm', 'password' => 'secret123'])
+            ->assertRedirect(route('agreements.index', ['dept' => 'MHO']));
+        $this->assertAuthenticatedAs($admin);
+        $this->assertSame('Welcome back, <strong>User 1 (adm)</strong>!', session('medquest_flash.message'));
+
+        $this->actingAs($admin)->get('/logout')->assertRedirect(route('login'));
+        $this->assertGuest();
+        $this->assertSame('You have been signed out.', session('medquest_flash.message'));
+    }
+
+    public function test_register_is_restricted_and_login_page_redirects_authenticated_users(): void
+    {
+        $admin = $this->user('admin');
+
+        $this->get('/register')->assertRedirect(route('login'));
+        $this->assertSame('Account creation is restricted to Superadmin only.', session('medquest_flash.message'));
+
+        $superadmin = $this->user('superadmin');
+        $this->actingAs($superadmin)->get('/register')->assertRedirect(route('user.approvals'));
+        $this->actingAs($admin)->get('/login')->assertRedirect(route('agreements.index'));
+        $this->get('/register-pending')->assertOk();
+    }
+
+    public function test_change_password_validation_messages_and_success(): void
+    {
+        $user = $this->user('user', ['password' => 'secret123']);
+        $this->actingAs($user);
+
+        $this->post('/change-password', [])->assertRedirect();
+        $this->assertSame('Please fill in Current Password, New Password, and Confirm New Password.', session('medquest_flash.message'));
+
+        $this->post('/change-password', [
+            'current_password' => 'wrong',
+            'new_password' => 'newsecret',
+            'confirm_password' => 'newsecret',
+        ])->assertRedirect();
+        $this->assertSame('Current password is incorrect.', session('medquest_flash.message'));
+
+        $this->post('/change-password', [
+            'current_password' => 'secret123',
+            'new_password' => '123',
+            'confirm_password' => '123',
+        ])->assertRedirect();
+        $this->assertSame('New password must be at least 6 characters.', session('medquest_flash.message'));
+
+        $this->post('/change-password', [
+            'current_password' => 'secret123',
+            'new_password' => 'newsecret',
+            'confirm_password' => 'different',
+        ])->assertRedirect();
+        $this->assertSame('New password confirmation does not match.', session('medquest_flash.message'));
+
+        $this->post('/change-password', [
+            'current_password' => 'secret123',
+            'new_password' => 'newsecret',
+            'confirm_password' => 'newsecret',
+        ])->assertRedirect();
+        $this->assertSame('Password updated successfully.', session('medquest_flash.message'));
+        $this->assertTrue(Hash::check('newsecret', $user->fresh()->password));
+    }
+
+    public function test_change_password_action_checks_current_password(): void
+    {
+        $user = $this->user('user', ['password' => 'secret123']);
+
+        try {
+            app(ChangePassword::class)->execute($user, 'wrong', 'newsecret');
+            $this->fail('Expected ValidationException');
+        } catch (ValidationException $e) {
+            $this->assertContains('Current password is incorrect.', $e->errors()['current_password'] ?? []);
+        }
+
+        app(ChangePassword::class)->execute($user, 'secret123', 'newsecret');
+        $this->assertTrue(Hash::check('newsecret', $user->fresh()->password));
+    }
+
+    public function test_shared_permissions_and_layout_props_for_each_role(): void
+    {
+        $superadmin = $this->user('superadmin', ['kode_singkatan' => 'SUP']);
+        $admin = $this->user('admin', ['kode_singkatan' => 'ADM']);
+        $legacy = $this->user('user', [
+            'kode_singkatan' => 'LEG',
+            'allowed_departments' => 'MHO, GA',
+            'departemen_default' => 'MHO',
+        ]);
+
+        $this->actingAs($superadmin)->get('/agreements')->assertInertia(fn (Assert $page) => $page
+            ->component('Agreements/Index')
+            ->where('permissions.isSuperadmin', true)
+            ->where('permissions.isStrictSuperadmin', true)
+            ->where('permissions.allowedDocTypes', ['COOPERATION', 'COMPANY', 'PRINCIPAL', 'DRAFTING_REVIEW'])
+            ->where('permissions.allowedDepartments', ['ALL'])
+            ->where('permissions.canImport', true)
+            ->where('permissions.canManageUsers', true)
+            ->where('permissions.canManageSmtp', true)
+            ->where('permissions.canRunScan', true)
+            ->where('permissions.canClearAllLogs', true)
+            ->where('permissions.canManageDepartments', true)
+            ->where('permissions.canUseDraftingReview', true)
+            ->where('permissions.canFillDocumentNumber', true)
+            ->where('auth.user.id', $superadmin->id)
+            ->has('layout.pendingApprovalsCount')
+        );
+
+        $this->actingAs($admin)->get('/agreements')->assertInertia(fn (Assert $page) => $page
+            ->where('permissions.isSuperadmin', true)
+            ->where('permissions.isStrictSuperadmin', false)
+            ->where('permissions.canManageUsers', false)
+            ->where('permissions.canManageSmtp', true)
+            ->where('permissions.canUseDraftingReview', true)
+            ->where('permissions.canFillDocumentNumber', true)
+            ->where('permissions.allowedDocTypes', ['COOPERATION', 'COMPANY', 'PRINCIPAL', 'DRAFTING_REVIEW'])
+            ->where('permissions.allowedDepartments', ['ALL'])
+        );
+
+        $this->actingAs($legacy)->get('/agreements')->assertInertia(fn (Assert $page) => $page
+            ->where('permissions.isSuperadmin', false)
+            ->where('permissions.isStrictSuperadmin', false)
+            ->where('permissions.allowedDocTypes', ['COOPERATION', 'COMPANY', 'PRINCIPAL'])
+            ->where('permissions.allowedDepartments', ['MHO', 'GA'])
+            ->where('permissions.canImport', true)
+            ->where('permissions.canManageUsers', false)
+            ->where('permissions.canManageSmtp', false)
+            ->where('permissions.canRunScan', false)
+            ->where('permissions.canClearAllLogs', false)
+            ->where('permissions.canManageDepartments', false)
+            ->where('permissions.canUseDraftingReview', false)
+            ->where('permissions.canFillDocumentNumber', false)
+        );
+    }
+}
