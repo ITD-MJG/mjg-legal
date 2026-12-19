@@ -22,13 +22,24 @@ Route::post('/change-password', [AuthController::class, 'changePassword'])->name
 
 Route::redirect('/dashboard', '/agreements')->name('dashboard');
 
-Route::match(['get', 'post'], '/agreements', [AgreementController::class, 'index'])->name('agreements.index');
+Route::get('/agreements', [AgreementController::class, 'index'])->name('agreements.index');
+Route::post('/agreements', [AgreementController::class, 'store'])->name('agreements.store');
 Route::get('/create', [AgreementController::class, 'create'])->name('agreements.create');
-Route::post('/create', [AgreementController::class, 'store'])->name('agreements.store');
+Route::post('/create', [AgreementController::class, 'store']);
 Route::get('/edit/{id?}', [AgreementController::class, 'edit'])->name('agreements.edit');
-Route::post('/edit/{id}', [AgreementController::class, 'update'])->name('agreements.update');
+Route::match(['post', 'patch', 'put'], '/edit/{agreement}', [AgreementController::class, 'update']);
+Route::patch('/agreements/{agreement}', [AgreementController::class, 'update'])->name('agreements.update');
+Route::put('/agreements/{agreement}', [AgreementController::class, 'update']);
 Route::get('/detail/{id?}', [AgreementController::class, 'show'])->name('agreements.detail');
-Route::post('/detail/{id}/upload', [AgreementController::class, 'uploadFile'])->name('agreements.upload');
+Route::post('/detail/{agreement}/upload', [AgreementController::class, 'storeFile'])->name('agreements.upload');
+Route::delete('/agreements/{agreement}', [AgreementController::class, 'destroy'])->name('agreements.destroy');
+Route::post('/agreements/bulk-delete', [AgreementController::class, 'bulkDelete'])->name('agreements.bulk-delete');
+Route::post('/agreements/{agreement}/status', [AgreementController::class, 'updateStatus'])->name('agreements.status.update');
+Route::post('/agreements/{agreement}/notes', [AgreementController::class, 'storeNote'])->name('agreements.notes.store');
+Route::post('/agreements/{agreement}/drafting-dates', [AgreementController::class, 'updateDraftingDates'])->name('agreements.drafting-dates.update');
+Route::post('/agreements/{agreement}/document-number', [AgreementController::class, 'fillDocumentNumber'])->name('agreements.document-number.update');
+Route::post('/agreements/{agreement}/file', [AgreementController::class, 'storeFile'])->name('agreements.file.store');
+Route::post('/departments', [AgreementController::class, 'storeDepartment'])->name('departments.store');
 
 Route::match(['get', 'post'], '/import', [ImportController::class, 'index'])->name('import.index');
 Route::post('/import/preview', [ImportController::class, 'preview'])->name('import.preview');

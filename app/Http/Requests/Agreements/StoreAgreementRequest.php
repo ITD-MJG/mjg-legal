@@ -104,13 +104,10 @@ class StoreAgreementRequest extends FormRequest
             }
 
             if ($docType === DocType::COOPERATION->value) {
-                $documentNumber = trim((string) ($input['document_number'] ?? ''));
                 $customer = trim((string) ($input['customer'] ?? ''));
                 $product = trim((string) ($input['product_description'] ?? ''));
-                $expiryNa = $this->hasNa($input, 'expiry_date_na');
-                $expiry = $dates->parse((string) ($input['expiry_date'] ?? ''));
 
-                if ($documentNumber === '' || $customer === '' || $product === '' || (! $expiryNa && $expiry === null)) {
+                if ($customer === '' || $product === '') {
                     $validator->errors()->add(
                         'cooperation',
                         'For Log of Cooperation Agreement, please complete Document Number, Customer, Product Description, and Expiry Date.'
