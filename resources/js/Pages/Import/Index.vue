@@ -96,8 +96,8 @@ const badgeText = (row) => row.expiry_short_label || row.expiry_info?.short_labe
             <div class="card-header"><h2 class="card-title">Upload Excel File</h2></div>
             <div class="card-content grid gap-4 md:grid-cols-2">
                 <div class="space-y-1 md:col-span-2">
-                    <label class="label" for="excel_file">Excel File (.xlsx / .xls) <span class="text-destructive">*</span></label>
-                    <input id="excel_file" type="file" class="input w-full" accept=".xlsx,.xls" required @change="pickFile" />
+                    <label class="label" for="excel_file">Excel / CSV File (.xlsx / .csv) <span class="text-destructive">*</span></label>
+                    <input id="excel_file" type="file" class="input w-full" accept=".xlsx,.csv" required @change="pickFile" />
                 </div>
                 <div class="space-y-1">
                     <label class="label">Document Type Mode</label>
