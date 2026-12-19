@@ -30,9 +30,3 @@
     }
 }
 
-@media (min-width: 768px) {
-    .sidebar[aria-hidden='true'] + .app-shell .app-header-inner,
-    .sidebar[aria-hidden='true'] + .app-shell .app-main {
-        padding-left: 1.5rem;
-    }
-}

@@ -34,7 +34,6 @@ const submitPassword = () => {
     })
 }
 const logout = () => router.post('/logout')
-const toggleSidebar = () => document.getElementById('sidebar')?.toggle?.()
 </script>
 
 <template>
@@ -99,21 +98,8 @@ const toggleSidebar = () => document.getElementById('sidebar')?.toggle?.()
 
         <div class="app-shell flex min-h-screen min-w-0 flex-col">
             <header class="sticky top-0 z-30 border-b bg-background">
-                <div class="app-header-inner mx-auto flex h-16 w-full max-w-[1440px] items-center gap-3 pl-4 pr-4 md:pl-0 md:pr-6">
-                    <button
-                        type="button"
-                        class="btn shrink-0"
-                        data-variant="ghost"
-                        data-size="icon-sm"
-                        aria-label="Toggle sidebar"
-                        aria-controls="sidebar"
-                        aria-expanded="true"
-                        @click="toggleSidebar"
-                    >
-                        <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></svg>
-                    </button>
-                    <div class="hidden h-5 w-px bg-border sm:block" aria-hidden="true"></div>
-                    <div class="ml-auto flex items-center gap-2">
+                <div class="app-header-inner mx-auto flex h-16 w-full max-w-[1440px] items-center justify-end gap-3 pl-4 pr-4 md:pl-0 md:pr-6">
+                    <div class="flex items-center gap-2">
                         <ThemeSwitcher />
                     </div>
                 </div>
