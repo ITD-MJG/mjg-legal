@@ -4,6 +4,7 @@ import { Link, router, usePage } from '@inertiajs/vue3'
 import {
     Building,
     Building2,
+    ChevronDown,
     ChevronsUpDown,
     FileText,
     KeyRound,
@@ -64,6 +65,14 @@ const isDepartmentsActive = computed(() => currentPath.value === '/departments' 
 const isUsersActive = computed(() => currentPath.value === '/settings/users' || currentPath.value.startsWith('/settings/users/'))
 const isRolesActive = computed(() => currentPath.value === '/settings/roles' || currentPath.value.startsWith('/settings/roles/'))
 const isPermissionsActive = computed(() => currentPath.value === '/settings/permissions' || currentPath.value.startsWith('/settings/permissions/'))
+const openMenuHrefs = ref(isDepartmentsActive.value ? ['/companies'] : [])
+const isMenuOpen = (item) => openMenuHrefs.value.includes(item.href)
+const toggleMenu = (item) => {
+    if (!item.children?.length) return
+    openMenuHrefs.value = isMenuOpen(item)
+        ? openMenuHrefs.value.filter((href) => href !== item.href)
+        : [...openMenuHrefs.value, item.href]
+}
 const primaryNavigation = computed(() => [
     {
         label: 'Dashboard',
@@ -139,25 +148,45 @@ const logout = () => router.post('/logout')
             <SidebarContent>
                 <SidebarMenu class="p-2">
                     <SidebarMenuItem v-for="item in primaryNavigation" :key="item.href">
-                        <SidebarMenuButton as-child :is-active="item.active">
-                            <Link :href="item.href" :aria-current="item.active ? 'page' : undefined">
+                        <template v-if="item.children?.length">
+                            <SidebarMenuButton
+                                type="button"
+                                :is-active="item.active"
+                                :aria-expanded="isMenuOpen(item)"
+                                @click="toggleMenu(item)"
+                            >
                                 <component :is="item.icon" />
                                 <span>{{ item.label }}</span>
-                            </Link>
-                        </SidebarMenuButton>
-                        <SidebarMenuBadge v-if="item.badge > 0" class="text-destructive">
-                            {{ item.badge }}
-                        </SidebarMenuBadge>
-                        <SidebarMenuSub v-if="item.children?.length">
-                            <SidebarMenuSubItem v-for="child in item.children" :key="child.href">
-                                <SidebarMenuSubButton as-child :is-active="child.active">
-                                    <Link :href="child.href" :aria-current="child.active ? 'page' : undefined">
-                                        <component :is="child.icon" />
-                                        <span>{{ child.label }}</span>
-                                    </Link>
-                                </SidebarMenuSubButton>
-                            </SidebarMenuSubItem>
-                        </SidebarMenuSub>
+                                <ChevronDown
+                                    class="ml-auto size-4 transition-transform duration-200"
+                                    :class="{ 'rotate-180': isMenuOpen(item) }"
+                                />
+                            </SidebarMenuButton>
+                            <SidebarMenuBadge v-if="item.badge > 0" class="text-destructive">
+                                {{ item.badge }}
+                            </SidebarMenuBadge>
+                            <SidebarMenuSub v-show="isMenuOpen(item)">
+                                <SidebarMenuSubItem v-for="child in item.children" :key="child.href">
+                                    <SidebarMenuSubButton as-child :is-active="child.active">
+                                        <Link :href="child.href" :aria-current="child.active ? 'page' : undefined">
+                                            <component :is="child.icon" />
+                                            <span>{{ child.label }}</span>
+                                        </Link>
+                                    </SidebarMenuSubButton>
+                                </SidebarMenuSubItem>
+                            </SidebarMenuSub>
+                        </template>
+                        <template v-else>
+                            <SidebarMenuButton as-child :is-active="item.active">
+                                <Link :href="item.href" :aria-current="item.active ? 'page' : undefined">
+                                    <component :is="item.icon" />
+                                    <span>{{ item.label }}</span>
+                                </Link>
+                            </SidebarMenuButton>
+                            <SidebarMenuBadge v-if="item.badge > 0" class="text-destructive">
+                                {{ item.badge }}
+                            </SidebarMenuBadge>
+                        </template>
                     </SidebarMenuItem>
                 </SidebarMenu>
                 <SidebarGroup v-if="settingsNavigation.length">
