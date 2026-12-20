@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Livewire\Companies;
+
+use App\Http\Requests\Companies\StoreCompanyRequest;
+use App\Livewire\Concerns\InteractsWithDepartmentManagement;
+use App\Livewire\Concerns\ValidatesResourceRequests;
+use App\Models\Company;
+use App\Support\Toast;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
+use Livewire\Component;
+
+#[Layout('components.layouts.app')]
+#[Title('Add Company')]
+class Create extends Component
+{
+    use InteractsWithDepartmentManagement;
+    use ValidatesResourceRequests;
+
+    public string $kode_company = '';
+
+    public string $nama_company = '';
+
+    public string $deskripsi = '';
+
+    public function mount(): void
+    {
+        $this->authorizeManagementPage();
+    }
+
+    protected function managementDeniedMessage(): string
+    {
+        return 'Access denied. You do not have permission to manage companies.';
+    }
+
+    public function save(): void
+    {
+        $user = $this->currentManagementUser();
+        if (! $user) {
+            abort(403);
+        }
+
+        try {
+            $validated = $this->validateResourceRequest(StoreCompanyRequest::class, [
+                'kode_company' => $this->kode_company,
+                'nama_company' => $this->nama_company,
+                'deskripsi' => $this->deskripsi,
+            ], $user);
+        } catch (ValidationException $e) {
+            $this->setErrorBag($e->validator->errors());
+
+            return;
+        } catch (AuthorizationException) {
+            abort(403);
+        }
+
+        $company = Company::create([
+            'kode_company' => $validated['kode_company'],
+            'nama_company' => $validated['nama_company'],
+            'deskripsi' => $validated['deskripsi'],
+            'created_at' => now(),
+        ]);
+
+        Toast::success("Company {$company->kode_company} created successfully.");
+        $this->redirectRoute('companies.index');
+    }
+
+    public function render()
+    {
+        return view('livewire.companies.create');
+    }
+}

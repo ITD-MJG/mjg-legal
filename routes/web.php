@@ -1,9 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\CronController;
-use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\LegacyRedirectController;
@@ -14,7 +12,14 @@ use App\Http\Controllers\SmtpSettingsController;
 use App\Http\Controllers\UserApprovalsController;
 use App\Http\Controllers\UserController;
 use App\Livewire\Auth\Login;
+use App\Livewire\Companies\Create as CompanyCreate;
+use App\Livewire\Companies\Edit as CompanyEdit;
+use App\Livewire\Companies\Index as CompanyIndex;
+use App\Livewire\Companies\Show as CompanyShow;
 use App\Livewire\Dashboard\Index as DashboardIndex;
+use App\Livewire\Departments\Create as DepartmentCreate;
+use App\Livewire\Departments\Edit as DepartmentEdit;
+use App\Livewire\Departments\Index as DepartmentIndex;
 use App\Livewire\Documents\Create as DocumentCreate;
 use App\Livewire\Documents\Detail as DocumentDetail;
 use App\Livewire\Documents\Edit as DocumentEdit;
@@ -43,22 +48,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/documents/{document}/edit', DocumentEdit::class)->name('documents.edit');
     Route::get('/documents/{document}', DocumentDetail::class)->name('documents.show');
 });
-Route::get('/companies', [CompanyController::class, 'index'])->name('companies.index');
-Route::get('/companies/create', [CompanyController::class, 'create'])->name('companies.create');
-Route::post('/companies/create', [CompanyController::class, 'store'])->name('companies.store.resource');
-Route::get('/companies/{company}/edit', [CompanyController::class, 'edit'])->name('companies.edit');
-Route::patch('/companies/{company}', [CompanyController::class, 'update'])->name('companies.update');
-Route::put('/companies/{company}', [CompanyController::class, 'update']);
-Route::delete('/companies/{company}', [CompanyController::class, 'destroy'])->name('companies.destroy');
-Route::get('/companies/{company}', [CompanyController::class, 'show'])->name('companies.show');
+Route::get('/companies', CompanyIndex::class)->name('companies.index');
+Route::get('/companies/create', CompanyCreate::class)->name('companies.create');
+Route::get('/companies/{company}/edit', CompanyEdit::class)->name('companies.edit');
+Route::get('/companies/{company}', CompanyShow::class)->name('companies.show');
 
-Route::get('/departments', [DepartmentController::class, 'index'])->name('departments.index');
-Route::get('/departments/create', [DepartmentController::class, 'create'])->name('departments.create');
-Route::post('/departments/create', [DepartmentController::class, 'store'])->name('departments.store.resource');
-Route::get('/departments/{department}/edit', [DepartmentController::class, 'edit'])->name('departments.edit');
-Route::patch('/departments/{department}', [DepartmentController::class, 'update'])->name('departments.update');
-Route::put('/departments/{department}', [DepartmentController::class, 'update']);
-Route::delete('/departments/{department}', [DepartmentController::class, 'destroy'])->name('departments.destroy');
+Route::get('/departments', DepartmentIndex::class)->name('departments.index');
+Route::get('/departments/create', DepartmentCreate::class)->name('departments.create');
+Route::get('/departments/{department}/edit', DepartmentEdit::class)->name('departments.edit');
 
 Route::match(['get', 'post'], '/import', [ImportController::class, 'index'])->name('import.index');
 Route::post('/import/preview', [ImportController::class, 'preview'])->name('import.preview');

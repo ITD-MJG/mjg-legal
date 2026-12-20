@@ -14,13 +14,19 @@ class StoreDepartmentResourceRequest extends FormRequest
             && app(AgreementPolicy::class)->manageDepartments($this->user());
     }
 
+    public static function normalize(array $data): array
+    {
+        return [
+            'company_id' => $data['company_id'] ?? null,
+            'kode_dept' => strtoupper((string) preg_replace('/[^A-Za-z0-9_-]/', '', trim((string) ($data['kode_dept'] ?? '')))),
+            'nama_dept' => trim((string) ($data['nama_dept'] ?? '')),
+            'deskripsi' => trim((string) ($data['deskripsi'] ?? '')) ?: null,
+        ];
+    }
+
     protected function prepareForValidation(): void
     {
-        $this->merge([
-            'kode_dept' => strtoupper((string) preg_replace('/[^A-Za-z0-9_-]/', '', trim((string) $this->input('kode_dept', '')))),
-            'nama_dept' => trim((string) $this->input('nama_dept', '')),
-            'deskripsi' => trim((string) $this->input('deskripsi', '')) ?: null,
-        ]);
+        $this->merge(self::normalize($this->all()));
     }
 
     public function rules(): array

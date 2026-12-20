@@ -14,13 +14,18 @@ class StoreCompanyRequest extends FormRequest
             && app(AgreementPolicy::class)->manageDepartments($this->user());
     }
 
+    public static function normalize(array $data): array
+    {
+        return [
+            'kode_company' => strtoupper((string) preg_replace('/[^A-Za-z0-9_-]/', '', trim((string) ($data['kode_company'] ?? '')))),
+            'nama_company' => trim((string) ($data['nama_company'] ?? '')),
+            'deskripsi' => trim((string) ($data['deskripsi'] ?? '')) ?: null,
+        ];
+    }
+
     protected function prepareForValidation(): void
     {
-        $this->merge([
-            'kode_company' => strtoupper((string) preg_replace('/[^A-Za-z0-9_-]/', '', trim((string) $this->input('kode_company', '')))),
-            'nama_company' => trim((string) $this->input('nama_company', '')),
-            'deskripsi' => trim((string) $this->input('deskripsi', '')) ?: null,
-        ]);
+        $this->merge(self::normalize($this->all()));
     }
 
     public function rules(): array

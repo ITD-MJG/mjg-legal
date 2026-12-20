@@ -14,12 +14,17 @@ class UpdateCompanyRequest extends FormRequest
             && app(AgreementPolicy::class)->manageDepartments($this->user());
     }
 
+    public static function normalize(array $data): array
+    {
+        return [
+            'nama_company' => trim((string) ($data['nama_company'] ?? '')),
+            'deskripsi' => trim((string) ($data['deskripsi'] ?? '')) ?: null,
+        ];
+    }
+
     protected function prepareForValidation(): void
     {
-        $this->merge([
-            'nama_company' => trim((string) $this->input('nama_company', '')),
-            'deskripsi' => trim((string) $this->input('deskripsi', '')) ?: null,
-        ]);
+        $this->merge(self::normalize($this->all()));
     }
 
     public function rules(): array

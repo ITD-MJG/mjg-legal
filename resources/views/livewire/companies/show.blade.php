@@ -1,0 +1,76 @@
+<div class="space-y-5">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="space-y-1">
+            <h1 class="text-2xl font-semibold tracking-tight">{{ $company->nama_company }}</h1>
+            <p class="text-sm text-muted-foreground">Company code {{ $company->kode_company }} &middot; {{ $company->departments_count }} department(s)</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ route('companies.index') }}" class="btn" data-variant="outline">Back to Companies</a>
+            <a href="{{ route('companies.edit', ['company' => $company->uuid]) }}" class="btn">Edit Company</a>
+        </div>
+    </div>
+
+    <section class="card">
+        <header class="border-b pb-4">
+            <h2>Company details</h2>
+        </header>
+        <section class="grid gap-4 sm:grid-cols-3">
+            <div>
+                <div class="text-xs font-medium text-muted-foreground">Company Code</div>
+                <div class="mt-1 font-medium">{{ $company->kode_company }}</div>
+            </div>
+            <div>
+                <div class="text-xs font-medium text-muted-foreground">Created</div>
+                <div class="mt-1">{{ $company->created_at?->format('d M Y') ?: '—' }}</div>
+            </div>
+            <div>
+                <div class="text-xs font-medium text-muted-foreground">Description</div>
+                <div class="mt-1 text-muted-foreground">{{ $company->deskripsi ?: '—' }}</div>
+            </div>
+        </section>
+    </section>
+
+    <section class="card gap-0 overflow-hidden py-0">
+        <header class="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 md:px-5">
+            <div>
+                <h2 class="text-sm font-semibold">Departments</h2>
+                <p class="text-xs text-muted-foreground">{{ $departments->count() }} department(s) under this company</p>
+            </div>
+            <a href="{{ route('departments.create', ['company_id' => $company->id]) }}" class="btn" data-size="sm">+ Add Department</a>
+        </header>
+        <div class="overflow-x-auto rounded-b-xl px-0">
+            <div class="table-container">
+                <table class="table w-full min-w-[680px] text-sm">
+                    <thead class="bg-muted/40 text-xs text-muted-foreground">
+                        <tr class="border-b text-left hover:bg-transparent">
+                            <th class="w-[140px] p-3 font-medium">Code</th>
+                            <th class="w-[240px] p-3 font-medium">Department Name</th>
+                            <th class="p-3 font-medium">Description</th>
+                            <th class="w-[120px] p-3 font-medium">Documents</th>
+                            <th class="w-[100px] p-3 font-medium">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($departments as $department)
+                            <tr wire:key="company-department-{{ $department->uuid }}" class="border-b align-top last:border-0 hover:bg-muted/30">
+                                <td class="whitespace-nowrap p-3 align-top font-medium">{{ $department->kode_dept }}</td>
+                                <td class="whitespace-normal p-3 align-top">{{ $department->nama_dept }}</td>
+                                <td class="whitespace-normal p-3 align-top text-muted-foreground">{{ $department->deskripsi ?: '—' }}</td>
+                                <td class="whitespace-nowrap p-3 align-top">
+                                    <span class="badge" data-variant="outline">{{ $department->agreements_count }}</span>
+                                </td>
+                                <td class="whitespace-nowrap p-3 align-top">
+                                    <a href="{{ route('departments.edit', ['department' => $department->uuid]) }}" class="btn" data-variant="outline" data-size="sm">Edit</a>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="whitespace-normal p-8 text-center text-muted-foreground">No departments assigned to this company.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</div>

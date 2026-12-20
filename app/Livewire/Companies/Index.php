@@ -1,0 +1,101 @@
+<?php
+
+namespace App\Livewire\Companies;
+
+use App\Livewire\Concerns\InteractsWithDepartmentManagement;
+use App\Models\Company;
+use App\Services\Companies\CompanyQuery;
+use App\Support\Toast;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
+use Livewire\Attributes\Url;
+use Livewire\Component;
+
+#[Layout('components.layouts.app')]
+#[Title('Companies')]
+class Index extends Component
+{
+    use InteractsWithDepartmentManagement;
+
+    #[Url(as: 'q', except: '')]
+    public string $q = '';
+
+    #[Url(as: 'filter', except: 'all')]
+    public string $filter = 'all';
+
+    #[Url(as: 'sort', except: 'code_asc')]
+    public string $sort = 'code_asc';
+
+    #[Url(as: 'dir', except: 'asc')]
+    public string $dir = 'asc';
+
+    public function mount(): void
+    {
+        $this->authorizeManagementPage();
+    }
+
+    protected function managementDeniedMessage(): string
+    {
+        return 'Access denied. You do not have permission to manage companies.';
+    }
+
+    public function applyFilters(): void
+    {
+        $this->q = trim($this->q);
+    }
+
+    public function resetFilters(): void
+    {
+        $this->q = '';
+        $this->filter = 'all';
+        $this->sort = 'code_asc';
+        $this->dir = 'asc';
+    }
+
+    public function sortBy(string $column): void
+    {
+        if (! in_array($column, CompanyQuery::SORTABLE_COLUMNS, true)) {
+            return;
+        }
+
+        [, $resolvedColumn, $resolvedDirection] = app(CompanyQuery::class)->resolveSort($this->sort, $this->dir);
+
+        $this->sort = $column;
+        $this->dir = $resolvedColumn === $column && $resolvedDirection === 'asc' ? 'desc' : 'asc';
+    }
+
+    public function delete(string $uuid): void
+    {
+        if (! $this->authorizeManagementPage()) {
+            return;
+        }
+
+        $company = Company::where('uuid', $uuid)->firstOrFail();
+
+        if ($company->departments()->exists()) {
+            Toast::error("Cannot delete company {$company->kode_company} while departments are assigned to it.");
+            $this->redirectRoute('companies.index');
+
+            return;
+        }
+
+        $code = $company->kode_company;
+        $company->delete();
+
+        Toast::success("Company {$code} deleted successfully.");
+        $this->redirectRoute('companies.index');
+    }
+
+    public function render()
+    {
+        $data = app(CompanyQuery::class)->index($this->q, $this->filter, $this->sort, $this->dir);
+
+        return view('livewire.companies.index', [
+            'companies' => $data['companies'],
+            'summary' => $data['summary'],
+            'filters' => $data['filters'],
+            'sortColumn' => $data['sortColumn'],
+            'sortDir' => $data['sortDir'],
+        ]);
+    }
+}
