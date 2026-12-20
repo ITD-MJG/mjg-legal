@@ -64,7 +64,7 @@ const expiryLabelClass = (status) => {
                             />
                         </TableCell>
                         <TableCell class="whitespace-normal p-3 align-top">
-                            <Link :href="`/detail/${row.id}`" class="font-medium break-words underline-offset-2 hover:underline">{{ row.document_number || '(No Document Number)' }}</Link>
+                            <Link :href="`/detail/${row.uuid}`" class="font-medium break-words underline-offset-2 hover:underline">{{ row.document_number || '(No Document Number)' }}</Link>
                             <div v-if="row.parent_doc" class="text-xs text-muted-foreground">Parent: {{ row.parent_doc.document_number }}</div>
                             <Badge v-if="row.is_canceled" variant="destructive" class="mt-1">Canceled</Badge>
                         </TableCell>
@@ -86,7 +86,7 @@ const expiryLabelClass = (status) => {
                         <TableCell class="whitespace-normal p-3 align-top">
                             <div class="flex flex-wrap gap-1">
                                 <Button as-child variant="outline" size="sm">
-                                    <Link :href="`/edit/${row.id}`">Edit</Link>
+                                    <Link :href="`/edit/${row.uuid}`">Edit</Link>
                                 </Button>
                                 <Button type="button" variant="outline" size="sm" @click="$emit('open-status', row)">Status</Button>
                                 <Button type="button" variant="outline" size="sm" @click="$emit('open-note', row)">Note</Button>

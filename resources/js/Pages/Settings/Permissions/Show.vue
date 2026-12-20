@@ -74,7 +74,7 @@ defineProps({
                 </TableHeader>
                 <TableBody>
                     <TableRow v-for="user in permission.users || []" :key="user.id" class="border-b transition-colors last:border-0 hover:bg-muted/30">
-                        <TableCell class="whitespace-normal p-3"><Link :href="`/settings/users/${user.id}`" class="underline-offset-2 hover:underline">{{ user.nama_lengkap }}</Link></TableCell>
+                        <TableCell class="whitespace-normal p-3"><Link :href="`/settings/users/${user.uuid}`" class="underline-offset-2 hover:underline">{{ user.nama_lengkap }}</Link></TableCell>
                         <TableCell class="whitespace-nowrap p-3">{{ user.kode_singkatan }}</TableCell>
                         <TableCell class="whitespace-normal p-3">{{ user.email || '—' }}</TableCell>
                         <TableCell class="whitespace-normal p-3"><Badge variant="outline">{{ user.role }}</Badge></TableCell>

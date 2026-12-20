@@ -31,7 +31,7 @@ defineProps({
                     <Link href="/companies">Back to Companies</Link>
                 </Button>
                 <Button as-child>
-                    <Link :href="`/companies/${company.id}/edit`">Edit Company</Link>
+                    <Link :href="`/companies/${company.uuid}/edit`">Edit Company</Link>
                 </Button>
             </div>
         </div>
@@ -86,7 +86,7 @@ defineProps({
                         </TableCell>
                         <TableCell class="whitespace-nowrap p-3 align-top">
                             <Button as-child variant="outline" size="sm">
-                                <Link :href="`/departments/${department.id}/edit`">Edit</Link>
+                                <Link :href="`/departments/${department.uuid}/edit`">Edit</Link>
                             </Button>
                         </TableCell>
                     </TableRow>

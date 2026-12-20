@@ -72,12 +72,14 @@ class DepartmentController extends Controller
 
         $departments = $query->get()->map(fn (Department $department) => [
             'id' => $department->id,
+            'uuid' => $department->uuid,
             'kode_dept' => $department->kode_dept,
             'nama_dept' => $department->nama_dept,
             'deskripsi' => $department->deskripsi,
             'company_id' => $department->company_id,
             'company' => $department->company ? [
                 'id' => $department->company->id,
+                'uuid' => $department->company->uuid,
                 'kode_company' => $department->company->kode_company,
                 'nama_company' => $department->company->nama_company,
             ] : null,
@@ -87,7 +89,7 @@ class DepartmentController extends Controller
 
         $totalDepartments = Department::count();
         $withDocuments = Department::has('agreements')->count();
-        $companies = Company::query()->orderBy('nama_company')->get(['id', 'kode_company', 'nama_company']);
+        $companies = Company::query()->orderBy('nama_company')->get(['id', 'uuid', 'kode_company', 'nama_company']);
 
         return Inertia::render('Departments/Index', [
             'departments' => $departments,
@@ -121,7 +123,7 @@ class DepartmentController extends Controller
         $selectedCompanyId = trim((string) $request->query('company_id', ''));
 
         return Inertia::render('Departments/Create', [
-            'companies' => Company::query()->orderBy('nama_company')->get(['id', 'kode_company', 'nama_company']),
+            'companies' => Company::query()->orderBy('nama_company')->get(['id', 'uuid', 'kode_company', 'nama_company']),
             'selected_company_id' => $selectedCompanyId !== '' && ctype_digit($selectedCompanyId) ? (int) $selectedCompanyId : null,
         ]);
     }
@@ -155,12 +157,13 @@ class DepartmentController extends Controller
         return Inertia::render('Departments/Edit', [
             'department' => [
                 'id' => $department->id,
+                'uuid' => $department->uuid,
                 'kode_dept' => $department->kode_dept,
                 'nama_dept' => $department->nama_dept,
                 'deskripsi' => $department->deskripsi ?? '',
                 'company_id' => $department->company_id,
             ],
-            'companies' => Company::query()->orderBy('nama_company')->get(['id', 'kode_company', 'nama_company']),
+            'companies' => Company::query()->orderBy('nama_company')->get(['id', 'uuid', 'kode_company', 'nama_company']),
         ]);
     }
 

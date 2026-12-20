@@ -134,7 +134,7 @@ class UserResourceTest extends TestCase
         ]);
 
         $created = User::where('kode_singkatan', 'DWI1')->firstOrFail();
-        $response->assertRedirect('/settings/users/'.$created->id);
+        $response->assertRedirect('/settings/users/'.$created->uuid);
         $this->assertSame('dewi@example.test', $created->email);
         $this->assertSame('LEGAL', $created->departemen_default);
         $this->assertSame('LEGAL, CORP', $created->allowed_departments);
@@ -190,7 +190,7 @@ class UserResourceTest extends TestCase
             'departemen_default' => 'finance',
             'allowed_departments' => '',
             'status' => 'pending',
-        ])->assertRedirect('/settings/users/'.$target->id);
+        ])->assertRedirect('/settings/users/'.$target->uuid);
 
         $target->refresh();
         $this->assertSame('Target Updated', $target->nama_lengkap);
@@ -212,7 +212,7 @@ class UserResourceTest extends TestCase
             'departemen_default' => 'ALL',
             'allowed_departments' => 'ALL',
             'status' => 'approved',
-        ])->assertRedirect('/settings/users/'.$target->id);
+        ])->assertRedirect('/settings/users/'.$target->uuid);
 
         $target->refresh();
         $this->assertSame('admin', $target->role);

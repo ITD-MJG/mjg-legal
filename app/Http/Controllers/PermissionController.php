@@ -135,9 +135,10 @@ class PermissionController extends Controller
         $payload = $this->permissionPayload($permission);
         $payload['users'] = User::permission($permission->name)
             ->orderBy('nama_lengkap')
-            ->get(['id', 'nama_lengkap', 'kode_singkatan', 'email', 'role'])
+            ->get(['id', 'uuid', 'nama_lengkap', 'kode_singkatan', 'email', 'role'])
             ->map(fn (User $user) => [
                 'id' => $user->id,
+                'uuid' => $user->uuid,
                 'nama_lengkap' => $user->nama_lengkap,
                 'kode_singkatan' => $user->kode_singkatan,
                 'email' => $user->email,

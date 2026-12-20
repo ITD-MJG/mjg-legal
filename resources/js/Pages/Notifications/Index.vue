@@ -30,10 +30,10 @@ const addRecipient = () => router.post('/notifications/recipients', { ...addForm
     preserveScroll: true,
     onSuccess: () => { addForm.email = ''; addForm.label = ''; addForm.department = '' },
 })
-const toggleRecipient = (recipient) => router.post(`/notifications/recipients/${recipient.id}/toggle`, {}, { preserveScroll: true })
+const toggleRecipient = (recipient) => router.post(`/notifications/recipients/${recipient.uuid}/toggle`, {}, { preserveScroll: true })
 const deleteRecipient = (recipient) => {
     if (!window.confirm('Delete this recipient?')) return
-    router.post(`/notifications/recipients/${recipient.id}/delete`, {}, { preserveScroll: true })
+    router.post(`/notifications/recipients/${recipient.uuid}/delete`, {}, { preserveScroll: true })
 }
 const runNow = () => router.post('/notifications/run-now', {}, { preserveScroll: true })
 const clearLogs = () => {
@@ -86,7 +86,7 @@ const previewHtml = computed(() => emailPreview.value?.body_html || '')
                         <TableCell class="p-2 whitespace-normal">{{ item.department }}</TableCell>
                         <TableCell class="p-2 whitespace-normal">{{ item.expiry_date }}</TableCell>
                         <TableCell class="p-2"><Badge variant="outline">{{ item.sisa_hari }} days</Badge></TableCell>
-                        <TableCell class="p-2"><Link :href="`/detail/${item.id}`" class="underline">View</Link></TableCell>
+                        <TableCell class="p-2"><Link :href="`/detail/${item.uuid}`" class="underline">View</Link></TableCell>
                     </TableRow>
                     <TableRow v-if="!upcomingH.length">
                         <TableCell colspan="6" class="p-6 text-center text-muted-foreground">No upcoming deadlines.</TableCell>
@@ -170,7 +170,7 @@ const previewHtml = computed(() => emailPreview.value?.body_html || '')
                     <TableRow v-for="log in emailLogs" :key="log.id" class="border-b align-top">
                         <TableCell class="p-2 align-top whitespace-normal">{{ log.sent_at || log.created_at }}</TableCell>
                         <TableCell class="p-2 align-top whitespace-normal">
-                            <Link :href="`/detail/${log.agreement_id}`" class="underline">{{ log.document_number || log.agreement_id }}</Link>
+                            <Link :href="`/detail/${log.agreement_uuid || log.agreement_id}`" class="underline">{{ log.document_number || log.agreement_id }}</Link>
                             <div class="text-xs text-muted-foreground">{{ log.customer }}</div>
                         </TableCell>
                         <TableCell class="p-2 align-top whitespace-normal">{{ log.recipient_email }}</TableCell>

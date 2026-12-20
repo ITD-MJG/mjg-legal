@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasUuid;
 use Illuminate\Database\Eloquent\Model;
 
 class SmtpSetting extends Model
 {
+    use HasUuid;
+
     protected $table = 'smtp_settings';
 
     public $timestamps = false;

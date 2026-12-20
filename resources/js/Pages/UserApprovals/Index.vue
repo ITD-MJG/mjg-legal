@@ -47,14 +47,14 @@ const createAccount = () => router.post('/user-approvals/create-account', { ...c
         Object.assign(createForm, { nama_lengkap: '', kode_singkatan: '', email: '', departemen: props.allDepartments[0]?.kode_dept || 'ALL', role: 'admin', password: '', password_confirm: '' })
     },
 })
-const approve = (user) => router.post(`/user-approvals/${user.id}/approve`, {}, { preserveScroll: true })
-const reject = (user) => router.post(`/user-approvals/${user.id}/reject`, {}, { preserveScroll: true })
+const approve = (user) => router.post(`/user-approvals/${user.uuid}/approve`, {}, { preserveScroll: true })
+const reject = (user) => router.post(`/user-approvals/${user.uuid}/reject`, {}, { preserveScroll: true })
 const remove = (user) => {
     if (!window.confirm(`Delete account ${user.kode_singkatan}?`)) return
-    router.post(`/user-approvals/${user.id}/delete`, {}, { preserveScroll: true })
+    router.post(`/user-approvals/${user.uuid}/delete`, {}, { preserveScroll: true })
 }
 const roleForm = reactive({})
-const setRole = (user) => router.post(`/user-approvals/${user.id}/role`, { new_role: roleForm[user.id] || user.role }, { preserveScroll: true })
+const setRole = (user) => router.post(`/user-approvals/${user.uuid}/role`, { new_role: roleForm[user.id] || user.role }, { preserveScroll: true })
 
 const deptModalUser = ref(null)
 const deptSelection = ref([])
@@ -64,7 +64,7 @@ const openDeptModal = (user) => {
     deptSelection.value = raw.length ? raw : (user.departemen_default && user.departemen_default !== 'ALL' ? user.departemen_default.split(',').map((v) => v.trim().toUpperCase()) : [])
 }
 const saveDepts = () => {
-    router.post(`/user-approvals/${deptModalUser.value.id}/departments`, { departments: deptSelection.value }, {
+    router.post(`/user-approvals/${deptModalUser.value.uuid}/departments`, { departments: deptSelection.value }, {
         preserveScroll: true,
         onSuccess: () => { deptModalUser.value = null },
     })

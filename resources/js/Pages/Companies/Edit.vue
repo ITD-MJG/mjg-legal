@@ -14,7 +14,7 @@ const form = useForm({
     deskripsi: props.company.deskripsi || '',
 })
 
-const submit = () => form.put(`/companies/${props.company.id}`)
+const submit = () => form.put(`/companies/${props.company.uuid}`)
 </script>
 
 <template>

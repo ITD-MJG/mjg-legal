@@ -4,6 +4,7 @@ import AgreementForm from '../../Components/AgreementForm.vue'
 
 const props = defineProps({
     id: { type: Number, required: true },
+    uuid: { type: String, default: '' },
     agr: { type: Object, default: () => ({}) },
     docType: { type: String, default: '' },
     typeMeta: { type: Object, default: () => ({}) },
@@ -26,7 +27,7 @@ const props = defineProps({
         <AgreementForm
             mode="edit"
             method="patch"
-            :action="`/agreements/${props.id}`"
+            :action="`/agreements/${props.uuid}`"
             :agr="agr"
             :doc-type="docType"
             :is-exp-na="isExpNa"

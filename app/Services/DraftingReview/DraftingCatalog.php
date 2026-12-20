@@ -16,7 +16,7 @@ class DraftingCatalog
             $query->where('id', '!=', $excludeId);
         }
 
-        $rows = $query->get(['id', 'document_number', 'customer', 'product_description', 'department', 'form_of_agreement'])
+        $rows = $query->get(['id', 'uuid', 'document_number', 'customer', 'product_description', 'department', 'form_of_agreement'])
             ->map->toArray()
             ->all();
 
@@ -26,7 +26,7 @@ class DraftingCatalog
     public function docMapAndSuggestions(array $rows = []): array
     {
         $allDrafting = Agreement::where('doc_type', 'DRAFTING_REVIEW')
-            ->get(['id', 'document_number', 'customer', 'product_description', 'department', 'form_of_agreement', 'parent_agreement_id'])
+            ->get(['id', 'uuid', 'document_number', 'customer', 'product_description', 'department', 'form_of_agreement', 'parent_agreement_id'])
             ->map->toArray()
             ->all();
 

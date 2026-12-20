@@ -54,7 +54,7 @@ const resetFilters = () => {
 
 const removeCompany = (company) => {
     if (!window.confirm(`Delete company ${company.kode_company}?`)) return
-    router.delete(`/companies/${company.id}`, { preserveScroll: true })
+    router.delete(`/companies/${company.uuid}`, { preserveScroll: true })
 }
 </script>
 
@@ -155,10 +155,10 @@ const removeCompany = (company) => {
                         <TableCell class="whitespace-nowrap p-3 align-top">
                             <div class="flex flex-wrap gap-1">
                                 <Button as-child variant="outline" size="sm">
-                                    <Link :href="`/companies/${company.id}`">View</Link>
+                                    <Link :href="`/companies/${company.uuid}`">View</Link>
                                 </Button>
                                 <Button as-child variant="outline" size="sm">
-                                    <Link :href="`/companies/${company.id}/edit`">Edit</Link>
+                                    <Link :href="`/companies/${company.uuid}/edit`">Edit</Link>
                                 </Button>
                                 <Button type="button" variant="destructive" size="sm" @click="removeCompany(company)">Delete</Button>
                             </div>

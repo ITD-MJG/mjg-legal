@@ -7,7 +7,7 @@ const emit = defineEmits(['deleted'])
 
 const confirmDelete = () => {
     if (!window.confirm('Delete this document?')) return
-    router.delete(`/agreements/${props.row.id}`, { preserveScroll: true, onSuccess: () => emit('deleted') })
+    router.delete(`/agreements/${props.row.uuid}`, { preserveScroll: true, onSuccess: () => emit('deleted') })
 }
 </script>
 

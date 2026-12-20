@@ -59,7 +59,7 @@ const resetFilters = () => {
 
 const deleteUser = (user) => {
     if (!window.confirm(`Delete user "${user.nama_lengkap}"?`)) return
-    router.delete(`/settings/users/${user.id}`, { preserveScroll: true })
+    router.delete(`/settings/users/${user.uuid}`, { preserveScroll: true })
 }
 </script>
 
@@ -144,7 +144,7 @@ const deleteUser = (user) => {
                 <TableBody>
                     <TableRow v-for="user in users" :key="user.id" class="border-b transition-colors last:border-0 hover:bg-muted/30">
                         <TableCell class="whitespace-normal p-3">
-                            <Link :href="`/settings/users/${user.id}`" class="font-medium underline-offset-2 hover:underline">{{ user.nama_lengkap }}</Link>
+                            <Link :href="`/settings/users/${user.uuid}`" class="font-medium underline-offset-2 hover:underline">{{ user.nama_lengkap }}</Link>
                             <div class="mt-0.5 text-xs text-muted-foreground">{{ user.kode_singkatan }}<span v-if="user.email"> · {{ user.email }}</span></div>
                         </TableCell>
                         <TableCell class="whitespace-normal p-3">{{ user.departemen_default || '—' }}</TableCell>
@@ -163,10 +163,10 @@ const deleteUser = (user) => {
                         <TableCell class="whitespace-normal p-3">
                             <div class="flex flex-wrap gap-1">
                                 <Button as-child variant="outline" size="sm">
-                                    <Link :href="`/settings/users/${user.id}`">View</Link>
+                                    <Link :href="`/settings/users/${user.uuid}`">View</Link>
                                 </Button>
                                 <Button as-child variant="outline" size="sm">
-                                    <Link :href="`/settings/users/${user.id}/edit`">Edit</Link>
+                                    <Link :href="`/settings/users/${user.uuid}/edit`">Edit</Link>
                                 </Button>
                                 <Button
                                     type="button"

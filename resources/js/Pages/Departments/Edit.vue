@@ -17,7 +17,7 @@ const form = useForm({
     deskripsi: props.department.deskripsi || '',
 })
 
-const submit = () => form.put(`/departments/${props.department.id}`)
+const submit = () => form.put(`/departments/${props.department.uuid}`)
 </script>
 
 <template>

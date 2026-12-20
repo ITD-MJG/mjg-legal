@@ -36,7 +36,7 @@ const form = useForm({
     status: props.user.status || 'approved',
 })
 
-const submit = () => form.put(`/settings/users/${props.user.id}`)
+const submit = () => form.put(`/settings/users/${props.user.uuid}`)
 </script>
 
 <template>
@@ -46,7 +46,7 @@ const submit = () => form.put(`/settings/users/${props.user.id}`)
             <div class="text-xs text-muted-foreground">
                 <Link href="/settings/users" class="underline-offset-2 hover:underline">Users</Link>
                 <span> / </span>
-                <Link :href="`/settings/users/${user.id}`" class="underline-offset-2 hover:underline">{{ user.nama_lengkap }}</Link>
+                <Link :href="`/settings/users/${user.uuid}`" class="underline-offset-2 hover:underline">{{ user.nama_lengkap }}</Link>
                 <span> / Edit</span>
             </div>
             <h1 class="text-2xl font-semibold tracking-tight">Edit User</h1>
@@ -123,7 +123,7 @@ const submit = () => form.put(`/settings/users/${props.user.id}`)
                 </CardContent>
                 <CardFooter class="justify-end gap-2 border-t bg-transparent px-4 py-3 md:px-5">
                     <Button as-child variant="outline">
-                        <Link :href="`/settings/users/${user.id}`">Cancel</Link>
+                        <Link :href="`/settings/users/${user.uuid}`">Cancel</Link>
                     </Button>
                     <Button type="submit" :disabled="form.processing">Save Changes</Button>
                 </CardFooter>

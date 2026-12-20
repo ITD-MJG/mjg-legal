@@ -103,7 +103,7 @@ class UserApprovalsController extends Controller
         return redirect()->route('user.approvals', ['tab' => $request->query('tab', 'approved')]);
     }
 
-    public function approve(Request $request, int $userId, ApproveAccount $action)
+    public function approve(Request $request, string $userId, ApproveAccount $action)
     {
         if (! Auth::check()) {
             return redirect()->route('login');
@@ -116,7 +116,7 @@ class UserApprovalsController extends Controller
             return redirect()->route('agreements.index');
         }
 
-        $target = User::find($userId);
+        $target = (new User)->resolveRouteBinding($userId);
         if (! $target) {
             return redirect()->route('user.approvals');
         }
@@ -127,7 +127,7 @@ class UserApprovalsController extends Controller
         return redirect()->route('user.approvals', ['tab' => $request->query('tab', 'approved')]);
     }
 
-    public function reject(Request $request, int $userId, RejectAccount $action)
+    public function reject(Request $request, string $userId, RejectAccount $action)
     {
         if (! Auth::check()) {
             return redirect()->route('login');
@@ -140,7 +140,7 @@ class UserApprovalsController extends Controller
             return redirect()->route('agreements.index');
         }
 
-        $target = User::find($userId);
+        $target = (new User)->resolveRouteBinding($userId);
         if (! $target) {
             return redirect()->route('user.approvals');
         }
@@ -151,7 +151,7 @@ class UserApprovalsController extends Controller
         return redirect()->route('user.approvals', ['tab' => $request->query('tab', 'approved')]);
     }
 
-    public function delete(Request $request, int $userId, DeleteAccount $action)
+    public function delete(Request $request, string $userId, DeleteAccount $action)
     {
         if (! Auth::check()) {
             return redirect()->route('login');
@@ -164,7 +164,7 @@ class UserApprovalsController extends Controller
             return redirect()->route('agreements.index');
         }
 
-        $target = User::find($userId);
+        $target = (new User)->resolveRouteBinding($userId);
         if (! $target) {
             return redirect()->route('user.approvals');
         }
@@ -183,7 +183,7 @@ class UserApprovalsController extends Controller
         return redirect()->route('user.approvals', ['tab' => $request->query('tab', 'approved')]);
     }
 
-    public function setRole(SetRoleRequest $request, int $userId, SetRole $action)
+    public function setRole(SetRoleRequest $request, string $userId, SetRole $action)
     {
         if (! Auth::check()) {
             return redirect()->route('login');
@@ -196,7 +196,7 @@ class UserApprovalsController extends Controller
             return redirect()->route('agreements.index');
         }
 
-        $target = User::find($userId);
+        $target = (new User)->resolveRouteBinding($userId);
         if (! $target) {
             return redirect()->route('user.approvals');
         }
@@ -213,7 +213,7 @@ class UserApprovalsController extends Controller
         return redirect()->route('user.approvals', ['tab' => $request->query('tab', 'approved')]);
     }
 
-    public function updateDepartments(UpdateDepartmentsRequest $request, int $userId, UpdateDepartments $action)
+    public function updateDepartments(UpdateDepartmentsRequest $request, string $userId, UpdateDepartments $action)
     {
         if (! Auth::check()) {
             return redirect()->route('login');
@@ -226,7 +226,7 @@ class UserApprovalsController extends Controller
             return redirect()->route('agreements.index');
         }
 
-        $target = User::find($userId);
+        $target = (new User)->resolveRouteBinding($userId);
         if (! $target) {
             return redirect()->route('user.approvals');
         }

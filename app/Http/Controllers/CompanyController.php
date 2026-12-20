@@ -63,6 +63,7 @@ class CompanyController extends Controller
 
         $companies = $query->get()->map(fn (Company $company) => [
             'id' => $company->id,
+            'uuid' => $company->uuid,
             'kode_company' => $company->kode_company,
             'nama_company' => $company->nama_company,
             'deskripsi' => $company->deskripsi,
@@ -134,6 +135,7 @@ class CompanyController extends Controller
             ->get()
             ->map(fn (Department $department) => [
                 'id' => $department->id,
+                'uuid' => $department->uuid,
                 'kode_dept' => $department->kode_dept,
                 'nama_dept' => $department->nama_dept,
                 'deskripsi' => $department->deskripsi,
@@ -144,6 +146,7 @@ class CompanyController extends Controller
         return Inertia::render('Companies/Show', [
             'company' => [
                 'id' => $company->id,
+                'uuid' => $company->uuid,
                 'kode_company' => $company->kode_company,
                 'nama_company' => $company->nama_company,
                 'deskripsi' => $company->deskripsi ?? '',
@@ -168,6 +171,7 @@ class CompanyController extends Controller
         return Inertia::render('Companies/Edit', [
             'company' => [
                 'id' => $company->id,
+                'uuid' => $company->uuid,
                 'kode_company' => $company->kode_company,
                 'nama_company' => $company->nama_company,
                 'deskripsi' => $company->deskripsi ?? '',

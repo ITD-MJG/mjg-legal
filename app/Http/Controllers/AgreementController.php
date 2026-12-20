@@ -143,14 +143,14 @@ class AgreementController extends Controller
         ]);
     }
 
-    public function edit(Request $request, ?int $id = null)
+    public function edit(Request $request, ?string $id = null)
     {
         $user = $request->user();
         if (! $user instanceof User) {
             return redirect()->route('login');
         }
 
-        $agreement = $this->findVisible($user, $id ?? (int) $request->query('id', 0));
+        $agreement = $this->findVisible($user, $id ?? (string) $request->query('id', ''));
         if (! $agreement) {
             $this->flash('error', 'Document record not found.');
 
@@ -183,6 +183,7 @@ class AgreementController extends Controller
 
         return Inertia::render('Agreements/Edit', [
             'id' => $agreement->id,
+            'uuid' => $agreement->uuid,
             'agr' => $agr,
             'docType' => $docType,
             'typeMeta' => $typeMeta,
@@ -212,20 +213,25 @@ class AgreementController extends Controller
         ]);
     }
 
-    public function show(Request $request, ?int $id = null)
+    public function show(Request $request, ?string $id = null)
     {
         $user = $request->user();
         if (! $user instanceof User) {
             return redirect()->route('login');
         }
 
-        $id = $id ?? (int) $request->query('id', 0);
+        $lookup = (string) ($id ?? $request->query('id', ''));
         $uCode = strtoupper((string) $user->kode_singkatan);
 
         $agrQuery = DB::table('agreements as a')
             ->leftJoin('users as u', 'a.created_by_user_id', '=', 'u.id')
             ->select('a.*', 'u.nama_lengkap as creator_name', 'u.email as creator_email')
-            ->where('a.id', $id);
+            ->where(function ($query) use ($lookup) {
+                $query->where('a.uuid', $lookup);
+                if (ctype_digit($lookup)) {
+                    $query->orWhere('a.id', (int) $lookup);
+                }
+            });
         $this->queries->visibleTo($agrQuery, $user, 'a');
         $agrRow = $agrQuery->first();
         if (! $agrRow) {
@@ -235,6 +241,7 @@ class AgreementController extends Controller
         }
 
         $agr = (array) $agrRow;
+        $id = (int) $agr['id'];
         $docType = strtoupper(trim((string) ($agr['doc_type'] ?? DocType::COOPERATION->value)));
         $typeMeta = DocType::tryFrom($docType)?->meta() ?? DocType::COOPERATION->meta();
         $isExpNa = ! empty($agr['expiry_date_na']) || empty($agr['expiry_date']);
@@ -261,6 +268,7 @@ class AgreementController extends Controller
 
         return Inertia::render('Agreements/Detail', [
             'id' => $id,
+            'uuid' => $agr['uuid'],
             'agr' => $agr,
             'docType' => $docType,
             'typeMeta' => $typeMeta,
@@ -418,15 +426,20 @@ class AgreementController extends Controller
         return redirect()->route('agreements.index', ['dept' => $department->kode_dept ?: 'ALL']);
     }
 
-    private function findVisible(User $user, int $id): ?Agreement
+    private function findVisible(User $user, string $id): ?Agreement
     {
-        if ($id <= 0) {
+        if ($id === '') {
             return null;
         }
 
-        $visible = $this->queries->visibleTo(DB::table('agreements'), $user)->where('id', $id)->exists();
+        $agreement = (new Agreement)->resolveRouteBinding($id);
+        if (! $agreement) {
+            return null;
+        }
 
-        return $visible ? Agreement::find($id) : null;
+        $visible = $this->queries->visibleTo(DB::table('agreements'), $user)->where('id', $agreement->id)->exists();
+
+        return $visible ? $agreement : null;
     }
 
     private function flash(string $type, string $message): void

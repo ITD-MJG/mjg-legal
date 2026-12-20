@@ -34,7 +34,7 @@ const save = () => {
         if (draftNa[field]) payload[`${field}_na`] = '1'
         else payload[field] = draftForm[field] || ''
     })
-    router.post(`/agreements/${props.row.id}/drafting-dates`, payload, { preserveScroll: true, onSuccess: () => emit('close') })
+    router.post(`/agreements/${props.row.uuid}/drafting-dates`, payload, { preserveScroll: true, onSuccess: () => emit('close') })
 }
 </script>
 

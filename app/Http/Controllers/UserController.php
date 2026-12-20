@@ -65,6 +65,7 @@ class UserController extends Controller
 
         return [
             'id' => $user->id,
+            'uuid' => $user->uuid,
             'nama_lengkap' => $user->nama_lengkap,
             'kode_singkatan' => $user->kode_singkatan,
             'email' => $user->email,

@@ -34,7 +34,7 @@ defineProps({
                     <Link href="/settings/users">Back to Users</Link>
                 </Button>
                 <Button as-child>
-                    <Link :href="`/settings/users/${user.id}/edit`">Edit User</Link>
+                    <Link :href="`/settings/users/${user.uuid}/edit`">Edit User</Link>
                 </Button>
             </div>
         </div>

@@ -40,7 +40,7 @@ class RoleController extends Controller
 
     private function rolePayload(Role $role): array
     {
-        $role->loadMissing(['permissions:id,name', 'users:id,nama_lengkap,kode_singkatan,email,role']);
+        $role->loadMissing(['permissions:id,name', 'users:id,uuid,nama_lengkap,kode_singkatan,email,role']);
 
         return [
             'id' => $role->id,
@@ -51,6 +51,7 @@ class RoleController extends Controller
             'users_count' => $role->users->count(),
             'users' => $role->users->map(fn (User $user) => [
                 'id' => $user->id,
+                'uuid' => $user->uuid,
                 'nama_lengkap' => $user->nama_lengkap,
                 'kode_singkatan' => $user->kode_singkatan,
                 'email' => $user->email,

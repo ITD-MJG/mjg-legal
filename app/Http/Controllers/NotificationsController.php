@@ -57,7 +57,7 @@ class NotificationsController extends Controller
         $smtpStatus = app(NotificationDispatcher::class)->smtpStatus();
         $logs = DB::table('email_notifications as e')
             ->leftJoin('agreements as a', 'a.id', '=', 'e.agreement_id')
-            ->select('e.*', 'a.department', 'a.customer', 'a.document_title', 'a.document_number', 'a.expiry_date');
+            ->select('e.*', 'a.uuid as agreement_uuid', 'a.department', 'a.customer', 'a.document_title', 'a.document_number', 'a.expiry_date');
         if (! $privileged) {
             $this->queries->visibleTo($logs, $user, 'a');
         }
@@ -94,13 +94,13 @@ class NotificationsController extends Controller
         return redirect()->route('notifications.index');
     }
 
-    public function toggleRecipient(Request $request, int $recipientId, ToggleRecipient $action)
+    public function toggleRecipient(Request $request, string $recipientId, ToggleRecipient $action)
     {
         if (! Auth::check()) {
             return redirect()->route('login');
         }
         $user = $request->user();
-        $rec = NotificationRecipient::find($recipientId);
+        $rec = (new NotificationRecipient)->resolveRouteBinding($recipientId);
         if ($rec && $user->can('toggleRecipient', $rec)) {
             $new = $action->execute($rec);
             $this->flash('success', 'Recipient <strong>'.e($rec->email).'</strong> is now '.($new ? 'Active' : 'Paused').'.');
@@ -113,13 +113,13 @@ class NotificationsController extends Controller
         return redirect()->route('notifications.index');
     }
 
-    public function deleteRecipient(Request $request, int $recipientId, DeleteRecipient $action)
+    public function deleteRecipient(Request $request, string $recipientId, DeleteRecipient $action)
     {
         if (! Auth::check()) {
             return redirect()->route('login');
         }
         $user = $request->user();
-        $rec = NotificationRecipient::find($recipientId);
+        $rec = (new NotificationRecipient)->resolveRouteBinding($recipientId);
         if ($rec && $user->can('deleteRecipient', $rec)) {
             $action->execute($rec);
             $this->flash('success', 'Recipient <strong>'.e($rec->email).'</strong> removed.');

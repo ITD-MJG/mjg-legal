@@ -59,7 +59,7 @@ const resetFilters = () => {
 
 const removeDepartment = (department) => {
     if (!window.confirm(`Delete department ${department.kode_dept}?`)) return
-    router.delete(`/departments/${department.id}`, { preserveScroll: true })
+    router.delete(`/departments/${department.uuid}`, { preserveScroll: true })
 }
 </script>
 
@@ -161,7 +161,7 @@ const removeDepartment = (department) => {
                         <TableCell class="whitespace-normal p-3 align-top">{{ department.nama_dept }}</TableCell>
                         <TableCell class="whitespace-normal p-3 align-top">
                             <template v-if="department.company">
-                                <Link :href="`/companies/${department.company.id}`" class="font-medium text-primary hover:underline">
+                                <Link :href="`/companies/${department.company.uuid}`" class="font-medium text-primary hover:underline">
                                     {{ department.company.kode_company }}
                                 </Link>
                                 <div class="text-xs text-muted-foreground">{{ department.company.nama_company }}</div>
@@ -176,7 +176,7 @@ const removeDepartment = (department) => {
                         <TableCell class="whitespace-nowrap p-3 align-top">
                             <div class="flex flex-wrap gap-1">
                                 <Button as-child variant="outline" size="sm">
-                                    <Link :href="`/departments/${department.id}/edit`">Edit</Link>
+                                    <Link :href="`/departments/${department.uuid}/edit`">Edit</Link>
                                 </Button>
                                 <Button type="button" variant="destructive" size="sm" @click="removeDepartment(department)">Delete</Button>
                             </div>

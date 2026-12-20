@@ -23,7 +23,7 @@ watch(() => props.open, (open) => {
 })
 
 const save = () => {
-    router.post(`/agreements/${props.row.id}/notes`, { ...form }, { preserveScroll: true, onSuccess: () => emit('close') })
+    router.post(`/agreements/${props.row.uuid}/notes`, { ...form }, { preserveScroll: true, onSuccess: () => emit('close') })
 }
 </script>
 
