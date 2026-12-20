@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+@import 'basecoat-css/nova';
+@import 'basecoat-css/typeset';
 @import 'shadcn-vue/tailwind.css';
 @import 'tw-animate-css';
 
