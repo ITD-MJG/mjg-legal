@@ -8,6 +8,7 @@ use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\View;
 use Tests\TestCase;
 
 class SharedPropsTest extends TestCase
@@ -103,5 +104,54 @@ class SharedPropsTest extends TestCase
                 ->where('permissions.canRunScan', false)
                 ->where('layout.userTotalDocs', 1)
                 ->has('auth.user'));
+    }
+
+    public function test_app_layout_receives_user_sidebar_and_permission_data(): void
+    {
+        Department::create(['kode_dept' => 'MHO', 'nama_dept' => 'Medical Healthcare']);
+        $superadmin = $this->user('superadmin', [
+            'kode_singkatan' => 'SUP',
+            'nama_lengkap' => 'Layout Superadmin',
+        ]);
+        $admin = $this->user('admin', [
+            'kode_singkatan' => 'ADM',
+            'nama_lengkap' => 'Layout Admin',
+        ]);
+
+        $captured = [];
+        View::composer('components.layouts.app', function ($view) use (&$captured): void {
+            $captured = $view->getData();
+        });
+
+        $this->actingAs($superadmin);
+        $html = view('components.layouts.app', ['slot' => 'Layout probe'])->render();
+
+        $this->assertStringContainsString('Layout Superadmin', $html);
+        $this->assertStringContainsString('bg-[#101098]', $html);
+        $this->assertStringContainsString('href="'.route('dashboard.index').'"', $html);
+        $this->assertStringContainsString('href="/documents/types"', $html);
+        $this->assertStringContainsString('id="toaster"', $html);
+        $this->assertStringContainsString('href="'.route('settings.users.index').'"', $html);
+        $this->assertSame('SUP', $captured['user']['kode_singkatan']);
+        $this->assertSame('MHO', $captured['sidebarDepts'][0]['kode_dept']);
+        $this->assertTrue($captured['permissions']['isSuperadmin']);
+        $this->assertTrue($captured['permissions']['canManageUsers']);
+        $this->assertTrue($captured['permissions']['canManageDocumentTypes']);
+        $this->assertArrayHasKey('pendingDraftingDocNoCount', $captured);
+        $this->assertArrayHasKey('allowedDocTypes', $captured);
+
+        $captured = [];
+        $this->actingAs($admin);
+        $html = view('components.layouts.app', ['slot' => 'Layout probe'])->render();
+
+        $this->assertStringContainsString('Layout Admin', $html);
+        $this->assertStringNotContainsString('href="'.route('settings.users.index').'"', $html);
+        $this->assertSame('ADM', $captured['user']['kode_singkatan']);
+        $this->assertTrue($captured['permissions']['isSuperadmin']);
+        $this->assertFalse($captured['permissions']['isStrictSuperadmin']);
+        $this->assertFalse($captured['permissions']['canManageUsers']);
+        $this->assertArrayHasKey('canManageDocumentTypes', $captured['permissions']);
+        $this->assertFalse($captured['permissions']['canManageDocumentTypes']);
+        $this->assertArrayHasKey('pendingDraftingDocNoCount', $captured);
     }
 }

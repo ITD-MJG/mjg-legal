@@ -2,12 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Auth\Login;
 use App\Models\Agreement;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class DraftingReviewAccessTest extends TestCase
@@ -56,10 +58,10 @@ class DraftingReviewAccessTest extends TestCase
         ])->assertRedirect();
 
         $this->post('/logout')->assertRedirect(route('login'));
-        $this->post('/login', [
-            'identitas' => 'DIAZ',
-            'password' => 'newpass123',
-        ])->assertRedirect();
+        Livewire::test(Login::class)
+            ->set('identitas', 'DIAZ')
+            ->set('password', 'newpass123')
+            ->call('login');
         $this->assertAuthenticatedAs($diaz->fresh());
 
         $this->get('/user-approvals')->assertRedirect(route('agreements.index'));

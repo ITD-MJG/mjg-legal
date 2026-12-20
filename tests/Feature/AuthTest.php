@@ -3,12 +3,14 @@
 namespace Tests\Feature;
 
 use App\Actions\Users\ChangePassword;
+use App\Livewire\Auth\Login;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class AuthTest extends TestCase
@@ -44,7 +46,9 @@ class AuthTest extends TestCase
 
     public function test_login_validation_pending_rejected_and_successful_login(): void
     {
-        $this->post('/login', [])->assertRedirect(route('login'));
+        Livewire::test(Login::class)
+            ->call('login')
+            ->assertRedirect(route('login'));
         $this->assertSame('Please enter your Email / User Code and Password.', session('toasts.0.description'));
 
         $admin = $this->user('admin', [
@@ -54,23 +58,38 @@ class AuthTest extends TestCase
             'departemen_default' => 'MHO',
         ]);
 
-        $this->post('/login', ['identitas' => 'ADM', 'password' => 'wrong'])->assertRedirect(route('login'));
+        Livewire::test(Login::class)
+            ->set('identitas', 'ADM')
+            ->set('password', 'wrong')
+            ->call('login')
+            ->assertRedirect(route('login'));
         $this->assertSame('Invalid Email / User Code or Password.', session('toasts.0.description'));
 
         $pending = $this->user('user', ['kode_singkatan' => 'PND', 'email' => null, 'status' => 'pending']);
-        $this->post('/login', ['identitas' => 'PND', 'password' => 'secret123'])->assertRedirect(route('login'));
+        Livewire::test(Login::class)
+            ->set('identitas', 'PND')
+            ->set('password', 'secret123')
+            ->call('login')
+            ->assertRedirect(route('login'));
         $this->assertSame('Account Under Review', session('toasts.0.title'));
         $this->assertSame('Your account with code PND has been registered and is currently under review by the Medquest Team. Please wait for Superadmin approval and check back periodically.', session('toasts.0.description'));
 
         $rejected = $this->user('user', ['kode_singkatan' => 'REJ', 'email' => null, 'status' => 'rejected']);
-        $this->post('/login', ['identitas' => 'REJ', 'password' => 'secret123'])->assertRedirect(route('login'));
+        Livewire::test(Login::class)
+            ->set('identitas', 'REJ')
+            ->set('password', 'secret123')
+            ->call('login')
+            ->assertRedirect(route('login'));
         $this->assertSame('Account Registration Rejected', session('toasts.0.title'));
         $this->assertSame('Registration for account code REJ was rejected by the Superadmin. Please contact the Medquest administrator.', session('toasts.0.description'));
 
-        $response = $this->post('/login', ['identitas' => 'adm', 'password' => 'secret123'])
-            ->assertRedirect(route('agreements.index', ['dept' => 'MHO']));
+        Livewire::test(Login::class)
+            ->set('identitas', 'adm')
+            ->set('password', 'secret123')
+            ->call('login')
+            ->assertRedirect(route('dashboard.index', ['dept' => 'MHO']));
         $this->assertAuthenticatedAs($admin);
-        $response->assertSessionMissing('toasts');
+        $this->assertFalse(session()->has('toasts'));
 
         $this->actingAs($admin)->get('/logout')->assertRedirect(route('login'));
         $this->assertGuest();
@@ -86,11 +105,26 @@ class AuthTest extends TestCase
             'departemen_default' => 'MHO',
         ]);
 
-        $response = $this->post('/login', ['identitas' => 'adm', 'password' => 'secret123']);
+        Livewire::test(Login::class)
+            ->set('identitas', 'adm')
+            ->set('password', 'secret123')
+            ->call('login')
+            ->assertRedirect(route('dashboard.index', ['dept' => 'MHO']));
 
-        $response->assertRedirect(route('agreements.index', ['dept' => 'MHO']));
-        $response->assertSessionMissing('toasts');
+        $this->assertFalse(session()->has('toasts'));
         $this->assertAuthenticatedAs($admin);
+    }
+
+    public function test_login_page_renders_brand_panel_logo_and_basecoat_toaster(): void
+    {
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('#101098')
+            ->assertSee('/assets/img/logo_medquest.png')
+            ->assertSee('id="toaster"', false)
+            ->assertSee('class="toaster"', false)
+            ->assertSee('Sign In')
+            ->assertSee('wire:submit="login"', false);
     }
 
     public function test_register_is_restricted_and_login_page_redirects_authenticated_users(): void
@@ -102,8 +136,18 @@ class AuthTest extends TestCase
 
         $superadmin = $this->user('superadmin');
         $this->actingAs($superadmin)->get('/register')->assertRedirect(route('user.approvals'));
-        $this->actingAs($admin)->get('/login')->assertRedirect(route('agreements.index'));
-        $this->get('/register-pending')->assertOk();
+        $this->actingAs($admin)->get('/login')->assertRedirect(route('dashboard.index'));
+
+        $this->withSession(['registered_pending' => [
+            'nama_lengkap' => 'Pending Person',
+            'kode_singkatan' => 'PND',
+            'departemen' => 'MHO',
+            'email' => 'pending@example.test',
+        ]])->get('/register-pending')
+            ->assertOk()
+            ->assertSee('Account Registration Received')
+            ->assertSee('Pending Person')
+            ->assertSee('Back to Sign In');
     }
 
     public function test_change_password_validation_messages_and_success(): void
@@ -181,6 +225,7 @@ class AuthTest extends TestCase
             ->where('permissions.canRunScan', true)
             ->where('permissions.canClearAllLogs', true)
             ->where('permissions.canManageDepartments', true)
+            ->where('permissions.canManageDocumentTypes', true)
             ->where('permissions.canUseDraftingReview', true)
             ->where('permissions.canFillDocumentNumber', true)
             ->where('auth.user.id', $superadmin->id)
@@ -192,6 +237,7 @@ class AuthTest extends TestCase
             ->where('permissions.isStrictSuperadmin', false)
             ->where('permissions.canManageUsers', false)
             ->where('permissions.canManageSmtp', true)
+            ->where('permissions.canManageDocumentTypes', false)
             ->where('permissions.canUseDraftingReview', true)
             ->where('permissions.canFillDocumentNumber', true)
             ->where('permissions.allowedDocTypes', ['COOPERATION', 'COMPANY', 'PRINCIPAL', 'DRAFTING_REVIEW'])
@@ -209,6 +255,7 @@ class AuthTest extends TestCase
             ->where('permissions.canRunScan', false)
             ->where('permissions.canClearAllLogs', false)
             ->where('permissions.canManageDepartments', false)
+            ->where('permissions.canManageDocumentTypes', false)
             ->where('permissions.canUseDraftingReview', false)
             ->where('permissions.canFillDocumentNumber', false)
         );

@@ -14,18 +14,18 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SmtpSettingsController;
 use App\Http\Controllers\UserApprovalsController;
 use App\Http\Controllers\UserController;
+use App\Livewire\Auth\Login;
 use Illuminate\Support\Facades\Route;
 
 Route::match(['get', 'post'], '/', [LegacyRedirectController::class, 'root'])->name('home');
 
-Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
+Route::get('/login', Login::class)->name('login');
 Route::match(['get', 'post'], '/register', [AuthController::class, 'register'])->name('register');
 Route::get('/register-pending', [AuthController::class, 'registerPending'])->name('register.pending');
 Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
 Route::post('/change-password', [AuthController::class, 'changePassword'])->name('password.change');
 
-Route::redirect('/dashboard', '/agreements')->name('dashboard');
+Route::redirect('/dashboard', '/agreements')->name('dashboard.index');
 
 Route::get('/agreements', [AgreementController::class, 'index'])->name('agreements.index');
 Route::post('/agreements', [AgreementController::class, 'store'])->name('agreements.store');

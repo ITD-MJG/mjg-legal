@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\User;
 use App\Services\Layout\LayoutDataBuilder;
+use App\Support\PermissionPayload;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -28,7 +29,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'toasts' => fn () => session('toasts'),
             'layout' => fn () => $user instanceof User ? $this->layout->forRequest($request, $user, '') : null,
-            'permissions' => fn () => $user instanceof User ? $this->permissionsPayload($user) : null,
+            'permissions' => fn () => $user instanceof User ? PermissionPayload::for($user) : null,
         ]);
     }
 
@@ -43,24 +44,6 @@ class HandleInertiaRequests extends Middleware
             'allowed_departments' => $user->allowed_departments,
             'role' => $user->role,
             'status' => $user->status,
-        ];
-    }
-
-    private function permissionsPayload(User $user): array
-    {
-        return [
-            'isSuperadmin' => $user->isPrivileged(),
-            'isStrictSuperadmin' => $user->isStrictSuperadmin(),
-            'allowedDocTypes' => $user->allowedDocTypes(),
-            'allowedDepartments' => $user->allowedDepartments(),
-            'canImport' => $user->can('import-agreements'),
-            'canManageUsers' => $user->can('manage-user-approvals'),
-            'canManageSmtp' => $user->can('manage-smtp-settings'),
-            'canRunScan' => $user->can('run-notification-scan'),
-            'canClearAllLogs' => $user->can('clear-all-notification-logs'),
-            'canManageDepartments' => $user->can('manage-departments'),
-            'canUseDraftingReview' => $user->can('use-drafting-review-doc-type'),
-            'canFillDocumentNumber' => $user->can('fill-document-number'),
         ];
     }
 }

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\NotificationMilestone;
 use App\Enums\ProcessStatus;
+use App\Livewire\Auth\Login;
 use App\Models\Agreement;
 use App\Models\EmailNotification;
 use App\Models\NotificationRecipient;
@@ -19,6 +20,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class MedquestSystemTest extends TestCase
@@ -35,8 +37,9 @@ class MedquestSystemTest extends TestCase
     public function test_login_and_register_pages_render_cleanly(): void
     {
         $this->get('/login')
-            ->assertStatus(200)
-            ->assertInertia(fn (Assert $page) => $page->component('Auth/Login'))
+            ->assertOk()
+            ->assertSee('#101098')
+            ->assertSee('/assets/img/logo_medquest.png')
             ->assertDontSee('Create New Account')
             ->assertDontSee('e.g. FJR');
 
@@ -45,11 +48,12 @@ class MedquestSystemTest extends TestCase
 
     public function test_superadmin_login_and_all_dashboard_pages_work(): void
     {
-        $loginResp = $this->post('/login', [
-            'identitas' => 'ITD',
-            'password' => 'medquest123',
-        ]);
-        $loginResp->assertRedirect();
+        Livewire::test(Login::class)
+            ->set('identitas', 'ITD')
+            ->set('password', 'medquest123')
+            ->call('login')
+            ->assertRedirect(route('dashboard.index'));
+        $this->assertAuthenticated();
 
         $this->get('/agreements')->assertInertia(fn (Assert $page) => $page
             ->component('Agreements/Index')

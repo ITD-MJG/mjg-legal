@@ -1,88 +1,221 @@
 @props(['title' => null])
+
+@php
+    $user = $user ?? null;
+    $permissions = $permissions ?? [];
+    $pendingDraftingDocNoCount = $pendingDraftingDocNoCount ?? 0;
+    $sidebarDepts = $sidebarDepts ?? [];
+    $documentsActive = request()->is('documents') || request()->is('documents/*') || request()->routeIs('documents.*');
+    $companiesActive = request()->routeIs('companies.*');
+    $departmentsActive = request()->routeIs('departments.*');
+    $navLinkClass = 'flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground';
+    $subNavLinkClass = 'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground';
+
+    $displayName = $user['nama_lengkap'] ?? $user['kode_singkatan'] ?? '?';
+    $initials = '';
+    $nameParts = preg_split('/\s+/', trim((string) $displayName)) ?: [];
+    foreach (array_slice(array_values(array_filter($nameParts)), 0, 2) as $part) {
+        $initials .= strtoupper(substr($part, 0, 1));
+    }
+@endphp
+
 <x-layouts.base :title="$title">
-    <aside class="sidebar" data-side="left" aria-hidden="false" id="sidebar">
-        <nav aria-label="Main navigation">
-            <header>
-                <a href="{{ route('dashboard') }}" class="flex items-center gap-2 px-2 py-1.5 font-semibold">
-                    {{ config('app.name', 'Laravel') }}
-                </a>
-            </header>
-
-            <section class="scrollbar">
-                <div role="group">
-                    <h3>Platform</h3>
+    <div class="min-h-svh bg-muted/20 text-foreground">
+        <aside class="sidebar" data-side="left" aria-hidden="false" id="sidebar">
+            <nav aria-label="Main navigation">
+                <header class="p-2">
                     <ul>
                         <li>
-                            <a href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1" /><rect width="7" height="5" x="14" y="3" rx="1" /><rect width="7" height="9" x="14" y="12" rx="1" /><rect width="7" height="5" x="3" y="16" rx="1" /></svg>
-                                <span>Dashboard</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('showcase') }}" @if (request()->routeIs('showcase')) aria-current="page" @endif>
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" /></svg>
-                                <span>Components</span>
+                            <a href="{{ route('dashboard.index') }}" class="flex w-full items-center gap-2 rounded-md p-2 hover:bg-sidebar-accent">
+                                <span class="flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg bg-[#101098] text-white">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /><path d="M7 21h10" /><path d="M12 3v18" /><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" /></svg>
+                                </span>
+                                <span class="flex flex-col gap-0.5 leading-none">
+                                    <span class="font-medium">Medquest Legal</span>
+                                    <span class="text-xs text-sidebar-foreground/65">Document Monitoring</span>
+                                </span>
                             </a>
                         </li>
                     </ul>
-                </div>
+                </header>
 
-                <div role="group">
-                    <h3>Settings</h3>
-                    <ul>
-                        <li>
-                            <a href="{{ route('settings.profile') }}" @if (request()->routeIs('settings.profile')) aria-current="page" @endif>
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
-                                <span>Profile</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('settings.password') }}" @if (request()->routeIs('settings.password')) aria-current="page" @endif>
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 2-9.6 9.6" /><path d="m15.5 7.5 3 3L22 7l-3-3" /><circle cx="7.5" cy="15.5" r="5.5" /></svg>
-                                <span>Password</span>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </section>
-        </nav>
-    </aside>
+                <section class="scrollbar">
+                    <div role="group" class="p-2">
+                        <ul>
+                            <li>
+                                <a href="{{ route('dashboard.index') }}" class="{{ $navLinkClass }}" @if (request()->routeIs('dashboard.index')) aria-current="page" @endif>
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1" /><rect width="7" height="5" x="14" y="3" rx="1" /><rect width="7" height="9" x="14" y="12" rx="1" /><rect width="7" height="5" x="3" y="16" rx="1" /></svg>
+                                    <span>Dashboard</span>
+                                </a>
+                                @if (($permissions['isSuperadmin'] ?? false) && $pendingDraftingDocNoCount > 0)
+                                    <span class="absolute top-1/2 right-2 -translate-y-1/2 text-xs font-medium text-destructive">{{ $pendingDraftingDocNoCount }}</span>
+                                @endif
+                            </li>
 
-    <main>
-        <header class="bg-background sticky top-0 z-10 flex h-12 items-center gap-2 border-b px-4">
-            <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="true" onclick="document.getElementById('sidebar')?.toggle()">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /></svg>
-            </button>
+                            <li>
+                                <details @if ($documentsActive) open @endif>
+                                    <summary class="flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg>
+                                        <span>Documents</span>
+                                    </summary>
+                                    <ul class="ms-4 border-s ps-2">
+                                        <li>
+                                            <a href="{{ route('documents.index') }}" class="{{ $subNavLinkClass }}" @if (request()->routeIs('documents.index')) aria-current="page" @endif>
+                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /></svg>
+                                                <span>All Documents</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="/documents/types" class="{{ $subNavLinkClass }}" @if (request()->is('documents/types*')) aria-current="page" @endif>
+                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M9 13h6" /><path d="M9 17h3" /></svg>
+                                                <span>Document Types</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </details>
+                            </li>
 
-            <div class="ml-auto flex items-center gap-1">
-                <x-theme-switcher />
+                            <li>
+                                <details @if ($companiesActive || $departmentsActive) open @endif>
+                                    <summary class="flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" /><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" /><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" /><path d="M10 6h4" /><path d="M10 10h4" /><path d="M10 14h4" /><path d="M10 18h4" /></svg>
+                                        <span>Companies</span>
+                                    </summary>
+                                    <ul class="ms-4 border-s ps-2">
+                                        <li>
+                                            <a href="{{ route('companies.index') }}" class="{{ $subNavLinkClass }}" @if (request()->routeIs('companies.*')) aria-current="page" @endif>
+                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" /><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" /><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" /><path d="M10 6h4" /><path d="M10 10h4" /><path d="M10 14h4" /><path d="M10 18h4" /></svg>
+                                                <span>Companies</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="{{ route('departments.index') }}" class="{{ $subNavLinkClass }}" @if (request()->routeIs('departments.*')) aria-current="page" @endif>
+                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M10 12h4" /><path d="M10 8h4" /><path d="M14 21v-3a2 2 0 0 0-4 0v3" /><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" /><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /></svg>
+                                                <span>Departments</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </details>
+                            </li>
+                        </ul>
+                    </div>
 
-                <div class="dropdown-menu" id="user-menu">
-                    <button type="button" id="user-menu-trigger" aria-haspopup="menu" aria-controls="user-menu-menu" aria-expanded="false" class="btn" data-variant="outline" data-size="sm">
-                        {{ auth()->user()->name }}
-                    </button>
-                    <div id="user-menu-popover" data-popover aria-hidden="true" class="w-48">
-                        <div role="menu" id="user-menu-menu" aria-labelledby="user-menu-trigger">
-                            <div role="group">
-                                <div data-group-label aria-hidden="true">Account</div>
-                                <a role="menuitem" href="{{ route('settings.profile') }}">Profile</a>
-                                <a role="menuitem" href="{{ route('settings.password') }}">Password</a>
-                            </div>
-                            <hr role="separator" />
-                            <div role="group">
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-                                    <button type="submit" role="menuitem">Log out</button>
-                                </form>
-                            </div>
+                    @if ($permissions['canManageUsers'] ?? false)
+                        <div role="group" class="p-2">
+                            <h3 class="px-2 py-1.5 text-xs font-medium text-sidebar-foreground/70">Settings</h3>
+                            <ul>
+                                <li>
+                                    <a href="{{ route('settings.users.index') }}" class="{{ $navLinkClass }}" @if (request()->routeIs('settings.users.*')) aria-current="page" @endif>
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+                                        <span>Users</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ route('settings.roles.index') }}" class="{{ $navLinkClass }}" @if (request()->routeIs('settings.roles.*')) aria-current="page" @endif>
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></svg>
+                                        <span>Roles</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ route('settings.permissions.index') }}" class="{{ $navLinkClass }}" @if (request()->routeIs('settings.permissions.*')) aria-current="page" @endif>
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /><circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></svg>
+                                        <span>Permissions</span>
+                                    </a>
+                                </li>
+                            </ul>
                         </div>
+                    @endif
+                </section>
+
+                @if (! empty($user))
+                    <footer class="border-t p-2">
+                        <ul>
+                            <li>
+                                <div class="dropdown-menu inline-flex w-full" id="user-menu">
+                                    <button type="button" id="user-menu-trigger" aria-haspopup="menu" aria-controls="user-menu-menu" aria-expanded="false" class="btn h-auto w-full justify-start gap-2 p-2" data-variant="ghost">
+                                        <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-accent text-xs font-medium">{{ $initials }}</span>
+                                        <span class="grid flex-1 text-left text-sm leading-tight">
+                                            <span class="truncate font-medium">{{ $user['nama_lengkap'] ?? '' }}</span>
+                                            <span class="truncate text-xs text-sidebar-foreground/65">{{ ! empty($user['email']) ? $user['email'] : ($user['kode_singkatan'] ?? '') }}</span>
+                                        </span>
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ml-auto size-4" aria-hidden="true"><path d="m7 15 5 5 5-5" /><path d="m7 9 5-5 5 5" /></svg>
+                                    </button>
+                                    <div id="user-menu-popover" data-popover aria-hidden="true" class="w-56">
+                                        <div role="menu" id="user-menu-menu" aria-labelledby="user-menu-trigger">
+                                            <div role="group">
+                                                <div data-group-label aria-hidden="true">Account</div>
+                                                <button type="button" role="menuitem" class="flex w-full items-center gap-2 px-2 py-1.5 text-sm" onclick="document.getElementById('change-password-dialog')?.showModal()">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /><circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></svg>
+                                                    <span>Change My Password</span>
+                                                </button>
+                                            </div>
+                                            <hr role="separator" />
+                                            <div role="group">
+                                                <form method="POST" action="{{ route('logout') }}">
+                                                    @csrf
+                                                    <button type="submit" role="menuitem" class="flex w-full items-center gap-2 px-2 py-1.5 text-sm">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" x2="9" y1="12" y2="12" /></svg>
+                                                        <span>Log Out</span>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </footer>
+                @endif
+            </nav>
+        </aside>
+
+        <main class="min-h-svh min-w-0 bg-muted/20">
+            <header class="sticky top-0 z-30 border-b bg-background">
+                <div class="mx-auto flex h-16 w-full max-w-[1440px] items-center gap-3 px-4 md:px-6">
+                    <button type="button" class="btn mr-auto md:hidden" data-variant="ghost" data-size="icon-sm" aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="true" onclick="document.getElementById('sidebar')?.toggle()">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /></svg>
+                    </button>
+                    <div class="ml-auto flex items-center gap-1">
+                        <x-theme-switcher />
                     </div>
                 </div>
-            </div>
-        </header>
+            </header>
 
-        <div class="space-y-4 p-4 md:p-6">
-            {{ $slot }}
-        </div>
-    </main>
+            <div class="mx-auto w-full max-w-[1440px] space-y-5 px-4 py-5 md:px-6 md:py-6">
+                <x-toaster />
+                {{ $slot }}
+            </div>
+        </main>
+
+        <dialog id="change-password-dialog" class="dialog" aria-labelledby="change-password-title" onpointerdown="this.dataset.backdropPress = event.target === this" onclick="if (event.target === this && this.dataset.backdropPress === 'true') this.close()">
+            <form method="POST" action="{{ route('password.change') }}" class="sm:max-w-md">
+                @csrf
+                <header>
+                    <h2 id="change-password-title">Change My Password</h2>
+                    <p>Update your account password.</p>
+                </header>
+                <section class="space-y-4">
+                    <div role="group" class="field">
+                        <label for="current_password">Current Password</label>
+                        <input id="current_password" name="current_password" type="password" required autocomplete="current-password">
+                    </div>
+                    <div role="group" class="field">
+                        <label for="new_password">New Password</label>
+                        <input id="new_password" name="new_password" type="password" required autocomplete="new-password">
+                    </div>
+                    <div role="group" class="field">
+                        <label for="confirm_password">Confirm New Password</label>
+                        <input id="confirm_password" name="confirm_password" type="password" required autocomplete="new-password">
+                    </div>
+                </section>
+                <footer>
+                    <button type="button" class="btn" data-variant="outline" onclick="this.closest('dialog').close()">Cancel</button>
+                    <button type="submit" class="btn">Save Password</button>
+                </footer>
+                <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="Close dialog" onclick="this.closest('dialog').close()">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+                </button>
+            </form>
+        </dialog>
+    </div>
 </x-layouts.base>
