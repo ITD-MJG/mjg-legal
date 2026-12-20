@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Company;
 use App\Models\Department;
 use App\Models\SmtpSetting;
 use Illuminate\Database\Seeder;
@@ -10,6 +11,23 @@ class ReferenceDataSeeder extends Seeder
 {
     public function run(): void
     {
+        $companies = [
+            ['kode_company' => 'MJG', 'nama_company' => 'Medquest Jaya Global', 'deskripsi' => 'Medquest Jaya Global'],
+            ['kode_company' => 'MMG', 'nama_company' => 'Medquest Mitra Global', 'deskripsi' => 'Medquest Mitra Global'],
+            ['kode_company' => 'MMI', 'nama_company' => 'Medquest Mitra Indonesia', 'deskripsi' => 'Medquest Mitra Indonesia'],
+        ];
+
+        $parentCompany = null;
+        foreach ($companies as $company) {
+            $record = Company::firstOrCreate(
+                ['kode_company' => $company['kode_company']],
+                ['nama_company' => $company['nama_company'], 'deskripsi' => $company['deskripsi']]
+            );
+            if ($company['kode_company'] === 'MJG') {
+                $parentCompany = $record;
+            }
+        }
+
         $departments = [
             ['kode_dept' => 'MHO', 'nama_dept' => 'Medical Healthcare & Oncology (MHO)', 'deskripsi' => 'Divisi MHO'],
             ['kode_dept' => 'MBB', 'nama_dept' => 'Medical Blood Bank (MBB)', 'deskripsi' => 'Divisi MBB - Palang Merah & UDD'],
@@ -24,10 +42,13 @@ class ReferenceDataSeeder extends Seeder
         ];
 
         foreach ($departments as $dept) {
-            Department::firstOrCreate(
+            $record = Department::firstOrCreate(
                 ['kode_dept' => $dept['kode_dept']],
                 ['nama_dept' => $dept['nama_dept'], 'deskripsi' => $dept['deskripsi']]
             );
+            if ($parentCompany && ! $record->company_id) {
+                $record->update(['company_id' => $parentCompany->id]);
+            }
         }
 
         SmtpSetting::firstOrCreate(

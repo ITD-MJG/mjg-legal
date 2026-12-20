@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Department extends Model
@@ -12,6 +13,7 @@ class Department extends Model
     public $timestamps = false;
 
     protected $fillable = [
+        'company_id',
         'kode_dept',
         'nama_dept',
         'deskripsi',
@@ -23,6 +25,11 @@ class Department extends Model
         return [
             'created_at' => 'datetime',
         ];
+    }
+
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class, 'company_id');
     }
 
     public function agreements(): HasMany

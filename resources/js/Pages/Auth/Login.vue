@@ -55,7 +55,7 @@ const submit = () => form.post('/login', { onFinish: () => form.reset('password'
                         </Field>
                     </FieldGroup>
                 </form>
-                <div class="relative hidden overflow-hidden bg-[#101399] md:block">
+                <div class="relative hidden overflow-hidden bg-[#101098] md:block">
                     <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.18),transparent_55%)]" />
                     <div class="relative flex h-full flex-col items-center justify-center gap-5 p-10 text-center text-white">
                         <img src="/assets/img/logo_medquest.png" alt="Medquest" class="w-52 rounded-md" />

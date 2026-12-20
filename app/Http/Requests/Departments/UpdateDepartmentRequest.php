@@ -25,6 +25,7 @@ class UpdateDepartmentRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'company_id' => ['nullable', 'integer', 'exists:companies,id'],
             'nama_dept' => ['required', 'string', 'max:120'],
             'deskripsi' => ['nullable', 'string', 'max:255'],
         ];

@@ -4,12 +4,15 @@ import { Button } from '@/Components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/Components/ui/card'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
+import { NativeSelect, NativeSelectOption } from '@/Components/ui/native-select'
 
 const props = defineProps({
     department: { type: Object, required: true },
+    companies: { type: Array, default: () => [] },
 })
 
 const form = useForm({
+    company_id: props.department.company_id ? String(props.department.company_id) : '',
     nama_dept: props.department.nama_dept || '',
     deskripsi: props.department.deskripsi || '',
 })
@@ -36,6 +39,16 @@ const submit = () => form.put(`/departments/${props.department.id}`)
                     <CardTitle class="text-sm font-semibold">Department details</CardTitle>
                 </CardHeader>
                 <CardContent class="space-y-4 p-4 md:p-5">
+                    <div class="space-y-1">
+                        <Label for="company_id">Company</Label>
+                        <NativeSelect id="company_id" v-model="form.company_id" class="w-full">
+                            <NativeSelectOption value="">No company</NativeSelectOption>
+                            <NativeSelectOption v-for="company in companies" :key="company.id" :value="String(company.id)">
+                                {{ company.kode_company }} — {{ company.nama_company }}
+                            </NativeSelectOption>
+                        </NativeSelect>
+                        <p v-if="form.errors.company_id" class="text-xs text-destructive">{{ form.errors.company_id }}</p>
+                    </div>
                     <div class="space-y-1">
                         <Label for="kode_dept">Department Code</Label>
                         <Input id="kode_dept" :model-value="department.kode_dept" class="w-full" disabled />

@@ -26,6 +26,7 @@ class StoreDepartmentResourceRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'company_id' => ['nullable', 'integer', 'exists:companies,id'],
             'kode_dept' => ['required', 'string', 'max:30', 'regex:/^[A-Za-z0-9_-]+$/', 'unique:departments,kode_dept'],
             'nama_dept' => ['required', 'string', 'max:120'],
             'deskripsi' => ['nullable', 'string', 'max:255'],

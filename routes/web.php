@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AgreementController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\CronController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\ExportController;
@@ -43,6 +44,15 @@ Route::post('/agreements/{agreement}/notes', [AgreementController::class, 'store
 Route::post('/agreements/{agreement}/drafting-dates', [AgreementController::class, 'updateDraftingDates'])->name('agreements.drafting-dates.update');
 Route::post('/agreements/{agreement}/document-number', [AgreementController::class, 'fillDocumentNumber'])->name('agreements.document-number.update');
 Route::post('/agreements/{agreement}/file', [AgreementController::class, 'storeFile'])->name('agreements.file.store');
+Route::get('/companies', [CompanyController::class, 'index'])->name('companies.index');
+Route::get('/companies/create', [CompanyController::class, 'create'])->name('companies.create');
+Route::post('/companies/create', [CompanyController::class, 'store'])->name('companies.store.resource');
+Route::get('/companies/{company}/edit', [CompanyController::class, 'edit'])->name('companies.edit');
+Route::patch('/companies/{company}', [CompanyController::class, 'update'])->name('companies.update');
+Route::put('/companies/{company}', [CompanyController::class, 'update']);
+Route::delete('/companies/{company}', [CompanyController::class, 'destroy'])->name('companies.destroy');
+Route::get('/companies/{company}', [CompanyController::class, 'show'])->name('companies.show');
+
 Route::post('/departments', [AgreementController::class, 'storeDepartment'])->name('departments.store');
 Route::get('/departments', [DepartmentController::class, 'index'])->name('departments.index');
 Route::get('/departments/create', [DepartmentController::class, 'create'])->name('departments.create');

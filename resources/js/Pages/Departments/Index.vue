@@ -23,6 +23,7 @@ import {
 
 const props = defineProps({
     departments: { type: Array, default: () => [] },
+    companies: { type: Array, default: () => [] },
     summary: { type: Object, default: () => ({}) },
     filters: { type: Object, default: () => ({}) },
 })
@@ -30,11 +31,13 @@ const props = defineProps({
 const q = ref(props.filters.q || '')
 const filter = ref(props.filters.filter || 'all')
 const sort = ref(props.filters.sort || 'code_asc')
+const companyId = ref(props.filters.company_id || '')
 
 watch(() => props.filters, (next) => {
     q.value = next.q || ''
     filter.value = next.filter || 'all'
     sort.value = next.sort || 'code_asc'
+    companyId.value = next.company_id || ''
 })
 
 const applyFilters = () => {
@@ -42,6 +45,7 @@ const applyFilters = () => {
     if (q.value.trim()) params.q = q.value.trim()
     if (filter.value !== 'all') params.filter = filter.value
     if (sort.value !== 'code_asc') params.sort = sort.value
+    if (companyId.value) params.company_id = companyId.value
     router.get('/departments', params, { preserveState: true, preserveScroll: true, replace: true })
 }
 
@@ -49,6 +53,7 @@ const resetFilters = () => {
     q.value = ''
     filter.value = 'all'
     sort.value = 'code_asc'
+    companyId.value = ''
     router.get('/departments', {}, { preserveState: true, preserveScroll: true, replace: true })
 }
 
@@ -116,6 +121,12 @@ const removeDepartment = (department) => {
                         </svg>
                         <Input v-model="q" type="search" name="q" class="w-full pl-8" placeholder="Search code, name, description..." aria-label="Search departments" />
                     </div>
+                    <NativeSelect v-model="companyId" class="w-full sm:w-44" aria-label="Filter by company">
+                        <NativeSelectOption value="">All Companies</NativeSelectOption>
+                        <NativeSelectOption v-for="company in companies" :key="company.id" :value="String(company.id)">
+                            {{ company.kode_company }} — {{ company.nama_company }}
+                        </NativeSelectOption>
+                    </NativeSelect>
                     <NativeSelect v-model="filter" class="w-full sm:w-40" aria-label="Filter departments">
                         <NativeSelectOption value="all">All Departments</NativeSelectOption>
                         <NativeSelectOption value="with_docs">With Documents</NativeSelectOption>
@@ -132,11 +143,12 @@ const removeDepartment = (department) => {
                     <Button type="button" variant="outline" @click="resetFilters">Reset</Button>
                 </form>
             </CardHeader>
-            <Table class="min-w-[760px]">
+            <Table class="min-w-[880px]">
                 <TableHeader class="bg-muted/40 text-xs text-muted-foreground">
                     <TableRow class="border-b text-left">
                         <TableHead class="w-[140px] p-3 font-medium">Code</TableHead>
                         <TableHead class="w-[220px] p-3 font-medium">Department Name</TableHead>
+                        <TableHead class="w-[190px] p-3 font-medium">Company</TableHead>
                         <TableHead class="p-3 font-medium">Description</TableHead>
                         <TableHead class="w-[120px] p-3 font-medium">Documents</TableHead>
                         <TableHead class="w-[130px] p-3 font-medium">Created</TableHead>
@@ -147,6 +159,15 @@ const removeDepartment = (department) => {
                     <TableRow v-for="department in departments" :key="department.id" class="border-b align-top transition-colors last:border-0 hover:bg-muted/30">
                         <TableCell class="whitespace-nowrap p-3 font-medium align-top">{{ department.kode_dept }}</TableCell>
                         <TableCell class="whitespace-normal p-3 align-top">{{ department.nama_dept }}</TableCell>
+                        <TableCell class="whitespace-normal p-3 align-top">
+                            <template v-if="department.company">
+                                <Link :href="`/companies/${department.company.id}`" class="font-medium text-primary hover:underline">
+                                    {{ department.company.kode_company }}
+                                </Link>
+                                <div class="text-xs text-muted-foreground">{{ department.company.nama_company }}</div>
+                            </template>
+                            <span v-else class="text-muted-foreground">—</span>
+                        </TableCell>
                         <TableCell class="whitespace-normal p-3 text-muted-foreground align-top">{{ department.deskripsi || '—' }}</TableCell>
                         <TableCell class="whitespace-nowrap p-3 align-top">
                             <Badge variant="outline">{{ department.documents_count }}</Badge>
@@ -162,7 +183,7 @@ const removeDepartment = (department) => {
                         </TableCell>
                     </TableRow>
                     <TableRow v-if="!departments.length">
-                        <TableCell colspan="6" class="whitespace-normal p-8 text-center text-muted-foreground">No departments found.</TableCell>
+                        <TableCell colspan="7" class="whitespace-normal p-8 text-center text-muted-foreground">No departments found.</TableCell>
                     </TableRow>
                 </TableBody>
             </Table>

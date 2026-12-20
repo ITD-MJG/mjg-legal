@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { Link, router, usePage } from '@inertiajs/vue3'
 import {
+    Building,
     Building2,
     ChevronsUpDown,
     FileText,
@@ -41,6 +42,9 @@ import {
     SidebarMenuBadge,
     SidebarMenuButton,
     SidebarMenuItem,
+    SidebarMenuSub,
+    SidebarMenuSubButton,
+    SidebarMenuSubItem,
     SidebarProvider,
 } from '@/Components/ui/sidebar'
 
@@ -55,6 +59,7 @@ const isSuperadmin = computed(() => !!permissions.value.isSuperadmin)
 const currentPath = computed(() => (page.url || '').split('?')[0])
 const isDashboardActive = computed(() => currentPath.value === '/agreements')
 const isDocumentsActive = computed(() => currentPath.value.startsWith('/documents'))
+const isCompaniesActive = computed(() => currentPath.value === '/companies' || currentPath.value.startsWith('/companies/'))
 const isDepartmentsActive = computed(() => currentPath.value === '/departments' || currentPath.value.startsWith('/departments/'))
 const isUsersActive = computed(() => currentPath.value === '/settings/users' || currentPath.value.startsWith('/settings/users/'))
 const isRolesActive = computed(() => currentPath.value === '/settings/roles' || currentPath.value.startsWith('/settings/roles/'))
@@ -68,7 +73,16 @@ const primaryNavigation = computed(() => [
         badge: isSuperadmin.value && layout.value.pendingDraftingDocNoCount > 0 ? layout.value.pendingDraftingDocNoCount : 0,
     },
     { label: 'Documents', href: '/documents', icon: FileText, active: isDocumentsActive.value, badge: 0 },
-    { label: 'Departments', href: '/departments', icon: Building2, active: isDepartmentsActive.value, badge: 0 },
+    {
+        label: 'Companies',
+        href: '/companies',
+        icon: Building,
+        active: isCompaniesActive.value,
+        badge: 0,
+        children: [
+            { label: 'Departments', href: '/departments', icon: Building2, active: isDepartmentsActive.value, badge: 0 },
+        ],
+    },
 ])
 const settingsNavigation = computed(() => {
     if (!permissions.value.canManageUsers) {
@@ -109,7 +123,7 @@ const logout = () => router.post('/logout')
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" as-child>
                             <Link href="/agreements">
-                                <div class="flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg bg-[#101399] text-white">
+                                <div class="flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg bg-[#101098] text-white">
                                     <Scale class="size-4" />
                                 </div>
                                 <div class="flex flex-col gap-0.5 leading-none">
@@ -134,6 +148,16 @@ const logout = () => router.post('/logout')
                         <SidebarMenuBadge v-if="item.badge > 0" class="text-destructive">
                             {{ item.badge }}
                         </SidebarMenuBadge>
+                        <SidebarMenuSub v-if="item.children?.length">
+                            <SidebarMenuSubItem v-for="child in item.children" :key="child.href">
+                                <SidebarMenuSubButton as-child :is-active="child.active">
+                                    <Link :href="child.href" :aria-current="child.active ? 'page' : undefined">
+                                        <component :is="child.icon" />
+                                        <span>{{ child.label }}</span>
+                                    </Link>
+                                </SidebarMenuSubButton>
+                            </SidebarMenuSubItem>
+                        </SidebarMenuSub>
                     </SidebarMenuItem>
                 </SidebarMenu>
                 <SidebarGroup v-if="settingsNavigation.length">
