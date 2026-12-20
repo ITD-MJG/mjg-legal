@@ -14,6 +14,10 @@ use Illuminate\Support\Facades\DB;
 
 class AgreementQuery
 {
+    public const PER_PAGE_MIN = 1;
+
+    public const PER_PAGE_MAX = 100;
+
     private const MEDQUEST_COMPANIES = [
         'Medquest Jaya Global',
         'Medquest Mitra Global',
@@ -79,8 +83,14 @@ class AgreementQuery
         });
     }
 
+    public static function clampPerPage(int $perPage): int
+    {
+        return max(self::PER_PAGE_MIN, min(self::PER_PAGE_MAX, $perPage));
+    }
+
     public function dashboard(Request $request, User $user, int $perPage = 15): array
     {
+        $perPage = self::clampPerPage($perPage);
         $filtered = $this->filter($request, $user);
         $matching = $filtered['allMatchingAgreements'];
 

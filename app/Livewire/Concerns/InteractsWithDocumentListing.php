@@ -128,6 +128,8 @@ trait InteractsWithDocumentListing
 
         abort_unless(Auth::user() instanceof User, 403);
 
+        $this->perPage = AgreementQuery::clampPerPage($this->perPage);
+
         try {
             app(DeadlineScanner::class)->run();
         } catch (\Throwable) {
@@ -152,6 +154,10 @@ trait InteractsWithDocumentListing
             'perPage',
         ], true)) {
             $this->page = 1;
+        }
+
+        if ($property === 'perPage') {
+            $this->perPage = AgreementQuery::clampPerPage($this->perPage);
         }
     }
 
@@ -224,7 +230,11 @@ trait InteractsWithDocumentListing
 
     public function toggleSelectAll(): void
     {
-        $result = app(AgreementQuery::class)->dashboard($this->listingRequest(), $this->listingUser(), $this->perPage);
+        $result = app(AgreementQuery::class)->dashboard(
+            $this->listingRequest(),
+            $this->listingUser(),
+            AgreementQuery::clampPerPage($this->perPage)
+        );
         $visibleIds = array_map('intval', array_column($result['agreements'] ?? [], 'id'));
 
         if ($visibleIds !== [] && array_diff($visibleIds, $this->selectedIds) === []) {
@@ -515,7 +525,11 @@ trait InteractsWithDocumentListing
             return view($this->listingView(), $this->emptyListingData());
         }
 
-        $result = app(AgreementQuery::class)->dashboard($this->listingRequest(), $user, $this->perPage);
+        $result = app(AgreementQuery::class)->dashboard(
+            $this->listingRequest(),
+            $user,
+            AgreementQuery::clampPerPage($this->perPage)
+        );
 
         return view($this->listingView(), array_merge($result, [
             'isDocumentsResource' => $this->isDocumentsResource(),
@@ -566,8 +580,9 @@ trait InteractsWithDocumentListing
             'p' => $this->page,
         ];
 
-        if ($this->perPage !== 15) {
-            $params['perPage'] = $this->perPage;
+        $perPage = AgreementQuery::clampPerPage($this->perPage);
+        if ($perPage !== 15) {
+            $params['perPage'] = $perPage;
         }
 
         return $params;

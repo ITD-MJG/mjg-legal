@@ -124,6 +124,61 @@ class SmtpSettingsTest extends TestCase
         $this->assertSame('sender@example.test', $smtp->sender_email);
     }
 
+    public function test_save_normalizes_blank_fields_to_defaults(): void
+    {
+        $admin = $this->user('admin');
+        SmtpSetting::create([
+            'id' => 1,
+            'smtp_enabled' => false,
+            'smtp_host' => 'old.example.test',
+            'smtp_port' => 465,
+            'smtp_encryption' => 'ssl',
+            'smtp_username' => 'old@example.test',
+            'smtp_password' => 'existing-secret',
+            'sender_name' => 'Old Name',
+            'sender_email' => 'old@example.test',
+        ]);
+
+        Livewire::actingAs($admin)
+            ->test(SmtpSettingsIndex::class)
+            ->set('smtp_host', '   ')
+            ->set('smtp_port', '')
+            ->set('smtp_encryption', '')
+            ->set('smtp_username', '   ')
+            ->set('smtp_password', '   ')
+            ->set('sender_name', '   ')
+            ->set('sender_email', '   ')
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertRedirect(route('smtp.settings'));
+
+        $smtp = SmtpSetting::find(1);
+        $this->assertSame('smtp.gmail.com', $smtp->smtp_host);
+        $this->assertSame(587, $smtp->smtp_port);
+        $this->assertSame('tls', $smtp->smtp_encryption);
+        $this->assertSame('', $smtp->smtp_username);
+        $this->assertSame('existing-secret', $smtp->smtp_password);
+        $this->assertSame('Medquest Agreement Alert (LAC)', $smtp->sender_name);
+        $this->assertSame('noreply@medquest.co.id', $smtp->sender_email);
+
+        app(SaveSmtpSettings::class)->execute([
+            'smtp_enabled' => false,
+            'smtp_host' => '',
+            'smtp_port' => '',
+            'smtp_encryption' => '',
+            'smtp_username' => '',
+            'smtp_password' => '',
+            'sender_name' => '',
+            'sender_email' => '',
+        ]);
+
+        $smtp->refresh();
+        $this->assertSame('smtp.gmail.com', $smtp->smtp_host);
+        $this->assertSame(587, $smtp->smtp_port);
+        $this->assertSame('Medquest Agreement Alert (LAC)', $smtp->sender_name);
+        $this->assertSame('noreply@medquest.co.id', $smtp->sender_email);
+    }
+
     public function test_save_validates_settings_without_persisting(): void
     {
         $admin = $this->user('admin');

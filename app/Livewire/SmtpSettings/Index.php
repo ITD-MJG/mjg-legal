@@ -77,23 +77,33 @@ class Index extends Component
             return;
         }
 
-        foreach (['smtp_host', 'smtp_encryption', 'smtp_username', 'smtp_password', 'sender_name', 'sender_email'] as $field) {
+        $normalizedFields = ['smtp_host', 'smtp_encryption', 'smtp_username', 'smtp_password', 'sender_name', 'sender_email'];
+        foreach ($normalizedFields as $field) {
             $this->{$field} = trim((string) $this->{$field});
         }
         if (is_string($this->smtp_port)) {
             $this->smtp_port = trim($this->smtp_port);
         }
 
+        $normalized = [];
+        foreach ($normalizedFields as $field) {
+            $normalized[$field] = $this->{$field} === '' ? null : $this->{$field};
+        }
+        $smtpPort = $this->smtp_port;
+        if (is_string($smtpPort)) {
+            $smtpPort = $smtpPort === '' ? null : $smtpPort;
+        }
+
         $this->resetValidation();
         $payload = [
             'smtp_enabled' => $this->smtp_enabled,
-            'smtp_host' => $this->smtp_host,
-            'smtp_port' => $this->smtp_port,
-            'smtp_encryption' => $this->smtp_encryption,
-            'smtp_username' => $this->smtp_username,
-            'smtp_password' => $this->smtp_password,
-            'sender_name' => $this->sender_name,
-            'sender_email' => $this->sender_email,
+            'smtp_host' => $normalized['smtp_host'],
+            'smtp_port' => $smtpPort,
+            'smtp_encryption' => $normalized['smtp_encryption'],
+            'smtp_username' => $normalized['smtp_username'],
+            'smtp_password' => $normalized['smtp_password'],
+            'sender_name' => $normalized['sender_name'],
+            'sender_email' => $normalized['sender_email'],
         ];
         $validator = Validator::make($payload, (new SaveSmtpSettingsRequest)->rules());
         if ($validator->fails()) {

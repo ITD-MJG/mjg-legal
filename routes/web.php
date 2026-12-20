@@ -56,41 +56,42 @@ Route::middleware('auth')->group(function () {
     Route::get('/documents/types/{documentType}/edit', DocumentTypeEdit::class)->name('documents.types.edit');
     Route::get('/documents/{document}/edit', DocumentEdit::class)->name('documents.edit');
     Route::get('/documents/{document}', DocumentDetail::class)->name('documents.show');
-});
-Route::get('/companies', CompanyIndex::class)->name('companies.index');
-Route::get('/companies/create', CompanyCreate::class)->name('companies.create');
-Route::get('/companies/{company}/edit', CompanyEdit::class)->name('companies.edit');
-Route::get('/companies/{company}', CompanyShow::class)->name('companies.show');
 
-Route::get('/departments', DepartmentIndex::class)->name('departments.index');
-Route::get('/departments/create', DepartmentCreate::class)->name('departments.create');
-Route::get('/departments/{department}/edit', DepartmentEdit::class)->name('departments.edit');
+    Route::get('/companies', CompanyIndex::class)->name('companies.index');
+    Route::get('/companies/create', CompanyCreate::class)->name('companies.create');
+    Route::get('/companies/{company}/edit', CompanyEdit::class)->name('companies.edit');
+    Route::get('/companies/{company}', CompanyShow::class)->name('companies.show');
 
-Route::get('/import', [ImportController::class, 'index'])->name('import.index');
+    Route::get('/departments', DepartmentIndex::class)->name('departments.index');
+    Route::get('/departments/create', DepartmentCreate::class)->name('departments.create');
+    Route::get('/departments/{department}/edit', DepartmentEdit::class)->name('departments.edit');
 
-Route::get('/export', [ExportController::class, 'index'])->name('export.index');
+    Route::get('/import', [ImportController::class, 'index'])->name('import.index');
 
-Route::get('/notifications', NotificationsIndex::class)->name('notifications.index');
+    Route::get('/export', [ExportController::class, 'index'])->name('export.index');
 
-Route::get('/smtp-settings', SmtpSettingsIndex::class)->name('smtp.settings');
+    Route::get('/notifications', NotificationsIndex::class)->name('notifications.index');
 
-Route::get('/user-approvals', UserApprovalsIndex::class)->name('user.approvals');
+    Route::get('/smtp-settings', SmtpSettingsIndex::class)->name('smtp.settings');
 
-Route::prefix('settings')->name('settings.')->group(function () {
-    Route::get('/users', SettingsUserIndex::class)->name('users.index');
-    Route::get('/users/create', SettingsUserCreate::class)->name('users.create');
-    Route::get('/users/{user}', SettingsUserShow::class)->name('users.show');
-    Route::get('/users/{user}/edit', SettingsUserEdit::class)->name('users.edit');
+    Route::get('/user-approvals', UserApprovalsIndex::class)->name('user.approvals');
 
-    Route::get('/roles', SettingsRoleIndex::class)->name('roles.index');
-    Route::get('/roles/create', SettingsRoleCreate::class)->name('roles.create');
-    Route::get('/roles/{role}', SettingsRoleShow::class)->name('roles.show');
-    Route::get('/roles/{role}/edit', SettingsRoleEdit::class)->name('roles.edit');
+    Route::prefix('settings')->name('settings.')->group(function () {
+        Route::get('/users', SettingsUserIndex::class)->name('users.index');
+        Route::get('/users/create', SettingsUserCreate::class)->name('users.create');
+        Route::get('/users/{user}', SettingsUserShow::class)->name('users.show');
+        Route::get('/users/{user}/edit', SettingsUserEdit::class)->name('users.edit');
 
-    Route::get('/permissions', SettingsPermissionIndex::class)->name('permissions.index');
-    Route::get('/permissions/create', SettingsPermissionCreate::class)->name('permissions.create');
-    Route::get('/permissions/{permission}', SettingsPermissionShow::class)->name('permissions.show');
-    Route::get('/permissions/{permission}/edit', SettingsPermissionEdit::class)->name('permissions.edit');
+        Route::get('/roles', SettingsRoleIndex::class)->name('roles.index');
+        Route::get('/roles/create', SettingsRoleCreate::class)->name('roles.create');
+        Route::get('/roles/{role}', SettingsRoleShow::class)->name('roles.show');
+        Route::get('/roles/{role}/edit', SettingsRoleEdit::class)->name('roles.edit');
+
+        Route::get('/permissions', SettingsPermissionIndex::class)->name('permissions.index');
+        Route::get('/permissions/create', SettingsPermissionCreate::class)->name('permissions.create');
+        Route::get('/permissions/{permission}', SettingsPermissionShow::class)->name('permissions.show');
+        Route::get('/permissions/{permission}/edit', SettingsPermissionEdit::class)->name('permissions.edit');
+    });
 });
 
 Route::match(['get', 'post'], '/cron_notify.php', [CronController::class, 'notify'])->name('cron.legacy');

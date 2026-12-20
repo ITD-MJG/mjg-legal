@@ -40,7 +40,7 @@ class Create extends Component
         $this->title = trim($this->title);
 
         $validated = $this->validate([
-            'code' => ['required', 'string', 'max:50', 'unique:document_types,code'],
+            'code' => ['required', 'string', 'max:50', 'regex:/^[A-Za-z0-9_-]+$/', 'unique:document_types,code'],
             'title' => ['required', 'string', 'max:255'],
             'is_active' => ['boolean'],
         ]);

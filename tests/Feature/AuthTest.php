@@ -203,6 +203,73 @@ class AuthTest extends TestCase
         $this->assertTrue(Hash::check('newsecret', $user->fresh()->password));
     }
 
+    public function test_authenticated_application_routes_use_auth_middleware_and_redirect_guests(): void
+    {
+        $urls = [
+            '/companies',
+            '/companies/create',
+            '/departments',
+            '/departments/create',
+            '/import',
+            '/export',
+            '/notifications',
+            '/smtp-settings',
+            '/user-approvals',
+            '/settings/users',
+            '/settings/users/create',
+            '/settings/roles',
+            '/settings/roles/create',
+            '/settings/permissions',
+            '/settings/permissions/create',
+        ];
+
+        foreach ($urls as $url) {
+            $this->get($url)->assertRedirect(route('login'));
+        }
+
+        $protectedNames = [
+            'dashboard.index',
+            'documents.index',
+            'documents.create',
+            'documents.types.index',
+            'documents.types.create',
+            'documents.types.edit',
+            'documents.edit',
+            'documents.show',
+            'companies.index',
+            'companies.create',
+            'companies.edit',
+            'companies.show',
+            'departments.index',
+            'departments.create',
+            'departments.edit',
+            'import.index',
+            'export.index',
+            'notifications.index',
+            'smtp.settings',
+            'user.approvals',
+            'settings.users.index',
+            'settings.users.create',
+            'settings.users.show',
+            'settings.users.edit',
+            'settings.roles.index',
+            'settings.roles.create',
+            'settings.roles.show',
+            'settings.roles.edit',
+            'settings.permissions.index',
+            'settings.permissions.create',
+            'settings.permissions.show',
+            'settings.permissions.edit',
+        ];
+
+        $routesByName = app('router')->getRoutes()->getRoutesByName();
+
+        foreach ($protectedNames as $name) {
+            $this->assertArrayHasKey($name, $routesByName, "Route {$name} is missing.");
+            $this->assertContains('auth', $routesByName[$name]->gatherMiddleware(), "Route {$name} is missing auth middleware.");
+        }
+    }
+
     public function test_shared_permissions_and_layout_props_for_each_role(): void
     {
         $superadmin = $this->user('superadmin', ['kode_singkatan' => 'SUP']);

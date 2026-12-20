@@ -215,6 +215,23 @@ class DocumentTypeResourceTest extends TestCase
         $this->assertSame(4, DocumentType::count());
     }
 
+    public function test_create_rejects_code_with_invalid_characters(): void
+    {
+        $admin = $this->user('admin');
+
+        foreach (['BAD CODE', 'BAD/CODE', 'BAD.CODE', 'BAD@CODE'] as $invalidCode) {
+            Livewire::actingAs($admin)
+                ->test(Create::class)
+                ->set('code', $invalidCode)
+                ->set('title', 'Invalid Code Type')
+                ->call('save')
+                ->assertHasErrors('code');
+        }
+
+        $this->assertDatabaseMissing('document_types', ['title' => 'Invalid Code Type']);
+        $this->assertSame(4, DocumentType::count());
+    }
+
     public function test_edit_updates_title_and_deactivates_custom_type_without_changing_code(): void
     {
         $admin = $this->user('admin');

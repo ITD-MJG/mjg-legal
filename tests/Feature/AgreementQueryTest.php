@@ -488,6 +488,30 @@ class AgreementQueryTest extends TestCase
         $this->assertSame(2, $page999['pagination']['currentPage']);
     }
 
+    public function test_dashboard_clamps_per_page_to_safe_bounds(): void
+    {
+        $admin = $this->makeUser('admin', 'ADM8');
+        for ($i = 0; $i < 3; $i++) {
+            $this->makeAgreement(['creator' => $admin]);
+        }
+
+        $request = Request::create('/documents', 'GET');
+        $query = app(AgreementQuery::class);
+
+        $zero = $query->dashboard($request, $admin, 0);
+        $this->assertSame(1, $zero['pagination']['perPage']);
+        $this->assertCount(1, $zero['agreements']);
+        $this->assertSame(3, $zero['pagination']['totalPages']);
+
+        $negative = $query->dashboard($request, $admin, -5);
+        $this->assertSame(1, $negative['pagination']['perPage']);
+        $this->assertCount(1, $negative['agreements']);
+
+        $large = $query->dashboard($request, $admin, 500);
+        $this->assertSame(100, $large['pagination']['perPage']);
+        $this->assertCount(3, $large['agreements']);
+    }
+
     public function test_upcoming_deadlines_and_export_filters_respect_scope_and_range(): void
     {
         $admin = $this->makeUser('admin', 'ADM7');

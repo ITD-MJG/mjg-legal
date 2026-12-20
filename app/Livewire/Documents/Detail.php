@@ -33,6 +33,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\ViewErrorBag;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -329,16 +330,12 @@ class Detail extends Component
     {
         $user = Auth::user();
         if (! $this->agreement || ! $user instanceof \App\Models\User) {
-            return view('livewire.documents.detail', [
-                'permissions' => [],
-            ]);
+            abort(404);
         }
 
         $agreement = $this->agreement->fresh();
         if (! $agreement) {
-            return view('livewire.documents.detail', [
-                'permissions' => [],
-            ]);
+            abort(404);
         }
 
         $dates = app(DateFormatter::class);
@@ -420,9 +417,12 @@ class Detail extends Component
             return;
         }
 
-        redirect()
-            ->route('documents.show', ['document' => $this->agreement->uuid])
-            ->withErrors($e->validator->errors());
+        session()->flash(
+            'errors',
+            (new ViewErrorBag)->put('default', $e->validator->errors())
+        );
+
+        $this->redirectRoute('documents.show', ['document' => $this->agreement->uuid]);
     }
 
     private function authorizedAgreement(?\App\Models\User $user, string $ability): Agreement

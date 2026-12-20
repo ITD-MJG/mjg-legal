@@ -934,4 +934,33 @@ class AgreementRoutesTest extends TestCase
         ]));
     }
 
+    public function test_per_page_is_clamped_for_query_state_urls_and_updates(): void
+    {
+        $admin = $this->user('admin');
+
+        foreach ([0 => 1, -5 => 1, 500 => 100] as $input => $expected) {
+            $component = Livewire::actingAs($admin)
+                ->withQueryParams(['perPage' => $input])
+                ->test(DocumentsIndex::class)
+                ->assertSet('perPage', $expected);
+
+            $this->assertStringContainsString('perPage='.$expected, $component->instance()->pageUrl(2));
+        }
+
+        $component = Livewire::actingAs($admin)->test(DocumentsIndex::class);
+        $component->set('perPage', 0)->assertSet('perPage', 1);
+        $component->set('perPage', 500)->assertSet('perPage', 100);
+    }
+
+    public function test_detail_aborts_not_found_when_agreement_disappears_before_render(): void
+    {
+        $admin = $this->user('admin');
+        $agreement = $this->agreement($admin);
+        $component = Livewire::actingAs($admin)->test(DocumentDetail::class, ['document' => $agreement->uuid]);
+
+        Agreement::whereKey($agreement->id)->delete();
+
+        $component->call('$refresh')->assertStatus(404);
+    }
+
 }

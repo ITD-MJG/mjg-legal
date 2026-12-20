@@ -110,5 +110,32 @@ class StackRemovalTest extends TestCase
 
         $this->assertFalse($names->contains(fn (string $name): bool => str_starts_with($name, 'agreements.')));
         $this->assertFalse($routes->contains(fn ($route): bool => str_contains($route->uri(), 'agreements')));
+
+        $legacyUris = $routes
+            ->map(fn ($route): string => ltrim($route->uri(), '/'))
+            ->filter(function (string $uri): bool {
+                return $uri === 'create'
+                    || str_starts_with($uri, 'create/')
+                    || $uri === 'edit'
+                    || str_starts_with($uri, 'edit/')
+                    || $uri === 'detail'
+                    || str_starts_with($uri, 'detail/')
+                    || str_contains(strtolower($uri), 'inertia');
+            })
+            ->values()
+            ->all();
+
+        $this->assertSame([], $legacyUris, 'Unexpected legacy or Inertia routes: '.implode(', ', $legacyUris));
+    }
+
+    public function test_stylesheet_uses_basecoat_imports_without_removed_stack_imports(): void
+    {
+        $css = file_get_contents(resource_path('css/app.css'));
+
+        $this->assertStringContainsString("@import 'basecoat-css/nova';", $css);
+        $this->assertStringContainsString("@import 'basecoat-css/typeset';", $css);
+        $this->assertStringNotContainsString('shadcn-vue', $css);
+        $this->assertStringNotContainsString('tw-animate-css', $css);
+        $this->assertDoesNotMatchRegularExpression('/@import[^;]*(?:shadcn-vue|tw-animate-css)/', $css);
     }
 }
