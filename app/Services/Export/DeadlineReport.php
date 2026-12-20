@@ -3,6 +3,7 @@
 namespace App\Services\Export;
 
 use App\Enums\ProcessStatus;
+use App\Models\DocumentType;
 use App\Services\Agreements\DateFormatter;
 use App\Services\Agreements\ExpiryCalculator;
 
@@ -93,11 +94,11 @@ class DeadlineReport
 
     private function resolveRowState(array $row, array $expInfo): string
     {
-        $docType = strtoupper(trim((string) ($row['doc_type'] ?? 'COOPERATION')));
+        $docType = strtoupper(trim((string) ($row['doc_type'] ?? DocumentType::COOPERATION)));
         $status = strtoupper(trim((string) ($row['status_proses'] ?? 'PENGAJUAN')));
         $expState = (string) ($expInfo['status'] ?? 'active');
 
-        if ($docType === 'DRAFTING_REVIEW') {
+        if ($docType === DocumentType::DRAFTING_REVIEW) {
             if ($status === 'CANCELED') {
                 return 'canceled';
             }

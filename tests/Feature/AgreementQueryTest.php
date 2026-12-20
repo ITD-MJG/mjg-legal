@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Agreement;
+use App\Models\DocumentType;
 use App\Models\User;
 use App\Services\Agreements\AgreementQuery;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -451,12 +452,13 @@ class AgreementQueryTest extends TestCase
 
         $pendingRow = $props['agreements'][1];
         foreach ([
-            'expiry_info', 'status_meta', 'type_meta', 'row_class', 'effective_formatted',
+            'expiry_info', 'status_meta', 'type_label', 'row_class', 'effective_formatted',
             'expiry_formatted', 'status_label', 'status_badge_class', 'parent_doc',
             'suggested_child_doc_no', 'is_canceled', 'updated_by_me',
         ] as $key) {
             $this->assertArrayHasKey($key, $pendingRow);
         }
+        $this->assertArrayNotHasKey('type_meta', $pendingRow);
         $this->assertTrue($pendingRow['updated_by_me']);
         $this->assertSame('row-canceled', $props['agreements'][3]['row_class']);
         $this->assertTrue($props['agreements'][3]['is_canceled']);
@@ -464,7 +466,7 @@ class AgreementQueryTest extends TestCase
         $this->assertSame('051.3', $props['agreements'][1]['suggested_child_doc_no']);
         $this->assertSame('Submission', $pendingRow['status_label']);
         $this->assertSame('badge-pengajuan', $pendingRow['status_badge_class']);
-        $this->assertSame('LOG OF REQUESTED DRAFTING OR REVIEW AGREEMENT AND COMPANY DOCUMENTS', $pendingRow['type_meta']['title']);
+        $this->assertSame('LOG OF REQUESTED DRAFTING OR REVIEW AGREEMENT AND COMPANY DOCUMENTS', $pendingRow['type_label']);
 
         $paginated = $this->dashboard($admin, ['perPage' => 15]);
         $this->assertSame(15, $paginated['pagination']['perPage']);
@@ -545,4 +547,28 @@ class AgreementQueryTest extends TestCase
         $this->assertSame('MHO', $export['filters']['selectedDept']);
         $this->assertSame(5, count($export['allMatchingAgreements']));
     }
+    public function test_custom_active_document_type_appears_in_filters_and_presenter_label(): void
+    {
+        $admin = $this->makeUser('admin', 'ADM9');
+        DocumentType::create(['code' => 'LICENSE', 'title' => 'License Agreement', 'is_active' => true]);
+        DocumentType::create(['code' => 'RETIRED', 'title' => 'Retired Agreement', 'is_active' => false]);
+
+        $custom = $this->makeAgreement([
+            'doc_type' => 'LICENSE',
+            'document_number' => 'LIC-900',
+            'department' => 'MHO',
+            'creator' => $admin,
+        ]);
+
+        $props = $this->dashboard($admin, ['doc_type' => 'LICENSE']);
+        $this->assertSame('LICENSE', $props['filters']['selectedDocType']);
+        $row = collect($props['agreements'])->firstWhere('id', $custom->id);
+        $this->assertNotNull($row);
+        $this->assertSame('License Agreement', $row['type_label']);
+        $this->assertArrayNotHasKey('type_meta', $row);
+
+        $inactiveProps = $this->dashboard($admin, ['doc_type' => 'RETIRED']);
+        $this->assertSame('ALL', $inactiveProps['filters']['selectedDocType']);
+    }
+
 }

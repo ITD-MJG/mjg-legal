@@ -12,7 +12,6 @@ use App\Actions\Agreements\RecordAgreementNote;
 use App\Actions\Agreements\UpdateAgreement;
 use App\Actions\Agreements\UpdateDraftingDates;
 use App\Actions\Agreements\UpdateProcessStatus;
-use App\Enums\DocType;
 use App\Enums\NotificationMilestone;
 use App\Enums\ProcessStatus;
 use App\Http\Requests\Agreements\FillDocumentNumberRequest;
@@ -26,6 +25,7 @@ use App\Http\Requests\Agreements\UploadFileRequest;
 use App\Models\Agreement;
 use App\Models\AgreementHistory;
 use App\Models\Department;
+use App\Models\DocumentType;
 use App\Models\EmailNotification;
 use App\Models\User;
 use App\Services\Agreements\AgreementQuery;
@@ -82,17 +82,17 @@ class AgreementController extends Controller
         $allowedDocTypes = $user->allowedDocTypes();
         $departments = Department::orderBy('id', 'asc')->get()->map->toArray()->all();
         $nextNums = array_intersect_key($this->catalog->nextNumbers(), array_flip($allowedDocTypes));
-        $defaultDocType = $allowedDocTypes[0] ?? DocType::COOPERATION->value;
+        $defaultDocType = $allowedDocTypes[0] ?? DocumentType::COOPERATION;
         $selectedDocType = strtoupper(trim((string) ($request->query('doc_type') ?? $defaultDocType)));
         if (! in_array($selectedDocType, $allowedDocTypes, true)) {
             $selectedDocType = $defaultDocType;
         }
-        $defaultDept = $selectedDocType === DocType::COOPERATION->value ? 'MHO' : 'LAC';
+        $defaultDept = $selectedDocType === DocumentType::COOPERATION ? 'MHO' : 'LAC';
         $preselectedDept = strtoupper(trim((string) (
             $request->query('dept')
             ?? ($user->departemen_default !== 'ALL' ? $user->departemen_default : $defaultDept)
         )));
-        $draftingParents = in_array(DocType::DRAFTING_REVIEW->value, $allowedDocTypes, true)
+        $draftingParents = in_array(DocumentType::DRAFTING_REVIEW, $allowedDocTypes, true)
             ? $this->catalog->parentOptions()
             : [];
 
@@ -116,10 +116,10 @@ class AgreementController extends Controller
             $request->file('file_dokumen')
         );
 
-        $meta = DocType::from($agreement->doc_type)->meta();
+        $typeTitle = DocumentType::where('code', $agreement->doc_type)->value('title') ?? $agreement->doc_type;
 
-        if ($agreement->doc_type === DocType::DRAFTING_REVIEW->value && trim((string) $agreement->document_number) === '') {
-            $this->flash('success', "Document {$meta['title']} saved to department {$agreement->department} and forwarded to Bu Fajar (Superadmin) to fill the Document Number.");
+        if ($agreement->doc_type === DocumentType::DRAFTING_REVIEW && trim((string) $agreement->document_number) === '') {
+            $this->flash('success', "Document {$typeTitle} saved to department {$agreement->department} and forwarded to Bu Fajar (Superadmin) to fill the Document Number.");
         } else {
             $extraMsg = '';
             if (! $agreement->expiry_date_na && $agreement->expiry_date && ! in_array($agreement->status_proses, ['SELESAI', 'CANCELED'], true)) {
@@ -135,7 +135,7 @@ class AgreementController extends Controller
                 } catch (\Throwable) {
                 }
             }
-            $this->flash('success', "Document {$meta['title']} was saved to department {$agreement->department} stamped Created By: {$agreement->created_by_log}.{$extraMsg}");
+            $this->flash('success', "Document {$typeTitle} was saved to department {$agreement->department} stamped Created By: {$agreement->created_by_log}.{$extraMsg}");
         }
 
         return redirect()->route('agreements.index', [
@@ -158,14 +158,14 @@ class AgreementController extends Controller
             return redirect()->route('agreements.index');
         }
 
-        $docType = strtoupper(trim((string) ($agreement->doc_type ?? DocType::COOPERATION->value)));
+        $docType = strtoupper(trim((string) ($agreement->doc_type ?? DocumentType::COOPERATION)));
         if (! in_array($docType, $user->allowedDocTypes(), true)) {
             $this->flash('error', 'Access denied. You do not have permission to edit this document type.');
 
             return redirect()->route('agreements.index');
         }
 
-        $typeMeta = DocType::tryFrom($docType)?->meta() ?? DocType::COOPERATION->meta();
+        $typeLabel = DocumentType::where('code', $docType)->value('title') ?? $docType;
         $agr = $agreement->toArray();
         $agr['effective_date_input'] = $this->dates->formatInput($agr['effective_date'] ?? null);
         $agr['expiry_date_input'] = $this->dates->formatInput($agr['expiry_date'] ?? null);
@@ -173,11 +173,11 @@ class AgreementController extends Controller
 
         $isExpNa = ! empty($agr['expiry_date_na']) || empty($agr['expiry_date']);
         $departments = Department::orderBy('id', 'asc')->get()->map->toArray()->all();
-        $draftingParents = $docType === DocType::DRAFTING_REVIEW->value
+        $draftingParents = $docType === DocumentType::DRAFTING_REVIEW
             ? $this->catalog->parentOptions($agreement->id)
             : [];
         $suggestedChildDocNo = null;
-        if ($docType === DocType::DRAFTING_REVIEW->value && ! empty($agr['parent_agreement_id'])) {
+        if ($docType === DocumentType::DRAFTING_REVIEW && ! empty($agr['parent_agreement_id'])) {
             $meta = $this->catalog->docMapAndSuggestions([$agr]);
             $suggestedChildDocNo = $meta['suggestions'][$agreement->id] ?? null;
         }
@@ -187,7 +187,7 @@ class AgreementController extends Controller
             'uuid' => $agreement->uuid,
             'agr' => $agr,
             'docType' => $docType,
-            'typeMeta' => $typeMeta,
+            'typeLabel' => $typeLabel,
             'departments' => $departments,
             'isExpNa' => $isExpNa,
             'draftingParents' => $draftingParents,
@@ -243,8 +243,8 @@ class AgreementController extends Controller
 
         $agr = (array) $agrRow;
         $id = (int) $agr['id'];
-        $docType = strtoupper(trim((string) ($agr['doc_type'] ?? DocType::COOPERATION->value)));
-        $typeMeta = DocType::tryFrom($docType)?->meta() ?? DocType::COOPERATION->meta();
+        $docType = strtoupper(trim((string) ($agr['doc_type'] ?? DocumentType::COOPERATION)));
+        $typeLabel = DocumentType::where('code', $docType)->value('title') ?? $docType;
         $isExpNa = ! empty($agr['expiry_date_na']) || empty($agr['expiry_date']);
         $expInfo = $this->expiry->expiryInfo($agr['expiry_date'] ?? null, $isExpNa);
         $cleanLabel = preg_replace('/\s*\(Fase\s+H-\d+\)/i', '', $expInfo['short_label']);
@@ -257,13 +257,13 @@ class AgreementController extends Controller
 
         $parentAgreement = null;
         $suggestedChildDocNo = null;
-        if ($docType === DocType::DRAFTING_REVIEW->value && ! empty($agr['parent_agreement_id'])) {
+        if ($docType === DocumentType::DRAFTING_REVIEW && ! empty($agr['parent_agreement_id'])) {
             $drMeta = $this->catalog->docMapAndSuggestions([$agr]);
             $parentAgreement = $drMeta['doc_map'][(int) $agr['parent_agreement_id']] ?? null;
             $suggestedChildDocNo = $drMeta['suggestions'][$id] ?? null;
         }
 
-        $draftingParents = $docType === DocType::DRAFTING_REVIEW->value
+        $draftingParents = $docType === DocumentType::DRAFTING_REVIEW
             ? $this->catalog->parentOptions($id)
             : [];
 
@@ -272,7 +272,7 @@ class AgreementController extends Controller
             'uuid' => $agr['uuid'],
             'agr' => $agr,
             'docType' => $docType,
-            'typeMeta' => $typeMeta,
+            'typeLabel' => $typeLabel,
             'isExpNa' => $isExpNa,
             'expInfo' => $expInfo,
             'cleanLabel' => $cleanLabel,

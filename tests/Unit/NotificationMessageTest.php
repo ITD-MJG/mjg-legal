@@ -2,12 +2,16 @@
 
 namespace Tests\Unit;
 
+use App\Models\DocumentType;
 use App\Models\User;
 use App\Services\Notifications\MessageBuilder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class NotificationMessageTest extends TestCase
 {
+    use RefreshDatabase;
+
     private function agreement(array $overrides = []): array
     {
         return array_merge([
@@ -68,6 +72,7 @@ class NotificationMessageTest extends TestCase
         $this->assertStringContainsString('#b91c1c', $h0);
         $this->assertStringContainsString('TODAY IS THE EXPIRY DEADLINE (HARI H / H-0) - IMMEDIATE ACTION REQUIRED!', $h0);
         $this->assertStringContainsString('DOCUMENT DEADLINE REMINDER: HARI H (H-0)', $h0);
+        $this->assertStringContainsString('LOG OF COOPERATION AGREEMENT', $h0);
         $this->assertStringContainsString('Fajar &lt;Admin&gt; (FJR)', $h0);
         $this->assertStringContainsString('PT &lt;script&gt;alert(1)&lt;/script&gt;', $h0);
         $this->assertStringNotContainsString('<script>alert(1)</script>', $h0);
@@ -119,4 +124,15 @@ class NotificationMessageTest extends TestCase
         $this->assertStringContainsString(route('login'), $html);
         $this->assertStringContainsString('Sign In Now', $html);
     }
+    public function test_expiry_html_reads_document_type_title_from_database(): void
+    {
+        DocumentType::create(['code' => 'LICENSE', 'title' => 'LICENSE AGREEMENT', 'is_active' => true]);
+        $agreement = $this->agreement(['doc_type' => 'LICENSE']);
+        $recipient = ['nama_lengkap' => 'FJR', 'kode_singkatan' => 'FJR', 'email' => 'fjr@example.com'];
+
+        $html = MessageBuilder::expiryHtml($agreement, $recipient, 'H-30', 20);
+
+        $this->assertStringContainsString('LICENSE AGREEMENT', $html);
+    }
+
 }

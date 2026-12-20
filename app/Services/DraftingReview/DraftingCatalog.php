@@ -3,12 +3,13 @@
 namespace App\Services\DraftingReview;
 
 use App\Models\Agreement;
+use App\Models\DocumentType;
 
 class DraftingCatalog
 {
     public function parentOptions(?int $excludeId = null): array
     {
-        $query = Agreement::where('doc_type', 'DRAFTING_REVIEW')
+        $query = Agreement::where('doc_type', DocumentType::DRAFTING_REVIEW)
             ->whereNotNull('document_number')
             ->whereRaw("TRIM(document_number) != ''");
 
@@ -25,7 +26,7 @@ class DraftingCatalog
 
     public function docMapAndSuggestions(array $rows = []): array
     {
-        $allDrafting = Agreement::where('doc_type', 'DRAFTING_REVIEW')
+        $allDrafting = Agreement::where('doc_type', DocumentType::DRAFTING_REVIEW)
             ->get(['id', 'uuid', 'document_number', 'customer', 'product_description', 'department', 'form_of_agreement', 'parent_agreement_id'])
             ->map->toArray()
             ->all();
@@ -67,22 +68,35 @@ class DraftingCatalog
         }
 
         return Agreement::where('id', $parentId)
-            ->where('doc_type', 'DRAFTING_REVIEW')
+            ->where('doc_type', DocumentType::DRAFTING_REVIEW)
             ->exists() ? $parentId : null;
     }
 
     public function nextNumbers(): array
     {
-        $maxCoop = (int) (Agreement::where('doc_type', 'COOPERATION')->orWhereNull('doc_type')->max('no_urut_dokumen') ?? 730);
-        $maxCompany = (int) (Agreement::where('doc_type', 'COMPANY')->max('no_urut_dokumen') ?? 184);
-        $maxPrincipal = (int) (Agreement::where('doc_type', 'PRINCIPAL')->max('no_urut_dokumen') ?? 0);
-        $maxDrafting = (int) (Agreement::where('doc_type', 'DRAFTING_REVIEW')->max('no_urut_dokumen') ?? 0);
+        $maxCoop = (int) (Agreement::where('doc_type', DocumentType::COOPERATION)->orWhereNull('doc_type')->max('no_urut_dokumen') ?? 730);
+        $maxCompany = (int) (Agreement::where('doc_type', DocumentType::COMPANY)->max('no_urut_dokumen') ?? 184);
+        $maxPrincipal = (int) (Agreement::where('doc_type', DocumentType::PRINCIPAL)->max('no_urut_dokumen') ?? 0);
+        $maxDrafting = (int) (Agreement::where('doc_type', DocumentType::DRAFTING_REVIEW)->max('no_urut_dokumen') ?? 0);
 
-        return [
-            'COOPERATION' => $maxCoop + 1,
-            'COMPANY' => $maxCompany + 1,
-            'PRINCIPAL' => $maxPrincipal + 1,
-            'DRAFTING_REVIEW' => $maxDrafting + 1,
+        $numbers = [
+            DocumentType::COOPERATION => $maxCoop + 1,
+            DocumentType::COMPANY => $maxCompany + 1,
+            DocumentType::PRINCIPAL => $maxPrincipal + 1,
+            DocumentType::DRAFTING_REVIEW => $maxDrafting + 1,
         ];
+
+        $customCodes = DocumentType::active()
+            ->whereNotIn('code', array_keys($numbers))
+            ->orderBy('id')
+            ->pluck('code')
+            ->all();
+
+        foreach ($customCodes as $code) {
+            $max = (int) (Agreement::where('doc_type', $code)->max('no_urut_dokumen') ?? 0);
+            $numbers[$code] = $max + 1;
+        }
+
+        return $numbers;
     }
 }

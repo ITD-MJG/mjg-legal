@@ -2,11 +2,11 @@
 
 namespace App\Actions\Agreements;
 
-use App\Enums\DocType;
 use App\Enums\NotificationMilestone;
 use App\Enums\ProcessStatus;
 use App\Models\Agreement;
 use App\Models\AgreementHistory;
+use App\Models\DocumentType;
 use App\Models\EmailNotification;
 use App\Models\User;
 use App\Services\Agreements\DateFormatter;
@@ -49,7 +49,7 @@ class UpdateAgreement
 
         $data = $agreement->toArray();
         $userCode = strtoupper(trim((string) $user->kode_singkatan));
-        $docType = strtoupper(trim((string) ($data['doc_type'] ?? DocType::COOPERATION->value)));
+        $docType = strtoupper(trim((string) ($data['doc_type'] ?? DocumentType::COOPERATION)));
 
         $department = strtoupper(trim((string) (array_key_exists('department', $input) ? $input['department'] : ($data['department'] ?? ''))));
         $noUrutRaw = array_key_exists('no_urut_dokumen', $input) ? trim((string) ($input['no_urut_dokumen'] ?? '')) : '';
@@ -57,7 +57,7 @@ class UpdateAgreement
 
         $hasDocNumber = array_key_exists('document_number', $input);
         $rawDocNumber = $hasDocNumber ? trim((string) ($input['document_number'] ?? '')) : trim((string) ($data['document_number'] ?? ''));
-        $documentNumber = $docType === DocType::DRAFTING_REVIEW->value
+        $documentNumber = $docType === DocumentType::DRAFTING_REVIEW
             ? ($user->isPrivileged() ? $rawDocNumber : (string) ($data['document_number'] ?? ''))
             : ($hasDocNumber ? ($rawDocNumber ?: 'N/A') : (string) ($data['document_number'] ?? 'N/A'));
 
@@ -75,13 +75,13 @@ class UpdateAgreement
             : (string) ($data['serial_number'] ?? 'N/A');
 
         $draftingPayload = [];
-        if ($docType === DocType::COMPANY->value) {
+        if ($docType === DocumentType::COMPANY) {
             $customer = $issuedBy !== '' ? $issuedBy : 'Original Company Document';
             $productDescription = $documentTitle;
-        } elseif ($docType === DocType::PRINCIPAL->value) {
+        } elseif ($docType === DocumentType::PRINCIPAL) {
             $customer = $principalName !== '' ? $principalName : $issuedBy;
             $productDescription = $documentTitle;
-        } elseif ($docType === DocType::DRAFTING_REVIEW->value) {
+        } elseif ($docType === DocumentType::DRAFTING_REVIEW) {
             if ($customer === '' || $productDescription === '') {
                 throw ValidationException::withMessages([
                     'drafting' => ['For Log of Requested Drafting or Review, please complete For (Customer Name) and Product.'],
@@ -97,7 +97,7 @@ class UpdateAgreement
             $draftingPayload['parent_agreement_id'] = $this->catalog->resolveParentId($input['parent_agreement_id'] ?? null, $agreement->id);
         }
 
-        if ($docType === DocType::DRAFTING_REVIEW->value) {
+        if ($docType === DocumentType::DRAFTING_REVIEW) {
             $effectiveDateNa = 1;
             $effectiveDate = null;
             $expiryDateNa = 1;
@@ -163,7 +163,7 @@ class UpdateAgreement
         $statusProses = strtoupper(trim((string) (array_key_exists('status_proses', $input)
             ? $input['status_proses']
             : ($data['status_proses'] ?? ProcessStatus::PENGAJUAN->value))));
-        $allowedStatuses = $docType === DocType::DRAFTING_REVIEW->value
+        $allowedStatuses = $docType === DocumentType::DRAFTING_REVIEW
             ? ['PENGAJUAN', 'BERJALAN', 'SELESAI', 'CANCELED']
             : ['PENGAJUAN', 'BERJALAN', 'SELESAI'];
         if (! in_array($statusProses, $allowedStatuses, true)) {
@@ -232,7 +232,7 @@ class UpdateAgreement
                 'aksi' => 'EDIT',
             ]);
 
-            if ($docType === DocType::DRAFTING_REVIEW->value
+            if ($docType === DocumentType::DRAFTING_REVIEW
                 && $user->isPrivileged()
                 && trim($documentNumber) !== ''
                 && $documentNumber !== $oldDocNumber) {

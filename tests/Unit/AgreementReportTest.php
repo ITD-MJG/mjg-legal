@@ -2,13 +2,17 @@
 
 namespace Tests\Unit;
 
+use App\Models\DocumentType;
 use App\Models\User;
 use App\Services\Export\AgreementReport;
 use App\Services\Export\XlsxWriter;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class AgreementReportTest extends TestCase
 {
+    use RefreshDatabase;
+
     private function filtered(string $docType, array $rows, array $overrides = []): array
     {
         return array_merge([
@@ -171,4 +175,23 @@ class AgreementReportTest extends TestCase
         $this->assertStringContainsString('LOG OF PRINCIPAL DOCUMENT', $zip->getFromName('xl/worksheets/sheet1.xml'));
         $zip->close();
     }
+    public function test_report_titles_read_from_document_types_table(): void
+    {
+        DocumentType::where('code', DocumentType::COOPERATION)
+            ->update(['title' => 'RENAMED COOPERATION TITLE']);
+        DocumentType::create(['code' => 'LICENSE', 'title' => 'LICENSE AGREEMENT', 'is_active' => true]);
+
+        $cooperation = app(AgreementReport::class)->build(
+            $this->filtered('COOPERATION', [$this->row()]),
+            new User
+        );
+        $this->assertSame('RENAMED COOPERATION TITLE', $cooperation['title']);
+
+        $custom = app(AgreementReport::class)->build(
+            $this->filtered('LICENSE', [$this->row(['doc_type' => 'LICENSE'])]),
+            new User
+        );
+        $this->assertSame('LICENSE AGREEMENT', $custom['title']);
+    }
+
 }

@@ -21,7 +21,7 @@ const props = defineProps({
     uuid: { type: String, default: '' },
     agr: { type: Object, default: () => ({}) },
     docType: { type: String, default: '' },
-    typeMeta: { type: Object, default: () => ({}) },
+    typeLabel: { type: String, default: '' },
     isExpNa: { type: Boolean, default: false },
     expInfo: { type: Object, default: () => ({}) },
     cleanLabel: { type: String, default: '' },
@@ -90,7 +90,7 @@ const printPage = () => window.print()
                 <CardTitle>Document Detail</CardTitle>
             </CardHeader>
             <CardContent class="grid gap-4 md:grid-cols-2">
-                <div><div class="text-xs text-muted-foreground">Document Type</div><div class="font-medium">{{ typeMeta?.label || docType }}</div></div>
+                <div><div class="text-xs text-muted-foreground">Document Type</div><div class="font-medium">{{ typeLabel || docType }}</div></div>
                 <div><div class="text-xs text-muted-foreground">Status</div><div><Badge variant="outline" :class="statusMeta?.badge_class">{{ statusMeta?.label || agr.status_proses }}</Badge></div></div>
                 <div><div class="text-xs text-muted-foreground">Department</div><div class="font-medium">{{ agr.department }}</div></div>
                 <div><div class="text-xs text-muted-foreground">No. Urut Dokumen</div><div class="font-medium">{{ agr.no_urut_dokumen }}</div></div>

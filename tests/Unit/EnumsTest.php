@@ -3,7 +3,6 @@
 namespace Tests\Unit;
 
 use App\Enums\AccountStatus;
-use App\Enums\DocType;
 use App\Enums\ExpiryBand;
 use App\Enums\HistoryAction;
 use App\Enums\NotificationMilestone;
@@ -13,60 +12,6 @@ use PHPUnit\Framework\TestCase;
 
 class EnumsTest extends TestCase
 {
-    public function test_doc_type_metadata_matches_legacy_values(): void
-    {
-        $expected = [
-            'COOPERATION' => [
-                'code' => 'COOPERATION',
-                'title' => 'LOG OF COOPERATION AGREEMENT',
-                'short_title' => 'COOPERATION AGREEMENT',
-                'form_no' => 'MJG-FOR-LAC.12-001-03',
-                'badge_bg' => '#eff6ff',
-                'badge_color' => '#1e40af',
-                'badge_border' => '#bfdbfe',
-            ],
-            'COMPANY' => [
-                'code' => 'COMPANY',
-                'title' => 'ORIGINAL COMPANY DOCUMENT',
-                'short_title' => 'ORIGINAL COMPANY DOC',
-                'form_no' => 'MJG-FOR-LAC.12-001-04',
-                'badge_bg' => '#f0fdf4',
-                'badge_color' => '#166534',
-                'badge_border' => '#bbf7d0',
-            ],
-            'PRINCIPAL' => [
-                'code' => 'PRINCIPAL',
-                'title' => 'LOG OF PRINCIPAL DOCUMENT',
-                'short_title' => 'PRINCIPAL DOCUMENT',
-                'form_no' => 'MJG-FOR-LAC.12-001-09',
-                'badge_bg' => '#faf5ff',
-                'badge_color' => '#6b21a8',
-                'badge_border' => '#e9d5ff',
-            ],
-            'DRAFTING_REVIEW' => [
-                'code' => 'DRAFTING_REVIEW',
-                'title' => 'LOG OF REQUESTED DRAFTING OR REVIEW AGREEMENT AND COMPANY DOCUMENTS',
-                'short_title' => 'DRAFTING / REVIEW LOG',
-                'form_no' => 'MJG-FOR-LAC.12-001-02',
-                'badge_bg' => '#fff7ed',
-                'badge_color' => '#c2410c',
-                'badge_border' => '#fed7aa',
-            ],
-        ];
-
-        foreach ($expected as $value => $meta) {
-            $type = DocType::from($value);
-
-            $this->assertSame($meta['title'], $type->title());
-            $this->assertSame($meta['short_title'], $type->shortTitle());
-            $this->assertSame($meta['form_no'], $type->formNo());
-            $this->assertSame($meta['badge_bg'], $type->badgeBg());
-            $this->assertSame($meta['badge_color'], $type->badgeColor());
-            $this->assertSame($meta['badge_border'], $type->badgeBorder());
-            $this->assertSame($meta, $type->meta());
-        }
-    }
-
     public function test_process_status_metadata_matches_legacy_values(): void
     {
         $expected = [

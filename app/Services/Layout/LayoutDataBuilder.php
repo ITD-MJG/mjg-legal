@@ -3,6 +3,7 @@
 namespace App\Services\Layout;
 
 use App\Models\Department;
+use App\Models\DocumentType;
 use App\Models\EmailNotification;
 use App\Models\User;
 use App\Services\Agreements\AgreementQuery;
@@ -113,7 +114,7 @@ class LayoutDataBuilder
         $pendingDraftingDocNoCount = 0;
         if ($privileged) {
             $pendingDraftingDocNoCount = DB::table('agreements')
-                ->where('doc_type', 'DRAFTING_REVIEW')
+                ->where('doc_type', DocumentType::DRAFTING_REVIEW)
                 ->where(function ($q) {
                     $q->whereNull('document_number')->orWhereRaw("TRIM(document_number) = ''");
                 })->count();

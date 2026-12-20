@@ -2,10 +2,10 @@
 
 namespace App\Actions\Agreements;
 
-use App\Enums\DocType;
 use App\Enums\ProcessStatus;
 use App\Models\Agreement;
 use App\Models\AgreementHistory;
+use App\Models\DocumentType;
 use App\Models\User;
 use App\Policies\AgreementPolicy;
 use App\Services\Agreements\DateFormatter;
@@ -24,7 +24,7 @@ class UpdateProcessStatus
 
         $userCode = strtoupper((string) $user->kode_singkatan);
         $newStatus = strtoupper(trim((string) ($input['status_proses'] ?? 'PENGAJUAN')));
-        $allowed = $agreement->doc_type === DocType::DRAFTING_REVIEW->value
+        $allowed = $agreement->doc_type === DocumentType::DRAFTING_REVIEW
             ? ['PENGAJUAN', 'BERJALAN', 'SELESAI', 'CANCELED']
             : ['PENGAJUAN', 'BERJALAN', 'SELESAI'];
 

@@ -2,7 +2,7 @@
 
 namespace App\Services\Notifications;
 
-use App\Enums\DocType;
+use App\Models\DocumentType;
 use App\Models\User;
 use App\Services\Agreements\DateFormatter;
 use App\Services\Agreements\ExpiryCalculator;
@@ -48,8 +48,11 @@ class MessageBuilder
             $urgencyText = "{$days} Days Left ({$milestone}) - 3-Month Early Expiry Notice";
         }
 
-        $docType = DocType::tryFrom(strtoupper((string) ($agreement['doc_type'] ?? 'COOPERATION'))) ?? DocType::COOPERATION;
-        $docTypeMeta = $docType->meta();
+        $typeCode = strtoupper(trim((string) ($agreement['doc_type'] ?? DocumentType::COOPERATION)));
+        if ($typeCode === '') {
+            $typeCode = DocumentType::COOPERATION;
+        }
+        $docTypeTitle = DocumentType::where('code', $typeCode)->value('title') ?? $typeCode;
         $docName = ! empty($agreement['document_title'])
             ? $agreement['document_title']
             : ($agreement['customer'] ?? '-');
@@ -89,7 +92,7 @@ class MessageBuilder
 <body style="margin:0;padding:0;background-color:#f1f5f9;font-family:Open Sans,Helvetica,Arial,sans-serif;color:#282828;">
   <div style="max-width:680px;margin:24px auto;background:#ffffff;border-radius:8px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.08);border:1px solid #e2e8f0;">
     <div style="background:linear-gradient(135deg,#101399 0%,#0059fb 65%,#2ea3f2 100%);padding:22px 28px;color:#ffffff;">
-      <div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;opacity:0.85;">PT Medquest Jaya Global &bull; '.e($docTypeMeta['title']).'</div>
+      <div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;opacity:0.85;">PT Medquest Jaya Global &bull; '.e($docTypeTitle).'</div>
       <h2 style="margin:6px 0 0;font-size:20px;font-weight:700;">DOCUMENT DEADLINE REMINDER: '.e($stageHeading).'</h2>
     </div>
 

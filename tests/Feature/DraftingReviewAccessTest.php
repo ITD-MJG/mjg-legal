@@ -4,10 +4,13 @@ namespace Tests\Feature;
 
 use App\Livewire\Auth\Login;
 use App\Models\Agreement;
+use App\Models\DocumentType;
+use App\Services\Agreements\AgreementQuery;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -347,4 +350,54 @@ class DraftingReviewAccessTest extends TestCase
             })
         );
     }
+    public function test_allowed_document_types_come_from_active_rows_and_keep_drafting_visibility_blocked(): void
+    {
+        $itd = User::where('kode_singkatan', 'ITD')->firstOrFail();
+        $legacy = User::create([
+            'nama_lengkap' => 'Legacy Drafting Viewer',
+            'kode_singkatan' => 'LDV',
+            'email' => 'ldv@example.test',
+            'password' => 'secret123',
+            'departemen_default' => 'ALL',
+            'allowed_departments' => 'ALL',
+            'role' => 'user',
+            'status' => 'approved',
+        ]);
+        $legacy->assignRole('user');
+
+        DocumentType::create(['code' => 'LICENSE', 'title' => 'License Agreement', 'is_active' => true]);
+        DocumentType::create(['code' => 'RETIRED', 'title' => 'Retired Agreement', 'is_active' => false]);
+
+        $this->assertSame(['COOPERATION', 'COMPANY', 'PRINCIPAL', 'LICENSE'], $legacy->allowedDocTypes());
+        $this->assertSame(
+            ['COOPERATION', 'COMPANY', 'PRINCIPAL', 'DRAFTING_REVIEW', 'LICENSE'],
+            $itd->allowedDocTypes()
+        );
+
+        $drafting = Agreement::create([
+            'doc_type' => 'DRAFTING_REVIEW',
+            'no_urut_dokumen' => 1,
+            'department' => 'HC',
+            'document_number' => '099/KKO/HC/MJG/I/2025',
+            'customer' => 'PT Drafting Viewer',
+            'product_description' => 'Produk Drafting',
+            'serial_number' => 'N/A',
+            'effective_date_na' => true,
+            'expiry_date_na' => true,
+            'note' => 'N/A',
+            'created_by_user_id' => $legacy->id,
+            'created_by_code' => $legacy->kode_singkatan,
+            'created_by_log' => 'LDV, 10 JAN 2025',
+        ]);
+
+        $this->assertFalse($legacy->can('view', $drafting));
+        $visibleIds = app(AgreementQuery::class)
+            ->visibleTo(DB::table('agreements'), $legacy)
+            ->pluck('id')
+            ->all();
+        $this->assertNotContains($drafting->id, $visibleIds);
+        $this->assertTrue($legacy->can('create', [Agreement::class, 'LICENSE']));
+        $this->assertFalse($legacy->can('create', [Agreement::class, DocumentType::DRAFTING_REVIEW]));
+    }
+
 }

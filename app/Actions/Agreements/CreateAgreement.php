@@ -2,11 +2,11 @@
 
 namespace App\Actions\Agreements;
 
-use App\Enums\DocType;
 use App\Enums\NotificationMilestone;
 use App\Models\Agreement;
 use App\Models\AgreementHistory;
 use App\Models\Department;
+use App\Models\DocumentType;
 use App\Models\User;
 use App\Services\Agreements\DateFormatter;
 use App\Services\Agreements\ExpiryCalculator;
@@ -31,7 +31,7 @@ class CreateAgreement
 
     public function execute(array $input, User $user, ?UploadedFile $file = null): Agreement
     {
-        $docType = strtoupper(trim((string) ($input['doc_type'] ?? DocType::COOPERATION->value)));
+        $docType = strtoupper(trim((string) ($input['doc_type'] ?? DocumentType::COOPERATION)));
 
         if (! $user->can('create', [Agreement::class, $docType])) {
             throw new AuthorizationException('This action is unauthorized.');
@@ -54,7 +54,7 @@ class CreateAgreement
             : ($nextNums[$docType] ?? 1);
 
         $rawDocNumber = trim((string) ($input['document_number'] ?? ''));
-        $documentNumber = $docType === DocType::DRAFTING_REVIEW->value
+        $documentNumber = $docType === DocumentType::DRAFTING_REVIEW
             ? ($user->isPrivileged() ? $rawDocNumber : '')
             : ($rawDocNumber !== '' ? $rawDocNumber : 'N/A');
 
@@ -83,13 +83,13 @@ class CreateAgreement
             'archived_lac_date' => null,
         ];
 
-        if ($docType === DocType::COMPANY->value) {
+        if ($docType === DocumentType::COMPANY) {
             $customer = $issuedBy !== '' ? $issuedBy : 'Original Company Document';
             $productDescription = $documentTitle;
-        } elseif ($docType === DocType::PRINCIPAL->value) {
+        } elseif ($docType === DocumentType::PRINCIPAL) {
             $customer = $principalName !== '' ? $principalName : $issuedBy;
             $productDescription = $documentTitle;
-        } elseif ($docType === DocType::DRAFTING_REVIEW->value) {
+        } elseif ($docType === DocumentType::DRAFTING_REVIEW) {
             $extracted = $this->draftingPayload->extract($input);
             if ($extracted['invalid']) {
                 throw ValidationException::withMessages([
@@ -100,7 +100,7 @@ class CreateAgreement
             $draftingPayload['parent_agreement_id'] = $this->catalog->resolveParentId($input['parent_agreement_id'] ?? null);
         }
 
-        if ($docType === DocType::DRAFTING_REVIEW->value) {
+        if ($docType === DocumentType::DRAFTING_REVIEW) {
             $effectiveNa = true;
             $effectiveDate = null;
             $expiryNa = true;
@@ -120,7 +120,7 @@ class CreateAgreement
         $createdByStamp = $this->dates->createdByStamp($userCode, $tanggalInput);
 
         $status = strtoupper(trim((string) ($input['status_proses'] ?? 'PENGAJUAN')));
-        $allowedStatuses = $docType === DocType::DRAFTING_REVIEW->value
+        $allowedStatuses = $docType === DocumentType::DRAFTING_REVIEW
             ? ['PENGAJUAN', 'BERJALAN', 'SELESAI', 'CANCELED']
             : ['PENGAJUAN', 'BERJALAN', 'SELESAI'];
         if (! in_array($status, $allowedStatuses, true)) {
@@ -167,7 +167,7 @@ class CreateAgreement
             }
 
             $historyNote = $rawNote !== '' ? $rawNote : 'N/A';
-            if ($docType === DocType::DRAFTING_REVIEW->value && $documentNumber === '') {
+            if ($docType === DocumentType::DRAFTING_REVIEW && $documentNumber === '') {
                 $historyNote = ($rawNote !== '' ? $rawNote."\n" : '')
                     .'[Submitted by '.$userCode.' — Menunggu pengisian Document Number oleh Bu Fajar (Superadmin)]';
             }

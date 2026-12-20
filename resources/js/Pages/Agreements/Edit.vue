@@ -7,7 +7,7 @@ const props = defineProps({
     uuid: { type: String, default: '' },
     agr: { type: Object, default: () => ({}) },
     docType: { type: String, default: '' },
-    typeMeta: { type: Object, default: () => ({}) },
+    typeLabel: { type: String, default: '' },
     departments: { type: Array, default: () => [] },
     isExpNa: { type: Boolean, default: false },
     draftingParents: { type: Array, default: () => [] },

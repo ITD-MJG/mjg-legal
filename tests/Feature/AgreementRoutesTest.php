@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Agreement;
 use App\Models\AgreementHistory;
+use App\Models\DocumentType;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -237,4 +238,34 @@ class AgreementRoutesTest extends TestCase
             ->delete('/agreements/'.$agreement->id);
         $this->assertDatabaseHas('agreements', ['id' => $agreement->id]);
     }
+    public function test_custom_active_document_types_appear_in_create_form_and_detail_exposes_db_type_label(): void
+    {
+        $admin = $this->user('admin');
+        DocumentType::create(['code' => 'LICENSE', 'title' => 'License Agreement', 'is_active' => true]);
+        DocumentType::create(['code' => 'RETIRED', 'title' => 'Retired Agreement', 'is_active' => false]);
+
+        $this->actingAs($admin)->get('/create?doc_type=LICENSE')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Agreements/Create')
+                ->where('selectedDocType', 'LICENSE')
+                ->where('allowedDocTypes', fn ($types) => collect($types)->contains('LICENSE')
+                    && ! collect($types)->contains('RETIRED'))
+                ->where('nextNums.LICENSE', 1));
+
+        $agreement = $this->agreement($admin, ['doc_type' => 'LICENSE']);
+
+        $this->actingAs($admin)->get('/detail/'.$agreement->id)
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Agreements/Detail')
+                ->where('typeLabel', 'License Agreement'));
+
+        $this->actingAs($admin)->get('/edit/'.$agreement->id)
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Agreements/Edit')
+                ->where('typeLabel', 'License Agreement'));
+    }
+
 }

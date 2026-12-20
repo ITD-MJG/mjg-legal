@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Agreements;
 
-use App\Enums\DocType;
 use App\Models\Agreement;
+use App\Models\DocumentType;
 use App\Models\User;
 use App\Services\Agreements\DateFormatter;
 use App\Services\DraftingReview\DraftingPayload;
@@ -25,7 +25,7 @@ class StoreAgreementRequest extends FormRequest
             return false;
         }
 
-        $docType = strtoupper(trim((string) $this->input('doc_type', 'COOPERATION')));
+        $docType = strtoupper(trim((string) $this->input('doc_type', DocumentType::COOPERATION)));
 
         return $user->can('create', [Agreement::class, $docType]);
     }
@@ -33,7 +33,7 @@ class StoreAgreementRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'doc_type' => ['required', 'string', Rule::in(array_column(DocType::cases(), 'value'))],
+            'doc_type' => ['required', 'string', Rule::exists('document_types', 'code')->where('is_active', true)],
             'department' => ['nullable', 'string', 'max:30'],
             'custom_dept' => ['nullable', 'string', 'max:30'],
             'no_urut_dokumen' => ['nullable', 'integer'],
@@ -80,11 +80,11 @@ class StoreAgreementRequest extends FormRequest
             }
 
             $input = $this->all();
-            $docType = strtoupper(trim((string) ($input['doc_type'] ?? 'COOPERATION')));
+            $docType = strtoupper(trim((string) ($input['doc_type'] ?? DocumentType::COOPERATION)));
             $dates = new DateFormatter;
             $invalidDate = false;
 
-            if ($docType === DocType::DRAFTING_REVIEW->value) {
+            if ($docType === DocumentType::DRAFTING_REVIEW) {
                 $invalidDate = (new DraftingPayload($dates))->extract($input)['invalid'];
             } else {
                 foreach (['effective_date' => 'effective_date_na', 'expiry_date' => 'expiry_date_na'] as $field => $naField) {
@@ -104,7 +104,7 @@ class StoreAgreementRequest extends FormRequest
                 return;
             }
 
-            if ($docType === DocType::COOPERATION->value) {
+            if ($docType === DocumentType::COOPERATION) {
                 $customer = trim((string) ($input['customer'] ?? ''));
                 $product = trim((string) ($input['product_description'] ?? ''));
 
@@ -114,14 +114,14 @@ class StoreAgreementRequest extends FormRequest
                         'For Log of Cooperation Agreement, please complete Document Number, Customer, Product Description, and Expiry Date.'
                     );
                 }
-            } elseif ($docType === DocType::COMPANY->value) {
+            } elseif ($docType === DocumentType::COMPANY) {
                 if (trim((string) ($input['document_title'] ?? '')) === '' || trim((string) ($input['issued_by'] ?? '')) === '') {
                     $validator->errors()->add(
                         'company',
                         'For Original Company Document, please complete Document Title and Issued By.'
                     );
                 }
-            } elseif ($docType === DocType::PRINCIPAL->value) {
+            } elseif ($docType === DocumentType::PRINCIPAL) {
                 if (trim((string) ($input['document_title'] ?? '')) === ''
                     || trim((string) ($input['issued_by'] ?? '')) === ''
                     || trim((string) ($input['principal_name'] ?? '')) === '') {
@@ -130,7 +130,7 @@ class StoreAgreementRequest extends FormRequest
                         'For Log of Principal Document, please complete Document Title, Issued By, and Principal.'
                     );
                 }
-            } elseif ($docType === DocType::DRAFTING_REVIEW->value) {
+            } elseif ($docType === DocumentType::DRAFTING_REVIEW) {
                 if (trim((string) ($input['customer'] ?? '')) === '' || trim((string) ($input['product_description'] ?? '')) === '') {
                     $validator->errors()->add(
                         'drafting',
@@ -140,7 +140,7 @@ class StoreAgreementRequest extends FormRequest
             }
 
             $parentId = (int) ($input['parent_agreement_id'] ?? 0);
-            if ($parentId > 0 && ! Agreement::whereKey($parentId)->where('doc_type', DocType::DRAFTING_REVIEW->value)->exists()) {
+            if ($parentId > 0 && ! Agreement::whereKey($parentId)->where('doc_type', DocumentType::DRAFTING_REVIEW)->exists()) {
                 $validator->errors()->add('parent_agreement_id', 'Invalid parent document selected.');
             }
         });

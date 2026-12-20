@@ -4,6 +4,7 @@ namespace App\Services\Agreements;
 
 use App\Enums\ExpiryBand;
 use App\Models\Department;
+use App\Models\DocumentType;
 use App\Models\User;
 use App\Services\DraftingReview\DraftingCatalog;
 use App\Services\DraftingReview\DraftingSort;
@@ -56,7 +57,7 @@ class AgreementQuery
         }
 
         $query->where(function ($q) use ($prefix) {
-            $q->where($prefix.'doc_type', '!=', 'DRAFTING_REVIEW')
+            $q->where($prefix.'doc_type', '!=', DocumentType::DRAFTING_REVIEW)
                 ->orWhereNull($prefix.'doc_type');
         });
 
@@ -127,7 +128,7 @@ class AgreementQuery
         $offset = ($currentPage - 1) * $perPage;
         $pageRows = array_slice($matching, $offset, $perPage);
 
-        $canDrafting = in_array('DRAFTING_REVIEW', $user->allowedDocTypes(), true);
+        $canDrafting = in_array(DocumentType::DRAFTING_REVIEW, $user->allowedDocTypes(), true);
         $draftingMeta = $canDrafting
             ? $this->drafting->docMapAndSuggestions($pageRows)
             : ['doc_map' => [], 'suggestions' => []];
@@ -276,16 +277,16 @@ class AgreementQuery
             $query->where('a.company_name', $selectedCompany);
         }
         if ($selectedDocType !== 'ALL') {
-            if ($selectedDocType === 'COOPERATION') {
+            if ($selectedDocType === DocumentType::COOPERATION) {
                 $query->where(function ($q) {
-                    $q->where('a.doc_type', 'COOPERATION')->orWhereNull('a.doc_type');
+                    $q->where('a.doc_type', DocumentType::COOPERATION)->orWhereNull('a.doc_type');
                 });
             } else {
                 $query->where('a.doc_type', $selectedDocType);
             }
         }
         if ($pendingDocNoOnly) {
-            $query->where('a.doc_type', 'DRAFTING_REVIEW')
+            $query->where('a.doc_type', DocumentType::DRAFTING_REVIEW)
                 ->where(function ($q) {
                     $q->whereNull('a.document_number')->orWhereRaw("TRIM(a.document_number) = ''");
                 });
@@ -314,7 +315,7 @@ class AgreementQuery
             ));
         }
 
-        if ($selectedSort === 'default' && $selectedDocType === 'DRAFTING_REVIEW') {
+        if ($selectedSort === 'default' && $selectedDocType === DocumentType::DRAFTING_REVIEW) {
             $docMap = $this->drafting->docMapAndSuggestions()['doc_map'];
             usort($rows, fn ($a, $b) => DraftingSort::compareRows($a, $b, $docMap, true));
         }

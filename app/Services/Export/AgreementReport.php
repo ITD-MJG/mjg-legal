@@ -3,6 +3,7 @@
 namespace App\Services\Export;
 
 use App\Enums\ProcessStatus;
+use App\Models\DocumentType;
 use App\Models\User;
 use App\Services\Agreements\DateFormatter;
 use App\Services\Agreements\ExpiryCalculator;
@@ -47,10 +48,10 @@ class AgreementReport
 
         $deptTagCode = preg_replace('/[^A-Z0-9_-]/', '', strtoupper($selectedDept)) ?: 'ALL';
         $typeTagCode = match ($selectedDocType) {
-            'COMPANY' => 'COMP',
-            'PRINCIPAL' => 'PRIN',
-            'COOPERATION' => 'COOP',
-            'DRAFTING_REVIEW' => 'DRF',
+            DocumentType::COMPANY => 'COMP',
+            DocumentType::PRINCIPAL => 'PRIN',
+            DocumentType::COOPERATION => 'COOP',
+            DocumentType::DRAFTING_REVIEW => 'DRF',
             default => 'ALL',
         };
         $prosesTagCode = match ($selectedProses) {
@@ -60,19 +61,23 @@ class AgreementReport
             'BERJALAN' => '-PRO',
             default => '',
         };
-        $formDocNo = ($selectedDocType === 'DRAFTING_REVIEW')
+        $formDocNo = ($selectedDocType === DocumentType::DRAFTING_REVIEW)
             ? 'MJG-FOR-LAC.12-001-02'
             : ('MJG-EXP-'.$typeTagCode.'-'.$deptTagCode.$prosesTagCode.'-'.date('dmy'));
         $formMeta = [
             'doc_no' => $formDocNo,
-            'effective_date' => $selectedDocType === 'DRAFTING_REVIEW' ? '19 MAY 2022' : strtoupper(date('d M Y')),
-            'revision_no' => $selectedDocType === 'DRAFTING_REVIEW' ? '00' : '01',
+            'effective_date' => $selectedDocType === DocumentType::DRAFTING_REVIEW ? '19 MAY 2022' : strtoupper(date('d M Y')),
+            'revision_no' => $selectedDocType === DocumentType::DRAFTING_REVIEW ? '00' : '01',
             'page_no' => '1 of 1',
             'show_form_meta' => ($selectedCompany === 'Medquest Jaya Global'),
         ];
 
+        $selectedTypeTitle = $selectedDocType !== 'ALL'
+            ? DocumentType::where('code', $selectedDocType)->value('title')
+            : null;
+
         $headerGroups = [];
-        if ($selectedDocType === 'PRINCIPAL') {
+        if ($selectedDocType === DocumentType::PRINCIPAL) {
             $columns = [
                 ['label' => 'No.', 'width' => 6],
                 ['label' => 'Company', 'width' => 22],
@@ -85,7 +90,7 @@ class AgreementReport
                 ['label' => 'Note', 'width' => 26],
                 ['label' => 'Created By', 'width' => 20],
             ];
-        } elseif ($selectedDocType === 'COOPERATION') {
+        } elseif ($selectedDocType === DocumentType::COOPERATION) {
             $headerGroups = [
                 ['label' => 'Department / Division', 'colspan' => 1],
                 ['label' => 'Company', 'colspan' => 1],
@@ -111,7 +116,7 @@ class AgreementReport
                 ['label' => 'Created By', 'width' => 20],
                 ['label' => 'No.', 'width' => 7],
             ];
-        } elseif ($selectedDocType === 'COMPANY') {
+        } elseif ($selectedDocType === DocumentType::COMPANY) {
             $columns = [
                 ['label' => 'No.', 'width' => 6],
                 ['label' => 'Company', 'width' => 22],
@@ -123,7 +128,7 @@ class AgreementReport
                 ['label' => 'Note', 'width' => 28],
                 ['label' => 'Created By', 'width' => 22],
             ];
-        } elseif ($selectedDocType === 'DRAFTING_REVIEW') {
+        } elseif ($selectedDocType === DocumentType::DRAFTING_REVIEW) {
             $headerGroups = [
                 ['label' => 'REQUESTED', 'colspan' => 3],
                 ['label' => 'COMPANY', 'colspan' => 1],
@@ -168,7 +173,7 @@ class AgreementReport
         }
 
         $agreements = (array) ($filtered['allMatchingAgreements'] ?? []);
-        if ($selectedDocType === 'DRAFTING_REVIEW') {
+        if ($selectedDocType === DocumentType::DRAFTING_REVIEW) {
             try {
                 $docMapById = $this->catalog->docMapAndSuggestions()['doc_map'];
             } catch (\Throwable) {
@@ -184,7 +189,7 @@ class AgreementReport
 
         $rows = [];
         foreach ($agreements as $idx => $row) {
-            $rowType = strtoupper(trim((string) ($row['doc_type'] ?? 'COOPERATION')));
+            $rowType = strtoupper(trim((string) ($row['doc_type'] ?? DocumentType::COOPERATION)));
             $isExpNa = ! empty($row['expiry_date_na']) || empty($row['expiry_date']);
             $expInfo = $this->expiry->expiryInfo($row['expiry_date'] ?? null, $isExpNa);
             $effFormatted = $this->dates->format($row['effective_date'] ?? null, ! empty($row['effective_date_na']));
@@ -198,7 +203,7 @@ class AgreementReport
             $docOrderNo = (string) (! empty($row['no_urut_dokumen']) ? $row['no_urut_dokumen'] : ($idx + 1));
             $rowCompanyText = (string) (($row['company_name'] ?? '') ?: '-');
 
-            if ($selectedDocType === 'PRINCIPAL') {
+            if ($selectedDocType === DocumentType::PRINCIPAL) {
                 $cells = [
                     ['text' => $docOrderNo, 'center' => true],
                     ['text' => $rowCompanyText],
@@ -211,7 +216,7 @@ class AgreementReport
                     ['text' => $noteText],
                     ['text' => $createdByText],
                 ];
-            } elseif ($selectedDocType === 'COOPERATION') {
+            } elseif ($selectedDocType === DocumentType::COOPERATION) {
                 $cells = [
                     ['text' => (string) ($row['department'] ?? ''), 'center' => true, 'bold' => true],
                     ['text' => $rowCompanyText],
@@ -225,7 +230,7 @@ class AgreementReport
                     ['text' => $createdByText],
                     ['text' => $docOrderNo, 'center' => true],
                 ];
-            } elseif ($selectedDocType === 'COMPANY') {
+            } elseif ($selectedDocType === DocumentType::COMPANY) {
                 $cells = [
                     ['text' => $docOrderNo, 'center' => true],
                     ['text' => $rowCompanyText],
@@ -237,7 +242,7 @@ class AgreementReport
                     ['text' => $noteText],
                     ['text' => $createdByText],
                 ];
-            } elseif ($selectedDocType === 'DRAFTING_REVIEW') {
+            } elseif ($selectedDocType === DocumentType::DRAFTING_REVIEW) {
                 $drDocNo = trim((string) ($row['document_number'] ?? ''));
                 $cells = [
                     ['text' => $this->dates->formatOptional($row['requested_date'] ?? null, ''), 'center' => true],
@@ -257,14 +262,14 @@ class AgreementReport
                     ['text' => $this->dates->formatOptional($row['archived_lac_date'] ?? null, ''), 'center' => true],
                 ];
             } else {
-                $displayTitle = in_array($rowType, ['COOPERATION', 'DRAFTING_REVIEW'], true)
+                $displayTitle = in_array($rowType, [DocumentType::COOPERATION, DocumentType::DRAFTING_REVIEW], true)
                     ? (($row['customer'] ?? null) ?: '-')
                     : (($row['document_title'] ?? null) ?: ($row['product_description'] ?? null) ?: '-');
-                if ($rowType === 'COMPANY') {
+                if ($rowType === DocumentType::COMPANY) {
                     $detailCell = 'Issued By: '.(($row['issued_by'] ?? null) ?: ($row['customer'] ?? null) ?: '-');
-                } elseif ($rowType === 'PRINCIPAL') {
+                } elseif ($rowType === DocumentType::PRINCIPAL) {
                     $detailCell = 'Principal: '.(($row['principal_name'] ?? null) ?: ($row['customer'] ?? null) ?: '-')."\nIssued By: ".(($row['issued_by'] ?? null) ?: '-');
-                } elseif ($rowType === 'DRAFTING_REVIEW') {
+                } elseif ($rowType === DocumentType::DRAFTING_REVIEW) {
                     $detailCell = (($row['product_description'] ?? null) ?: '-').(! empty($row['form_of_agreement']) ? "\nForm: ".$row['form_of_agreement'] : '');
                 } else {
                     $detailCell = (($row['product_description'] ?? null) ?: '-')."\nS/N: ".(($row['serial_number'] ?? null) ?: 'N/A');
@@ -299,13 +304,9 @@ class AgreementReport
             'CANCELED' => ' - CANCELED',
             default => '',
         };
-        $activeTableTitle = match ($selectedDocType) {
-            'COMPANY' => 'ORIGINAL COMPANY DOCUMENT'.$prosesTitleSuffix,
-            'PRINCIPAL' => 'LOG OF PRINCIPAL DOCUMENT'.$prosesTitleSuffix,
-            'COOPERATION' => 'LOG OF COOPERATION AGREEMENT'.$prosesTitleSuffix,
-            'DRAFTING_REVIEW' => 'LOG OF REQUESTED DRAFTING OR REVIEW AGREEMENT AND COMPANY DOCUMENTS'.$prosesTitleSuffix,
-            default => 'MEDQUEST LEGAL DOCUMENTS LIST'.$prosesTitleSuffix,
-        };
+        $activeTableTitle = $selectedDocType === 'ALL'
+            ? 'MEDQUEST LEGAL DOCUMENTS LIST'.$prosesTitleSuffix
+            : (($selectedTypeTitle ?: $selectedDocType).$prosesTitleSuffix);
 
         $filterParts = [
             'Dept: '.($selectedDept === 'ALL' ? 'All' : $selectedDept),
@@ -340,11 +341,11 @@ class AgreementReport
 
     private function resolveRowState(array $row, array $expInfo): string
     {
-        $docType = strtoupper(trim((string) ($row['doc_type'] ?? 'COOPERATION')));
+        $docType = strtoupper(trim((string) ($row['doc_type'] ?? DocumentType::COOPERATION)));
         $status = strtoupper(trim((string) ($row['status_proses'] ?? 'PENGAJUAN')));
         $expState = (string) ($expInfo['status'] ?? 'active');
 
-        if ($docType === 'DRAFTING_REVIEW') {
+        if ($docType === DocumentType::DRAFTING_REVIEW) {
             if ($status === 'CANCELED') {
                 return 'canceled';
             }

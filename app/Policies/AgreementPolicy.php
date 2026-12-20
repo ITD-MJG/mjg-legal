@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\Agreement;
+use App\Models\DocumentType;
 use App\Models\User;
 
 class AgreementPolicy
@@ -22,7 +23,7 @@ class AgreementPolicy
             return true;
         }
 
-        if (strtoupper((string) $agreement->doc_type) === 'DRAFTING_REVIEW') {
+        if (strtoupper((string) $agreement->doc_type) === DocumentType::DRAFTING_REVIEW) {
             return false;
         }
 
@@ -38,7 +39,7 @@ class AgreementPolicy
             || ($docDept !== '' && in_array($docDept, $allowedDepts, true));
     }
 
-    public function create(User $user, string $docType = 'COOPERATION'): bool
+    public function create(User $user, string $docType = DocumentType::COOPERATION): bool
     {
         return $user->checkPermissionTo('manage-agreements')
             && in_array(strtoupper($docType), $user->allowedDocTypes(), true);
@@ -61,7 +62,7 @@ class AgreementPolicy
 
     public function manageDraftingDates(User $user, Agreement $agreement): bool
     {
-        return $this->update($user, $agreement) && $agreement->doc_type === 'DRAFTING_REVIEW';
+        return $this->update($user, $agreement) && $agreement->doc_type === DocumentType::DRAFTING_REVIEW;
     }
 
     public function manageDepartments(User $user): bool

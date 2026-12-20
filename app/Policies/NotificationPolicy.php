@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Models\DocumentType;
 use App\Models\EmailNotification;
 use App\Models\NotificationRecipient;
 use App\Models\User;
@@ -53,8 +54,8 @@ class NotificationPolicy
         }
 
         $agreement = $log->agreement;
-        if ($agreement && strtoupper(trim((string) $agreement->doc_type)) === 'DRAFTING_REVIEW'
-            && ! in_array('DRAFTING_REVIEW', $user->allowedDocTypes(), true)) {
+        if ($agreement && strtoupper(trim((string) $agreement->doc_type)) === DocumentType::DRAFTING_REVIEW
+            && ! in_array(DocumentType::DRAFTING_REVIEW, $user->allowedDocTypes(), true)) {
             return false;
         }
 

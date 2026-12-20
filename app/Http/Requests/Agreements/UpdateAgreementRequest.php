@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Agreements;
 
-use App\Enums\DocType;
 use App\Models\Agreement;
+use App\Models\DocumentType;
 use App\Models\User;
 use App\Services\Agreements\DateFormatter;
 use App\Services\DraftingReview\DraftingPayload;
@@ -32,7 +32,7 @@ class UpdateAgreementRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'doc_type' => ['nullable', 'string', Rule::in(array_column(DocType::cases(), 'value'))],
+            'doc_type' => ['nullable', 'string', Rule::exists('document_types', 'code')->where('is_active', true)],
             'department' => ['nullable', 'string', 'max:30'],
             'custom_dept' => ['nullable', 'string', 'max:30'],
             'no_urut_dokumen' => ['nullable', 'integer'],
@@ -93,10 +93,10 @@ class UpdateAgreementRequest extends FormRequest
             $agreement = $this->route('agreement');
             $docType = $agreement instanceof Agreement
                 ? strtoupper(trim((string) $agreement->doc_type))
-                : strtoupper(trim((string) ($input['doc_type'] ?? 'COOPERATION')));
+                : strtoupper(trim((string) ($input['doc_type'] ?? DocumentType::COOPERATION)));
             $dates = new DateFormatter;
 
-            if ($docType === DocType::DRAFTING_REVIEW->value) {
+            if ($docType === DocumentType::DRAFTING_REVIEW) {
                 $customer = trim((string) ($input['customer'] ?? ''));
                 $product = trim((string) ($input['product_description'] ?? ''));
                 if ($customer === '' || $product === '') {
@@ -129,7 +129,7 @@ class UpdateAgreementRequest extends FormRequest
             $rawParent = (int) ($input['parent_agreement_id'] ?? 0);
             if ($rawParent > 0) {
                 $exists = Agreement::where('id', $rawParent)
-                    ->where('doc_type', DocType::DRAFTING_REVIEW->value)
+                    ->where('doc_type', DocumentType::DRAFTING_REVIEW)
                     ->exists();
                 if (! $exists) {
                     $validator->errors()->add('parent_agreement_id', 'Invalid parent document selected.');

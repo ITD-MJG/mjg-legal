@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Agreement;
+use App\Models\DocumentType;
 use App\Services\DraftingReview\DraftingCatalog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -150,4 +151,39 @@ class DraftingCatalogTest extends TestCase
             'DRAFTING_REVIEW' => 13,
         ], (new DraftingCatalog)->nextNumbers());
     }
+    public function test_next_numbers_include_custom_active_types_but_not_inactive_ones(): void
+    {
+        DocumentType::create(['code' => 'LICENSE', 'title' => 'License Agreement', 'is_active' => true]);
+        DocumentType::create(['code' => 'RETIRED', 'title' => 'Retired Agreement', 'is_active' => false]);
+
+        $this->assertSame([
+            'COOPERATION' => 731,
+            'COMPANY' => 185,
+            'PRINCIPAL' => 1,
+            'DRAFTING_REVIEW' => 1,
+            'LICENSE' => 1,
+        ], (new DraftingCatalog)->nextNumbers());
+
+        Agreement::create([
+            'doc_type' => 'LICENSE',
+            'status_proses' => 'PENGAJUAN',
+            'no_urut_dokumen' => 5,
+            'department' => 'LAC',
+            'document_number' => 'LIC-5',
+            'customer' => 'Customer',
+            'product_description' => 'Product',
+            'serial_number' => 'N/A',
+            'effective_date_na' => true,
+            'expiry_date_na' => true,
+            'note' => 'N/A',
+            'created_by_user_id' => 1,
+            'created_by_code' => 'FJR',
+            'created_by_log' => 'FJR, 01 JAN 2026',
+        ]);
+
+        $numbers = (new DraftingCatalog)->nextNumbers();
+        $this->assertSame(6, $numbers['LICENSE']);
+        $this->assertArrayNotHasKey('RETIRED', $numbers);
+    }
+
 }

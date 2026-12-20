@@ -2,8 +2,8 @@
 
 namespace App\Services\Agreements;
 
-use App\Enums\DocType;
 use App\Enums\ProcessStatus;
+use App\Models\DocumentType;
 
 class AgreementPresenter
 {
@@ -20,8 +20,9 @@ class AgreementPresenter
     public function presentRows(array $rows, array $docMap, array $suggestions, string $userCode): array
     {
         $uCode = strtoupper(trim($userCode));
+        $typeTitles = DocumentType::query()->pluck('title', 'code')->all();
 
-        return array_map(function ($row) use ($docMap, $suggestions, $uCode) {
+        return array_map(function ($row) use ($docMap, $suggestions, $uCode, $typeTitles) {
             $row = (array) $row;
             $isNa = ! empty($row['expiry_date_na']) || empty($row['expiry_date']);
             $expInfo = $this->expiry->expiryInfo($row['expiry_date'] ?? null, $isNa);
@@ -35,10 +36,9 @@ class AgreementPresenter
 
             $typeCode = strtoupper(trim((string) ($row['doc_type'] ?? '')));
             if ($typeCode === '') {
-                $typeCode = DocType::COOPERATION->value;
+                $typeCode = DocumentType::COOPERATION;
             }
-            $type = DocType::tryFrom($typeCode) ?? DocType::COOPERATION;
-            $typeMeta = $type->meta();
+            $typeLabel = $typeTitles[$typeCode] ?? $typeCode;
 
             $rowClass = '';
             if ($process === ProcessStatus::CANCELED) {
@@ -55,7 +55,7 @@ class AgreementPresenter
 
             $row['expiry_info'] = $expInfo;
             $row['status_meta'] = $statusMeta;
-            $row['type_meta'] = $typeMeta;
+            $row['type_label'] = $typeLabel;
             $row['row_class'] = $rowClass;
             $row['effective_formatted'] = $this->dates->format(
                 $row['effective_date'] ?? null,

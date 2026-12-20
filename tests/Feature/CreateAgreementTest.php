@@ -3,10 +3,10 @@
 namespace Tests\Feature;
 
 use App\Actions\Agreements\CreateAgreement;
-use App\Enums\DocType;
 use App\Http\Requests\Agreements\StoreAgreementRequest;
 use App\Models\Agreement;
 use App\Models\AgreementHistory;
+use App\Models\DocumentType;
 use App\Models\EmailNotification;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -182,8 +182,8 @@ class CreateAgreementTest extends TestCase
         $this->assertSame('CANCELED', $child->status_proses);
 
         $legacy = $this->user('user');
-        $this->assertFalse($legacy->can('create', [Agreement::class, DocType::DRAFTING_REVIEW->value]));
-        $this->assertTrue($user->can('create', [Agreement::class, DocType::DRAFTING_REVIEW->value]));
+        $this->assertFalse($legacy->can('create', [Agreement::class, DocumentType::DRAFTING_REVIEW]));
+        $this->assertTrue($user->can('create', [Agreement::class, DocumentType::DRAFTING_REVIEW]));
 
         try {
             $this->validatePayload(['doc_type' => 'DRAFTING_REVIEW', 'department' => 'MBB', 'customer' => '', 'product_description' => '']);
@@ -252,4 +252,55 @@ class CreateAgreementTest extends TestCase
         $this->assertSame(0, EmailNotification::where('agreement_id', $done->id)->count());
         $this->assertNull($done->notif_h3_sent_at);
     }
+    public function test_custom_active_type_passes_validation_and_uses_standard_workflow(): void
+    {
+        $admin = $this->user();
+        $legacy = $this->user('user');
+
+        DocumentType::create(['code' => 'LICENSE', 'title' => 'License Agreement', 'is_active' => true]);
+        DocumentType::create(['code' => 'RETIRED', 'title' => 'Retired Type', 'is_active' => false]);
+
+        $payload = [
+            'doc_type' => 'LICENSE',
+            'department' => 'LAC',
+            'document_number' => 'LIC-001',
+            'customer' => 'License Customer',
+            'product_description' => 'License Product',
+            'effective_date_na' => '1',
+            'expiry_date_na' => '1',
+        ];
+        $this->validatePayload($payload);
+
+        $this->assertTrue($legacy->can('create', [Agreement::class, 'LICENSE']));
+        $this->assertFalse($legacy->can('create', [Agreement::class, DocumentType::DRAFTING_REVIEW]));
+
+        $agreement = app(CreateAgreement::class)->execute($payload, $admin);
+        $this->assertSame('LICENSE', $agreement->doc_type);
+        $this->assertSame('LIC-001', $agreement->document_number);
+        $this->assertSame(1, $agreement->no_urut_dokumen);
+        $this->assertSame('PENGAJUAN', $agreement->status_proses);
+
+        $second = app(CreateAgreement::class)->execute(array_merge($payload, [
+            'document_number' => 'LIC-002',
+            'customer' => 'Second Customer',
+        ]), $admin);
+        $this->assertSame(2, $second->no_urut_dokumen);
+
+        $canceledAttempt = app(CreateAgreement::class)->execute(array_merge($payload, [
+            'document_number' => 'LIC-003',
+            'customer' => 'Canceled Attempt',
+            'status_proses' => 'CANCELED',
+        ]), $admin);
+        $this->assertSame('PENGAJUAN', $canceledAttempt->status_proses);
+
+        foreach (['RETIRED', 'UNKNOWN_TYPE'] as $invalidType) {
+            try {
+                $this->validatePayload(['doc_type' => $invalidType]);
+                $this->fail('Expected ValidationException for '.$invalidType);
+            } catch (ValidationException $e) {
+                $this->assertArrayHasKey('doc_type', $e->errors());
+            }
+        }
+    }
+
 }

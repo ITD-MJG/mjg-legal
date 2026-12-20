@@ -82,11 +82,16 @@ class User extends Authenticatable
 
     public function allowedDocTypes(): array
     {
+        $codes = DocumentType::active()->orderBy('id')->pluck('code')->all();
+
         if ($this->isPrivileged()) {
-            return ['COOPERATION', 'COMPANY', 'PRINCIPAL', 'DRAFTING_REVIEW'];
+            return $codes;
         }
 
-        return ['COOPERATION', 'COMPANY', 'PRINCIPAL'];
+        return array_values(array_filter(
+            $codes,
+            fn (string $code) => $code !== DocumentType::DRAFTING_REVIEW
+        ));
     }
 
     public function isSuperadmin(): bool
