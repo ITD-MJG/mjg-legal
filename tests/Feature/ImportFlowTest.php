@@ -308,6 +308,29 @@ class ImportFlowTest extends TestCase
         $this->assertSame('RSUPN Cipto', $agreement->customer);
     }
 
+    public function test_custom_active_document_type_with_non_alphanumeric_code_is_forced_through_mapping_and_import(): void
+    {
+        Department::create(['kode_dept' => 'MHO', 'nama_dept' => 'Medical Healthcare']);
+        DocumentType::create(['code' => 'NDA 2026', 'title' => 'NDA 2026 Agreement', 'is_active' => true]);
+        $admin = $this->user('admin');
+
+        $component = Livewire::actingAs($admin)->test(ImportIndex::class);
+        $component->assertViewHas('documentTypes', fn ($types) => collect($types)->contains(fn ($type) => $type['code'] === 'NDA 2026' && $type['title'] === 'NDA 2026 Agreement'));
+
+        $this->previewViaLivewire($admin, ['doc_type_mode' => 'NDA 2026'])->assertRedirect(route('import.index'));
+        $preview = session('medquest_import_preview');
+        $this->assertSame('NDA 2026', $preview['options']['doc_type_mode']);
+        $this->assertSame('NDA 2026', $preview['rows'][0]['doc_type']);
+
+        $this->confirmViaLivewire($admin, [
+            'selected' => [0 => true],
+            'rowDocType' => [0 => 'NDA 2026'],
+            'duplicateMode' => 'skip',
+        ])->assertRedirect(route('documents.index'));
+
+        $this->assertSame('NDA 2026', Agreement::firstOrFail()->doc_type);
+    }
+
     public function test_mutation_routes_are_removed_and_page_route_is_get_only(): void
     {
         $this->assertTrue(Route::has('import.index'));
