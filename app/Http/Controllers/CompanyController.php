@@ -32,8 +32,28 @@ class CompanyController extends Controller
             $filter = 'all';
         }
         $sort = trim((string) $request->query('sort', 'code_asc'));
-        if (! in_array($sort, ['code_asc', 'code_desc', 'name_asc', 'name_desc', 'newest'], true)) {
+        $direction = strtolower(trim((string) $request->query('dir', 'asc')));
+        if (! in_array($direction, ['asc', 'desc'], true)) {
+            $direction = 'asc';
+        }
+
+        $legacySorts = [
+            'code_asc' => ['kode_company', 'asc'],
+            'code_desc' => ['kode_company', 'desc'],
+            'name_asc' => ['nama_company', 'asc'],
+            'name_desc' => ['nama_company', 'desc'],
+            'newest' => ['created_at', 'desc'],
+        ];
+        $allowedSorts = ['kode_company', 'nama_company', 'deskripsi', 'departments_count', 'created_at'];
+
+        if (isset($legacySorts[$sort])) {
+            [$sortColumn, $direction] = $legacySorts[$sort];
+        } elseif (in_array($sort, $allowedSorts, true)) {
+            $sortColumn = $sort;
+        } else {
             $sort = 'code_asc';
+            $sortColumn = 'kode_company';
+            $direction = 'asc';
         }
 
         $query = Company::query()->withCount('departments');
@@ -53,13 +73,7 @@ class CompanyController extends Controller
             $query->doesntHave('departments');
         }
 
-        match ($sort) {
-            'code_desc' => $query->orderByDesc('kode_company'),
-            'name_asc' => $query->orderBy('nama_company'),
-            'name_desc' => $query->orderByDesc('nama_company'),
-            'newest' => $query->orderByDesc('created_at')->orderBy('kode_company'),
-            default => $query->orderBy('kode_company'),
-        };
+        $query->orderBy($sortColumn, $direction)->orderBy('kode_company');
 
         $companies = $query->get()->map(fn (Company $company) => [
             'id' => $company->id,
@@ -86,6 +100,7 @@ class CompanyController extends Controller
                 'q' => $q,
                 'filter' => $filter,
                 'sort' => $sort,
+                'dir' => $direction,
             ],
         ]);
     }

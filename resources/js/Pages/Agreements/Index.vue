@@ -33,7 +33,7 @@ const page = usePage()
 const permissions = computed(() => page.props.permissions || {})
 const authUser = computed(() => page.props.auth?.user || {})
 const dashboardGreeting = computed(() => `Selamat Datang, ${authUser.value.nama_lengkap || authUser.value.kode_singkatan || 'User'}!`)
-const { f, visit, applyFilters, resetFilters, setProses, pageHref } = useAgreementFilters(props.filters)
+const { f, visit, applyFilters, resetFilters, setProses, setSort, pageHref } = useAgreementFilters(props.filters)
 
 const pctWidth = (value) => `${Math.min(100, Math.max(0, Number(value) || 0))}%`
 
@@ -132,6 +132,9 @@ const statusChoices = computed(() => currentRow.value?.doc_type === 'DRAFTING_RE
             :agreements="agreements"
             :can-manage-departments="!!permissions.canManageDepartments"
             :can-fill-document-number="!!permissions.canFillDocumentNumber"
+            :sort="f.sort"
+            :dir="f.dir"
+            @sort="setSort"
             @open-status="(row) => openModal('status', row)"
             @open-note="(row) => openModal('note', row)"
             @open-draft="(row) => openModal('draft', row)"

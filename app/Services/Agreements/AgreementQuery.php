@@ -24,6 +24,7 @@ class AgreementQuery
     private const SORTS = [
         'default', 'newest', 'oldest', 'deadline_asc', 'deadline_desc',
         'effective_asc', 'effective_desc', 'completed_desc',
+        'document_number', 'detail', 'department', 'status', 'effective', 'expiry',
     ];
 
     private DateFormatter $dates;
@@ -257,6 +258,10 @@ class AgreementQuery
         if ($selectedSort === '' || ! in_array($selectedSort, self::SORTS, true)) {
             $selectedSort = 'default';
         }
+        $selectedDirection = strtolower(trim((string) $request->query('dir', 'asc')));
+        if (! in_array($selectedDirection, ['asc', 'desc'], true)) {
+            $selectedDirection = 'asc';
+        }
 
         $query = DB::table('agreements as a')
             ->leftJoin('users as u', 'a.created_by_user_id', '=', 'u.id')
@@ -298,7 +303,7 @@ class AgreementQuery
             });
         }
 
-        $this->applySort($query, $selectedSort);
+        $this->applySort($query, $selectedSort, $selectedDirection);
 
         $rows = array_map(fn ($row) => (array) $row, $query->get()->all());
 
@@ -387,6 +392,7 @@ class AgreementQuery
             'dateToYmd' => $dateToYmd,
             'searchQuery' => $searchQuery,
             'selectedSort' => $selectedSort,
+            'selectedDirection' => $selectedDirection,
             'countProsesAll' => $counts['countProsesAll'],
             'countPengajuan' => $counts['countPengajuan'],
             'countBerjalan' => $counts['countBerjalan'],
@@ -411,11 +417,14 @@ class AgreementQuery
             'dateTo' => $filtered['dateTo'],
             'searchQuery' => $filtered['searchQuery'],
             'selectedSort' => $filtered['selectedSort'],
+            'selectedDirection' => $filtered['selectedDirection'],
         ];
     }
 
-    private function applySort(Builder $query, string $sort): void
+    private function applySort(Builder $query, string $sort, string $direction = 'asc'): void
     {
+        $dir = $direction === 'desc' ? 'DESC' : 'ASC';
+
         match ($sort) {
             'newest' => $query->orderByDesc('a.id'),
             'oldest' => $query->orderBy('a.id'),
@@ -439,6 +448,26 @@ class AgreementQuery
                 ->orderByRaw('CASE WHEN a.tanggal_selesai IS NULL THEN 1 ELSE 0 END ASC')
                 ->orderByDesc('a.tanggal_selesai')
                 ->orderByDesc('a.id'),
+            'document_number' => $query
+                ->orderByRaw("COALESCE(a.document_number, '') {$dir}")
+                ->orderBy('a.id'),
+            'detail' => $query
+                ->orderByRaw("COALESCE(NULLIF(a.customer, ''), a.document_title, '') {$dir}")
+                ->orderBy('a.id'),
+            'department' => $query
+                ->orderByRaw("COALESCE(a.department, '') {$dir}")
+                ->orderBy('a.id'),
+            'status' => $query
+                ->orderByRaw("COALESCE(a.status_proses, '') {$dir}")
+                ->orderBy('a.id'),
+            'effective' => $query
+                ->orderByRaw('CASE WHEN a.effective_date IS NULL OR a.effective_date_na = 1 THEN 1 ELSE 0 END ASC')
+                ->orderBy('a.effective_date', $direction === 'desc' ? 'desc' : 'asc')
+                ->orderBy('a.id'),
+            'expiry' => $query
+                ->orderByRaw('CASE WHEN a.expiry_date IS NULL OR a.expiry_date_na = 1 THEN 1 ELSE 0 END ASC')
+                ->orderBy('a.expiry_date', $direction === 'desc' ? 'desc' : 'asc')
+                ->orderBy('a.id'),
             default => $query
                 ->orderByRaw('COALESCE(a.no_urut_dokumen, a.id) ASC')
                 ->orderBy('a.id'),

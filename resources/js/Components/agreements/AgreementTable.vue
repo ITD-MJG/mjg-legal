@@ -7,14 +7,17 @@ import { Button } from '@/Components/ui/button'
 import { Card } from '@/Components/ui/card'
 import { Checkbox } from '@/Components/ui/checkbox'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table'
+import SortableTableHead from '@/Components/SortableTableHead.vue'
 
 const props = defineProps({
     agreements: { type: Array, default: () => [] },
     selectedIds: { type: Array, default: () => [] },
     canManageDepartments: { type: Boolean, default: false },
     canFillDocumentNumber: { type: Boolean, default: false },
+    sort: { type: String, default: 'default' },
+    dir: { type: String, default: 'asc' },
 })
-const emit = defineEmits(['update:selectedIds', 'open-status', 'open-note', 'open-draft', 'open-docno', 'deleted'])
+const emit = defineEmits(['update:selectedIds', 'open-status', 'open-note', 'open-draft', 'open-docno', 'deleted', 'sort'])
 const allSelected = computed({
     get: () => props.agreements.length > 0 && props.selectedIds.length === props.agreements.length,
     set: (checked) => emit('update:selectedIds', checked ? props.agreements.map((r) => r.id) : []),
@@ -40,12 +43,12 @@ const expiryLabelClass = (status) => {
                         <TableHead class="w-10 p-3 font-medium">
                             <Checkbox v-model="allSelected" aria-label="Select all" />
                         </TableHead>
-                        <TableHead class="w-[170px] p-3 font-medium">Document No</TableHead>
-                        <TableHead class="p-3 font-medium">Detail</TableHead>
-                        <TableHead class="w-[76px] p-3 font-medium">Department</TableHead>
-                        <TableHead class="w-[104px] p-3 font-medium">Status</TableHead>
-                        <TableHead class="w-[112px] p-3 font-medium">Effective</TableHead>
-                        <TableHead class="w-[150px] p-3 font-medium">Expiry</TableHead>
+                        <SortableTableHead label="Document No" column="document_number" :sort="sort" :dir="dir" class="w-[170px] p-3 font-medium" @sort="$emit('sort', $event)" />
+                        <SortableTableHead label="Detail" column="detail" :sort="sort" :dir="dir" class="p-3 font-medium" @sort="$emit('sort', $event)" />
+                        <SortableTableHead label="Department" column="department" :sort="sort" :dir="dir" class="w-[76px] p-3 font-medium" @sort="$emit('sort', $event)" />
+                        <SortableTableHead label="Status" column="status" :sort="sort" :dir="dir" class="w-[104px] p-3 font-medium" @sort="$emit('sort', $event)" />
+                        <SortableTableHead label="Effective" column="effective" :sort="sort" :dir="dir" class="w-[112px] p-3 font-medium" @sort="$emit('sort', $event)" />
+                        <SortableTableHead label="Expiry" column="expiry" :sort="sort" :dir="dir" class="w-[150px] p-3 font-medium" @sort="$emit('sort', $event)" />
                         <TableHead class="w-[188px] p-3 font-medium">Actions</TableHead>
                     </TableRow>
                 </TableHeader>

@@ -13,6 +13,7 @@ export function useAgreementFilters(initial = {}) {
         date_to: initial.dateTo || '',
         q: initial.searchQuery || '',
         sort: initial.selectedSort || 'default',
+        dir: initial.selectedDirection || 'asc',
         pending_docno: initial.pendingDocNoOnly ? '1' : '',
     })
 
@@ -32,10 +33,15 @@ export function useAgreementFilters(initial = {}) {
         f.proses = proses
         visit({ proses, p: 1 })
     }
+    const setSort = ({ column, direction }) => {
+        f.sort = column
+        f.dir = direction === 'desc' ? 'desc' : 'asc'
+        visit({ p: 1 })
+    }
     const pageHref = (p) => {
         const params = new URLSearchParams(queryParams({ p }))
         return `/agreements?${params.toString()}`
     }
 
-    return { f, queryParams, visit, applyFilters, resetFilters, setProses, pageHref }
+    return { f, queryParams, visit, applyFilters, resetFilters, setProses, setSort, pageHref }
 }

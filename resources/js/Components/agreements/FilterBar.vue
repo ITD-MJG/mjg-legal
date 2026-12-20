@@ -24,7 +24,6 @@ const activeFilterCount = computed(() => {
     if (props.f.date_field && props.f.date_field !== 'expiry_date') count++
     if (props.f.date_from || props.f.date_to) count++
     if (props.f.pending_docno) count++
-    if (props.f.sort && props.f.sort !== 'default') count++
     return count
 })
 
@@ -105,19 +104,6 @@ const reset = () => {
                                 <NativeSelectOption value="effective_date">Effective Date</NativeSelectOption>
                                 <NativeSelectOption value="expiry_date">Expiry Date</NativeSelectOption>
                                 <NativeSelectOption value="tanggal_selesai">Tanggal Selesai</NativeSelectOption>
-                            </NativeSelect>
-                        </div>
-                        <div class="space-y-1">
-                            <Label for="filter-sort" class="text-xs">Sort</Label>
-                            <NativeSelect id="filter-sort" v-model="f.sort" class="w-full">
-                                <NativeSelectOption value="default">Default</NativeSelectOption>
-                                <NativeSelectOption value="newest">Newest</NativeSelectOption>
-                                <NativeSelectOption value="oldest">Oldest</NativeSelectOption>
-                                <NativeSelectOption value="deadline_asc">Deadline Soonest</NativeSelectOption>
-                                <NativeSelectOption value="deadline_desc">Deadline Latest</NativeSelectOption>
-                                <NativeSelectOption value="effective_asc">Effective Soonest</NativeSelectOption>
-                                <NativeSelectOption value="effective_desc">Effective Latest</NativeSelectOption>
-                                <NativeSelectOption value="completed_desc">Completed Newest</NativeSelectOption>
                             </NativeSelect>
                         </div>
                         <div class="space-y-1">

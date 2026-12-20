@@ -323,8 +323,10 @@ class ReviewRegressionTest extends TestCase
             $this->assertStringContainsString('value="'.$status.'"', $bar);
             $this->assertStringContainsString('value="'.$status.'"', $export);
         }
-        foreach (['default', 'deadline_asc', 'deadline_desc', 'effective_asc', 'effective_desc', 'completed_desc'] as $sort) {
-            $this->assertStringContainsString('value="'.$sort.'"', $bar);
+        $this->assertStringNotContainsString('id="filter-sort"', $bar);
+        $table = (string) file_get_contents(resource_path('js/Components/agreements/AgreementTable.vue'));
+        foreach (['document_number', 'detail', 'department', 'status', 'effective', 'expiry'] as $column) {
+            $this->assertStringContainsString('column="'.$column.'"', $table);
         }
     }
 

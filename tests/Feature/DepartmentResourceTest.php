@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Agreement;
+use App\Models\Company;
 use App\Models\Department;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -108,6 +109,46 @@ class DepartmentResourceTest extends TestCase
                 ->component('Departments/Index')
                 ->has('departments', 1)
                 ->where('departments.0.kode_dept', 'FIN'));
+
+        $this->actingAs($admin)->get('/departments?sort=nama_dept&dir=desc')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Departments/Index')
+                ->where('departments.0.kode_dept', 'MHO')
+                ->where('filters.sort', 'nama_dept')
+                ->where('filters.dir', 'desc'));
+
+        $this->actingAs($admin)->get('/departments?sort=agreements_count&dir=desc')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Departments/Index')
+                ->has('departments', 2)
+                ->where('departments.0.kode_dept', 'MHO'));
+    }
+
+    public function test_index_sorts_departments_by_company_name(): void
+    {
+        $admin = $this->user('admin');
+        $zeta = Company::create(['kode_company' => 'ZET', 'nama_company' => 'Zeta Corp', 'created_at' => now()]);
+        $alpha = Company::create(['kode_company' => 'ALP', 'nama_company' => 'Alpha Corp', 'created_at' => now()]);
+        $zDept = $this->department('Z01', 'Zeta Department');
+        $zDept->update(['company_id' => $zeta->id]);
+        $aDept = $this->department('A01', 'Alpha Department');
+        $aDept->update(['company_id' => $alpha->id]);
+
+        $this->actingAs($admin)->get('/departments?sort=company&dir=asc')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Departments/Index')
+                ->where('departments.0.kode_dept', 'A01')
+                ->where('departments.1.kode_dept', 'Z01'));
+
+        $this->actingAs($admin)->get('/departments?sort=company&dir=desc')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Departments/Index')
+                ->where('departments.0.kode_dept', 'Z01')
+                ->where('departments.1.kode_dept', 'A01'));
     }
 
     public function test_guest_and_unauthorized_user_cannot_manage_departments(): void

@@ -33,8 +33,28 @@ class DepartmentController extends Controller
             $filter = 'all';
         }
         $sort = trim((string) $request->query('sort', 'code_asc'));
-        if (! in_array($sort, ['code_asc', 'code_desc', 'name_asc', 'name_desc', 'newest'], true)) {
+        $direction = strtolower(trim((string) $request->query('dir', 'asc')));
+        if (! in_array($direction, ['asc', 'desc'], true)) {
+            $direction = 'asc';
+        }
+
+        $legacySorts = [
+            'code_asc' => ['kode_dept', 'asc'],
+            'code_desc' => ['kode_dept', 'desc'],
+            'name_asc' => ['nama_dept', 'asc'],
+            'name_desc' => ['nama_dept', 'desc'],
+            'newest' => ['created_at', 'desc'],
+        ];
+        $allowedSorts = ['kode_dept', 'nama_dept', 'company', 'deskripsi', 'agreements_count', 'created_at'];
+
+        if (isset($legacySorts[$sort])) {
+            [$sortColumn, $direction] = $legacySorts[$sort];
+        } elseif (in_array($sort, $allowedSorts, true)) {
+            $sortColumn = $sort;
+        } else {
             $sort = 'code_asc';
+            $sortColumn = 'kode_dept';
+            $direction = 'asc';
         }
         $companyId = trim((string) $request->query('company_id', ''));
 
@@ -62,13 +82,17 @@ class DepartmentController extends Controller
             $query->doesntHave('agreements');
         }
 
-        match ($sort) {
-            'code_desc' => $query->orderByDesc('kode_dept'),
-            'name_asc' => $query->orderBy('nama_dept'),
-            'name_desc' => $query->orderByDesc('nama_dept'),
-            'newest' => $query->orderByDesc('created_at')->orderBy('kode_dept'),
-            default => $query->orderBy('kode_dept'),
-        };
+        if ($sortColumn === 'company') {
+            $query->orderBy(
+                Company::select('nama_company')
+                    ->whereColumn('companies.id', 'departments.company_id')
+                    ->limit(1),
+                $direction
+            );
+        } else {
+            $query->orderBy($sortColumn, $direction);
+        }
+        $query->orderBy('kode_dept');
 
         $departments = $query->get()->map(fn (Department $department) => [
             'id' => $department->id,
@@ -104,6 +128,7 @@ class DepartmentController extends Controller
                 'q' => $q,
                 'filter' => $filter,
                 'sort' => $sort,
+                'dir' => $direction,
                 'company_id' => $companyId,
             ],
         ]);

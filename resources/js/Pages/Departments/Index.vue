@@ -20,6 +20,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/Components/ui/table'
+import SortableTableHead from '@/Components/SortableTableHead.vue'
 
 const props = defineProps({
     departments: { type: Array, default: () => [] },
@@ -28,15 +29,32 @@ const props = defineProps({
     filters: { type: Object, default: () => ({}) },
 })
 
+const LEGACY_SORTS = {
+    code_asc: ['kode_dept', 'asc'],
+    code_desc: ['kode_dept', 'desc'],
+    name_asc: ['nama_dept', 'asc'],
+    name_desc: ['nama_dept', 'desc'],
+    newest: ['created_at', 'desc'],
+}
+const resolveSort = (filters) => {
+    const key = filters.sort || 'code_asc'
+    const mapped = LEGACY_SORTS[key] || [key, 'asc']
+    return [mapped[0], filters.dir || mapped[1]]
+}
+
 const q = ref(props.filters.q || '')
 const filter = ref(props.filters.filter || 'all')
-const sort = ref(props.filters.sort || 'code_asc')
+const [initialColumn, initialDir] = resolveSort(props.filters)
+const sortColumn = ref(initialColumn)
+const sortDir = ref(initialDir)
 const companyId = ref(props.filters.company_id || '')
 
 watch(() => props.filters, (next) => {
     q.value = next.q || ''
     filter.value = next.filter || 'all'
-    sort.value = next.sort || 'code_asc'
+    const [column, dir] = resolveSort(next)
+    sortColumn.value = column
+    sortDir.value = dir
     companyId.value = next.company_id || ''
 })
 
@@ -44,7 +62,10 @@ const applyFilters = () => {
     const params = {}
     if (q.value.trim()) params.q = q.value.trim()
     if (filter.value !== 'all') params.filter = filter.value
-    if (sort.value !== 'code_asc') params.sort = sort.value
+    if (sortColumn.value !== 'kode_dept' || sortDir.value !== 'asc') {
+        params.sort = sortColumn.value
+        params.dir = sortDir.value
+    }
     if (companyId.value) params.company_id = companyId.value
     router.get('/departments', params, { preserveState: true, preserveScroll: true, replace: true })
 }
@@ -52,9 +73,16 @@ const applyFilters = () => {
 const resetFilters = () => {
     q.value = ''
     filter.value = 'all'
-    sort.value = 'code_asc'
+    sortColumn.value = 'kode_dept'
+    sortDir.value = 'asc'
     companyId.value = ''
     router.get('/departments', {}, { preserveState: true, preserveScroll: true, replace: true })
+}
+
+const setSort = ({ column, direction }) => {
+    sortColumn.value = column
+    sortDir.value = direction === 'desc' ? 'desc' : 'asc'
+    applyFilters()
 }
 
 const removeDepartment = (department) => {
@@ -132,13 +160,6 @@ const removeDepartment = (department) => {
                         <NativeSelectOption value="with_docs">With Documents</NativeSelectOption>
                         <NativeSelectOption value="empty">Empty</NativeSelectOption>
                     </NativeSelect>
-                    <NativeSelect v-model="sort" class="w-full sm:w-40" aria-label="Sort departments">
-                        <NativeSelectOption value="code_asc">Code A–Z</NativeSelectOption>
-                        <NativeSelectOption value="code_desc">Code Z–A</NativeSelectOption>
-                        <NativeSelectOption value="name_asc">Name A–Z</NativeSelectOption>
-                        <NativeSelectOption value="name_desc">Name Z–A</NativeSelectOption>
-                        <NativeSelectOption value="newest">Newest</NativeSelectOption>
-                    </NativeSelect>
                     <Button type="submit">Apply</Button>
                     <Button type="button" variant="outline" @click="resetFilters">Reset</Button>
                 </form>
@@ -146,12 +167,12 @@ const removeDepartment = (department) => {
             <Table class="min-w-[880px]">
                 <TableHeader class="bg-muted/40 text-xs text-muted-foreground">
                     <TableRow class="border-b text-left">
-                        <TableHead class="w-[140px] p-3 font-medium">Code</TableHead>
-                        <TableHead class="w-[220px] p-3 font-medium">Department Name</TableHead>
-                        <TableHead class="w-[190px] p-3 font-medium">Company</TableHead>
-                        <TableHead class="p-3 font-medium">Description</TableHead>
-                        <TableHead class="w-[120px] p-3 font-medium">Documents</TableHead>
-                        <TableHead class="w-[130px] p-3 font-medium">Created</TableHead>
+                        <SortableTableHead label="Code" column="kode_dept" :sort="sortColumn" :dir="sortDir" class="w-[140px] p-3 font-medium" @sort="setSort" />
+                        <SortableTableHead label="Department Name" column="nama_dept" :sort="sortColumn" :dir="sortDir" class="w-[220px] p-3 font-medium" @sort="setSort" />
+                        <SortableTableHead label="Company" column="company" :sort="sortColumn" :dir="sortDir" class="w-[190px] p-3 font-medium" @sort="setSort" />
+                        <SortableTableHead label="Description" column="deskripsi" :sort="sortColumn" :dir="sortDir" class="p-3 font-medium" @sort="setSort" />
+                        <SortableTableHead label="Documents" column="agreements_count" :sort="sortColumn" :dir="sortDir" class="w-[120px] p-3 font-medium" @sort="setSort" />
+                        <SortableTableHead label="Created" column="created_at" :sort="sortColumn" :dir="sortDir" class="w-[130px] p-3 font-medium" @sort="setSort" />
                         <TableHead class="w-[170px] p-3 font-medium">Actions</TableHead>
                     </TableRow>
                 </TableHeader>

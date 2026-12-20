@@ -336,6 +336,67 @@ class AgreementQueryTest extends TestCase
         $this->assertSame(3, $legacyDashboard['stats']['statTotal']);
     }
 
+    public function test_dashboard_sorts_by_table_columns_and_direction(): void
+    {
+        $admin = $this->makeUser('admin', 'ADM7');
+        $today = now()->startOfDay();
+        $first = $this->makeAgreement([
+            'department' => 'MHO',
+            'document_number' => 'DOC-C',
+            'customer' => 'Zeta Corp',
+            'status_proses' => 'SELESAI',
+            'expiry_date' => $today->copy()->addDays(20)->toDateString(),
+            'expiry_date_na' => 0,
+            'effective_date' => $today->copy()->addDays(10)->toDateString(),
+            'effective_date_na' => 0,
+            'creator' => $admin,
+        ]);
+        $second = $this->makeAgreement([
+            'department' => 'MBB',
+            'document_number' => 'DOC-A',
+            'customer' => 'Alpha Corp',
+            'status_proses' => 'BERJALAN',
+            'expiry_date' => $today->copy()->addDays(5)->toDateString(),
+            'expiry_date_na' => 0,
+            'effective_date' => $today->copy()->addDays(30)->toDateString(),
+            'effective_date_na' => 0,
+            'creator' => $admin,
+        ]);
+        $third = $this->makeAgreement([
+            'department' => 'FIN',
+            'document_number' => 'DOC-B',
+            'customer' => 'Beta Corp',
+            'status_proses' => 'PENGAJUAN',
+            'expiry_date_na' => 1,
+            'expiry_date' => null,
+            'creator' => $admin,
+        ]);
+
+        $byDocAsc = $this->dashboard($admin, ['sort' => 'document_number', 'dir' => 'asc']);
+        $this->assertSame([$second->id, $third->id, $first->id], array_column($byDocAsc['agreements'], 'id'));
+        $this->assertSame('document_number', $byDocAsc['filters']['selectedSort']);
+        $this->assertSame('asc', $byDocAsc['filters']['selectedDirection']);
+
+        $byDocDesc = $this->dashboard($admin, ['sort' => 'document_number', 'dir' => 'desc']);
+        $this->assertSame([$first->id, $third->id, $second->id], array_column($byDocDesc['agreements'], 'id'));
+        $this->assertSame('desc', $byDocDesc['filters']['selectedDirection']);
+
+        $byDetail = $this->dashboard($admin, ['sort' => 'detail', 'dir' => 'desc']);
+        $this->assertSame([$first->id, $third->id, $second->id], array_column($byDetail['agreements'], 'id'));
+
+        $byDepartment = $this->dashboard($admin, ['sort' => 'department', 'dir' => 'desc']);
+        $this->assertSame([$first->id, $second->id, $third->id], array_column($byDepartment['agreements'], 'id'));
+
+        $byStatus = $this->dashboard($admin, ['sort' => 'status', 'dir' => 'asc']);
+        $this->assertSame([$second->id, $third->id, $first->id], array_column($byStatus['agreements'], 'id'));
+
+        $byExpiryDesc = $this->dashboard($admin, ['sort' => 'expiry', 'dir' => 'desc']);
+        $this->assertSame([$first->id, $second->id, $third->id], array_column($byExpiryDesc['agreements'], 'id'));
+
+        $byEffectiveAsc = $this->dashboard($admin, ['sort' => 'effective', 'dir' => 'asc']);
+        $this->assertSame([$first->id, $second->id, $third->id], array_column($byEffectiveAsc['agreements'], 'id'));
+    }
+
     public function test_dashboard_drafting_natural_order_pagination_and_presenter(): void
     {
         $admin = $this->makeUser('admin', 'ADM5');

@@ -122,6 +122,23 @@ class CompanyResourceTest extends TestCase
                 ->component('Companies/Index')
                 ->where('companies.0.kode_company', 'MMG')
             );
+
+        $this->actingAs($admin)->get('/companies?sort=departments_count&dir=desc')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Companies/Index')
+                ->where('companies.0.kode_company', 'MJG')
+                ->where('filters.sort', 'departments_count')
+                ->where('filters.dir', 'desc')
+            );
+
+        $this->actingAs($admin)->get('/companies?sort=kode_company&dir=desc')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Companies/Index')
+                ->where('companies.0.kode_company', 'MMG')
+                ->where('companies.1.kode_company', 'MJG')
+            );
     }
 
     public function test_company_show_lists_only_its_departments(): void
