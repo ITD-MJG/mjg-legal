@@ -315,7 +315,7 @@ const submit = () => {
         </Card>
 
         <div class="flex items-center justify-end gap-3">
-            <Button type="button" variant="outline" @click="router.visit('/agreements')">Cancel</Button>
+            <Button type="button" variant="outline" @click="router.visit('/documents')">Cancel</Button>
             <Button type="submit" :disabled="form.processing">{{ isEdit ? 'Update Document' : 'Save Document' }}</Button>
         </div>
     </form>

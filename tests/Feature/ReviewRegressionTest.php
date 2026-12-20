@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Actions\Agreements\UpdateAgreement;
+use App\Livewire\Documents\Index as DocumentsIndex;
 use App\Models\Agreement;
 use App\Models\Department;
 use App\Models\EmailNotification;
@@ -21,6 +22,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class ReviewRegressionTest extends TestCase
@@ -182,11 +184,12 @@ class ReviewRegressionTest extends TestCase
         ]);
         $this->agreement(['doc_type' => 'DRAFTING_REVIEW', 'document_number' => '051', 'department' => 'MHO']);
 
-        $this->actingAs($legacy)->get('/agreements')
-            ->assertOk()
-            ->assertInertia(fn ($page) => $page
-                ->where('draftingParentMap', [])
-                ->where('suggestedChildDocNos', []));
+        $component = Livewire::actingAs($legacy)
+            ->withQueryParams([])
+            ->test(DocumentsIndex::class);
+
+        $this->assertSame([], $component->viewData('draftingParentMap'));
+        $this->assertSame([], $component->viewData('suggestedChildDocNos'));
     }
 
     public function test_mail_sender_falls_through_failed_brevo_to_configured_mailer(): void
@@ -316,20 +319,21 @@ class ReviewRegressionTest extends TestCase
 
     public function test_ui_query_and_sort_values_match_server_contract(): void
     {
-        $filters = (string) file_get_contents(resource_path('js/composables/useAgreementFilters.js'));
-        $bar = (string) file_get_contents(resource_path('js/Components/agreements/FilterBar.vue'));
+        $filters = (string) file_get_contents(resource_path('views/livewire/documents/partials/filters.blade.php'));
+        $table = (string) file_get_contents(resource_path('views/livewire/documents/partials/table.blade.php'));
+        $listing = (string) file_get_contents(app_path('Livewire/Concerns/InteractsWithDocumentListing.php'));
         $export = (string) file_get_contents(resource_path('js/Pages/Export/Index.vue'));
 
         $this->assertStringContainsString('pending_docno', $filters);
         $this->assertStringNotContainsString('pending_doc_no', $filters);
         foreach (['EXPIRED', 'H90_60', 'H30_14', 'H7_3', 'DEADLINE_ALL', 'ACTIVE'] as $status) {
-            $this->assertStringContainsString('value="'.$status.'"', $bar);
+            $this->assertStringContainsString('value="'.$status.'"', $filters);
             $this->assertStringContainsString('value="'.$status.'"', $export);
         }
-        $this->assertStringNotContainsString('id="filter-sort"', $bar);
-        $table = (string) file_get_contents(resource_path('js/Components/agreements/AgreementTable.vue'));
+        $this->assertStringNotContainsString('id="filter-sort"', $filters);
         foreach (['document_number', 'detail', 'department', 'status', 'effective', 'expiry'] as $column) {
-            $this->assertStringContainsString('column="'.$column.'"', $table);
+            $this->assertStringContainsString("'".$column."'", $listing);
+            $this->assertStringContainsString('data-column="{{ $column }}"', $table);
         }
     }
 
@@ -339,27 +343,27 @@ class ReviewRegressionTest extends TestCase
         $drafting = $this->agreement(['doc_type' => 'DRAFTING_REVIEW', 'document_number' => '051', 'created_by_user_id' => $admin->id, 'created_by_code' => $admin->kode_singkatan]);
         $coop = $this->agreement(['created_by_user_id' => $admin->id, 'created_by_code' => $admin->kode_singkatan]);
 
-        $this->actingAs($admin)->post('/agreements/'.$drafting->id.'/drafting-dates', ['requested_date' => '31/02/2026'])
+        $this->actingAs($admin)->post('/documents/'.$drafting->id.'/drafting-dates', ['requested_date' => '31/02/2026'])
             ->assertRedirect()
             ->assertSessionHas('toasts.0.category', 'error');
         $this->assertStringContainsString('Invalid date format', (string) session('toasts.0.description'));
 
-        $this->actingAs($admin)->post('/agreements/'.$coop->id.'/notes', ['catatan_baru' => 'Test', 'new_expiry_date' => '31/02/2026'])
+        $this->actingAs($admin)->post('/documents/'.$coop->id.'/notes', ['catatan_baru' => 'Test', 'new_expiry_date' => '31/02/2026'])
             ->assertRedirect()
             ->assertSessionHas('toasts.0.category', 'error');
         $this->assertStringContainsString('Invalid New Expiry Date', (string) session('toasts.0.description'));
 
-        $this->actingAs($admin)->post('/agreements/'.$drafting->id.'/document-number', ['document_number' => ''])
+        $this->actingAs($admin)->post('/documents/'.$drafting->id.'/document-number', ['document_number' => ''])
             ->assertRedirect()
             ->assertSessionHas('toasts.0.category', 'error');
         $this->assertStringContainsString('Please enter a valid Document Number.', (string) session('toasts.0.description'));
 
-        $this->actingAs($admin)->post('/agreements/'.$coop->id.'/file', ['file_dokumen' => UploadedFile::fake()->createWithContent('bad.exe', 'x')])
+        $this->actingAs($admin)->post('/documents/'.$coop->id.'/file', ['file_dokumen' => UploadedFile::fake()->createWithContent('bad.exe', 'x')])
             ->assertRedirect()
             ->assertSessionHas('toasts.0.category', 'error');
         $this->assertStringContainsString('File format must be PDF', (string) session('toasts.0.description'));
 
-        $this->actingAs($admin)->post('/agreements/'.$coop->id.'/notes', ['catatan_baru' => ''])
+        $this->actingAs($admin)->post('/documents/'.$coop->id.'/notes', ['catatan_baru' => ''])
             ->assertRedirect();
         $this->assertNotSame('success', session('toasts.0.category'));
     }

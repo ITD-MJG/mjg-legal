@@ -29,7 +29,7 @@ const props = defineProps({
     expFormatted: { type: String, default: '' },
     statusMeta: { type: Object, default: () => ({}) },
     histories: { type: Array, default: () => [] },
-    backUrl: { type: String, default: '/agreements' },
+    backUrl: { type: String, default: '/documents' },
     uCode: { type: String, default: '' },
     parentAgreement: { type: Object, default: null },
     suggestedChildDocNo: { type: String, default: '' },
@@ -51,12 +51,12 @@ const noteForm = reactive({ catatan_baru: '', tanggal_input: '', new_expiry_date
 const fileInput = ref(null)
 
 const docUuid = computed(() => props.uuid || props.agr?.uuid || props.id)
-const saveStatus = () => router.post(`/agreements/${docUuid.value}/status`, { ...statusForm }, { preserveScroll: true })
-const saveDocNo = () => router.post(`/agreements/${docUuid.value}/document-number`, { document_number: docNoForm.document_number }, { preserveScroll: true })
-const saveNote = () => router.post(`/agreements/${docUuid.value}/notes`, { ...noteForm }, { preserveScroll: true })
+const saveStatus = () => router.post(`/documents/${docUuid.value}/status`, { ...statusForm }, { preserveScroll: true })
+const saveDocNo = () => router.post(`/documents/${docUuid.value}/document-number`, { document_number: docNoForm.document_number }, { preserveScroll: true })
+const saveNote = () => router.post(`/documents/${docUuid.value}/notes`, { ...noteForm }, { preserveScroll: true })
 const upload = (file) => {
     if (!file) return
-    router.post(`/agreements/${docUuid.value}/file`, { file_dokumen: file }, { forceFormData: true, preserveScroll: true })
+    router.post(`/documents/${docUuid.value}/file`, { file_dokumen: file }, { forceFormData: true, preserveScroll: true })
 }
 const draftFields = [
     'requested_date', 'review_sent_1', 'review_received_1', 'review_sent_2', 'review_received_2',
@@ -76,10 +76,10 @@ const printPage = () => window.print()
             </div>
             <div class="flex gap-2 print:hidden">
                 <Button as-child variant="outline">
-                    <Link :href="backUrl || '/agreements'">Back</Link>
+                    <Link :href="backUrl || '/documents'">Back</Link>
                 </Button>
                 <Button as-child variant="outline">
-                    <Link :href="`/edit/${docUuid}`">Edit</Link>
+                    <Link :href="`/documents/${docUuid}/edit`">Edit</Link>
                 </Button>
                 <Button type="button" variant="outline" @click="printPage">Print</Button>
             </div>
@@ -107,7 +107,7 @@ const printPage = () => window.print()
                 <div><div class="text-xs text-muted-foreground">Created By Log</div><div class="font-medium">{{ createdByLog || agr.created_by_log || '-' }}</div></div>
                 <div v-if="note || agr.note" class="md:col-span-2"><div class="text-xs text-muted-foreground">Note</div><div class="whitespace-pre-wrap font-medium">{{ note || agr.note }}</div></div>
                 <div v-if="docLink" class="md:col-span-2"><div class="text-xs text-muted-foreground">Attachment</div><a :href="docLink" target="_blank" class="underline">Download File</a></div>
-                <div v-if="parentAgreement" class="md:col-span-2"><div class="text-xs text-muted-foreground">Parent Agreement</div><Link :href="`/detail/${parentAgreement.uuid || parentAgreement.id}`" class="underline">{{ parentAgreement.document_number || parentAgreement.id }}</Link></div>
+                <div v-if="parentAgreement" class="md:col-span-2"><div class="text-xs text-muted-foreground">Parent Agreement</div><Link :href="`/documents/${parentAgreement.uuid || parentAgreement.id}`" class="underline">{{ parentAgreement.document_number || parentAgreement.id }}</Link></div>
             </CardContent>
         </Card>
 

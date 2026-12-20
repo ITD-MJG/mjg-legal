@@ -61,11 +61,9 @@ class CronAndLegacyRedirectTest extends TestCase
             'register' => 'register',
             'register_pending' => 'register.pending',
             'logout' => 'logout',
-            'agreements' => 'agreements.index',
-            'create' => 'agreements.create',
+            'agreements' => 'dashboard.index',
+            'create' => 'documents.create',
             'import' => 'import.index',
-            'edit' => 'agreements.edit',
-            'detail' => 'agreements.detail',
             'export' => 'export.index',
             'notifications' => 'notifications.index',
             'smtp_settings' => 'smtp.settings',
@@ -77,8 +75,17 @@ class CronAndLegacyRedirectTest extends TestCase
                 ->assertRedirect(route($routeName, ['foo' => 'bar']));
         }
 
+        $this->get('/?page=edit&id=abc-123&foo=bar')
+            ->assertRedirect(route('documents.edit', ['id' => 'abc-123', 'foo' => 'bar']));
+        $this->get('/?page=detail&id=abc-123&foo=bar')
+            ->assertRedirect(route('documents.show', ['id' => 'abc-123', 'foo' => 'bar']));
+        $this->get('/?page=edit&foo=bar')
+            ->assertRedirect(route('documents.index', ['foo' => 'bar']));
+        $this->get('/?page=detail&foo=bar')
+            ->assertRedirect(route('documents.index', ['foo' => 'bar']));
+
         $this->get('/?page=change_password&foo=bar')
-            ->assertRedirect(route('agreements.index', ['foo' => 'bar', 'change_password' => 1]));
+            ->assertRedirect(route('dashboard.index', ['foo' => 'bar', 'change_password' => 1]));
 
         $this->get('/?foo=bar')->assertRedirect(route('login', ['foo' => 'bar']));
         $this->get('/?page=unknown&foo=bar')->assertRedirect(route('login', ['foo' => 'bar']));
@@ -94,6 +101,6 @@ class CronAndLegacyRedirectTest extends TestCase
         ]);
 
         $this->actingAs($user)->post('/?page=unknown&foo=bar')
-            ->assertRedirect(route('agreements.index', ['foo' => 'bar']));
+            ->assertRedirect(route('dashboard.index', ['foo' => 'bar']));
     }
 }

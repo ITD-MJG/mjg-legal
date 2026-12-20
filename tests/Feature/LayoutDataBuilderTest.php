@@ -107,12 +107,12 @@ class LayoutDataBuilderTest extends TestCase
         $this->makeNotification($admin, $a2, ['tipe_notif' => 'H-60']);
 
         $layout = app(LayoutDataBuilder::class)->forRequest(
-            Request::create('/agreements', 'GET', ['dept' => 'MBB', 'proses' => 'BERJALAN']),
+            Request::create('/documents', 'GET', ['dept' => 'MBB', 'proses' => 'BERJALAN']),
             $admin,
-            'agreements'
+            'documents'
         );
 
-        $this->assertSame('agreements', $layout['currPage']);
+        $this->assertSame('documents', $layout['currPage']);
         $this->assertSame('MBB', $layout['currDept']);
         $this->assertSame('BERJALAN', $layout['selectedProses']);
         $this->assertSame('ADM', $layout['user']['kode_singkatan']);
@@ -164,9 +164,9 @@ class LayoutDataBuilderTest extends TestCase
         ]);
 
         $layout = app(LayoutDataBuilder::class)->forRequest(
-            Request::create('/agreements', 'GET', ['dept' => 'MHO', 'proses' => 'INVALID']),
+            Request::create('/documents', 'GET', ['dept' => 'MHO', 'proses' => 'INVALID']),
             $legacy,
-            'agreements'
+            'documents'
         );
 
         $this->assertSame('ALL', $layout['selectedProses']);

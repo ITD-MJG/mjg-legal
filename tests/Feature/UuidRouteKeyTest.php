@@ -132,7 +132,7 @@ class UuidRouteKeyTest extends TestCase
             'created_by_log' => 'UUA2, 01 JAN 2026',
         ]);
 
-        $this->actingAs($user)->get('/detail/'.$agreement->uuid)
+        $this->actingAs($user)->get('/documents/'.$agreement->uuid)
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Agreements/Detail')

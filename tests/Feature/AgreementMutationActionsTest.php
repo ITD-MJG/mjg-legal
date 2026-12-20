@@ -315,7 +315,7 @@ class AgreementMutationActionsTest extends TestCase
         $legacy = $this->user('user', ['kode_singkatan' => 'LEGQ', 'departemen_default' => 'GA', 'allowed_departments' => 'GA']);
         $agreement = $this->agreement(['creator' => $admin, 'department' => 'MHO']);
 
-        $note = StoreNoteRequest::create('/agreements/'.$agreement->id.'/notes', 'POST', ['catatan_baru' => 'Hi']);
+        $note = StoreNoteRequest::create('/documents/'.$agreement->id.'/notes', 'POST', ['catatan_baru' => 'Hi']);
         $note->setRouteResolver(fn () => new class($agreement)
         {
             public function __construct(private $agreement) {}
@@ -328,7 +328,7 @@ class AgreementMutationActionsTest extends TestCase
         $note->setUserResolver(fn () => $admin);
         $this->assertTrue($note->authorize());
 
-        $status = UpdateStatusRequest::create('/agreements/'.$agreement->id.'/status', 'POST', ['status_proses' => 'BERJALAN']);
+        $status = UpdateStatusRequest::create('/documents/'.$agreement->id.'/status', 'POST', ['status_proses' => 'BERJALAN']);
         $status->setRouteResolver(fn () => new class($agreement)
         {
             public function __construct(private $agreement) {}
@@ -341,7 +341,7 @@ class AgreementMutationActionsTest extends TestCase
         $status->setUserResolver(fn () => $legacy);
         $this->assertFalse($status->authorize());
 
-        $upload = UploadFileRequest::create('/agreements/'.$agreement->id.'/file', 'POST', ['file_dokumen' => UploadedFile::fake()->create('bad.exe', 1)]);
+        $upload = UploadFileRequest::create('/documents/'.$agreement->id.'/file', 'POST', ['file_dokumen' => UploadedFile::fake()->create('bad.exe', 1)]);
         $upload->setRouteResolver(fn () => new class($agreement)
         {
             public function __construct(private $agreement) {}
@@ -365,11 +365,11 @@ class AgreementMutationActionsTest extends TestCase
         $dept->setUserResolver(fn () => $legacy);
         $this->assertFalse($dept->authorize());
 
-        $fill = FillDocumentNumberRequest::create('/agreements/'.$agreement->id.'/document-number', 'POST', ['document_number' => 'X']);
+        $fill = FillDocumentNumberRequest::create('/documents/'.$agreement->id.'/document-number', 'POST', ['document_number' => 'X']);
         $fill->setUserResolver(fn () => $legacy);
         $this->assertFalse($fill->authorize());
 
-        $dates = UpdateDraftingDatesRequest::create('/agreements/'.$agreement->id.'/drafting-dates', 'POST', ['requested_date' => '01/01/2026']);
+        $dates = UpdateDraftingDatesRequest::create('/documents/'.$agreement->id.'/drafting-dates', 'POST', ['requested_date' => '01/01/2026']);
         $dates->setRouteResolver(fn () => new class($agreement)
         {
             public function __construct(private $agreement) {}

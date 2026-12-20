@@ -62,7 +62,7 @@ class MessageBuilder
         $docNoHtml = nl2br(e($agreement['document_number'] ?? 'N/A'));
         $noteHtml = nl2br(e(($agreement['note'] ?? '') ?: 'N/A'));
         $createdLog = nl2br(e($agreement['created_by_log'] ?? ''));
-        $appUrl = route('agreements.index', ['dept' => (string) ($agreement['department'] ?? 'ALL')]);
+        $appUrl = route('documents.index', ['dept' => (string) ($agreement['department'] ?? 'ALL')]);
 
         $schedule = (new ExpiryCalculator($dates))->deadlineSchedule($agreement['expiry_date'] ?? null, $agreement);
         $scheduleHtml = '';

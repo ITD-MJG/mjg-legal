@@ -112,7 +112,7 @@ class ImportFlowTest extends TestCase
             'row_company' => [0 => 'Medquest Mitra Indonesia'],
             'row_status' => [0 => 'SELESAI'],
             'duplicate_mode' => 'skip',
-        ])->assertRedirect(route('agreements.index'))
+        ])->assertRedirect(route('documents.index'))
             ->assertSessionHas('toasts.0.category', 'success');
 
         $agreement = Agreement::firstOrFail();
@@ -164,7 +164,7 @@ class ImportFlowTest extends TestCase
         $this->actingAs($admin)->post('/import/confirm', [
             'selected_rows' => [0],
             'duplicate_mode' => 'skip',
-        ])->assertRedirect(route('agreements.index'));
+        ])->assertRedirect(route('documents.index'));
         $this->assertSame('Old Customer', $existing->fresh()->customer);
 
         $this->actingAs($admin)->post('/import/preview', [
@@ -174,7 +174,7 @@ class ImportFlowTest extends TestCase
         $this->actingAs($admin)->post('/import/confirm', [
             'selected_rows' => [0],
             'duplicate_mode' => 'update',
-        ])->assertRedirect(route('agreements.index'));
+        ])->assertRedirect(route('documents.index'));
         $this->assertSame('RSUPN Cipto', $existing->fresh()->customer);
         $this->assertSame('BERJALAN', $existing->fresh()->status_proses);
         $this->assertTrue(AgreementHistory::where('agreement_id', $existing->id)->where('aksi', 'EDIT')->exists());
@@ -186,7 +186,7 @@ class ImportFlowTest extends TestCase
         $this->actingAs($admin)->post('/import/confirm', [
             'selected_rows' => [0],
             'duplicate_mode' => 'insert',
-        ])->assertRedirect(route('agreements.index'));
+        ])->assertRedirect(route('documents.index'));
         $this->assertSame(2, Agreement::count());
     }
 

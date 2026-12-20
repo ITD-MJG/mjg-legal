@@ -46,9 +46,9 @@ class SettingsResourcesTest extends TestCase
         $this->get('/settings/permissions')->assertRedirect('/login');
 
         $admin = $this->user('admin');
-        $this->actingAs($admin)->get('/settings/roles')->assertRedirect('/agreements');
-        $this->actingAs($admin)->get('/settings/permissions')->assertRedirect('/agreements');
-        $this->actingAs($admin)->get('/settings/roles/create')->assertRedirect('/agreements');
+        $this->actingAs($admin)->get('/settings/roles')->assertRedirect(route('documents.index'));
+        $this->actingAs($admin)->get('/settings/permissions')->assertRedirect(route('documents.index'));
+        $this->actingAs($admin)->get('/settings/roles/create')->assertRedirect(route('documents.index'));
     }
 
     public function test_roles_index_shows_roles_permissions_and_summary(): void

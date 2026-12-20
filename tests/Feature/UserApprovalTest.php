@@ -62,14 +62,14 @@ class UserApprovalTest extends TestCase
         $data = $this->payload(['kode_singkatan' => 'NOPE', 'email' => 'nope@example.test']);
 
         $this->actingAs($admin)->get('/user-approvals')
-            ->assertRedirect(route('agreements.index'))
+            ->assertRedirect(route('documents.index'))
             ->assertSessionHas('toasts.0.description', 'Access denied. Account Approvals can only be accessed by a Superadmin.');
 
         $this->actingAs($admin)->post('/user-approvals/create-account', $data)->assertRedirect();
         $this->assertDatabaseMissing('users', ['kode_singkatan' => 'NOPE']);
 
-        $this->actingAs($admin)->post('/user-approvals/1/approve')->assertRedirect(route('agreements.index'));
-        $this->actingAs($admin)->post('/user-approvals/1/reject')->assertRedirect(route('agreements.index'));
+        $this->actingAs($admin)->post('/user-approvals/1/approve')->assertRedirect(route('documents.index'));
+        $this->actingAs($admin)->post('/user-approvals/1/reject')->assertRedirect(route('documents.index'));
     }
 
     public function test_superadmin_index_returns_counts_tabs_search_users_and_departments(): void

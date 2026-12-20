@@ -75,12 +75,12 @@ class UpdateAgreementTest extends TestCase
 
     private function validatePayload(array $payload, ?User $user = null, ?Agreement $agreement = null): void
     {
-        $request = UpdateAgreementRequest::create('/agreements/'.($agreement?->id ?? 1), 'PATCH', $payload);
+        $request = UpdateAgreementRequest::create('/documents/'.($agreement?->id ?? 1), 'PATCH', $payload);
         if ($user) {
             $request->setUserResolver(fn () => $user);
         }
         if ($agreement) {
-            $request->setRouteResolver(fn () => new Route('PATCH', '/agreements/'.$agreement->id, ['agreement' => $agreement]));
+            $request->setRouteResolver(fn () => new Route('PATCH', '/documents/'.$agreement->id, ['agreement' => $agreement]));
         }
         $validator = Validator::make($payload, $request->rules(), $request->messages());
         $request->withValidator($validator);

@@ -48,7 +48,7 @@ class CreateAgreementTest extends TestCase
 
     private function validatePayload(array $payload, ?User $user = null): void
     {
-        $request = StoreAgreementRequest::create('/agreements', 'POST', $payload);
+        $request = StoreAgreementRequest::create('/documents', 'POST', $payload);
         if ($user) {
             $request->setUserResolver(fn () => $user);
         }

@@ -157,7 +157,7 @@ class DepartmentResourceTest extends TestCase
 
         $legacy = $this->user('user');
         $this->actingAs($legacy)->get('/departments')
-            ->assertRedirect(route('agreements.index'))
+            ->assertRedirect(route('documents.index'))
             ->assertSessionHas('toasts.0.category', 'error');
     }
 

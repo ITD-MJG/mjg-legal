@@ -32,7 +32,6 @@ use App\Services\Agreements\AgreementQuery;
 use App\Services\Agreements\DateFormatter;
 use App\Services\Agreements\ExpiryCalculator;
 use App\Services\DraftingReview\DraftingCatalog;
-use App\Services\Notifications\DeadlineScanner;
 use App\Support\Toast;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -53,24 +52,6 @@ class AgreementController extends Controller
         private DateFormatter $dates,
         private ExpiryCalculator $expiry,
     ) {}
-
-    public function index(Request $request)
-    {
-        $user = $request->user();
-        if (! $user instanceof User) {
-            return redirect()->route('login');
-        }
-
-        try {
-            app(DeadlineScanner::class)->run();
-        } catch (\Throwable) {
-        }
-
-        return Inertia::render('Agreements/Index', array_merge(
-            $this->queries->dashboard($request, $user, 15),
-            ['isDocumentsResource' => $request->routeIs('documents.index')]
-        ));
-    }
 
     public function create(Request $request)
     {
@@ -138,7 +119,7 @@ class AgreementController extends Controller
             $this->flash('success', "Document {$typeTitle} was saved to department {$agreement->department} stamped Created By: {$agreement->created_by_log}.{$extraMsg}");
         }
 
-        return redirect()->route('agreements.index', [
+        return redirect()->route('documents.index', [
             'dept' => $agreement->department,
             'doc_type' => $agreement->doc_type,
         ]);
@@ -155,14 +136,14 @@ class AgreementController extends Controller
         if (! $agreement) {
             $this->flash('error', 'Document record not found.');
 
-            return redirect()->route('agreements.index');
+            return redirect()->route('documents.index');
         }
 
         $docType = strtoupper(trim((string) ($agreement->doc_type ?? DocumentType::COOPERATION)));
         if (! in_array($docType, $user->allowedDocTypes(), true)) {
             $this->flash('error', 'Access denied. You do not have permission to edit this document type.');
 
-            return redirect()->route('agreements.index');
+            return redirect()->route('documents.index');
         }
 
         $typeLabel = DocumentType::where('code', $docType)->value('title') ?? $docType;
@@ -208,7 +189,7 @@ class AgreementController extends Controller
 
         $this->flash('success', 'Document details updated successfully.');
 
-        return redirect()->route('agreements.index', [
+        return redirect()->route('documents.index', [
             'dept' => $agreement->department,
             'doc_type' => $agreement->doc_type,
         ]);
@@ -238,7 +219,7 @@ class AgreementController extends Controller
         if (! $agrRow) {
             $this->flash('error', 'Document record not found.');
 
-            return redirect()->route('agreements.index');
+            return redirect()->route('documents.index');
         }
 
         $agr = (array) $agrRow;
@@ -253,7 +234,7 @@ class AgreementController extends Controller
         $statusMeta = ProcessStatus::tryFrom(strtoupper(trim((string) ($agr['status_proses'] ?? ProcessStatus::PENGAJUAN->value))))
             ?->meta() ?? ProcessStatus::PENGAJUAN->meta();
         $histories = AgreementHistory::where('agreement_id', $id)->orderBy('id', 'asc')->get()->map->toArray()->all();
-        $backUrl = route('agreements.index', ['dept' => $agr['department'] ?? 'ALL', 'doc_type' => $docType]);
+        $backUrl = route('documents.index', ['dept' => $agr['department'] ?? 'ALL', 'doc_type' => $docType]);
 
         $parentAgreement = null;
         $suggestedChildDocNo = null;
@@ -424,7 +405,7 @@ class AgreementController extends Controller
         );
         $this->flash('success', "Department {$department->kode_dept} added successfully.");
 
-        return redirect()->route('agreements.index', ['dept' => $department->kode_dept ?: 'ALL']);
+        return redirect()->route('documents.index', ['dept' => $department->kode_dept ?: 'ALL']);
     }
 
     private function findVisible(User $user, string $id): ?Agreement

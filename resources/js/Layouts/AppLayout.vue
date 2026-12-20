@@ -58,7 +58,7 @@ const passwordForm = ref({ current_password: '', new_password: '', confirm_passw
 
 const isSuperadmin = computed(() => !!permissions.value.isSuperadmin)
 const currentPath = computed(() => (page.url || '').split('?')[0])
-const isDashboardActive = computed(() => currentPath.value === '/agreements')
+const isDashboardActive = computed(() => currentPath.value === '/dashboard')
 const isDocumentsActive = computed(() => currentPath.value.startsWith('/documents'))
 const isCompaniesActive = computed(() => currentPath.value === '/companies' || currentPath.value.startsWith('/companies/'))
 const isDepartmentsActive = computed(() => currentPath.value === '/departments' || currentPath.value.startsWith('/departments/'))
@@ -76,7 +76,7 @@ const toggleMenu = (item) => {
 const primaryNavigation = computed(() => [
     {
         label: 'Dashboard',
-        href: '/agreements',
+        href: '/dashboard',
         icon: LayoutGrid,
         active: isDashboardActive.value,
         badge: isSuperadmin.value && layout.value.pendingDraftingDocNoCount > 0 ? layout.value.pendingDraftingDocNoCount : 0,
@@ -131,7 +131,7 @@ const logout = () => router.post('/logout')
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" as-child>
-                            <Link href="/agreements">
+                            <Link href="/dashboard">
                                 <div class="flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg bg-[#101098] text-white">
                                     <Scale class="size-4" />
                                 </div>

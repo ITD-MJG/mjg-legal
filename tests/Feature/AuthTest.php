@@ -8,6 +8,7 @@ use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\View;
 use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
 use Livewire\Livewire;
@@ -213,51 +214,57 @@ class AuthTest extends TestCase
             'departemen_default' => 'MHO',
         ]);
 
-        $this->actingAs($superadmin)->get('/agreements')->assertInertia(fn (Assert $page) => $page
-            ->component('Agreements/Index')
-            ->where('permissions.isSuperadmin', true)
-            ->where('permissions.isStrictSuperadmin', true)
-            ->where('permissions.allowedDocTypes', ['COOPERATION', 'COMPANY', 'PRINCIPAL', 'DRAFTING_REVIEW'])
-            ->where('permissions.allowedDepartments', ['ALL'])
-            ->where('permissions.canImport', true)
-            ->where('permissions.canManageUsers', true)
-            ->where('permissions.canManageSmtp', true)
-            ->where('permissions.canRunScan', true)
-            ->where('permissions.canClearAllLogs', true)
-            ->where('permissions.canManageDepartments', true)
-            ->where('permissions.canManageDocumentTypes', true)
-            ->where('permissions.canUseDraftingReview', true)
-            ->where('permissions.canFillDocumentNumber', true)
-            ->where('auth.user.id', $superadmin->id)
-            ->has('layout.pendingApprovalsCount')
-        );
+        $captured = [];
+        View::composer('components.layouts.app', function ($view) use (&$captured): void {
+            $captured = $view->getData();
+        });
 
-        $this->actingAs($admin)->get('/agreements')->assertInertia(fn (Assert $page) => $page
-            ->where('permissions.isSuperadmin', true)
-            ->where('permissions.isStrictSuperadmin', false)
-            ->where('permissions.canManageUsers', false)
-            ->where('permissions.canManageSmtp', true)
-            ->where('permissions.canManageDocumentTypes', true)
-            ->where('permissions.canUseDraftingReview', true)
-            ->where('permissions.canFillDocumentNumber', true)
-            ->where('permissions.allowedDocTypes', ['COOPERATION', 'COMPANY', 'PRINCIPAL', 'DRAFTING_REVIEW'])
-            ->where('permissions.allowedDepartments', ['ALL'])
-        );
+        $this->actingAs($superadmin)->get('/documents')->assertOk();
+        $permissions = $captured['permissions'];
+        $this->assertTrue($permissions['isSuperadmin']);
+        $this->assertTrue($permissions['isStrictSuperadmin']);
+        $this->assertSame(['COOPERATION', 'COMPANY', 'PRINCIPAL', 'DRAFTING_REVIEW'], $permissions['allowedDocTypes']);
+        $this->assertSame(['ALL'], $permissions['allowedDepartments']);
+        $this->assertTrue($permissions['canImport']);
+        $this->assertTrue($permissions['canManageUsers']);
+        $this->assertTrue($permissions['canManageSmtp']);
+        $this->assertTrue($permissions['canRunScan']);
+        $this->assertTrue($permissions['canClearAllLogs']);
+        $this->assertTrue($permissions['canManageDepartments']);
+        $this->assertTrue($permissions['canManageDocumentTypes']);
+        $this->assertTrue($permissions['canUseDraftingReview']);
+        $this->assertTrue($permissions['canFillDocumentNumber']);
+        $this->assertSame($superadmin->id, $captured['user']['id']);
+        $this->assertArrayHasKey('pendingApprovalsCount', $captured);
 
-        $this->actingAs($legacy)->get('/agreements')->assertInertia(fn (Assert $page) => $page
-            ->where('permissions.isSuperadmin', false)
-            ->where('permissions.isStrictSuperadmin', false)
-            ->where('permissions.allowedDocTypes', ['COOPERATION', 'COMPANY', 'PRINCIPAL'])
-            ->where('permissions.allowedDepartments', ['MHO', 'GA'])
-            ->where('permissions.canImport', true)
-            ->where('permissions.canManageUsers', false)
-            ->where('permissions.canManageSmtp', false)
-            ->where('permissions.canRunScan', false)
-            ->where('permissions.canClearAllLogs', false)
-            ->where('permissions.canManageDepartments', false)
-            ->where('permissions.canManageDocumentTypes', false)
-            ->where('permissions.canUseDraftingReview', false)
-            ->where('permissions.canFillDocumentNumber', false)
-        );
+        $captured = [];
+        $this->actingAs($admin)->get('/documents')->assertOk();
+        $permissions = $captured['permissions'];
+        $this->assertTrue($permissions['isSuperadmin']);
+        $this->assertFalse($permissions['isStrictSuperadmin']);
+        $this->assertFalse($permissions['canManageUsers']);
+        $this->assertTrue($permissions['canManageSmtp']);
+        $this->assertTrue($permissions['canManageDocumentTypes']);
+        $this->assertTrue($permissions['canUseDraftingReview']);
+        $this->assertTrue($permissions['canFillDocumentNumber']);
+        $this->assertSame(['COOPERATION', 'COMPANY', 'PRINCIPAL', 'DRAFTING_REVIEW'], $permissions['allowedDocTypes']);
+        $this->assertSame(['ALL'], $permissions['allowedDepartments']);
+
+        $captured = [];
+        $this->actingAs($legacy)->get('/documents')->assertOk();
+        $permissions = $captured['permissions'];
+        $this->assertFalse($permissions['isSuperadmin']);
+        $this->assertFalse($permissions['isStrictSuperadmin']);
+        $this->assertSame(['COOPERATION', 'COMPANY', 'PRINCIPAL'], $permissions['allowedDocTypes']);
+        $this->assertSame(['MHO', 'GA'], $permissions['allowedDepartments']);
+        $this->assertTrue($permissions['canImport']);
+        $this->assertFalse($permissions['canManageUsers']);
+        $this->assertFalse($permissions['canManageSmtp']);
+        $this->assertFalse($permissions['canRunScan']);
+        $this->assertFalse($permissions['canClearAllLogs']);
+        $this->assertFalse($permissions['canManageDepartments']);
+        $this->assertFalse($permissions['canManageDocumentTypes']);
+        $this->assertFalse($permissions['canUseDraftingReview']);
+        $this->assertFalse($permissions['canFillDocumentNumber']);
     }
 }

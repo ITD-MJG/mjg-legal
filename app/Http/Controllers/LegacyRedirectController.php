@@ -18,20 +18,24 @@ class LegacyRedirectController extends Controller
             'register' => 'register',
             'register_pending' => 'register.pending',
             'logout' => 'logout',
-            'agreements' => 'agreements.index',
-            'create' => 'agreements.create',
+            'agreements' => 'dashboard.index',
+            'create' => 'documents.create',
             'import' => 'import.index',
-            'edit' => 'agreements.edit',
-            'detail' => 'agreements.detail',
+            'edit' => 'documents.edit',
+            'detail' => 'documents.show',
             'export' => 'export.index',
             'notifications' => 'notifications.index',
             'smtp_settings' => 'smtp.settings',
             'user_approvals' => 'user.approvals',
-            'change_password' => 'agreements.index',
+            'change_password' => 'dashboard.index',
         ];
 
         if ($page === '' || ! isset($routeMap[$page])) {
-            return redirect()->route(Auth::check() ? 'agreements.index' : 'login', $query);
+            return redirect()->route(Auth::check() ? 'dashboard.index' : 'login', $query);
+        }
+
+        if (in_array($page, ['edit', 'detail'], true) && ! isset($query['id'])) {
+            return redirect()->route('documents.index', $query);
         }
 
         if ($page === 'change_password') {

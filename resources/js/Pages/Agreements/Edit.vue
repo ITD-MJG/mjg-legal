@@ -27,7 +27,7 @@ const props = defineProps({
         <AgreementForm
             mode="edit"
             method="patch"
-            :action="`/agreements/${props.uuid}`"
+            :action="`/documents/${props.uuid}`"
             :agr="agr"
             :doc-type="docType"
             :is-exp-na="isExpNa"

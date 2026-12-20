@@ -47,9 +47,9 @@ class UserResourceTest extends TestCase
         $this->get('/settings/users/create')->assertRedirect('/login');
 
         $admin = $this->user('admin');
-        $this->actingAs($admin)->get('/settings/users')->assertRedirect('/agreements');
-        $this->actingAs($admin)->get('/settings/users/create')->assertRedirect('/agreements');
-        $this->actingAs($admin)->post('/settings/users', [])->assertRedirect('/agreements');
+        $this->actingAs($admin)->get('/settings/users')->assertRedirect(route('documents.index'));
+        $this->actingAs($admin)->get('/settings/users/create')->assertRedirect(route('documents.index'));
+        $this->actingAs($admin)->post('/settings/users', [])->assertRedirect(route('documents.index'));
     }
 
     public function test_users_index_shows_summary_and_supports_search_and_filters(): void

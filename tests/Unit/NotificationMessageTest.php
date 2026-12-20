@@ -80,7 +80,7 @@ class NotificationMessageTest extends TestCase
         $this->assertStringContainsString('15 JUN 2026 (HARI H (H-0))', $h0);
         $this->assertStringContainsString('background:#fef08a', $h0);
         $this->assertStringContainsString('HARI H', $h0);
-        $this->assertStringContainsString(route('agreements.index', ['dept' => 'MHO']), $h0);
+        $this->assertStringContainsString(route('documents.index', ['dept' => 'MHO']), $h0);
         $this->assertStringContainsString('fjr@example.com', $h0);
     }
 

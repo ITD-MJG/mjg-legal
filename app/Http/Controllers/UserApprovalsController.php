@@ -31,7 +31,7 @@ class UserApprovalsController extends Controller
         if (! $user->can('manage-user-approvals')) {
             $this->flash('error', 'Access denied. Account Approvals can only be accessed by a Superadmin.');
 
-            return redirect()->route('agreements.index');
+            return redirect()->route('documents.index');
         }
 
         $countPending = User::where('status', 'pending')->count();
@@ -114,7 +114,7 @@ class UserApprovalsController extends Controller
         if (! $actor->can('manage-user-approvals')) {
             $this->flash('error', 'Access denied. Account Approvals can only be accessed by a Superadmin.');
 
-            return redirect()->route('agreements.index');
+            return redirect()->route('documents.index');
         }
 
         $target = (new User)->resolveRouteBinding($userId);
@@ -138,7 +138,7 @@ class UserApprovalsController extends Controller
         if (! $actor->can('manage-user-approvals')) {
             $this->flash('error', 'Access denied. Account Approvals can only be accessed by a Superadmin.');
 
-            return redirect()->route('agreements.index');
+            return redirect()->route('documents.index');
         }
 
         $target = (new User)->resolveRouteBinding($userId);
@@ -162,7 +162,7 @@ class UserApprovalsController extends Controller
         if (! $actor->can('manage-user-approvals')) {
             $this->flash('error', 'Access denied. Account Approvals can only be accessed by a Superadmin.');
 
-            return redirect()->route('agreements.index');
+            return redirect()->route('documents.index');
         }
 
         $target = (new User)->resolveRouteBinding($userId);
@@ -194,7 +194,7 @@ class UserApprovalsController extends Controller
         if (! $actor->can('manage-user-approvals')) {
             $this->flash('error', 'Access denied. Account Approvals can only be accessed by a Superadmin.');
 
-            return redirect()->route('agreements.index');
+            return redirect()->route('documents.index');
         }
 
         $target = (new User)->resolveRouteBinding($userId);
@@ -224,7 +224,7 @@ class UserApprovalsController extends Controller
         if (! $actor->can('manage-user-approvals')) {
             $this->flash('error', 'Access denied. Account Approvals can only be accessed by a Superadmin.');
 
-            return redirect()->route('agreements.index');
+            return redirect()->route('documents.index');
         }
 
         $target = (new User)->resolveRouteBinding($userId);

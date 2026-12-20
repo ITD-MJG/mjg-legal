@@ -69,7 +69,7 @@ class CompanyResourceTest extends TestCase
 
         $user = $this->user('user');
         $this->actingAs($user)->get('/companies')
-            ->assertRedirect('/agreements')
+            ->assertRedirect(route('documents.index'))
             ->assertSessionHas('toasts.0.category', 'error');
         $this->actingAs($user)->post('/companies/create', [
             'kode_company' => 'DENIED',

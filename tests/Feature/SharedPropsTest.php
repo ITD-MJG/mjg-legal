@@ -65,34 +65,36 @@ class SharedPropsTest extends TestCase
             'created_by_log' => 'LEG, 15 JAN 2026',
         ]);
 
-        $this->actingAs($admin)->get('/agreements?dept=MHO&proses=BERJALAN')
-            ->assertOk()
-            ->assertInertia(fn ($page) => $page
-                ->where('auth.user.kode_singkatan', 'ADM')
-                ->where('permissions.isSuperadmin', true)
-                ->where('permissions.isStrictSuperadmin', false)
-                ->where('permissions.canManageUsers', false)
-                ->where('permissions.canManageDepartments', true)
-                ->where('permissions.canManageDocumentTypes', true)
-                ->where('layout.currDept', 'MHO')
-                ->where('layout.selectedProses', 'BERJALAN')
-                ->where('layout.userTotalDocs', 1)
-                ->where('layout.userDeptCounts.MHO', 1)
-                ->where('layout.sidebarDepts.0.kode_dept', 'MHO')
-                ->where('layout.pendingApprovalsCount', 0));
+        $captured = [];
+        View::composer('components.layouts.app', function ($view) use (&$captured): void {
+            $captured = $view->getData();
+        });
 
-        $this->actingAs($legacy)->get('/agreements?dept=MHO')
-            ->assertOk()
-            ->assertInertia(fn ($page) => $page
-                ->where('permissions.isSuperadmin', false)
-                ->where('permissions.isStrictSuperadmin', false)
-                ->where('permissions.canUseDraftingReview', false)
-                ->where('permissions.canManageDocumentTypes', false)
-                ->where('permissions.allowedDepartments', ['MHO'])
-                ->where('layout.currDept', 'MHO')
-                ->where('layout.userTotalDocs', 1));
+        $this->actingAs($admin)->get('/documents?dept=MHO&proses=BERJALAN')->assertOk();
+        $this->assertSame('ADM', $captured['user']['kode_singkatan']);
+        $this->assertTrue($captured['permissions']['isSuperadmin']);
+        $this->assertFalse($captured['permissions']['isStrictSuperadmin']);
+        $this->assertFalse($captured['permissions']['canManageUsers']);
+        $this->assertTrue($captured['permissions']['canManageDepartments']);
+        $this->assertTrue($captured['permissions']['canManageDocumentTypes']);
+        $this->assertSame('MHO', $captured['currDept']);
+        $this->assertSame('BERJALAN', $captured['selectedProses']);
+        $this->assertSame(1, $captured['userTotalDocs']);
+        $this->assertSame(1, $captured['userDeptCounts']['MHO']);
+        $this->assertSame('MHO', $captured['sidebarDepts'][0]['kode_dept']);
+        $this->assertSame(0, $captured['pendingApprovalsCount']);
 
-        $this->actingAs($legacy)->get('/detail/'.$mine->id)
+        $captured = [];
+        $this->actingAs($legacy)->get('/documents?dept=MHO')->assertOk();
+        $this->assertFalse($captured['permissions']['isSuperadmin']);
+        $this->assertFalse($captured['permissions']['isStrictSuperadmin']);
+        $this->assertFalse($captured['permissions']['canUseDraftingReview']);
+        $this->assertFalse($captured['permissions']['canManageDocumentTypes']);
+        $this->assertSame(['MHO'], $captured['permissions']['allowedDepartments']);
+        $this->assertSame('MHO', $captured['currDept']);
+        $this->assertSame(1, $captured['userTotalDocs']);
+
+        $this->actingAs($legacy)->get('/documents/'.$mine->uuid)
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->where('permissions.isSuperadmin', false)

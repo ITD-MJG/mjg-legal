@@ -35,7 +35,7 @@ class ImportController extends Controller
         if (! $user->can('import-agreements')) {
             $this->flash('error', 'Access denied. Excel Import is not available for Drafting / Review exclusive accounts.');
 
-            return redirect()->route('agreements.index');
+            return redirect()->route('documents.index');
         }
 
         $uCode = strtoupper((string) $user->kode_singkatan);
@@ -173,7 +173,7 @@ class ImportController extends Controller
             .'.'
         );
 
-        return redirect()->route('agreements.index');
+        return redirect()->route('documents.index');
     }
 
     public function clearPreview(): RedirectResponse

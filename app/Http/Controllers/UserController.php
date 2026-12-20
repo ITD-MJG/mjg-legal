@@ -31,7 +31,7 @@ class UserController extends Controller
         if (! $user->can('manage-user-approvals')) {
             $this->flash('error', 'Access denied. Settings can only be accessed by a Superadmin.');
 
-            return redirect()->route('agreements.index');
+            return redirect()->route('documents.index');
         }
 
         return $user;

@@ -24,7 +24,7 @@ class CompanyController extends Controller
         if (! $user->can('manage-departments')) {
             $this->flash('error', 'Access denied. You do not have permission to manage companies.');
 
-            return redirect()->route('agreements.index');
+            return redirect()->route('documents.index');
         }
 
         $q = trim((string) $request->query('q', ''));
@@ -114,7 +114,7 @@ class CompanyController extends Controller
         if (! Auth::user()->can('manage-departments')) {
             $this->flash('error', 'Access denied. You do not have permission to manage companies.');
 
-            return redirect()->route('agreements.index');
+            return redirect()->route('documents.index');
         }
 
         return Inertia::render('Companies/Create');
@@ -142,7 +142,7 @@ class CompanyController extends Controller
         if (! Auth::user()->can('manage-departments')) {
             $this->flash('error', 'Access denied. You do not have permission to manage companies.');
 
-            return redirect()->route('agreements.index');
+            return redirect()->route('documents.index');
         }
 
         $departments = $company->departments()
@@ -181,7 +181,7 @@ class CompanyController extends Controller
         if (! Auth::user()->can('manage-departments')) {
             $this->flash('error', 'Access denied. You do not have permission to manage companies.');
 
-            return redirect()->route('agreements.index');
+            return redirect()->route('documents.index');
         }
 
         return Inertia::render('Companies/Edit', [
@@ -216,7 +216,7 @@ class CompanyController extends Controller
         if (! $user instanceof User || ! $user->can('manage-departments')) {
             $this->flash('error', 'Access denied. You do not have permission to manage companies.');
 
-            return redirect()->route('agreements.index');
+            return redirect()->route('documents.index');
         }
 
         if ($company->departments()->exists()) {

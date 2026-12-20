@@ -62,7 +62,7 @@ class AgreementQueryTest extends TestCase
 
     private function dashboard(User $user, array $query = []): array
     {
-        $request = Request::create('/agreements', 'GET', $query);
+        $request = Request::create('/documents', 'GET', $query);
 
         return app(AgreementQuery::class)->dashboard($request, $user);
     }
