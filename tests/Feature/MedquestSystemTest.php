@@ -12,6 +12,14 @@ use App\Livewire\Documents\Index as DocumentsIndex;
 use App\Livewire\Export\Index as ExportIndex;
 use App\Livewire\Import\Index as ImportIndex;
 use App\Livewire\Notifications\Index as NotificationsIndex;
+use App\Livewire\Settings\Permissions\Create as PermissionsCreate;
+use App\Livewire\Settings\Permissions\Edit as PermissionsEdit;
+use App\Livewire\Settings\Permissions\Index as PermissionsIndex;
+use App\Livewire\Settings\Permissions\Show as PermissionsShow;
+use App\Livewire\Settings\Roles\Create as RolesCreate;
+use App\Livewire\Settings\Roles\Edit as RolesEdit;
+use App\Livewire\Settings\Roles\Index as RolesIndex;
+use App\Livewire\Settings\Roles\Show as RolesShow;
 use App\Livewire\Settings\Users\Create as UsersCreate;
 use App\Livewire\Settings\Users\Edit as UsersEdit;
 use App\Livewire\Settings\Users\Index as UsersIndex;
@@ -149,6 +157,49 @@ class MedquestSystemTest extends TestCase
             ->assertOk()
             ->assertSeeLivewire(UsersEdit::class)
             ->assertSee('Edit User');
+
+        $superRole = \Spatie\Permission\Models\Role::findByName('superadmin', 'web');
+        $viewNotifications = \Spatie\Permission\Models\Permission::findByName('view-notifications', 'web');
+
+        $this->get('/settings/roles')
+            ->assertOk()
+            ->assertSeeLivewire(RolesIndex::class)
+            ->assertSee('Roles');
+        $this->get('/settings/roles/create')
+            ->assertOk()
+            ->assertSeeLivewire(RolesCreate::class)
+            ->assertSee('Create Role');
+        $this->get('/settings/roles/'.$superRole->id)
+            ->assertOk()
+            ->assertSeeLivewire(RolesShow::class)
+            ->assertSee('superadmin');
+        $this->get('/settings/roles/'.$superRole->id.'/edit')
+            ->assertOk()
+            ->assertSeeLivewire(RolesEdit::class)
+            ->assertSee('Edit Role');
+        Livewire::actingAs($superadmin)
+            ->test(RolesIndex::class)
+            ->assertViewHas('roles', fn ($roles) => count($roles) === 3);
+
+        $this->get('/settings/permissions')
+            ->assertOk()
+            ->assertSeeLivewire(PermissionsIndex::class)
+            ->assertSee('Permissions');
+        $this->get('/settings/permissions/create')
+            ->assertOk()
+            ->assertSeeLivewire(PermissionsCreate::class)
+            ->assertSee('Create Permission');
+        $this->get('/settings/permissions/'.$viewNotifications->id)
+            ->assertOk()
+            ->assertSeeLivewire(PermissionsShow::class)
+            ->assertSee('view-notifications');
+        $this->get('/settings/permissions/'.$viewNotifications->id.'/edit')
+            ->assertOk()
+            ->assertSeeLivewire(PermissionsEdit::class)
+            ->assertSee('Edit Permission');
+        Livewire::actingAs($superadmin)
+            ->test(PermissionsIndex::class)
+            ->assertViewHas('permissions', fn ($permissions) => count($permissions) === 13);
     }
 
     public function test_artisan_deadline_notification_command_runs(): void
