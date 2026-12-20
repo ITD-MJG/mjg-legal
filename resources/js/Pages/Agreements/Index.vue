@@ -60,7 +60,7 @@ const statusChoices = computed(() => currentRow.value?.doc_type === 'DRAFTING_RE
                 <h1 class="text-2xl font-semibold tracking-tight">{{ isDocumentsResource ? 'Documents' : dashboardGreeting }}</h1>
                 <p class="text-sm text-muted-foreground">{{ isDocumentsResource ? 'Manage legal documents, monitor statuses, and track expiry dates.' : 'Selamat datang di Dashboard Monitoring Sistem Arsip Legal' }}</p>
             </div>
-            <div class="flex flex-wrap gap-2">
+            <div v-if="isDocumentsResource" class="flex flex-wrap gap-2">
                 <Button as-child>
                     <Link href="/create">+ Add New Document</Link>
                 </Button>
@@ -74,10 +74,10 @@ const statusChoices = computed(() => currentRow.value?.doc_type === 'DRAFTING_RE
                 <CardDescription class="text-xs">Process status and expiry health for the current view.</CardDescription>
             </CardHeader>
             <CardContent class="p-0">
-                <div class="border-b p-4 md:p-5">
+                <div class="p-4 md:p-5">
                     <StatusTabs :counts="counts" :active="f.proses" @change="setProses" />
                 </div>
-                <div class="grid grid-cols-2 gap-px bg-border px-0 md:grid-cols-5">
+                <div v-if="isDocumentsResource" class="grid grid-cols-2 gap-px border-t bg-border px-0 md:grid-cols-5">
                     <div class="bg-background p-4">
                         <div class="text-xs font-medium text-muted-foreground">Total documents</div>
                         <div class="mt-2 text-2xl font-semibold tabular-nums">{{ stats.statTotal ?? 0 }}</div>
