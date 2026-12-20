@@ -1,6 +1,6 @@
-@props(['title' => null])
+@props(['title' => null, 'split' => false])
 <x-layouts.base :title="$title">
-    @if (request()->routeIs('login'))
+    @if ($split)
         <div class="grid min-h-svh w-full bg-background lg:grid-cols-2">
             <section class="relative flex min-h-[300px] overflow-hidden bg-[#101098] px-6 py-10 text-white sm:px-10 lg:min-h-svh lg:px-16">
                 <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.2),transparent_55%)]"></div>

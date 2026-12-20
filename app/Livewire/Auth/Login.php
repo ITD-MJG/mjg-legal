@@ -10,7 +10,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-#[Layout('components.layouts.guest')]
+#[Layout('components.layouts.guest', ['split' => true])]
 #[Title('Sign In')]
 class Login extends Component
 {
@@ -27,8 +27,6 @@ class Login extends Component
 
     public function login(): void
     {
-        $this->resetErrorBag();
-
         if (Auth::check()) {
             $this->redirectRoute('dashboard.index');
 
@@ -40,7 +38,6 @@ class Login extends Component
 
         if ($identitas === '' || $password === '') {
             Toast::error('Please enter your Email / User Code and Password.');
-            $this->addError('identitas', 'Please enter your Email / User Code and Password.');
             $this->redirectRoute('login');
 
             return;
@@ -52,7 +49,6 @@ class Login extends Component
 
         if (! $user || ! Hash::check($password, $user->password)) {
             Toast::error('Invalid Email / User Code or Password.');
-            $this->addError('identitas', 'Invalid Email / User Code or Password.');
             $this->redirectRoute('login');
 
             return;

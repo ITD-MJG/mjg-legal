@@ -1,14 +1,10 @@
 @import 'tailwindcss';
 @import 'basecoat-css/nova';
 @import 'basecoat-css/typeset';
-@import 'shadcn-vue/tailwind.css';
-@import 'tw-animate-css';
-
 @custom-variant dark (&:is(.dark *));
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
-@source '../js/**/*.vue';
 @source '../js/**/*.js';
 
 @theme inline {
