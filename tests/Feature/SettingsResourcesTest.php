@@ -44,9 +44,11 @@ class SettingsResourcesTest extends TestCase
     {
         $this->get('/settings/roles')->assertRedirect('/login');
         $this->get('/settings/permissions')->assertRedirect('/login');
+        $this->get('/settings/users')->assertRedirect('/login');
 
         $admin = $this->user('admin');
         $this->actingAs($admin)->get('/settings/roles')->assertRedirect(route('documents.index'));
+        $this->actingAs($admin)->get('/settings/users')->assertRedirect(route('documents.index'));
         $this->actingAs($admin)->get('/settings/permissions')->assertRedirect(route('documents.index'));
         $this->actingAs($admin)->get('/settings/roles/create')->assertRedirect(route('documents.index'));
     }

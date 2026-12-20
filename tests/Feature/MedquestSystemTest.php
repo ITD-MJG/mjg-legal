@@ -12,6 +12,10 @@ use App\Livewire\Documents\Index as DocumentsIndex;
 use App\Livewire\Export\Index as ExportIndex;
 use App\Livewire\Import\Index as ImportIndex;
 use App\Livewire\Notifications\Index as NotificationsIndex;
+use App\Livewire\Settings\Users\Create as UsersCreate;
+use App\Livewire\Settings\Users\Edit as UsersEdit;
+use App\Livewire\Settings\Users\Index as UsersIndex;
+use App\Livewire\Settings\Users\Show as UsersShow;
 use App\Livewire\SmtpSettings\Index as SmtpSettingsIndex;
 use App\Livewire\UserApprovals\Index as UserApprovalsIndex;
 use App\Models\Agreement;
@@ -128,6 +132,23 @@ class MedquestSystemTest extends TestCase
             ->test(UserApprovalsIndex::class)
             ->assertViewHas('usersList')
             ->assertViewHas('allDepartments');
+
+        $this->get('/settings/users')
+            ->assertOk()
+            ->assertSeeLivewire(UsersIndex::class)
+            ->assertSee('Users');
+        $this->get('/settings/users/create')
+            ->assertOk()
+            ->assertSeeLivewire(UsersCreate::class)
+            ->assertSee('Create User');
+        $this->get('/settings/users/'.$superadmin->uuid)
+            ->assertOk()
+            ->assertSeeLivewire(UsersShow::class)
+            ->assertSee($superadmin->nama_lengkap);
+        $this->get('/settings/users/'.$superadmin->uuid.'/edit')
+            ->assertOk()
+            ->assertSeeLivewire(UsersEdit::class)
+            ->assertSee('Edit User');
     }
 
     public function test_artisan_deadline_notification_command_runs(): void

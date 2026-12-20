@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Livewire\Documents\Detail as DocumentDetail;
+use App\Livewire\Settings\Users\Edit as UsersEdit;
 use App\Models\Agreement;
 use App\Models\AgreementHistory;
 use App\Models\Company;
@@ -15,7 +16,6 @@ use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
-use Inertia\Testing\AssertableInertia as Assert;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -147,10 +147,10 @@ class UuidRouteKeyTest extends TestCase
 
         $this->actingAs($user)->get('/settings/users/'.$user->uuid.'/edit')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Settings/Users/Edit')
-                ->where('user.uuid', $user->uuid)
-                ->where('user.id', $user->id)
-            );
+            ->assertSeeLivewire(UsersEdit::class);
+
+        $edit = Livewire::actingAs($user)->test(UsersEdit::class, ['user' => $user]);
+        $this->assertSame($user->uuid, $edit->get('user')->uuid);
+        $this->assertSame($user->id, $edit->get('user')->id);
     }
 }

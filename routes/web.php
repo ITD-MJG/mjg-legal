@@ -7,7 +7,6 @@ use App\Http\Controllers\ImportController;
 use App\Http\Controllers\LegacyRedirectController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\RoleController;
-use App\Http\Controllers\UserController;
 use App\Livewire\Auth\Login;
 use App\Livewire\Companies\Create as CompanyCreate;
 use App\Livewire\Companies\Edit as CompanyEdit;
@@ -25,6 +24,10 @@ use App\Livewire\Documents\Types\Create as DocumentTypeCreate;
 use App\Livewire\Documents\Types\Edit as DocumentTypeEdit;
 use App\Livewire\Documents\Types\Index as DocumentTypeIndex;
 use App\Livewire\Notifications\Index as NotificationsIndex;
+use App\Livewire\Settings\Users\Create as SettingsUserCreate;
+use App\Livewire\Settings\Users\Edit as SettingsUserEdit;
+use App\Livewire\Settings\Users\Index as SettingsUserIndex;
+use App\Livewire\Settings\Users\Show as SettingsUserShow;
 use App\Livewire\SmtpSettings\Index as SmtpSettingsIndex;
 use App\Livewire\UserApprovals\Index as UserApprovalsIndex;
 use Illuminate\Support\Facades\Route;
@@ -68,14 +71,10 @@ Route::get('/smtp-settings', SmtpSettingsIndex::class)->name('smtp.settings');
 Route::get('/user-approvals', UserApprovalsIndex::class)->name('user.approvals');
 
 Route::prefix('settings')->name('settings.')->group(function () {
-    Route::get('/users', [UserController::class, 'index'])->name('users.index');
-    Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
-    Route::post('/users', [UserController::class, 'store'])->name('users.store');
-    Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
-    Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
-    Route::patch('/users/{user}', [UserController::class, 'update'])->name('users.update');
-    Route::put('/users/{user}', [UserController::class, 'update']);
-    Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+    Route::get('/users', SettingsUserIndex::class)->name('users.index');
+    Route::get('/users/create', SettingsUserCreate::class)->name('users.create');
+    Route::get('/users/{user}', SettingsUserShow::class)->name('users.show');
+    Route::get('/users/{user}/edit', SettingsUserEdit::class)->name('users.edit');
 
     Route::get('/roles', [RoleController::class, 'index'])->name('roles.index');
     Route::get('/roles/create', [RoleController::class, 'create'])->name('roles.create');
