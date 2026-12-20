@@ -323,7 +323,7 @@ class ReviewRegressionTest extends TestCase
         $filters = (string) file_get_contents(resource_path('views/livewire/documents/partials/filters.blade.php'));
         $table = (string) file_get_contents(resource_path('views/livewire/documents/partials/table.blade.php'));
         $listing = (string) file_get_contents(app_path('Livewire/Concerns/InteractsWithDocumentListing.php'));
-        $export = (string) file_get_contents(resource_path('js/Pages/Export/Index.vue'));
+        $export = (string) file_get_contents(resource_path('views/livewire/export/index.blade.php'));
 
         $this->assertStringContainsString('pending_docno', $filters);
         $this->assertStringNotContainsString('pending_doc_no', $filters);

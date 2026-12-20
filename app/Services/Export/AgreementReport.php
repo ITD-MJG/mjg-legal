@@ -262,7 +262,7 @@ class AgreementReport
                     ['text' => $this->dates->formatOptional($row['archived_lac_date'] ?? null, ''), 'center' => true],
                 ];
             } else {
-                $displayTitle = in_array($rowType, [DocumentType::COOPERATION, DocumentType::DRAFTING_REVIEW], true)
+                $displayTitle = ! in_array($rowType, [DocumentType::COMPANY, DocumentType::PRINCIPAL], true)
                     ? (($row['customer'] ?? null) ?: '-')
                     : (($row['document_title'] ?? null) ?: ($row['product_description'] ?? null) ?: '-');
                 if ($rowType === DocumentType::COMPANY) {

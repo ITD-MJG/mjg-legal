@@ -10,7 +10,8 @@ class RowMapper
     public function map(array $rawRows, string $docTypeMode = 'AUTO', string $defaultDept = 'LAC', string $statusMode = 'AUTO', array $context = []): array
     {
         $docTypeMode = strtoupper(trim($docTypeMode));
-        if (! in_array($docTypeMode, ['AUTO', 'COOPERATION', 'COMPANY', 'PRINCIPAL', 'DRAFTING_REVIEW'], true)) {
+        if (! in_array($docTypeMode, ['AUTO', 'COOPERATION', 'COMPANY', 'PRINCIPAL', 'DRAFTING_REVIEW'], true)
+            && ! preg_match('/^[A-Z0-9][A-Z0-9_-]{0,49}$/', $docTypeMode)) {
             $docTypeMode = 'AUTO';
         }
         $defaultDept = strtoupper(preg_replace('/[^A-Za-z0-9_-]/', '', trim($defaultDept))) ?: 'LAC';

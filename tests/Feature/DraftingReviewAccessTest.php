@@ -7,6 +7,7 @@ use App\Livewire\Documents\Create as DocumentCreate;
 use App\Livewire\Documents\Detail as DocumentDetail;
 use App\Livewire\Documents\Edit as DocumentEdit;
 use App\Livewire\Documents\Index as DocumentsIndex;
+use App\Livewire\Export\Index as ExportIndex;
 use App\Models\Agreement;
 use App\Models\DocumentType;
 use App\Services\Agreements\AgreementQuery;
@@ -239,17 +240,19 @@ class DraftingReviewAccessTest extends TestCase
             ->values()->all();
         $this->assertSame($expected, $numbers);
 
-        $this->get('/export?doc_type=DRAFTING_REVIEW')->assertInertia(fn (Assert $page) => $page
-            ->component('Export/Index')
-            ->where('filters.selectedDocType', 'DRAFTING_REVIEW')
-            ->where('dataset', function ($dataset) use ($expected) {
-                $texts = collect($dataset['rows'] ?? [])
-                    ->flatMap(fn ($row) => collect($row['cells'] ?? [])->pluck('text'))
-                    ->filter(fn ($text) => in_array($text, $expected, true))
-                    ->values()->all();
-                return $texts === $expected;
-            })
-        );
+        $this->get('/export?doc_type=DRAFTING_REVIEW')
+            ->assertOk()
+            ->assertSeeLivewire(ExportIndex::class);
+
+        $export = Livewire::actingAs($diaz)
+            ->withQueryParams(['doc_type' => 'DRAFTING_REVIEW'])
+            ->test(ExportIndex::class);
+        $this->assertSame('DRAFTING_REVIEW', $export->viewData('filters')['selectedDocType']);
+        $texts = collect($export->viewData('dataset')['rows'] ?? [])
+            ->flatMap(fn ($row) => collect($row['cells'] ?? [])->pluck('text'))
+            ->filter(fn ($text) => in_array($text, $expected, true))
+            ->values()->all();
+        $this->assertSame($expected, $texts);
     }
     public function test_sidebar_removes_process_links_and_drafting_review_supports_canceled_status(): void
     {
@@ -288,29 +291,36 @@ class DraftingReviewAccessTest extends TestCase
         $this->assertSame('row-canceled', $row['row_class']);
         $this->assertTrue($row['is_canceled']);
 
-        $this->get('/export?doc_type=DRAFTING_REVIEW&proses=CANCELED&company='.urlencode('Medquest Jaya Global'))
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Export/Index')
-                ->where('dataset', function ($dataset) {
-                    $hasDoc = collect($dataset['rows'] ?? [])->contains(function ($row) {
-                        $texts = collect($row['cells'] ?? [])->pluck('text');
-                        return $row['row_state'] === 'canceled'
-                            && $texts->contains(fn ($text) => str_contains((string) $text, 'PT Batal Sejahtera'));
-                    });
-                    return $hasDoc && ($dataset['form_meta']['show_form_meta'] ?? false) === true;
-                })
-            );
-        $this->get('/export?doc_type=DRAFTING_REVIEW&proses=CANCELED&company='.urlencode('Medquest Mitra Global'))
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Export/Index')
-                ->where('dataset', function ($dataset) {
-                    $hasDoc = collect($dataset['rows'] ?? [])->contains(function ($row) {
-                        return collect($row['cells'] ?? [])->pluck('text')
-                            ->contains(fn ($text) => str_contains((string) $text, 'PT Batal Sejahtera'));
-                    });
-                    return ! $hasDoc && ($dataset['form_meta']['show_form_meta'] ?? false) === false;
-                })
-            );
+        $export = Livewire::actingAs($diaz)
+            ->withQueryParams([
+                'doc_type' => 'DRAFTING_REVIEW',
+                'proses' => 'CANCELED',
+                'company' => 'Medquest Jaya Global',
+            ])
+            ->test(ExportIndex::class);
+        $dataset = $export->viewData('dataset');
+        $hasDoc = collect($dataset['rows'] ?? [])->contains(function ($row) {
+            $texts = collect($row['cells'] ?? [])->pluck('text');
+
+            return $row['row_state'] === 'canceled'
+                && $texts->contains(fn ($text) => str_contains((string) $text, 'PT Batal Sejahtera'));
+        });
+        $this->assertTrue($hasDoc && ($dataset['form_meta']['show_form_meta'] ?? false) === true);
+
+        $exportOther = Livewire::actingAs($diaz)
+            ->withQueryParams([
+                'doc_type' => 'DRAFTING_REVIEW',
+                'proses' => 'CANCELED',
+                'company' => 'Medquest Mitra Global',
+            ])
+            ->test(ExportIndex::class);
+        $datasetOther = $exportOther->viewData('dataset');
+        $hasDocOther = collect($datasetOther['rows'] ?? [])->contains(function ($row) {
+            return collect($row['cells'] ?? [])->pluck('text')
+                ->contains(fn ($text) => str_contains((string) $text, 'PT Batal Sejahtera'));
+        });
+        $this->assertFalse($hasDocOther);
+        $this->assertSame(false, $datasetOther['form_meta']['show_form_meta'] ?? false);
 
         $this->actingAs($itd);
         Livewire::actingAs($itd)

@@ -5,6 +5,7 @@ namespace App\Services\Import;
 use App\Models\Agreement;
 use App\Models\AgreementHistory;
 use App\Models\Department;
+use App\Models\DocumentType;
 use App\Models\User;
 use App\Services\Agreements\AgreementQuery;
 use App\Services\Agreements\DateFormatter;
@@ -48,6 +49,14 @@ class ImportExecutor
             'PRINCIPAL' => (int) (Agreement::where('doc_type', 'PRINCIPAL')->max('no_urut_dokumen') ?? 0),
             'DRAFTING_REVIEW' => (int) (Agreement::where('doc_type', 'DRAFTING_REVIEW')->max('no_urut_dokumen') ?? 0),
         ];
+        $activeDocTypeCodes = DocumentType::active()->orderBy('id')->pluck('code')->map(
+            fn ($code) => strtoupper((string) $code)
+        )->all();
+        foreach ($activeDocTypeCodes as $activeCode) {
+            if (! array_key_exists($activeCode, $nextOrderByType)) {
+                $nextOrderByType[$activeCode] = (int) (Agreement::where('doc_type', $activeCode)->max('no_urut_dokumen') ?? 0);
+            }
+        }
 
         $importedCount = 0;
         $updatedCount = 0;
@@ -57,7 +66,7 @@ class ImportExecutor
         DB::transaction(function () use (
             $rows, $selectedIndices, $overrideTypes, $overrideDepts, $overrideCompanies, $overrideStatuses,
             $dupMode, &$nextOrderByType, &$importedCount, &$updatedCount, &$skippedCount,
-            $uId, $uCode, $privileged, $allowedDepts, $allowedDocTypes, $defaultImportDept, $importFileLabel, $user
+            $uId, $uCode, $privileged, $allowedDepts, $allowedDocTypes, $activeDocTypeCodes, $defaultImportDept, $importFileLabel, $user
         ) {
             foreach ($selectedIndices as $idx) {
                 if (! isset($rows[$idx])) {
@@ -66,7 +75,7 @@ class ImportExecutor
                 $row = $rows[$idx];
 
                 $docType = strtoupper(trim((string) ($overrideTypes[$idx] ?? $row['doc_type'] ?? 'COOPERATION')));
-                if (! in_array($docType, ['COOPERATION', 'COMPANY', 'PRINCIPAL', 'DRAFTING_REVIEW'], true)) {
+                if (! in_array($docType, $activeDocTypeCodes, true)) {
                     $docType = 'COOPERATION';
                 }
                 if (! in_array($docType, $allowedDocTypes, true)) {

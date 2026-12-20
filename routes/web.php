@@ -57,12 +57,9 @@ Route::get('/departments', DepartmentIndex::class)->name('departments.index');
 Route::get('/departments/create', DepartmentCreate::class)->name('departments.create');
 Route::get('/departments/{department}/edit', DepartmentEdit::class)->name('departments.edit');
 
-Route::match(['get', 'post'], '/import', [ImportController::class, 'index'])->name('import.index');
-Route::post('/import/preview', [ImportController::class, 'preview'])->name('import.preview');
-Route::post('/import/confirm', [ImportController::class, 'confirm'])->name('import.confirm');
-Route::post('/import/clear-preview', [ImportController::class, 'clearPreview'])->name('import.clear');
+Route::get('/import', [ImportController::class, 'index'])->name('import.index');
 
-Route::match(['get', 'post'], '/export', [ExportController::class, 'index'])->name('export.index');
+Route::get('/export', [ExportController::class, 'index'])->name('export.index');
 
 Route::match(['get', 'post'], '/notifications', [NotificationsController::class, 'index'])->name('notifications.index');
 Route::post('/notifications/recipients', [NotificationsController::class, 'addRecipient'])->name('notifications.recipients');

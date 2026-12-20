@@ -2,6 +2,7 @@
 
 namespace App\Services\Import;
 
+use App\Models\DocumentType;
 use App\Models\User;
 use App\Services\Agreements\AgreementQuery;
 use Illuminate\Support\Facades\DB;
@@ -33,7 +34,10 @@ class ImportPreview
         }
 
         $docTypeMode = strtoupper(trim($docTypeMode));
-        if (! in_array($docTypeMode, ['AUTO', 'COOPERATION', 'COMPANY', 'PRINCIPAL', 'DRAFTING_REVIEW'], true)) {
+        $activeDocTypeCodes = DocumentType::active()->orderBy('id')->pluck('code')->map(
+            fn ($code) => strtoupper((string) $code)
+        )->all();
+        if ($docTypeMode !== 'AUTO' && ! in_array($docTypeMode, $activeDocTypeCodes, true)) {
             $docTypeMode = 'AUTO';
         }
         $statusMode = strtoupper(trim($statusMode));

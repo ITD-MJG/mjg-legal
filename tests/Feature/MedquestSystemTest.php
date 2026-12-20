@@ -9,6 +9,8 @@ use App\Livewire\Documents\Create as DocumentCreate;
 use App\Livewire\Documents\Detail as DocumentDetail;
 use App\Livewire\Documents\Edit as DocumentEdit;
 use App\Livewire\Documents\Index as DocumentsIndex;
+use App\Livewire\Export\Index as ExportIndex;
+use App\Livewire\Import\Index as ImportIndex;
 use App\Models\Agreement;
 use App\Models\EmailNotification;
 use App\Models\NotificationRecipient;
@@ -43,6 +45,13 @@ class MedquestSystemTest extends TestCase
         return Livewire::actingAs($user)
             ->withQueryParams($query)
             ->test(DocumentsIndex::class);
+    }
+
+    private function exportPage(User $user, array $query = []): object
+    {
+        return Livewire::actingAs($user)
+            ->withQueryParams($query)
+            ->test(ExportIndex::class);
     }
 
     public function test_login_and_register_pages_render_cleanly(): void
@@ -498,65 +507,43 @@ class MedquestSystemTest extends TestCase
             'created_by_log' => 'FJR, 01 OCT 2025',
         ]);
 
-        $this->get('/export')->assertInertia(fn (Assert $page) => $page
-            ->component('Export/Index')
-            ->where('dataset', function ($dataset) use ($todayDocCode, $todayDateMeta, $hasColumns, $rowTexts) {
-                return $dataset['title'] === 'MEDQUEST LEGAL DOCUMENTS LIST'
-                    && $dataset['form_meta']['doc_no'] === 'MJG-EXP-ALL-ALL-'.$todayDocCode
-                    && str_contains($dataset['subtitle'], ': '.$todayDateMeta)
-                    && $hasColumns($dataset, ['Document Title / Customer', 'Detail', 'Status', 'Effective Date', 'Expiry Date', 'Created By'])
-                    && str_contains($rowTexts($dataset), 'RS Medquest Export Test');
-            })
-        );
+        $dataset = $this->exportPage($superadmin)->viewData('dataset');
+        $this->assertSame('MEDQUEST LEGAL DOCUMENTS LIST', $dataset['title']);
+        $this->assertSame('MJG-EXP-ALL-ALL-'.$todayDocCode, $dataset['form_meta']['doc_no']);
+        $this->assertStringContainsString(': '.$todayDateMeta, $dataset['subtitle']);
+        $this->assertTrue($hasColumns($dataset, ['Document Title / Customer', 'Detail', 'Status', 'Effective Date', 'Expiry Date', 'Created By']));
+        $this->assertStringContainsString('RS Medquest Export Test', $rowTexts($dataset));
 
-        $this->get('/export?doc_type=PRINCIPAL')->assertInertia(fn (Assert $page) => $page
-            ->component('Export/Index')
-            ->where('dataset', function ($dataset) use ($todayDocCode, $hasColumns) {
-                return $dataset['form_meta']['doc_no'] === 'MJG-EXP-PRIN-ALL-'.$todayDocCode
-                    && $dataset['title'] === 'LOG OF PRINCIPAL DOCUMENT'
-                    && $hasColumns($dataset, ['Document Title', 'Issued by', 'Principal']);
-            })
-        );
+        $dataset = $this->exportPage($superadmin, ['doc_type' => 'PRINCIPAL'])->viewData('dataset');
+        $this->assertSame('MJG-EXP-PRIN-ALL-'.$todayDocCode, $dataset['form_meta']['doc_no']);
+        $this->assertSame('LOG OF PRINCIPAL DOCUMENT', $dataset['title']);
+        $this->assertTrue($hasColumns($dataset, ['Document Title', 'Issued by', 'Principal']));
 
-        $this->get('/export?doc_type=COMPANY&dept=LAC')->assertInertia(fn (Assert $page) => $page
-            ->component('Export/Index')
-            ->where('dataset', function ($dataset) use ($todayDocCode, $hasColumns, $rowTexts) {
-                $texts = $rowTexts($dataset);
+        $dataset = $this->exportPage($superadmin, ['doc_type' => 'COMPANY', 'dept' => 'LAC'])->viewData('dataset');
+        $texts = $rowTexts($dataset);
+        $this->assertSame('MJG-EXP-COMP-LAC-'.$todayDocCode, $dataset['form_meta']['doc_no']);
+        $this->assertSame('ORIGINAL COMPANY DOCUMENT', $dataset['title']);
+        $this->assertTrue($hasColumns($dataset, ['Document Title', 'Document No.', 'Issued by']));
+        $this->assertStringContainsString('185', $texts);
+        $this->assertStringContainsString('Akta Pendirian PT Medquest', $texts);
+        $this->assertStringContainsString('Notaris Putranto', $texts);
 
-                return $dataset['form_meta']['doc_no'] === 'MJG-EXP-COMP-LAC-'.$todayDocCode
-                    && $dataset['title'] === 'ORIGINAL COMPANY DOCUMENT'
-                    && $hasColumns($dataset, ['Document Title', 'Document No.', 'Issued by'])
-                    && str_contains($texts, '185')
-                    && str_contains($texts, 'Akta Pendirian PT Medquest')
-                    && str_contains($texts, 'Notaris Putranto');
-            })
-        );
+        $dataset = $this->exportPage($superadmin, ['doc_type' => 'COOPERATION', 'dept' => 'LAC', 'proses' => 'SELESAI'])->viewData('dataset');
+        $texts = $rowTexts($dataset);
+        $this->assertSame('MJG-EXP-COOP-LAC-ACC-'.$todayDocCode, $dataset['form_meta']['doc_no']);
+        $this->assertSame('LOG OF COOPERATION AGREEMENT - COMPLETED', $dataset['title']);
+        $this->assertTrue($hasColumns($dataset, ['Department / Division', 'Document Number', 'Customer', 'Product', 'Description', 'Serial Number']));
+        $this->assertStringContainsString('910', $texts);
+        $this->assertStringContainsString('RS Medquest Export Test', $texts);
 
-        $this->get('/export?doc_type=COOPERATION&dept=LAC&proses=SELESAI')->assertInertia(fn (Assert $page) => $page
-            ->component('Export/Index')
-            ->where('dataset', function ($dataset) use ($todayDocCode, $hasColumns, $rowTexts) {
-                $texts = $rowTexts($dataset);
-
-                return $dataset['form_meta']['doc_no'] === 'MJG-EXP-COOP-LAC-ACC-'.$todayDocCode
-                    && $dataset['title'] === 'LOG OF COOPERATION AGREEMENT - COMPLETED'
-                    && $hasColumns($dataset, ['Department / Division', 'Document Number', 'Customer', 'Product', 'Description', 'Serial Number'])
-                    && str_contains($texts, '910')
-                    && str_contains($texts, 'RS Medquest Export Test');
-            })
-        );
-
-        $this->get('/export?dataset=deadlines&dept=LAC')->assertInertia(fn (Assert $page) => $page
-            ->component('Export/Index')
-            ->where('datasetMode', 'deadlines')
-            ->where('dataset', function ($dataset) use ($todayDocCode, $rowTexts) {
-                $texts = $rowTexts($dataset);
-
-                return $dataset['form_meta']['doc_no'] === 'MJG-EXP-DL-LAC-'.$todayDocCode
-                    && $dataset['title'] === 'DEADLINE MONITORING (H-90 TO H-0)'
-                    && str_contains($texts, 'RS Medquest Export Test')
-                    && ! str_contains($texts, 'ITD Secret Customer');
-            })
-        );
+        $deadline = $this->exportPage($superadmin, ['dataset' => 'deadlines', 'dept' => 'LAC']);
+        $deadline->assertSet('datasetMode', 'deadlines');
+        $dataset = $deadline->viewData('dataset');
+        $texts = $rowTexts($dataset);
+        $this->assertSame('MJG-EXP-DL-LAC-'.$todayDocCode, $dataset['form_meta']['doc_no']);
+        $this->assertSame('DEADLINE MONITORING (H-90 TO H-0)', $dataset['title']);
+        $this->assertStringContainsString('RS Medquest Export Test', $texts);
+        $this->assertStringNotContainsString('ITD Secret Customer', $texts);
 
         $xlsxResp = $this->get('/export?dept=LAC&doc_type=COOPERATION&proses=SELESAI&download=xlsx');
         $xlsxResp->assertStatus(200);
@@ -605,16 +592,11 @@ class MedquestSystemTest extends TestCase
         ]);
         $this->actingAs($regularUser);
 
-        $this->get('/export')->assertInertia(fn (Assert $page) => $page
-            ->component('Export/Index')
-            ->where('dataset', function ($dataset) {
-                $texts = collect($dataset['rows'] ?? [])
-                    ->flatMap(fn ($row) => collect($row['cells'] ?? [])->pluck('text'))->implode("\n");
-
-                return str_contains($texts, 'RS Medquest Export Test')
-                    && ! str_contains($texts, 'ITD Secret Customer');
-            })
-        );
+        $dataset = $this->exportPage($regularUser)->viewData('dataset');
+        $texts = collect($dataset['rows'] ?? [])
+            ->flatMap(fn ($row) => collect($row['cells'] ?? [])->pluck('text'))->implode("\n");
+        $this->assertStringContainsString('RS Medquest Export Test', $texts);
+        $this->assertStringNotContainsString('ITD Secret Customer', $texts);
 
         $this->actingAs($superadmin);
 
@@ -694,29 +676,27 @@ class MedquestSystemTest extends TestCase
             'created_by_log' => 'FJR, 23 NOV 2026',
         ]);
 
-        $this->get('/export?dept=LAC&date_field=effective_date&date_from=01/09/2026&date_to=10/09/2026&sort=deadline_asc')
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Export/Index')
-                ->where('dataset', function ($dataset) {
-                    $texts = collect($dataset['rows'] ?? [])
-                        ->flatMap(fn ($row) => collect($row['cells'] ?? [])->pluck('text'))->implode("\n");
+        $dataset = $this->exportPage($superadmin, [
+            'dept' => 'LAC',
+            'date_field' => 'effective_date',
+            'date_from' => '01/09/2026',
+            'date_to' => '10/09/2026',
+            'sort' => 'deadline_asc',
+        ])->viewData('dataset');
+        $texts = collect($dataset['rows'] ?? [])
+            ->flatMap(fn ($row) => collect($row['cells'] ?? [])->pluck('text'))->implode("\n");
+        $this->assertStringContainsString('Overdue Doc Test', $texts);
+        $this->assertStringNotContainsString('Near Deadline Doc Test', $texts);
 
-                    return str_contains($texts, 'Overdue Doc Test')
-                        && ! str_contains($texts, 'Near Deadline Doc Test');
-                })
-            );
-
-        $this->get('/export?dept=LAC&doc_type=COOPERATION&sort=deadline_asc')
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Export/Index')
-                ->where('dataset', function ($dataset) {
-                    $states = collect($dataset['rows'] ?? [])->pluck('row_state')->all();
-
-                    return in_array('approved', $states, true)
-                        && in_array('expired', $states, true)
-                        && in_array('warning', $states, true);
-                })
-            );
+        $dataset = $this->exportPage($superadmin, [
+            'dept' => 'LAC',
+            'doc_type' => 'COOPERATION',
+            'sort' => 'deadline_asc',
+        ])->viewData('dataset');
+        $states = collect($dataset['rows'] ?? [])->pluck('row_state')->all();
+        $this->assertContains('approved', $states);
+        $this->assertContains('expired', $states);
+        $this->assertContains('warning', $states);
 
         $classes = collect($this->listing($superadmin, [])->viewData('agreements'))->pluck('row_class')->all();
         $this->assertContains('row-completed', $classes);
@@ -874,11 +854,16 @@ class MedquestSystemTest extends TestCase
         $this->assertNotNull($superadmin);
         $this->actingAs($superadmin);
 
-        $this->get('/import')->assertInertia(fn (Assert $page) => $page
-            ->component('Import/Index')
-            ->has('importDepts')
-            ->where('defaultImportDept', fn ($dept) => is_string($dept) && $dept !== '')
-        );
+        $this->get('/import')
+            ->assertOk()
+            ->assertSeeLivewire(ImportIndex::class);
+
+        $importPage = Livewire::actingAs($superadmin)->test(ImportIndex::class);
+        $importDepts = $importPage->viewData('importDepts');
+        $this->assertNotEmpty($importDepts);
+        $defaultImportDept = $importPage->viewData('defaultImportDept');
+        $this->assertIsString($defaultImportDept);
+        $this->assertNotSame('', $defaultImportDept);
 
         $tplResp = $this->get('/import?download_template=ALL');
         $tplResp->assertStatus(200);
@@ -982,46 +967,32 @@ class MedquestSystemTest extends TestCase
             ]
         );
 
-        $tmpCoop = sys_get_temp_dir().DIRECTORY_SEPARATOR.'mq_coop_imp_'.uniqid().'.xlsx';
-        file_put_contents($tmpCoop, $coopExportBytes);
-        $uploaded = new UploadedFile(
-            $tmpCoop,
-            'Cooperation_Export.xlsx',
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            null,
-            true
-        );
+        $uploaded = UploadedFile::fake()->createWithContent('Cooperation_Export.xlsx', $coopExportBytes);
 
-        $prevResp = $this->post('/import/preview', [
-            'excel_file' => $uploaded,
-            'doc_type_mode' => 'AUTO',
-            'default_dept' => 'LAC',
-            'status_mode' => 'AUTO',
-        ]);
-        @unlink($tmpCoop);
+        $previewComponent = Livewire::actingAs($superadmin)->test(ImportIndex::class);
+        $previewComponent->set('excel_file', $uploaded);
+        $previewComponent->set('doc_type_mode', 'AUTO');
+        $previewComponent->set('default_dept', 'LAC');
+        $previewComponent->set('status_mode', 'AUTO');
+        $prevResp = $previewComponent->call('preview');
 
         $prevResp->assertRedirect();
-        $this->get('/import')->assertInertia(fn (Assert $page) => $page
-            ->component('Import/Index')
-            ->where('preview.rows', function ($rows) {
-                $customers = collect($rows)->pluck('customer')->all();
-                $tiers = collect($rows)->pluck('deadline_tier')->all();
+        $previewPage = Livewire::actingAs($superadmin)->test(ImportIndex::class);
+        $rows = $previewPage->viewData('preview')['rows'] ?? [];
+        $customers = collect($rows)->pluck('customer')->all();
+        $tiers = collect($rows)->pluck('deadline_tier')->all();
+        $this->assertContains('RS Auto Process Import', $customers);
+        $this->assertContains('RS Auto Submission Import', $customers);
+        $this->assertContains('NEAR_DEADLINE', $tiers);
+        $this->assertContains('FAR_ACTIVE', $tiers);
 
-                return in_array('RS Auto Process Import', $customers, true)
-                    && in_array('RS Auto Submission Import', $customers, true)
-                    && in_array('NEAR_DEADLINE', $tiers, true)
-                    && in_array('FAR_ACTIVE', $tiers, true);
-            })
-        );
-
-        $confirmResp = $this->post('/import/confirm', [
-            'duplicate_mode' => 'skip',
-            'selected_rows' => [0, 1],
-            'row_doc_type' => [0 => 'COOPERATION', 1 => 'COOPERATION'],
-            'row_department' => [0 => 'MHO', 1 => 'MBB'],
-            'row_status' => [0 => 'BERJALAN', 1 => 'PENGAJUAN'],
-        ]);
-        $confirmResp->assertRedirect();
+        $confirmComponent = Livewire::actingAs($superadmin)->test(ImportIndex::class);
+        $confirmComponent->set('duplicateMode', 'skip');
+        $confirmComponent->set('selected', [0 => true, 1 => true]);
+        $confirmComponent->set('rowDocType', [0 => 'COOPERATION', 1 => 'COOPERATION']);
+        $confirmComponent->set('rowDept', [0 => 'MHO', 1 => 'MBB']);
+        $confirmComponent->set('rowStatus', [0 => 'BERJALAN', 1 => 'PENGAJUAN']);
+        $confirmComponent->call('confirm')->assertRedirect(route('documents.index'));
 
         $agr1 = Agreement::where('document_number', 'IMP-AUTO-001')->first();
         $this->assertNotNull($agr1);
