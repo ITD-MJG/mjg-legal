@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Livewire\Documents\Detail as DocumentDetail;
+use App\Livewire\Notifications\Index as NotificationsIndex;
 use App\Models\Agreement;
 use App\Models\Department;
 use App\Models\User;
@@ -104,12 +105,13 @@ class SharedPropsTest extends TestCase
         $this->assertSame(1, $captured['userTotalDocs']);
         $this->assertSame('LEG', $captured['user']['kode_singkatan']);
 
+        $captured = [];
         $this->actingAs($legacy)->get('/notifications')
             ->assertOk()
-            ->assertInertia(fn ($page) => $page
-                ->where('permissions.canRunScan', false)
-                ->where('layout.userTotalDocs', 1)
-                ->has('auth.user'));
+            ->assertSeeLivewire(NotificationsIndex::class);
+        $this->assertFalse($captured['permissions']['canRunScan']);
+        $this->assertSame(1, $captured['userTotalDocs']);
+        $this->assertSame('LEG', $captured['user']['kode_singkatan']);
     }
 
     public function test_app_layout_receives_user_sidebar_and_permission_data(): void

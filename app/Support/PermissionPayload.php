@@ -14,6 +14,7 @@ class PermissionPayload
             'allowedDocTypes' => $user->allowedDocTypes(),
             'allowedDepartments' => $user->allowedDepartments(),
             'canImport' => $user->can('import-agreements'),
+            'canViewNotifications' => $user->can('view-notifications'),
             'canManageUsers' => $user->can('manage-user-approvals'),
             'canManageSmtp' => $user->can('manage-smtp-settings'),
             'canRunScan' => $user->can('run-notification-scan'),

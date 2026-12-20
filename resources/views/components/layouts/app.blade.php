@@ -8,6 +8,8 @@
     $documentsActive = request()->is('documents') || request()->is('documents/*') || request()->routeIs('documents.*');
     $companiesActive = request()->routeIs('companies.*');
     $departmentsActive = request()->routeIs('departments.*');
+    $notificationsActive = request()->routeIs('notifications.index');
+    $smtpActive = request()->routeIs('smtp.settings');
     $navLinkClass = 'flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground';
     $subNavLinkClass = 'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground';
 
@@ -99,13 +101,26 @@
                                     </ul>
                                 </details>
                             </li>
+
+                            @if ($permissions['canViewNotifications'] ?? false)
+                                <li>
+                                    <a href="{{ route('notifications.index') }}" class="{{ $navLinkClass }}" @if ($notificationsActive) aria-current="page" @endif>
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></svg>
+                                        <span>Deadlines</span>
+                                        @if (($alertHCount ?? 0) > 0)
+                                            <span class="badge ml-auto" data-variant="destructive">{{ $alertHCount }}</span>
+                                        @endif
+                                    </a>
+                                </li>
+                            @endif
                         </ul>
                     </div>
 
-                    @if ($permissions['canManageUsers'] ?? false)
+                    @if (($permissions['canManageUsers'] ?? false) || ($permissions['canManageSmtp'] ?? false))
                         <div role="group" class="p-2">
                             <h3 class="px-2 py-1.5 text-xs font-medium text-sidebar-foreground/70">Settings</h3>
                             <ul>
+                                @if ($permissions['canManageUsers'] ?? false)
                                 <li>
                                     <a href="{{ route('settings.users.index') }}" class="{{ $navLinkClass }}" @if (request()->routeIs('settings.users.*')) aria-current="page" @endif>
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
@@ -124,6 +139,15 @@
                                         <span>Permissions</span>
                                     </a>
                                 </li>
+                                @endif
+                                @if ($permissions['canManageSmtp'] ?? false)
+                                    <li>
+                                        <a href="{{ route('smtp.settings') }}" class="{{ $navLinkClass }}" @if ($smtpActive) aria-current="page" @endif>
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg>
+                                            <span>SMTP Settings</span>
+                                        </a>
+                                    </li>
+                                @endif
                             </ul>
                         </div>
                     @endif

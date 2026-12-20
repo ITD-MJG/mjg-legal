@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Actions\Agreements\UpdateAgreement;
 use App\Livewire\Documents\Detail as DocumentDetail;
 use App\Livewire\Documents\Index as DocumentsIndex;
+use App\Livewire\Notifications\Index as NotificationsIndex;
 use App\Models\Agreement;
 use App\Models\Department;
 use App\Models\EmailNotification;
@@ -503,11 +504,9 @@ class ReviewRegressionTest extends TestCase
             'sent_at' => now(),
         ]);
 
-        $this->actingAs($legacy)->get('/notifications')
-            ->assertOk()
-            ->assertInertia(fn ($page) => $page
-                ->has('emailLogs', 1)
-                ->where('emailLogs.0.subject', 'Public'));
+        Livewire::actingAs($legacy)
+            ->test(NotificationsIndex::class)
+            ->assertViewHas('emailLogs', fn ($logs) => count($logs) === 1 && ($logs[0]['subject'] ?? null) === 'Public');
 
         $this->assertFalse(app(NotificationPolicy::class)->viewLog($legacy, $draftLog));
     }

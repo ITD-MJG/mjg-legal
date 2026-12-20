@@ -11,6 +11,8 @@ use App\Livewire\Documents\Edit as DocumentEdit;
 use App\Livewire\Documents\Index as DocumentsIndex;
 use App\Livewire\Export\Index as ExportIndex;
 use App\Livewire\Import\Index as ImportIndex;
+use App\Livewire\Notifications\Index as NotificationsIndex;
+use App\Livewire\SmtpSettings\Index as SmtpSettingsIndex;
 use App\Models\Agreement;
 use App\Models\EmailNotification;
 use App\Models\NotificationRecipient;
@@ -108,18 +110,15 @@ class MedquestSystemTest extends TestCase
             ->assertSet('allowedDocTypes', fn ($types) => collect($types)->contains('COOPERATION'))
             ->assertSet('doc_type', fn ($type) => in_array($type, ['COOPERATION', 'COMPANY', 'PRINCIPAL', 'DRAFTING_REVIEW'], true));
 
-        $this->get('/notifications')->assertInertia(fn (Assert $page) => $page
-            ->component('Notifications/Index')
-            ->has('upcomingH')
-            ->has('emailLogs')
-            ->has('recipients')
-        );
+        $this->get('/notifications')
+            ->assertOk()
+            ->assertSeeLivewire(NotificationsIndex::class)
+            ->assertSee('Deadline Monitoring');
 
-        $this->get('/smtp-settings')->assertInertia(fn (Assert $page) => $page
-            ->component('Smtp/Settings')
-            ->has('smtp')
-            ->has('smtpStatus')
-        );
+        $this->get('/smtp-settings')
+            ->assertOk()
+            ->assertSeeLivewire(SmtpSettingsIndex::class)
+            ->assertSee('Email SMTP Settings');
 
         $this->get('/user-approvals')->assertInertia(fn (Assert $page) => $page
             ->component('UserApprovals/Index')
@@ -759,11 +758,12 @@ class MedquestSystemTest extends TestCase
             'created_by_log' => 'FJR, 24 NOV 2026',
         ]);
 
-        $addResp1 = $this->post('/notifications/recipients', [
-            'email' => 'legal.pic1@medquest.co.id',
-            'label' => 'Legal Officer 1',
-            'department' => 'LAC',
-        ]);
+        $addResp1 = Livewire::actingAs($superadmin)
+            ->test(NotificationsIndex::class)
+            ->set('email', 'legal.pic1@medquest.co.id')
+            ->set('label', 'Legal Officer 1')
+            ->set('department', 'LAC')
+            ->call('addRecipient');
         $addResp1->assertRedirect();
 
         $this->assertDatabaseHas('notification_recipients', [
@@ -781,11 +781,12 @@ class MedquestSystemTest extends TestCase
             ->count());
         $this->assertSame(0, EmailNotification::where('agreement_id', $agrCompleted->id)->count());
 
-        $addResp2 = $this->post('/notifications/recipients', [
-            'email' => 'legal.pic2@medquest.co.id',
-            'label' => 'Legal Officer 2',
-            'department' => 'ALL',
-        ]);
+        $addResp2 = Livewire::actingAs($superadmin)
+            ->test(NotificationsIndex::class)
+            ->set('email', 'legal.pic2@medquest.co.id')
+            ->set('label', 'Legal Officer 2')
+            ->set('department', 'ALL')
+            ->call('addRecipient');
         $addResp2->assertRedirect();
 
         $this->assertSame(1, EmailNotification::where('agreement_id', $agrToday->id)
@@ -797,20 +798,25 @@ class MedquestSystemTest extends TestCase
             ->where('recipient_email', 'legal.pic1@medquest.co.id')
             ->count());
 
-        $this->get('/notifications')->assertInertia(fn (Assert $page) => $page
-            ->component('Notifications/Index')
-            ->where('recipients', fn ($recipients) => collect($recipients)->contains('email', 'legal.pic1@medquest.co.id')
+        Livewire::actingAs($superadmin)
+            ->test(NotificationsIndex::class)
+            ->assertViewHas('recipients', fn ($recipients) => collect($recipients)->contains('email', 'legal.pic1@medquest.co.id')
                 && collect($recipients)->contains('email', 'legal.pic2@medquest.co.id'))
-            ->where('emailLogs', fn ($logs) => collect($logs)->contains(fn ($log) => $log['tipe_notif'] === 'H-0'
-                && $log['recipient_email'] === 'legal.pic1@medquest.co.id'))
-        );
+            ->assertViewHas('emailLogs', fn ($logs) => collect($logs)->contains(fn ($log) => $log['tipe_notif'] === 'H-0'
+                && $log['recipient_email'] === 'legal.pic1@medquest.co.id'));
 
         $pic2 = NotificationRecipient::where('email', 'legal.pic2@medquest.co.id')->first();
         $this->assertNotNull($pic2);
-        $this->post('/notifications/recipients/'.$pic2->id.'/delete')->assertRedirect();
+        Livewire::actingAs($superadmin)
+            ->test(NotificationsIndex::class)
+            ->call('deleteRecipient', $pic2->uuid)
+            ->assertRedirect();
         $this->assertDatabaseMissing('notification_recipients', ['id' => $pic2->id]);
 
-        $this->post('/notifications/clear-logs')->assertRedirect();
+        Livewire::actingAs($superadmin)
+            ->test(NotificationsIndex::class)
+            ->call('clearLogs')
+            ->assertRedirect();
         $this->assertSame(0, EmailNotification::count());
 
         $pendingUser = User::create([
@@ -831,16 +837,18 @@ class MedquestSystemTest extends TestCase
             'department' => 'LAC',
         ]);
 
-        $this->post('/smtp-settings/save', [
-            'smtp_enabled' => '1',
-            'smtp_host' => 'smtp.gmail.com',
-            'smtp_port' => '587',
-            'smtp_encryption' => 'tls',
-            'smtp_username' => 'alert@medquest.co.id',
-            'smtp_password' => 'abcd efgh ijkl mnop',
-            'sender_name' => 'Medquest Alert',
-            'sender_email' => 'alert@medquest.co.id',
-        ])->assertRedirect();
+        Livewire::actingAs($superadmin)
+            ->test(SmtpSettingsIndex::class)
+            ->set('smtp_enabled', '1')
+            ->set('smtp_host', 'smtp.gmail.com')
+            ->set('smtp_port', '587')
+            ->set('smtp_encryption', 'tls')
+            ->set('smtp_username', 'alert@medquest.co.id')
+            ->set('smtp_password', 'abcd efgh ijkl mnop')
+            ->set('sender_name', 'Medquest Alert')
+            ->set('sender_email', 'alert@medquest.co.id')
+            ->call('save')
+            ->assertRedirect();
 
         $savedSmtp = SmtpSetting::find(1);
         $this->assertNotNull($savedSmtp);

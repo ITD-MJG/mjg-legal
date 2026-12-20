@@ -5,10 +5,8 @@ use App\Http\Controllers\CronController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\LegacyRedirectController;
-use App\Http\Controllers\NotificationsController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\RoleController;
-use App\Http\Controllers\SmtpSettingsController;
 use App\Http\Controllers\UserApprovalsController;
 use App\Http\Controllers\UserController;
 use App\Livewire\Auth\Login;
@@ -27,6 +25,8 @@ use App\Livewire\Documents\Index as DocumentsIndex;
 use App\Livewire\Documents\Types\Create as DocumentTypeCreate;
 use App\Livewire\Documents\Types\Edit as DocumentTypeEdit;
 use App\Livewire\Documents\Types\Index as DocumentTypeIndex;
+use App\Livewire\Notifications\Index as NotificationsIndex;
+use App\Livewire\SmtpSettings\Index as SmtpSettingsIndex;
 use Illuminate\Support\Facades\Route;
 
 Route::match(['get', 'post'], '/', [LegacyRedirectController::class, 'root'])->name('home');
@@ -61,16 +61,9 @@ Route::get('/import', [ImportController::class, 'index'])->name('import.index');
 
 Route::get('/export', [ExportController::class, 'index'])->name('export.index');
 
-Route::match(['get', 'post'], '/notifications', [NotificationsController::class, 'index'])->name('notifications.index');
-Route::post('/notifications/recipients', [NotificationsController::class, 'addRecipient'])->name('notifications.recipients');
-Route::post('/notifications/recipients/{recipientId}/toggle', [NotificationsController::class, 'toggleRecipient'])->name('notifications.recipients.toggle');
-Route::post('/notifications/recipients/{recipientId}/delete', [NotificationsController::class, 'deleteRecipient'])->name('notifications.recipients.delete');
-Route::post('/notifications/run-now', [NotificationsController::class, 'runNow'])->name('notifications.run-now');
-Route::post('/notifications/clear-logs', [NotificationsController::class, 'clearLogs'])->name('notifications.clear-logs');
+Route::get('/notifications', NotificationsIndex::class)->name('notifications.index');
 
-Route::match(['get', 'post'], '/smtp-settings', [SmtpSettingsController::class, 'index'])->name('smtp.settings');
-Route::post('/smtp-settings/save', [SmtpSettingsController::class, 'save'])->name('smtp.save');
-Route::post('/smtp-settings/test', [SmtpSettingsController::class, 'test'])->name('smtp.test');
+Route::get('/smtp-settings', SmtpSettingsIndex::class)->name('smtp.settings');
 
 Route::match(['get', 'post'], '/user-approvals', [UserApprovalsController::class, 'index'])->name('user.approvals');
 Route::post('/user-approvals/create-account', [UserApprovalsController::class, 'createAccount'])->name('user.approvals.create');
