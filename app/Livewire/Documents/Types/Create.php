@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Livewire\Documents\Types;
+
+use App\Models\DocumentType;
+use App\Models\User;
+use App\Support\Toast;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
+use Livewire\Component;
+
+#[Layout('components.layouts.app')]
+#[Title('Add Document Type')]
+class Create extends Component
+{
+    public string $code = '';
+
+    public string $title = '';
+
+    public bool $is_active = true;
+
+    public function mount(): void
+    {
+        $this->authorizeAccess();
+    }
+
+    public function updatedCode(string $value): void
+    {
+        $this->code = strtoupper(trim($value));
+    }
+
+    public function save(): void
+    {
+        if (! $this->authorizeAccess()) {
+            return;
+        }
+
+        $this->code = strtoupper(trim($this->code));
+        $this->title = trim($this->title);
+
+        $validated = $this->validate([
+            'code' => ['required', 'string', 'max:50', 'unique:document_types,code'],
+            'title' => ['required', 'string', 'max:255'],
+            'is_active' => ['boolean'],
+        ]);
+
+        DocumentType::create([
+            'code' => $validated['code'],
+            'title' => $validated['title'],
+            'is_active' => (bool) $validated['is_active'],
+        ]);
+
+        Toast::success("Document type {$validated['code']} created successfully.");
+        $this->redirectRoute('documents.types.index');
+    }
+
+    public function render()
+    {
+        return view('livewire.documents.types.create');
+    }
+
+    private function authorizeAccess(): bool
+    {
+        if (! Auth::check()) {
+            $this->redirectRoute('login');
+
+            return false;
+        }
+
+        $user = Auth::user();
+        abort_unless($user instanceof User && $user->can('manage-document-types'), 403);
+
+        return true;
+    }
+}

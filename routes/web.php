@@ -15,6 +15,9 @@ use App\Http\Controllers\SmtpSettingsController;
 use App\Http\Controllers\UserApprovalsController;
 use App\Http\Controllers\UserController;
 use App\Livewire\Auth\Login;
+use App\Livewire\Documents\Types\Create as DocumentTypeCreate;
+use App\Livewire\Documents\Types\Edit as DocumentTypeEdit;
+use App\Livewire\Documents\Types\Index as DocumentTypeIndex;
 use Illuminate\Support\Facades\Route;
 
 Route::match(['get', 'post'], '/', [LegacyRedirectController::class, 'root'])->name('home');
@@ -65,6 +68,9 @@ Route::delete('/departments/{department}', [DepartmentController::class, 'destro
 Route::get('/documents', [AgreementController::class, 'index'])->name('documents.index');
 Route::get('/documents/create', [AgreementController::class, 'create'])->name('documents.create');
 Route::post('/documents', [AgreementController::class, 'store'])->name('documents.store');
+Route::get('/documents/types', DocumentTypeIndex::class)->name('documents.types.index');
+Route::get('/documents/types/create', DocumentTypeCreate::class)->name('documents.types.create');
+Route::get('/documents/types/{documentType}/edit', DocumentTypeEdit::class)->name('documents.types.edit');
 Route::get('/documents/{id}/edit', [AgreementController::class, 'edit'])->name('documents.edit');
 Route::patch('/documents/{agreement}', [AgreementController::class, 'update'])->name('documents.update');
 Route::put('/documents/{agreement}', [AgreementController::class, 'update']);

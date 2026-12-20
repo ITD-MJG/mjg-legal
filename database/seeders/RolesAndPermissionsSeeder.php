@@ -21,6 +21,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'use-drafting-review-doc-type',
         'fill-document-number',
         'manage-departments',
+        'manage-document-types',
         'manage-user-approvals',
         'manage-smtp-settings',
         'run-notification-scan',

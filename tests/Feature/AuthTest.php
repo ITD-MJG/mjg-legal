@@ -237,7 +237,7 @@ class AuthTest extends TestCase
             ->where('permissions.isStrictSuperadmin', false)
             ->where('permissions.canManageUsers', false)
             ->where('permissions.canManageSmtp', true)
-            ->where('permissions.canManageDocumentTypes', false)
+            ->where('permissions.canManageDocumentTypes', true)
             ->where('permissions.canUseDraftingReview', true)
             ->where('permissions.canFillDocumentNumber', true)
             ->where('permissions.allowedDocTypes', ['COOPERATION', 'COMPANY', 'PRINCIPAL', 'DRAFTING_REVIEW'])

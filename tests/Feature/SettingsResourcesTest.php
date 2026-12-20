@@ -59,11 +59,11 @@ class SettingsResourcesTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Settings/Roles/Index')
                 ->has('roles', 3)
-                ->has('permissions', 12)
+                ->has('permissions', 13)
                 ->where('summary.total_roles', 3)
                 ->where('summary.protected_roles', 3)
                 ->where('summary.custom_roles', 0)
-                ->where('summary.total_permissions', 12)
+                ->where('summary.total_permissions', 13)
                 ->where('filters.q', '')
             );
 
@@ -87,7 +87,7 @@ class SettingsResourcesTest extends TestCase
         $superadmin = $this->user('superadmin');
         $this->actingAs($superadmin)->get('/settings/roles/create')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->component('Settings/Roles/Create')->has('permissions', 12));
+            ->assertInertia(fn (Assert $page) => $page->component('Settings/Roles/Create')->has('permissions', 13));
 
         $response = $this->actingAs($superadmin)->post('/settings/roles', [
             'name' => 'auditor',
@@ -148,9 +148,9 @@ class SettingsResourcesTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Settings/Permissions/Index')
-                ->has('permissions', 12)
+                ->has('permissions', 13)
                 ->has('roles', 3)
-                ->where('summary.total_permissions', 12)
+                ->where('summary.total_permissions', 13)
                 ->where('summary.total_roles', 3)
                 ->where('filters.q', '')
             );

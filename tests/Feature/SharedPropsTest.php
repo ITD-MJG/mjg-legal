@@ -73,6 +73,7 @@ class SharedPropsTest extends TestCase
                 ->where('permissions.isStrictSuperadmin', false)
                 ->where('permissions.canManageUsers', false)
                 ->where('permissions.canManageDepartments', true)
+                ->where('permissions.canManageDocumentTypes', true)
                 ->where('layout.currDept', 'MHO')
                 ->where('layout.selectedProses', 'BERJALAN')
                 ->where('layout.userTotalDocs', 1)
@@ -86,6 +87,7 @@ class SharedPropsTest extends TestCase
                 ->where('permissions.isSuperadmin', false)
                 ->where('permissions.isStrictSuperadmin', false)
                 ->where('permissions.canUseDraftingReview', false)
+                ->where('permissions.canManageDocumentTypes', false)
                 ->where('permissions.allowedDepartments', ['MHO'])
                 ->where('layout.currDept', 'MHO')
                 ->where('layout.userTotalDocs', 1));
@@ -129,7 +131,7 @@ class SharedPropsTest extends TestCase
         $this->assertStringContainsString('Layout Superadmin', $html);
         $this->assertStringContainsString('bg-[#101098]', $html);
         $this->assertStringContainsString('href="'.route('dashboard.index').'"', $html);
-        $this->assertStringContainsString('href="/documents/types"', $html);
+        $this->assertStringContainsString('href="'.route('documents.types.index').'"', $html);
         $this->assertStringContainsString('id="toaster"', $html);
         $this->assertStringContainsString('href="'.route('settings.users.index').'"', $html);
         $this->assertSame('SUP', $captured['user']['kode_singkatan']);
@@ -151,7 +153,16 @@ class SharedPropsTest extends TestCase
         $this->assertFalse($captured['permissions']['isStrictSuperadmin']);
         $this->assertFalse($captured['permissions']['canManageUsers']);
         $this->assertArrayHasKey('canManageDocumentTypes', $captured['permissions']);
-        $this->assertFalse($captured['permissions']['canManageDocumentTypes']);
+        $this->assertTrue($captured['permissions']['canManageDocumentTypes']);
         $this->assertArrayHasKey('pendingDraftingDocNoCount', $captured);
+
+        $legacy = $this->user('user', ['kode_singkatan' => 'LEG']);
+        $captured = [];
+        $this->actingAs($legacy);
+        $html = view('components.layouts.app', ['slot' => 'Layout probe'])->render();
+
+        $this->assertFalse($captured['permissions']['canManageDocumentTypes']);
+        $this->assertStringNotContainsString('href="'.route('documents.types.index').'"', $html);
+        $this->assertStringNotContainsString('Document Types', $html);
     }
 }

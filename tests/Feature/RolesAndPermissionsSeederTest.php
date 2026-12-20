@@ -49,6 +49,7 @@ class RolesAndPermissionsSeederTest extends TestCase
             'use-drafting-review-doc-type',
             'fill-document-number',
             'manage-departments',
+            'manage-document-types',
             'manage-user-approvals',
             'manage-smtp-settings',
             'run-notification-scan',
@@ -56,7 +57,7 @@ class RolesAndPermissionsSeederTest extends TestCase
         ];
 
         $this->assertSame(3, Role::count());
-        $this->assertSame(12, Permission::count());
+        $this->assertSame(13, Permission::count());
         $this->assertEqualsCanonicalizing($allPermissions, Permission::pluck('name')->all());
 
         $this->assertEqualsCanonicalizing($allPermissions, Role::findByName('superadmin')->permissions->pluck('name')->all());
