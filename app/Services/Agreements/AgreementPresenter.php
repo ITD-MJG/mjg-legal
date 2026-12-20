@@ -41,7 +41,7 @@ class AgreementPresenter
             $typeMeta = $type->meta();
 
             $rowClass = '';
-            if ($type === DocType::DRAFTING_REVIEW && $process === ProcessStatus::CANCELED) {
+            if ($process === ProcessStatus::CANCELED) {
                 $rowClass = 'row-canceled';
             } elseif ($process === ProcessStatus::SELESAI) {
                 $rowClass = 'row-completed';
