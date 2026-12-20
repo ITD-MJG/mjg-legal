@@ -65,14 +65,30 @@ class AuthTest extends TestCase
         $this->post('/login', ['identitas' => 'REJ', 'password' => 'secret123'])->assertRedirect(route('login'));
         $this->assertStringContainsString('Account Registration Rejected', session('medquest_flash.message'));
 
-        $this->post('/login', ['identitas' => 'adm', 'password' => 'secret123'])
+        $response = $this->post('/login', ['identitas' => 'adm', 'password' => 'secret123'])
             ->assertRedirect(route('agreements.index', ['dept' => 'MHO']));
         $this->assertAuthenticatedAs($admin);
-        $this->assertSame('Welcome back, <strong>User 1 (adm)</strong>!', session('medquest_flash.message'));
+        $response->assertSessionMissing('medquest_flash');
 
         $this->actingAs($admin)->get('/logout')->assertRedirect(route('login'));
         $this->assertGuest();
         $this->assertSame('You have been signed out.', session('medquest_flash.message'));
+    }
+
+    public function test_successful_login_does_not_flash_success_notification(): void
+    {
+        $admin = $this->user('admin', [
+            'kode_singkatan' => 'adm',
+            'email' => null,
+            'password' => 'secret123',
+            'departemen_default' => 'MHO',
+        ]);
+
+        $response = $this->post('/login', ['identitas' => 'adm', 'password' => 'secret123']);
+
+        $response->assertRedirect(route('agreements.index', ['dept' => 'MHO']));
+        $response->assertSessionMissing('medquest_flash');
+        $this->assertAuthenticatedAs($admin);
     }
 
     public function test_register_is_restricted_and_login_page_redirects_authenticated_users(): void

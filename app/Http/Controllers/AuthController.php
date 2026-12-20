@@ -56,8 +56,6 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        $this->flash('success', 'Welcome back, <strong>'.e($user->nama_lengkap).' ('.e($user->kode_singkatan).')</strong>!');
-
         $redirectQuery = [];
         if ($user->departemen_default && $user->departemen_default !== 'ALL') {
             $redirectQuery['dept'] = $user->departemen_default;
