@@ -13,6 +13,7 @@ use App\Livewire\Export\Index as ExportIndex;
 use App\Livewire\Import\Index as ImportIndex;
 use App\Livewire\Notifications\Index as NotificationsIndex;
 use App\Livewire\SmtpSettings\Index as SmtpSettingsIndex;
+use App\Livewire\UserApprovals\Index as UserApprovalsIndex;
 use App\Models\Agreement;
 use App\Models\EmailNotification;
 use App\Models\NotificationRecipient;
@@ -27,7 +28,6 @@ use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
-use Inertia\Testing\AssertableInertia as Assert;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -120,11 +120,14 @@ class MedquestSystemTest extends TestCase
             ->assertSeeLivewire(SmtpSettingsIndex::class)
             ->assertSee('Email SMTP Settings');
 
-        $this->get('/user-approvals')->assertInertia(fn (Assert $page) => $page
-            ->component('UserApprovals/Index')
-            ->has('usersList')
-            ->has('allDepartments')
-        );
+        $this->get('/user-approvals')
+            ->assertOk()
+            ->assertSeeLivewire(UserApprovalsIndex::class)
+            ->assertSee('Account Approvals');
+        Livewire::actingAs($superadmin)
+            ->test(UserApprovalsIndex::class)
+            ->assertViewHas('usersList')
+            ->assertViewHas('allDepartments');
     }
 
     public function test_artisan_deadline_notification_command_runs(): void
@@ -205,9 +208,10 @@ class MedquestSystemTest extends TestCase
         $this->assertTrue($rows->contains('customer', 'RS Khusus Onkologi MHO'));
         $this->assertTrue($rows->contains('customer', 'UDD PMI Kota Surabaya'));
 
-        $this->post('/user-approvals/'.$userGa->id.'/departments', [
-            'departments' => ['GA', 'MHO'],
-        ])->assertRedirect();
+        Livewire::actingAs($superadmin)
+            ->test(UserApprovalsIndex::class)
+            ->call('updateDepartments', $userGa->id, ['GA', 'MHO'])
+            ->assertRedirect(route('user.approvals', ['tab' => 'approved']));
         $this->assertStringContainsString('GA', (string) $userGa->fresh()->allowed_departments);
         $this->assertStringContainsString('MHO', (string) $userGa->fresh()->allowed_departments);
 
@@ -216,10 +220,10 @@ class MedquestSystemTest extends TestCase
         $this->assertTrue($rows->contains('customer', 'RS Khusus Onkologi MHO'));
         $this->assertFalse($rows->contains('customer', 'UDD PMI Kota Surabaya'));
 
-        $this->actingAs($superadmin);
-        $this->post('/user-approvals/'.$userGa->id.'/role', [
-            'new_role' => 'admin',
-        ])->assertRedirect();
+        Livewire::actingAs($superadmin)
+            ->test(UserApprovalsIndex::class)
+            ->call('setRole', $userGa->id, 'admin')
+            ->assertRedirect(route('user.approvals', ['tab' => 'approved']));
         $this->assertSame('admin', $userGa->fresh()->role);
         $this->assertSame('ALL', $userGa->fresh()->departemen_default);
 
@@ -829,7 +833,10 @@ class MedquestSystemTest extends TestCase
             'status' => 'pending',
         ]);
 
-        $this->post('/user-approvals/'.$pendingUser->id.'/approve')->assertRedirect();
+        Livewire::actingAs($superadmin)
+            ->test(UserApprovalsIndex::class)
+            ->call('approve', $pendingUser->id)
+            ->assertRedirect(route('user.approvals', ['tab' => 'approved']));
 
         $this->assertSame('approved', $pendingUser->fresh()->status);
         $this->assertDatabaseHas('notification_recipients', [

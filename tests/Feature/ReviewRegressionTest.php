@@ -6,6 +6,7 @@ use App\Actions\Agreements\UpdateAgreement;
 use App\Livewire\Documents\Detail as DocumentDetail;
 use App\Livewire\Documents\Index as DocumentsIndex;
 use App\Livewire\Notifications\Index as NotificationsIndex;
+use App\Livewire\UserApprovals\Index as UserApprovalsIndex;
 use App\Models\Agreement;
 use App\Models\Department;
 use App\Models\EmailNotification;
@@ -223,7 +224,10 @@ class ReviewRegressionTest extends TestCase
             'email' => null,
         ]);
 
-        $this->actingAs($super)->post('/user-approvals/'.$pending->id.'/approve')->assertRedirect();
+        Livewire::actingAs($super)
+            ->test(UserApprovalsIndex::class)
+            ->call('approve', $pending->id)
+            ->assertRedirect();
 
         $toast = session('toasts.0');
         $this->assertSame('Account <img src=x onerror=alert(1)> (XS) has been APPROVED! Notification email dispatched. The user can now sign in.', $toast['description']);

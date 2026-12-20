@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\UserApprovals\Index as UserApprovalsIndex;
 use App\Models\Agreement;
 use App\Models\AgreementHistory;
 use App\Models\Department;
@@ -10,7 +11,7 @@ use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
-use Inertia\Testing\AssertableInertia as Assert;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class UserApprovalTest extends TestCase
@@ -56,20 +57,83 @@ class UserApprovalTest extends TestCase
         ], $overrides);
     }
 
+    private function lastToast(): array
+    {
+        $toasts = session()->get('toasts', []);
+
+        return is_array($toasts) && $toasts !== [] ? (array) end($toasts) : [];
+    }
+
+    private function createAccountAs(User $actor, array $input)
+    {
+        $component = Livewire::actingAs($actor)->test(UserApprovalsIndex::class);
+
+        foreach (['nama_lengkap', 'kode_singkatan', 'email', 'departemen', 'role', 'password', 'password_confirm'] as $field) {
+            $component->set($field, $input[$field] ?? '');
+        }
+
+        return $component->call('createAccount');
+    }
+
     public function test_account_approvals_are_strict_superadmin_only(): void
     {
+        $super = $this->user('superadmin', ['kode_singkatan' => 'SUPX']);
         $admin = $this->user('admin');
+        $pending = $this->user('user', ['kode_singkatan' => 'PEND', 'status' => 'pending']);
+        $other = $this->user('user', ['kode_singkatan' => 'OTHR', 'status' => 'approved']);
         $data = $this->payload(['kode_singkatan' => 'NOPE', 'email' => 'nope@example.test']);
+
+        $this->get('/user-approvals')->assertRedirect(route('login'));
 
         $this->actingAs($admin)->get('/user-approvals')
             ->assertRedirect(route('documents.index'))
             ->assertSessionHas('toasts.0.description', 'Access denied. Account Approvals can only be accessed by a Superadmin.');
 
-        $this->actingAs($admin)->post('/user-approvals/create-account', $data)->assertRedirect();
+        $this->actingAs($super);
+        $component = Livewire::test(UserApprovalsIndex::class);
+        $this->actingAs($admin);
+        foreach ($data as $field => $value) {
+            $component->set($field, $value);
+        }
+        $component->call('createAccount')
+            ->assertRedirect(route('user.approvals'));
+        $this->assertStringContainsString('Only Superadmin can create new accounts', (string) ($this->lastToast()['description'] ?? ''));
         $this->assertDatabaseMissing('users', ['kode_singkatan' => 'NOPE']);
 
-        $this->actingAs($admin)->post('/user-approvals/1/approve')->assertRedirect(route('documents.index'));
-        $this->actingAs($admin)->post('/user-approvals/1/reject')->assertRedirect(route('documents.index'));
+        $this->actingAs($super);
+        $component = Livewire::test(UserApprovalsIndex::class);
+        $this->actingAs($admin);
+        $component->call('approve', $pending->id)
+            ->assertRedirect(route('documents.index'));
+        $this->assertSame('pending', $pending->fresh()->status);
+
+        $this->actingAs($super);
+        $component = Livewire::test(UserApprovalsIndex::class);
+        $this->actingAs($admin);
+        $component->call('reject', $pending->id)
+            ->assertRedirect(route('documents.index'));
+        $this->assertSame('pending', $pending->fresh()->status);
+
+        $this->actingAs($super);
+        $component = Livewire::test(UserApprovalsIndex::class);
+        $this->actingAs($admin);
+        $component->call('delete', $other->id)
+            ->assertRedirect(route('documents.index'));
+        $this->assertDatabaseHas('users', ['id' => $other->id]);
+
+        $this->actingAs($super);
+        $component = Livewire::test(UserApprovalsIndex::class);
+        $this->actingAs($admin);
+        $component->call('setRole', $other->id, 'superadmin')
+            ->assertRedirect(route('documents.index'));
+        $this->assertSame('user', $other->fresh()->role);
+
+        $this->actingAs($super);
+        $component = Livewire::test(UserApprovalsIndex::class);
+        $this->actingAs($admin);
+        $component->call('updateDepartments', $other->id, ['MHO'])
+            ->assertRedirect(route('documents.index'));
+        $this->assertNull($other->fresh()->allowed_departments);
     }
 
     public function test_superadmin_index_returns_counts_tabs_search_users_and_departments(): void
@@ -81,37 +145,61 @@ class UserApprovalTest extends TestCase
         $this->user('user', ['kode_singkatan' => 'REJ', 'status' => 'rejected']);
 
         $this->actingAs($super)->get('/user-approvals?tab=approved&q=DIAZ')
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('UserApprovals/Index')
-                ->where('countPending', 1)
-                ->where('countApproved', 2)
-                ->where('countRejected', 1)
-                ->where('countTotal', 4)
-                ->where('tab', 'approved')
-                ->where('search', 'DIAZ')
-                ->has('usersList', 1)
-                ->where('usersList.0.kode_singkatan', 'DIAS')
-                ->where('allDepartments', fn ($departments) => collect($departments)->pluck('kode_dept')->contains('MHO'))
-                ->where('allDepartments.0.kode_dept', 'MHO'));
+            ->assertOk()
+            ->assertSeeLivewire(UserApprovalsIndex::class)
+            ->assertSee('Account Approvals')
+            ->assertSee('Diaz Approved')
+            ->assertSee('id="toaster"', false);
+
+        Livewire::actingAs($super)
+            ->withQueryParams(['tab' => 'approved', 'q' => 'DIAZ'])
+            ->test(UserApprovalsIndex::class)
+            ->assertSet('tab', 'approved')
+            ->assertSet('q', 'DIAZ')
+            ->assertViewHas('countPending', 1)
+            ->assertViewHas('countApproved', 2)
+            ->assertViewHas('countRejected', 1)
+            ->assertViewHas('countTotal', 4)
+            ->assertViewHas('tab', 'approved')
+            ->assertViewHas('search', 'DIAZ')
+            ->assertViewHas('usersList', fn ($users) => count($users) === 1 && $users[0]['kode_singkatan'] === 'DIAS')
+            ->assertViewHas('allDepartments', fn ($departments) => collect($departments)->pluck('kode_dept')->contains('MHO')
+                && $departments[0]['kode_dept'] === 'MHO');
     }
 
     public function test_create_account_validates_and_creates_approved_user_with_spatie_role(): void
     {
         $super = $this->user('superadmin');
 
-        $this->actingAs($super)->post('/user-approvals/create-account', [])
-            ->assertSessionHas('toasts.0.description', 'Full Name, Initial Code, Department, and Password are required.');
-        $this->actingAs($super)->post('/user-approvals/create-account', $this->payload(['email' => 'bad-email']))
-            ->assertSessionHas('toasts.0.description', 'Invalid Email Address format.');
-        $this->actingAs($super)->post('/user-approvals/create-account', $this->payload(['kode_singkatan' => 'X']))
-            ->assertSessionHas('toasts.0.description', 'Initial Code must be between 2 and 10 characters.');
-        $this->actingAs($super)->post('/user-approvals/create-account', $this->payload(['password' => '123']))
-            ->assertSessionHas('toasts.0.description', 'Password must be at least 6 characters.');
-        $this->actingAs($super)->post('/user-approvals/create-account', $this->payload(['password_confirm' => 'different']))
-            ->assertSessionHas('toasts.0.description', 'Password confirmation does not match.');
+        $this->createAccountAs($super, $this->payload([
+            'nama_lengkap' => '',
+            'kode_singkatan' => '',
+            'departemen' => '',
+            'password' => '',
+            'password_confirm' => '',
+        ]))->assertRedirect(route('user.approvals', ['tab' => 'approved']));
+        $this->assertSame('Full Name, Initial Code, Department, and Password are required.', $this->lastToast()['description'] ?? null);
 
-        $this->actingAs($super)->post('/user-approvals/create-account', $this->payload())
+        $this->createAccountAs($super, $this->payload(['email' => 'bad-email']))
             ->assertRedirect(route('user.approvals', ['tab' => 'approved']));
+        $this->assertSame('Invalid Email Address format.', $this->lastToast()['description'] ?? null);
+
+        $this->createAccountAs($super, $this->payload(['kode_singkatan' => 'X']))
+            ->assertRedirect(route('user.approvals', ['tab' => 'approved']));
+        $this->assertSame('Initial Code must be between 2 and 10 characters.', $this->lastToast()['description'] ?? null);
+
+        $this->createAccountAs($super, $this->payload(['password' => '123']))
+            ->assertRedirect(route('user.approvals', ['tab' => 'approved']));
+        $this->assertSame('Password must be at least 6 characters.', $this->lastToast()['description'] ?? null);
+
+        $this->createAccountAs($super, $this->payload(['password_confirm' => 'different']))
+            ->assertRedirect(route('user.approvals', ['tab' => 'approved']));
+        $this->assertSame('Password confirmation does not match.', $this->lastToast()['description'] ?? null);
+
+        $this->createAccountAs($super, $this->payload())
+            ->assertRedirect(route('user.approvals', ['tab' => 'approved']));
+        $this->assertSame('success', $this->lastToast()['category'] ?? null);
+        $this->assertSame('Account New Person (SCA) created and approved.', $this->lastToast()['description'] ?? null);
 
         $created = User::where('kode_singkatan', 'SCA')->firstOrFail();
         $this->assertSame('admin', $created->role);
@@ -121,10 +209,14 @@ class UserApprovalTest extends TestCase
         $this->assertTrue(Hash::check('secret123', $created->password));
 
         $duplicate = $this->payload(['nama_lengkap' => 'Other', 'kode_singkatan' => 'OTH']);
-        $this->actingAs($super)->post('/user-approvals/create-account', $duplicate)
-            ->assertSessionHas('toasts.0.description');
-        $this->assertDatabaseHas('users', ['kode_singkatan' => 'SCA']);
-        $this->assertDatabaseMissing('users', ['kode_singkatan' => 'OTH', 'email' => $duplicate['email']]);
+        $this->createAccountAs($super, $duplicate)
+            ->assertRedirect(route('user.approvals', ['tab' => 'approved']));
+        $this->assertSame('Email address newperson@example.test is already registered.', $this->lastToast()['description'] ?? null);
+        $this->assertDatabaseMissing('users', ['kode_singkatan' => 'OTH']);
+
+        $this->createAccountAs($super, $this->payload(['email' => 'other@example.test']))
+            ->assertRedirect(route('user.approvals', ['tab' => 'approved']));
+        $this->assertSame('Initial code SCA is already in use.', $this->lastToast()['description'] ?? null);
     }
 
     public function test_approve_creates_recipient_sends_notification_and_sets_status(): void
@@ -138,7 +230,9 @@ class UserApprovalTest extends TestCase
             'status' => 'pending',
         ]);
 
-        $this->actingAs($super)->post('/user-approvals/'.$pending->id.'/approve')
+        Livewire::actingAs($super)
+            ->test(UserApprovalsIndex::class)
+            ->call('approve', $pending->id)
             ->assertRedirect(route('user.approvals', ['tab' => 'approved']));
 
         $pending->refresh();
@@ -163,12 +257,18 @@ class UserApprovalTest extends TestCase
         ]);
         $pending = $this->user('user', ['status' => 'pending', 'kode_singkatan' => 'REJ2']);
 
-        $this->actingAs($super)->post('/user-approvals/'.$pending->id.'/reject')
-            ->assertRedirect(route('user.approvals', ['tab' => 'approved']));
+        Livewire::actingAs($super)
+            ->test(UserApprovalsIndex::class)
+            ->call('reject', $pending->id)
+            ->assertRedirect(route('user.approvals', ['tab' => 'approved']))
+            ->assertSessionHas('toasts.0.category', 'error');
         $this->assertSame('rejected', $pending->fresh()->status);
 
-        $this->actingAs($super)->post('/user-approvals/'.$super->id.'/delete')
-            ->assertSessionHas('toasts.0.description', 'You cannot delete your own currently active account.');
+        Livewire::actingAs($super)
+            ->test(UserApprovalsIndex::class)
+            ->call('delete', $super->id)
+            ->assertRedirect(route('user.approvals', ['tab' => 'approved']));
+        $this->assertSame('You cannot delete your own currently active account.', $this->lastToast()['description'] ?? null);
         $this->assertDatabaseHas('users', ['id' => $super->id]);
 
         $agreement = Agreement::create([
@@ -200,8 +300,11 @@ class UserApprovalTest extends TestCase
             'added_by_user_id' => $target->id,
         ]);
 
-        $this->actingAs($super)->post('/user-approvals/'.$target->id.'/delete')
+        Livewire::actingAs($super)
+            ->test(UserApprovalsIndex::class)
+            ->call('delete', $target->id)
             ->assertRedirect(route('user.approvals', ['tab' => 'approved']));
+        $this->assertSame('success', $this->lastToast()['category'] ?? null);
 
         $this->assertDatabaseMissing('users', ['id' => $target->id]);
         $this->assertSame($super->id, (int) $agreement->fresh()->created_by_user_id);
@@ -214,7 +317,9 @@ class UserApprovalTest extends TestCase
         $super = $this->user('superadmin');
         $target = $this->user('admin', ['kode_singkatan' => 'TGT', 'departemen_default' => 'MHO']);
 
-        $this->actingAs($super)->post('/user-approvals/'.$target->id.'/role', ['new_role' => 'superadmin'])
+        Livewire::actingAs($super)
+            ->test(UserApprovalsIndex::class)
+            ->call('setRole', $target->id, 'superadmin')
             ->assertRedirect(route('user.approvals', ['tab' => 'approved']));
         $target->refresh();
         $this->assertSame('superadmin', $target->role);
@@ -222,17 +327,53 @@ class UserApprovalTest extends TestCase
         $this->assertTrue($target->hasRole('superadmin'));
         $this->assertFalse($target->hasRole('admin'));
 
-        $this->actingAs($super)->post('/user-approvals/'.$target->id.'/departments', [
-            'departments' => ['mho', 'ga!', 'MHO', 'hc'],
-        ])->assertRedirect(route('user.approvals', ['tab' => 'approved']));
+        Livewire::actingAs($super)
+            ->test(UserApprovalsIndex::class)
+            ->call('updateDepartments', $target->id, ['mho', 'ga!', 'MHO', 'hc'])
+            ->assertRedirect(route('user.approvals', ['tab' => 'approved']));
         $target->refresh();
         $this->assertSame('MHO,GA,HC', $target->allowed_departments);
         $this->assertSame('MHO', $target->departemen_default);
-        $this->assertStringContainsString('Department access', (string) session('toasts.0.description'));
+        $this->assertStringContainsString('Department access', (string) ($this->lastToast()['description'] ?? ''));
 
-        $this->actingAs($super)->post('/user-approvals/'.$target->id.'/departments', [
-            'departments' => [],
-        ])->assertRedirect(route('user.approvals', ['tab' => 'approved']));
+        Livewire::actingAs($super)
+            ->test(UserApprovalsIndex::class)
+            ->call('updateDepartments', $target->id, [])
+            ->assertRedirect(route('user.approvals', ['tab' => 'approved']));
         $this->assertSame('NONE', $target->fresh()->allowed_departments);
+    }
+
+    public function test_department_modal_preselects_user_departments_and_saves_selection(): void
+    {
+        Department::create(['kode_dept' => 'MHO', 'nama_dept' => 'Medical Healthcare']);
+        Department::create(['kode_dept' => 'GA', 'nama_dept' => 'General Affairs']);
+        $super = $this->user('superadmin');
+        $target = $this->user('user', [
+            'kode_singkatan' => 'TGT',
+            'departemen_default' => 'MHO',
+            'allowed_departments' => null,
+        ]);
+
+        $component = Livewire::actingAs($super)->test(UserApprovalsIndex::class);
+
+        $component->call('openDepartments', $target->id)
+            ->assertSet('deptModalUserId', $target->id)
+            ->assertSet('deptSelection', ['MHO'])
+            ->assertSee('Departments — TGT');
+
+        $component->call('closeDepartments')
+            ->assertSet('deptModalUserId', null)
+            ->assertSet('deptSelection', []);
+
+        $component->call('openDepartments', $target->id)
+            ->set('deptSelection', ['GA', 'MHO'])
+            ->call('updateDepartments')
+            ->assertRedirect(route('user.approvals', ['tab' => 'approved']));
+
+        $this->assertSame('GA,MHO', $target->fresh()->allowed_departments);
+
+        $component = Livewire::actingAs($super)->test(UserApprovalsIndex::class);
+        $component->call('openDepartments', $target->id)
+            ->assertSet('deptSelection', ['GA', 'MHO']);
     }
 }

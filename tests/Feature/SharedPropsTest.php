@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Livewire\Documents\Detail as DocumentDetail;
 use App\Livewire\Notifications\Index as NotificationsIndex;
+use App\Livewire\UserApprovals\Index as UserApprovalsIndex;
 use App\Models\Agreement;
 use App\Models\Department;
 use App\Models\User;
@@ -140,6 +141,7 @@ class SharedPropsTest extends TestCase
         $this->assertStringContainsString('href="'.route('documents.types.index').'"', $html);
         $this->assertStringContainsString('id="toaster"', $html);
         $this->assertStringContainsString('href="'.route('settings.users.index').'"', $html);
+        $this->assertStringContainsString('href="'.route('user.approvals').'"', $html);
         $this->assertSame('SUP', $captured['user']['kode_singkatan']);
         $this->assertSame('MHO', $captured['sidebarDepts'][0]['kode_dept']);
         $this->assertTrue($captured['permissions']['isSuperadmin']);
@@ -149,11 +151,21 @@ class SharedPropsTest extends TestCase
         $this->assertArrayHasKey('allowedDocTypes', $captured);
 
         $captured = [];
+        $this->actingAs($superadmin)->get('/user-approvals')
+            ->assertOk()
+            ->assertSeeLivewire(UserApprovalsIndex::class)
+            ->assertSee('Account Approvals')
+            ->assertSee('id="toaster"', false);
+        $this->assertSame('SUP', $captured['user']['kode_singkatan']);
+        $this->assertSame(0, $captured['pendingApprovalsCount']);
+
+        $captured = [];
         $this->actingAs($admin);
         $html = view('components.layouts.app', ['slot' => 'Layout probe'])->render();
 
         $this->assertStringContainsString('Layout Admin', $html);
         $this->assertStringNotContainsString('href="'.route('settings.users.index').'"', $html);
+        $this->assertStringNotContainsString('href="'.route('user.approvals').'"', $html);
         $this->assertSame('ADM', $captured['user']['kode_singkatan']);
         $this->assertTrue($captured['permissions']['isSuperadmin']);
         $this->assertFalse($captured['permissions']['isStrictSuperadmin']);

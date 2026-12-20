@@ -7,7 +7,6 @@ use App\Http\Controllers\ImportController;
 use App\Http\Controllers\LegacyRedirectController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\RoleController;
-use App\Http\Controllers\UserApprovalsController;
 use App\Http\Controllers\UserController;
 use App\Livewire\Auth\Login;
 use App\Livewire\Companies\Create as CompanyCreate;
@@ -27,6 +26,7 @@ use App\Livewire\Documents\Types\Edit as DocumentTypeEdit;
 use App\Livewire\Documents\Types\Index as DocumentTypeIndex;
 use App\Livewire\Notifications\Index as NotificationsIndex;
 use App\Livewire\SmtpSettings\Index as SmtpSettingsIndex;
+use App\Livewire\UserApprovals\Index as UserApprovalsIndex;
 use Illuminate\Support\Facades\Route;
 
 Route::match(['get', 'post'], '/', [LegacyRedirectController::class, 'root'])->name('home');
@@ -65,13 +65,7 @@ Route::get('/notifications', NotificationsIndex::class)->name('notifications.ind
 
 Route::get('/smtp-settings', SmtpSettingsIndex::class)->name('smtp.settings');
 
-Route::match(['get', 'post'], '/user-approvals', [UserApprovalsController::class, 'index'])->name('user.approvals');
-Route::post('/user-approvals/create-account', [UserApprovalsController::class, 'createAccount'])->name('user.approvals.create');
-Route::post('/user-approvals/{userId}/approve', [UserApprovalsController::class, 'approve'])->name('user.approvals.approve');
-Route::post('/user-approvals/{userId}/reject', [UserApprovalsController::class, 'reject'])->name('user.approvals.reject');
-Route::post('/user-approvals/{userId}/delete', [UserApprovalsController::class, 'delete'])->name('user.approvals.delete');
-Route::post('/user-approvals/{userId}/role', [UserApprovalsController::class, 'setRole'])->name('user.approvals.role');
-Route::post('/user-approvals/{userId}/departments', [UserApprovalsController::class, 'updateDepartments'])->name('user.approvals.departments');
+Route::get('/user-approvals', UserApprovalsIndex::class)->name('user.approvals');
 
 Route::prefix('settings')->name('settings.')->group(function () {
     Route::get('/users', [UserController::class, 'index'])->name('users.index');

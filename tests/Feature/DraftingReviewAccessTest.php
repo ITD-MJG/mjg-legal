@@ -8,6 +8,7 @@ use App\Livewire\Documents\Detail as DocumentDetail;
 use App\Livewire\Documents\Edit as DocumentEdit;
 use App\Livewire\Documents\Index as DocumentsIndex;
 use App\Livewire\Export\Index as ExportIndex;
+use App\Livewire\UserApprovals\Index as UserApprovalsIndex;
 use App\Models\Agreement;
 use App\Models\DocumentType;
 use App\Services\Agreements\AgreementQuery;
@@ -16,7 +17,6 @@ use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Inertia\Testing\AssertableInertia as Assert;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -82,33 +82,42 @@ class DraftingReviewAccessTest extends TestCase
 
         $this->get('/user-approvals')->assertRedirect(route('documents.index'));
 
-        $this->post('/user-approvals/create-account', [
-            'nama_lengkap' => 'Blocked Admin Attempt',
-            'kode_singkatan' => 'BAA',
-            'email' => 'baa@medquest.co.id',
-            'departemen' => 'ALL',
-            'role' => 'admin',
-            'password' => 'secret123',
-            'password_confirm' => 'secret123',
-        ])->assertRedirect();
+        $this->actingAs($itd);
+        $component = Livewire::test(UserApprovalsIndex::class);
+        $this->actingAs($diaz);
+        $component->set('nama_lengkap', 'Blocked Admin Attempt')
+            ->set('kode_singkatan', 'BAA')
+            ->set('email', 'baa@medquest.co.id')
+            ->set('departemen', 'ALL')
+            ->set('role', 'admin')
+            ->set('password', 'secret123')
+            ->set('password_confirm', 'secret123')
+            ->call('createAccount');
+        $toasts = session('toasts', []);
+        $lastToast = is_array($toasts) && $toasts !== [] ? (array) end($toasts) : [];
+        $this->assertSame('Access denied. Only Superadmin can create new accounts.', $lastToast['description'] ?? null);
         $this->assertDatabaseMissing('users', ['kode_singkatan' => 'BAA']);
 
         $this->actingAs($itd);
-        $this->get('/user-approvals')->assertInertia(fn (Assert $page) => $page
-            ->component('UserApprovals/Index')
-            ->where('auth.user.role', 'superadmin')
-            ->where('usersList', fn ($users) => collect($users)->every(fn ($u) => ! str_contains((string) $u['nama_lengkap'], 'MAS DYAS')))
-        );
+        $this->get('/user-approvals')
+            ->assertOk()
+            ->assertSeeLivewire(UserApprovalsIndex::class)
+            ->assertSee('Account Approvals');
+        Livewire::actingAs($itd)
+            ->test(UserApprovalsIndex::class)
+            ->assertViewHas('usersList', fn ($users) => collect($users)->every(fn ($u) => ! str_contains((string) $u['nama_lengkap'], 'MAS DYAS')));
 
-        $this->post('/user-approvals/create-account', [
-            'nama_lengkap' => 'Superadmin Created Admin',
-            'kode_singkatan' => 'SCA',
-            'email' => '',
-            'departemen' => 'ALL',
-            'role' => 'admin',
-            'password' => 'secret123',
-            'password_confirm' => 'secret123',
-        ])->assertRedirect();
+        Livewire::actingAs($itd)
+            ->test(UserApprovalsIndex::class)
+            ->set('nama_lengkap', 'Superadmin Created Admin')
+            ->set('kode_singkatan', 'SCA')
+            ->set('email', '')
+            ->set('departemen', 'ALL')
+            ->set('role', 'admin')
+            ->set('password', 'secret123')
+            ->set('password_confirm', 'secret123')
+            ->call('createAccount')
+            ->assertRedirect(route('user.approvals', ['tab' => 'approved']));
         $this->assertDatabaseHas('users', [
             'kode_singkatan' => 'SCA',
             'role' => 'admin',
@@ -116,7 +125,10 @@ class DraftingReviewAccessTest extends TestCase
         ]);
 
         $scaUser = User::where('kode_singkatan', 'SCA')->firstOrFail();
-        $this->post('/user-approvals/'.$scaUser->id.'/delete')->assertRedirect();
+        Livewire::actingAs($itd)
+            ->test(UserApprovalsIndex::class)
+            ->call('delete', $scaUser->id)
+            ->assertRedirect(route('user.approvals', ['tab' => 'approved']));
         $this->assertDatabaseMissing('users', ['kode_singkatan' => 'SCA']);
         $this->assertDatabaseMissing('users', ['kode_singkatan' => 'DIAS']);
     }

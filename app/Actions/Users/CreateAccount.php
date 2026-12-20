@@ -43,12 +43,12 @@ class CreateAccount
         }
         if ($email !== '' && User::whereRaw('LOWER(email) = ?', [$email])->exists()) {
             throw ValidationException::withMessages([
-                'email' => ['Email address <strong>'.e($email).'</strong> is already registered.'],
+                'email' => ['Email address '.$email.' is already registered.'],
             ]);
         }
         if (User::where('kode_singkatan', $kode)->exists()) {
             throw ValidationException::withMessages([
-                'kode_singkatan' => ['Initial code <strong>'.e($kode).'</strong> is already in use.'],
+                'kode_singkatan' => ['Initial code '.$kode.' is already in use.'],
             ]);
         }
 
