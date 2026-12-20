@@ -136,7 +136,21 @@ trait InteractsWithDocumentListing
 
     public function updated(string $property): void
     {
-        if ($property !== 'page') {
+        if (in_array($property, [
+            'dept',
+            'company',
+            'status',
+            'doc_type',
+            'proses',
+            'date_field',
+            'date_from',
+            'date_to',
+            'q',
+            'sort',
+            'dir',
+            'pending_docno',
+            'perPage',
+        ], true)) {
             $this->page = 1;
         }
     }
@@ -514,7 +528,11 @@ trait InteractsWithDocumentListing
     {
         $this->activeModal = null;
         $this->modalUuid = null;
-        $this->redirectRoute($this->listingRouteName());
+        $params = array_filter(
+            $this->listingQueryParams(),
+            static fn ($value): bool => $value !== '' && $value !== null
+        );
+        $this->redirectRoute($this->listingRouteName(), $params);
     }
 
     protected function listingRouteName(): string

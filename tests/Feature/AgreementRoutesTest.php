@@ -72,6 +72,20 @@ class AgreementRoutesTest extends TestCase
         return is_array($toasts) && $toasts !== [] ? (array) end($toasts) : [];
     }
 
+    private function listingRedirectUrl(string $routeName, array $overrides = []): string
+    {
+        return route($routeName, array_merge([
+            'dept' => 'ALL',
+            'company' => 'ALL',
+            'status' => 'ALL',
+            'doc_type' => 'ALL',
+            'proses' => 'ALL',
+            'sort' => 'default',
+            'dir' => 'asc',
+            'p' => 1,
+        ], $overrides));
+    }
+
     public function test_guest_is_redirected_and_dashboard_renders_livewire_component(): void
     {
         $this->get('/dashboard')->assertRedirect(route('login'));
@@ -466,40 +480,44 @@ class AgreementRoutesTest extends TestCase
         ]);
 
         Livewire::actingAs($admin)
+            ->withQueryParams([])
             ->test(DocumentsIndex::class)
             ->call('updateStatus', $agreement->uuid, [
                 'status_proses' => 'SELESAI',
                 'tanggal_selesai' => '20/03/2026',
             ])
-            ->assertRedirect(route('documents.index'));
+            ->assertRedirect($this->listingRedirectUrl('documents.index'));
         $this->assertSame('SELESAI', $agreement->fresh()->status_proses);
         $this->assertSame('2026-03-20', $agreement->fresh()->tanggal_selesai);
         $this->assertSame('success', ($this->lastToast()['category'] ?? null));
 
         Livewire::actingAs($admin)
+            ->withQueryParams([])
             ->test(DashboardIndex::class)
             ->call('storeNote', $agreement->uuid, [
                 'catatan_baru' => 'Follow up via Livewire',
                 'tanggal_input' => '21/03/2026',
             ])
-            ->assertRedirect(route('dashboard.index'));
+            ->assertRedirect($this->listingRedirectUrl('dashboard.index'));
         $this->assertStringContainsString('Follow up via Livewire', $agreement->fresh()->note);
         $this->assertSame('success', ($this->lastToast()['category'] ?? null));
 
         Livewire::actingAs($admin)
+            ->withQueryParams([])
             ->test(DocumentsIndex::class)
             ->call('storeNote', $agreement->uuid, [
                 'catatan_baru' => 'Bad expiry',
                 'new_expiry_date' => '31/02/2026',
             ])
-            ->assertRedirect(route('documents.index'));
+            ->assertRedirect($this->listingRedirectUrl('documents.index'));
         $this->assertSame('error', ($this->lastToast()['category'] ?? null));
         $this->assertStringContainsString('Invalid New Expiry Date', (string) ($this->lastToast()['description'] ?? ''));
 
         Livewire::actingAs($admin)
+            ->withQueryParams([])
             ->test(DocumentsIndex::class)
             ->call('storeNote', $agreement->uuid, ['catatan_baru' => ''])
-            ->assertRedirect(route('documents.index'));
+            ->assertRedirect($this->listingRedirectUrl('documents.index'));
         $this->assertNotSame('success', ($this->lastToast()['category'] ?? null));
 
         $drafting = $this->agreement($admin, [
@@ -512,6 +530,7 @@ class AgreementRoutesTest extends TestCase
         ]);
 
         Livewire::actingAs($admin)
+            ->withQueryParams([])
             ->test(DocumentsIndex::class)
             ->call('updateDraftingDates', $drafting->uuid, [
                 'requested_date' => '02/01/2022',
@@ -519,32 +538,36 @@ class AgreementRoutesTest extends TestCase
                 'review_received_1' => '20/01/2022',
                 'review_received_2_na' => '1',
             ])
-            ->assertRedirect(route('documents.index'));
+            ->assertRedirect($this->listingRedirectUrl('documents.index'));
         $this->assertSame('2022-01-02', $drafting->fresh()->requested_date);
         $this->assertSame('N/A', $drafting->fresh()->review_received_2);
 
         Livewire::actingAs($admin)
+            ->withQueryParams([])
             ->test(DocumentsIndex::class)
             ->call('updateDraftingDates', $drafting->uuid, ['requested_date' => '31/02/2026'])
-            ->assertRedirect(route('documents.index'));
+            ->assertRedirect($this->listingRedirectUrl('documents.index'));
         $this->assertSame('error', ($this->lastToast()['category'] ?? null));
         $this->assertStringContainsString('Invalid date format', (string) ($this->lastToast()['description'] ?? ''));
 
         Livewire::actingAs($admin)
+            ->withQueryParams([])
             ->test(DocumentsIndex::class)
             ->call('fillDocumentNumber', $drafting->uuid, '051.1')
-            ->assertRedirect(route('documents.index'));
+            ->assertRedirect($this->listingRedirectUrl('documents.index'));
         $this->assertSame('051.1', $drafting->fresh()->document_number);
         $this->assertSame('success', ($this->lastToast()['category'] ?? null));
 
         Livewire::actingAs($admin)
+            ->withQueryParams([])
             ->test(DocumentsIndex::class)
             ->call('fillDocumentNumber', $drafting->uuid, '')
-            ->assertRedirect(route('documents.index'));
+            ->assertRedirect($this->listingRedirectUrl('documents.index'));
         $this->assertSame('error', ($this->lastToast()['category'] ?? null));
         $this->assertStringContainsString('Please enter a valid Document Number.', (string) ($this->lastToast()['description'] ?? ''));
 
         Livewire::actingAs($admin)
+            ->withQueryParams([])
             ->test(DocumentsIndex::class)
             ->call('addDepartment', ['kode_dept' => 'NEWD', 'nama_dept' => 'New Division'])
             ->assertRedirect(route('documents.index', ['dept' => 'NEWD']));
@@ -552,18 +575,97 @@ class AgreementRoutesTest extends TestCase
         $this->assertSame('success', ($this->lastToast()['category'] ?? null));
 
         Livewire::actingAs($admin)
+            ->withQueryParams([])
             ->test(DocumentsIndex::class)
             ->call('deleteAgreement', $drafting->uuid)
-            ->assertRedirect(route('documents.index'));
+            ->assertRedirect($this->listingRedirectUrl('documents.index'));
         $this->assertDatabaseMissing('agreements', ['id' => $drafting->id]);
         $this->assertSame('success', ($this->lastToast()['category'] ?? null));
 
         Livewire::actingAs($admin)
+            ->withQueryParams([])
             ->test(DashboardIndex::class)
             ->call('bulkDelete', [$agreement->id])
-            ->assertRedirect(route('dashboard.index'));
+            ->assertRedirect($this->listingRedirectUrl('dashboard.index'));
         $this->assertDatabaseMissing('agreements', ['id' => $agreement->id]);
         $this->assertSame('success', ($this->lastToast()['category'] ?? null));
+    }
+
+
+    public function test_listing_actions_preserve_active_query_state_in_redirects(): void
+    {
+        $admin = $this->user('admin');
+        $agreement = $this->agreement($admin, [
+            'department' => 'MHO',
+            'doc_type' => 'COOPERATION',
+            'status_proses' => 'PENGAJUAN',
+            'document_number' => 'DOC-STATE-1',
+            'customer' => 'Action Customer',
+            'created_by_user_id' => $admin->id,
+            'created_by_code' => strtoupper($admin->kode_singkatan),
+        ]);
+
+        $query = [
+            'dept' => 'MHO',
+            'company' => 'Medquest Jaya Global',
+            'status' => 'ACTIVE',
+            'doc_type' => 'COOPERATION',
+            'proses' => 'PENGAJUAN',
+            'date_field' => 'expiry_date',
+            'date_from' => '01/01/2026',
+            'date_to' => '31/12/2026',
+            'q' => 'Action',
+            'sort' => 'document_number',
+            'dir' => 'desc',
+            'pending_docno' => '1',
+            'p' => 3,
+        ];
+
+        Livewire::actingAs($admin)
+            ->withQueryParams($query)
+            ->test(DocumentsIndex::class)
+            ->assertSet('dept', 'MHO')
+            ->assertSet('page', 3)
+            ->call('updateStatus', $agreement->uuid, [
+                'status_proses' => 'SELESAI',
+                'tanggal_selesai' => '20/03/2026',
+            ])
+            ->assertRedirect(route('documents.index', $query));
+
+        $this->assertSame('SELESAI', $agreement->fresh()->status_proses);
+
+        Livewire::actingAs($admin)
+            ->withQueryParams($query)
+            ->test(DashboardIndex::class)
+            ->call('bulkDelete', [$agreement->id])
+            ->assertRedirect(route('dashboard.index', $query));
+    }
+
+    public function test_modal_form_state_changes_do_not_reset_page_but_listing_changes_do(): void
+    {
+        $admin = $this->user('admin');
+
+        Livewire::actingAs($admin)
+            ->withQueryParams(['p' => 3, 'dept' => 'MHO'])
+            ->test(DocumentsIndex::class)
+            ->assertSet('page', 3)
+            ->set('statusForm.status_proses', 'SELESAI')
+            ->assertSet('page', 3)
+            ->set('noteForm.catatan_baru', 'A note')
+            ->assertSet('page', 3)
+            ->set('draftingForm.review_sent_1', '10/01/2022')
+            ->assertSet('page', 3)
+            ->set('draftingNa.review_received_2', true)
+            ->assertSet('page', 3)
+            ->set('documentNumberForm.document_number', '051.1')
+            ->assertSet('page', 3)
+            ->set('departmentForm.kode_dept', 'NEWD')
+            ->assertSet('page', 3)
+            ->set('perPage', 25)
+            ->assertSet('page', 1)
+            ->set('page', 3)
+            ->set('sort', 'document_number')
+            ->assertSet('page', 1);
     }
 
     public function test_out_of_scope_legacy_user_cannot_mutate_or_delete(): void
