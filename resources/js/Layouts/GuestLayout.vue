@@ -1,7 +1,6 @@
 <script setup>
 import ThemeSwitcher from '@/Components/ThemeSwitcher.vue'
 import FlashMessage from '@/Components/FlashMessage.vue'
-import { Card, CardContent } from '@/Components/ui/card'
 </script>
 
 <template>
@@ -13,14 +12,10 @@ import { Card, CardContent } from '@/Components/ui/card'
             </a>
             <ThemeSwitcher />
         </header>
-        <main class="flex flex-1 flex-col items-center justify-center px-4 pb-12">
-            <div class="w-full max-w-md space-y-4">
+        <main class="flex flex-1 flex-col items-center justify-center px-4 pb-12 md:px-10">
+            <div class="w-full max-w-4xl space-y-4">
                 <FlashMessage />
-                <Card>
-                    <CardContent>
-                        <slot />
-                    </CardContent>
-                </Card>
+                <slot />
             </div>
         </main>
     </div>

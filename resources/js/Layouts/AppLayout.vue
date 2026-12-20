@@ -1,14 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { Link, router, usePage } from '@inertiajs/vue3'
-import {
-    Building2,
-    FileText,
-    KeyRound,
-    LayoutGrid,
-    Shield,
-    Users,
-} from '@lucide/vue'
+import { Scale } from '@lucide/vue'
 import ThemeSwitcher from '@/Components/ThemeSwitcher.vue'
 import FlashMessage from '@/Components/FlashMessage.vue'
 import Modal from '@/Components/Modal.vue'
@@ -20,14 +13,14 @@ import {
     SidebarContent,
     SidebarFooter,
     SidebarGroup,
-    SidebarGroupContent,
-    SidebarGroupLabel,
     SidebarHeader,
     SidebarInset,
     SidebarMenu,
-    SidebarMenuBadge,
     SidebarMenuButton,
     SidebarMenuItem,
+    SidebarMenuSub,
+    SidebarMenuSubButton,
+    SidebarMenuSubItem,
     SidebarProvider,
 } from '@/Components/ui/sidebar'
 
@@ -70,79 +63,91 @@ const logout = () => router.post('/logout')
 <template>
     <SidebarProvider class="bg-muted/20 text-foreground">
         <Sidebar collapsible="none" class="sticky top-0 hidden h-svh shrink-0 border-r md:flex">
-            <SidebarHeader class="px-4 py-3">
-                <div class="space-y-1.5">
-                    <img src="/assets/img/logo_medquest.png" alt="Medquest" class="h-8 w-auto" />
-                    <div class="text-xs text-sidebar-foreground/65">Medquest Legal · Document Monitoring</div>
-                </div>
+            <SidebarHeader>
+                <SidebarMenu>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton size="lg" as-child>
+                            <Link href="/agreements">
+                                <div class="flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg bg-[#101399] text-white">
+                                    <Scale class="size-4" />
+                                </div>
+                                <div class="flex flex-col gap-0.5 leading-none">
+                                    <span class="font-medium">Medquest Legal</span>
+                                    <span class="text-xs text-sidebar-foreground/65">Document Monitoring</span>
+                                </div>
+                            </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                </SidebarMenu>
             </SidebarHeader>
 
             <SidebarContent>
                 <SidebarGroup>
-                    <SidebarGroupLabel>Workspace</SidebarGroupLabel>
-                    <SidebarGroupContent>
-                        <SidebarMenu>
-                            <SidebarMenuItem>
-                                <SidebarMenuButton as-child :is-active="isDashboardActive">
-                                    <Link href="/agreements" :aria-current="isDashboardActive ? 'page' : undefined">
-                                        <LayoutGrid />
-                                        <span>Dashboard</span>
-                                    </Link>
-                                </SidebarMenuButton>
-                                <SidebarMenuBadge v-if="isSuperadmin && layout.pendingDraftingDocNoCount > 0" class="text-destructive">
-                                    {{ layout.pendingDraftingDocNoCount }}
-                                </SidebarMenuBadge>
-                            </SidebarMenuItem>
-                            <SidebarMenuItem>
-                                <SidebarMenuButton as-child :is-active="isDocumentsActive">
-                                    <Link href="/documents" :aria-current="isDocumentsActive ? 'page' : undefined">
-                                        <FileText />
-                                        <span>Documents</span>
-                                    </Link>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
-                            <SidebarMenuItem>
-                                <SidebarMenuButton as-child :is-active="isDepartmentsActive">
-                                    <Link href="/departments" :aria-current="isDepartmentsActive ? 'page' : undefined">
-                                        <Building2 />
-                                        <span>Departments</span>
-                                    </Link>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
-                        </SidebarMenu>
-                    </SidebarGroupContent>
-                </SidebarGroup>
+                    <SidebarMenu>
+                        <SidebarMenuItem>
+                            <SidebarMenuButton as-child>
+                                <Link href="/agreements" class="font-medium">Workspace</Link>
+                            </SidebarMenuButton>
+                            <SidebarMenuSub>
+                                <SidebarMenuSubItem>
+                                    <SidebarMenuSubButton as-child :is-active="isDashboardActive">
+                                        <Link href="/agreements" :aria-current="isDashboardActive ? 'page' : undefined">
+                                            <span>Dashboard</span>
+                                            <div
+                                                v-if="isSuperadmin && layout.pendingDraftingDocNoCount > 0"
+                                                class="ml-auto inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-md bg-sidebar-primary px-1 text-[11px] font-medium tabular-nums text-sidebar-primary-foreground"
+                                            >
+                                                {{ layout.pendingDraftingDocNoCount }}
+                                            </div>
+                                        </Link>
+                                    </SidebarMenuSubButton>
+                                </SidebarMenuSubItem>
+                                <SidebarMenuSubItem>
+                                    <SidebarMenuSubButton as-child :is-active="isDocumentsActive">
+                                        <Link href="/documents" :aria-current="isDocumentsActive ? 'page' : undefined">
+                                            <span>Documents</span>
+                                        </Link>
+                                    </SidebarMenuSubButton>
+                                </SidebarMenuSubItem>
+                                <SidebarMenuSubItem>
+                                    <SidebarMenuSubButton as-child :is-active="isDepartmentsActive">
+                                        <Link href="/departments" :aria-current="isDepartmentsActive ? 'page' : undefined">
+                                            <span>Departments</span>
+                                        </Link>
+                                    </SidebarMenuSubButton>
+                                </SidebarMenuSubItem>
+                            </SidebarMenuSub>
+                        </SidebarMenuItem>
 
-                <SidebarGroup v-if="permissions.canManageUsers">
-                    <SidebarGroupLabel>Settings</SidebarGroupLabel>
-                    <SidebarGroupContent>
-                        <SidebarMenu>
-                            <SidebarMenuItem>
-                                <SidebarMenuButton as-child :is-active="isUsersActive">
-                                    <Link href="/settings/users" :aria-current="isUsersActive ? 'page' : undefined">
-                                        <Users />
-                                        <span>Users</span>
-                                    </Link>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
-                            <SidebarMenuItem>
-                                <SidebarMenuButton as-child :is-active="isRolesActive">
-                                    <Link href="/settings/roles" :aria-current="isRolesActive ? 'page' : undefined">
-                                        <Shield />
-                                        <span>Roles</span>
-                                    </Link>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
-                            <SidebarMenuItem>
-                                <SidebarMenuButton as-child :is-active="isPermissionsActive">
-                                    <Link href="/settings/permissions" :aria-current="isPermissionsActive ? 'page' : undefined">
-                                        <KeyRound />
-                                        <span>Permissions</span>
-                                    </Link>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
-                        </SidebarMenu>
-                    </SidebarGroupContent>
+                        <SidebarMenuItem v-if="permissions.canManageUsers">
+                            <SidebarMenuButton as-child>
+                                <Link href="/settings/users" class="font-medium">Settings</Link>
+                            </SidebarMenuButton>
+                            <SidebarMenuSub>
+                                <SidebarMenuSubItem>
+                                    <SidebarMenuSubButton as-child :is-active="isUsersActive">
+                                        <Link href="/settings/users" :aria-current="isUsersActive ? 'page' : undefined">
+                                            <span>Users</span>
+                                        </Link>
+                                    </SidebarMenuSubButton>
+                                </SidebarMenuSubItem>
+                                <SidebarMenuSubItem>
+                                    <SidebarMenuSubButton as-child :is-active="isRolesActive">
+                                        <Link href="/settings/roles" :aria-current="isRolesActive ? 'page' : undefined">
+                                            <span>Roles</span>
+                                        </Link>
+                                    </SidebarMenuSubButton>
+                                </SidebarMenuSubItem>
+                                <SidebarMenuSubItem>
+                                    <SidebarMenuSubButton as-child :is-active="isPermissionsActive">
+                                        <Link href="/settings/permissions" :aria-current="isPermissionsActive ? 'page' : undefined">
+                                            <span>Permissions</span>
+                                        </Link>
+                                    </SidebarMenuSubButton>
+                                </SidebarMenuSubItem>
+                            </SidebarMenuSub>
+                        </SidebarMenuItem>
+                    </SidebarMenu>
                 </SidebarGroup>
             </SidebarContent>
 
