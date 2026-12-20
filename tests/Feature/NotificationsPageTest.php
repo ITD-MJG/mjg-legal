@@ -35,7 +35,7 @@ class NotificationsPageTest extends TestCase
         $admin = $this->u('admin');
         NotificationRecipient::create(['email' => 'old@example.test', 'label' => 'Old', 'department' => 'ALL', 'is_active' => true]);
         $this->actingAs($admin)->get('/notifications')->assertInertia(fn (Assert $p) => $p->component('Notifications/Index')->has('upcomingH')->has('emailLogs')->has('recipients', 1)->has('recipientDepts')->has('smtpStatus'));
-        $this->actingAs($admin)->post('/notifications/recipients', ['email' => 'new@example.test', 'label' => 'New', 'department' => 'MHO'])->assertRedirect('/notifications')->assertSessionHas('medquest_flash.type', 'success');
+        $this->actingAs($admin)->post('/notifications/recipients', ['email' => 'new@example.test', 'label' => 'New', 'department' => 'MHO'])->assertRedirect('/notifications')->assertSessionHas('toasts.0.category', 'success');
         $r = NotificationRecipient::where('email', 'new@example.test')->firstOrFail();
         $this->actingAs($admin)->post('/notifications/recipients/'.$r->id.'/toggle')->assertRedirect('/notifications');
         $this->assertFalse($r->fresh()->is_active);
@@ -46,8 +46,8 @@ class NotificationsPageTest extends TestCase
     public function test_run_now_clear_logs_and_legacy_scope(): void
     {
         $user = $this->u('user', ['departemen_default' => 'MHO', 'allowed_departments' => 'MHO']);
-        $this->actingAs($user)->post('/notifications/run-now')->assertRedirect('/notifications')->assertSessionHas('medquest_flash.message', 'Access denied. Only Superadmin can run the reminder scan manually.');
-        $this->actingAs($user)->post('/notifications/clear-logs')->assertRedirect('/notifications')->assertSessionHas('medquest_flash.type', 'success');
+        $this->actingAs($user)->post('/notifications/run-now')->assertRedirect('/notifications')->assertSessionHas('toasts.0.description', 'Access denied. Only Superadmin can run the reminder scan manually.');
+        $this->actingAs($user)->post('/notifications/clear-logs')->assertRedirect('/notifications')->assertSessionHas('toasts.0.category', 'success');
     }
 
     public function test_add_recipient_action_normalizes_email_and_enforces_scope(): void

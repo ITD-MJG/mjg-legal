@@ -220,9 +220,12 @@ class ReviewRegressionTest extends TestCase
 
         $this->actingAs($super)->post('/user-approvals/'.$pending->id.'/approve')->assertRedirect();
 
-        $message = (string) session('medquest_flash.message');
-        $this->assertStringContainsString('&lt;img', $message);
-        $this->assertStringNotContainsString('<img src=x', $message);
+        $toast = session('toasts.0');
+        $this->assertSame('Account <img src=x onerror=alert(1)> (XS) has been APPROVED! Notification email dispatched. The user can now sign in.', $toast['description']);
+
+        $this->blade('<x-toaster />')
+            ->assertSee('&lt;img src=x onerror=alert(1)&gt;', false)
+            ->assertDontSee('<img src=x', false);
     }
 
     public function test_brevo_resend_delivered_logs_are_not_resent(): void
@@ -338,27 +341,27 @@ class ReviewRegressionTest extends TestCase
 
         $this->actingAs($admin)->post('/agreements/'.$drafting->id.'/drafting-dates', ['requested_date' => '31/02/2026'])
             ->assertRedirect()
-            ->assertSessionHas('medquest_flash.type', 'error');
-        $this->assertStringContainsString('Invalid date format', (string) session('medquest_flash.message'));
+            ->assertSessionHas('toasts.0.category', 'error');
+        $this->assertStringContainsString('Invalid date format', (string) session('toasts.0.description'));
 
         $this->actingAs($admin)->post('/agreements/'.$coop->id.'/notes', ['catatan_baru' => 'Test', 'new_expiry_date' => '31/02/2026'])
             ->assertRedirect()
-            ->assertSessionHas('medquest_flash.type', 'error');
-        $this->assertStringContainsString('Invalid New Expiry Date', (string) session('medquest_flash.message'));
+            ->assertSessionHas('toasts.0.category', 'error');
+        $this->assertStringContainsString('Invalid New Expiry Date', (string) session('toasts.0.description'));
 
         $this->actingAs($admin)->post('/agreements/'.$drafting->id.'/document-number', ['document_number' => ''])
             ->assertRedirect()
-            ->assertSessionHas('medquest_flash.type', 'error');
-        $this->assertStringContainsString('Please enter a valid Document Number.', (string) session('medquest_flash.message'));
+            ->assertSessionHas('toasts.0.category', 'error');
+        $this->assertStringContainsString('Please enter a valid Document Number.', (string) session('toasts.0.description'));
 
         $this->actingAs($admin)->post('/agreements/'.$coop->id.'/file', ['file_dokumen' => UploadedFile::fake()->createWithContent('bad.exe', 'x')])
             ->assertRedirect()
-            ->assertSessionHas('medquest_flash.type', 'error');
-        $this->assertStringContainsString('File format must be PDF', (string) session('medquest_flash.message'));
+            ->assertSessionHas('toasts.0.category', 'error');
+        $this->assertStringContainsString('File format must be PDF', (string) session('toasts.0.description'));
 
         $this->actingAs($admin)->post('/agreements/'.$coop->id.'/notes', ['catatan_baru' => ''])
             ->assertRedirect();
-        $this->assertNotSame('success', session('medquest_flash.type'));
+        $this->assertNotSame('success', session('toasts.0.category'));
     }
 
     public function test_notification_logs_respect_agreement_visibility_for_drafting_records(): void

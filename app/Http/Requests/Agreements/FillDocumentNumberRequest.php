@@ -4,6 +4,7 @@ namespace App\Http\Requests\Agreements;
 
 use App\Models\User;
 use App\Policies\AgreementPolicy;
+use App\Support\Toast;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -25,10 +26,7 @@ class FillDocumentNumberRequest extends FormRequest
 
     protected function failedValidation(Validator $validator): void
     {
-        session()->flash('medquest_flash', [
-            'type' => 'error',
-            'message' => $validator->errors()->first(),
-        ]);
+        Toast::error($validator->errors()->first());
 
         throw new HttpResponseException(redirect()->back());
     }

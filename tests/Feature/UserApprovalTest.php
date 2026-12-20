@@ -63,7 +63,7 @@ class UserApprovalTest extends TestCase
 
         $this->actingAs($admin)->get('/user-approvals')
             ->assertRedirect(route('agreements.index'))
-            ->assertSessionHas('medquest_flash.message', 'Access denied. Account Approvals can only be accessed by a Superadmin.');
+            ->assertSessionHas('toasts.0.description', 'Access denied. Account Approvals can only be accessed by a Superadmin.');
 
         $this->actingAs($admin)->post('/user-approvals/create-account', $data)->assertRedirect();
         $this->assertDatabaseMissing('users', ['kode_singkatan' => 'NOPE']);
@@ -100,15 +100,15 @@ class UserApprovalTest extends TestCase
         $super = $this->user('superadmin');
 
         $this->actingAs($super)->post('/user-approvals/create-account', [])
-            ->assertSessionHas('medquest_flash.message', 'Full Name, Initial Code, Department, and Password are required.');
+            ->assertSessionHas('toasts.0.description', 'Full Name, Initial Code, Department, and Password are required.');
         $this->actingAs($super)->post('/user-approvals/create-account', $this->payload(['email' => 'bad-email']))
-            ->assertSessionHas('medquest_flash.message', 'Invalid Email Address format.');
+            ->assertSessionHas('toasts.0.description', 'Invalid Email Address format.');
         $this->actingAs($super)->post('/user-approvals/create-account', $this->payload(['kode_singkatan' => 'X']))
-            ->assertSessionHas('medquest_flash.message', 'Initial Code must be between 2 and 10 characters.');
+            ->assertSessionHas('toasts.0.description', 'Initial Code must be between 2 and 10 characters.');
         $this->actingAs($super)->post('/user-approvals/create-account', $this->payload(['password' => '123']))
-            ->assertSessionHas('medquest_flash.message', 'Password must be at least 6 characters.');
+            ->assertSessionHas('toasts.0.description', 'Password must be at least 6 characters.');
         $this->actingAs($super)->post('/user-approvals/create-account', $this->payload(['password_confirm' => 'different']))
-            ->assertSessionHas('medquest_flash.message', 'Password confirmation does not match.');
+            ->assertSessionHas('toasts.0.description', 'Password confirmation does not match.');
 
         $this->actingAs($super)->post('/user-approvals/create-account', $this->payload())
             ->assertRedirect(route('user.approvals', ['tab' => 'approved']));
@@ -122,7 +122,7 @@ class UserApprovalTest extends TestCase
 
         $duplicate = $this->payload(['nama_lengkap' => 'Other', 'kode_singkatan' => 'OTH']);
         $this->actingAs($super)->post('/user-approvals/create-account', $duplicate)
-            ->assertSessionHas('medquest_flash.message');
+            ->assertSessionHas('toasts.0.description');
         $this->assertDatabaseHas('users', ['kode_singkatan' => 'SCA']);
         $this->assertDatabaseMissing('users', ['kode_singkatan' => 'OTH', 'email' => $duplicate['email']]);
     }
@@ -150,7 +150,7 @@ class UserApprovalTest extends TestCase
             'is_active' => 1,
             'added_by_user_id' => $super->id,
         ]);
-        $this->assertStringContainsString('APPROVED', (string) session('medquest_flash.message'));
+        $this->assertStringContainsString('APPROVED', (string) session('toasts.0.description'));
     }
 
     public function test_reject_self_delete_guard_and_delete_reassigns_records(): void
@@ -168,7 +168,7 @@ class UserApprovalTest extends TestCase
         $this->assertSame('rejected', $pending->fresh()->status);
 
         $this->actingAs($super)->post('/user-approvals/'.$super->id.'/delete')
-            ->assertSessionHas('medquest_flash.message', 'You cannot delete your own currently active account.');
+            ->assertSessionHas('toasts.0.description', 'You cannot delete your own currently active account.');
         $this->assertDatabaseHas('users', ['id' => $super->id]);
 
         $agreement = Agreement::create([
@@ -228,7 +228,7 @@ class UserApprovalTest extends TestCase
         $target->refresh();
         $this->assertSame('MHO,GA,HC', $target->allowed_departments);
         $this->assertSame('MHO', $target->departemen_default);
-        $this->assertStringContainsString('Department access', (string) session('medquest_flash.message'));
+        $this->assertStringContainsString('Department access', (string) session('toasts.0.description'));
 
         $this->actingAs($super)->post('/user-approvals/'.$target->id.'/departments', [
             'departments' => [],

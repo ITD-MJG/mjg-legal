@@ -3,6 +3,7 @@
 namespace App\Http\Requests\UserApproval;
 
 use App\Models\User;
+use App\Support\Toast;
 use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -55,22 +56,19 @@ class CreateAccountRequest extends FormRequest
                 return;
             }
             if ($email !== '' && User::whereRaw('LOWER(email) = ?', [$email])->exists()) {
-                $validator->errors()->add('email', 'Email address <strong>'.e($email).'</strong> is already registered.');
+                $validator->errors()->add('email', "Email address {$email} is already registered.");
 
                 return;
             }
             if (User::where('kode_singkatan', $kode)->exists()) {
-                $validator->errors()->add('kode_singkatan', 'Initial code <strong>'.e($kode).'</strong> is already in use.');
+                $validator->errors()->add('kode_singkatan', "Initial code {$kode} is already in use.");
             }
         });
     }
 
     protected function failedValidation(ValidatorContract $validator): void
     {
-        session()->flash('medquest_flash', [
-            'type' => 'error',
-            'message' => $validator->errors()->first(),
-        ]);
+        Toast::error($validator->errors()->first());
 
         $exception = $validator->getException();
 

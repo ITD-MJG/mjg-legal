@@ -194,3 +194,45 @@
 .row-canceled > :first-child {
     @apply border-l-[3px] border-violet-500 dark:border-violet-400;
 }
+
+/* Toast category accents */
+.toast[data-category='success'] {
+    --toast-accent: var(--color-emerald-600);
+    @apply border-emerald-500/30 bg-emerald-50 text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-500/10 dark:text-emerald-300;
+}
+
+.toast[data-category='info'] {
+    --toast-accent: var(--color-sky-600);
+    @apply border-sky-500/30 bg-sky-50 text-sky-800 dark:border-sky-400/30 dark:bg-sky-500/10 dark:text-sky-300;
+}
+
+.toast[data-category='warning'] {
+    --toast-accent: var(--color-amber-600);
+    @apply border-amber-500/30 bg-amber-50 text-amber-800 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-300;
+}
+
+.toast[data-category='error'] {
+    --toast-accent: var(--color-red-600);
+    @apply border-red-500/30 bg-red-50 text-red-800 dark:border-red-400/30 dark:bg-red-500/10 dark:text-red-300;
+}
+
+.dark .toast[data-category='success'] {
+    --toast-accent: var(--color-emerald-400);
+}
+
+.dark .toast[data-category='info'] {
+    --toast-accent: var(--color-sky-400);
+}
+
+.dark .toast[data-category='warning'] {
+    --toast-accent: var(--color-amber-400);
+}
+
+.dark .toast[data-category='error'] {
+    --toast-accent: var(--color-red-400);
+}
+
+.toast[data-category] > .toast-content > svg,
+.toast[data-category] > .toast-content > section > p {
+    color: var(--toast-accent);
+}

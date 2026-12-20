@@ -70,7 +70,7 @@ class CompanyResourceTest extends TestCase
         $user = $this->user('user');
         $this->actingAs($user)->get('/companies')
             ->assertRedirect('/agreements')
-            ->assertSessionHas('medquest_flash.type', 'error');
+            ->assertSessionHas('toasts.0.category', 'error');
         $this->actingAs($user)->post('/companies/create', [
             'kode_company' => 'DENIED',
             'nama_company' => 'Denied Co',
@@ -209,7 +209,7 @@ class CompanyResourceTest extends TestCase
 
         $this->actingAs($admin)->delete('/companies/'.$company->id)
             ->assertRedirect('/companies')
-            ->assertSessionHas('medquest_flash.type', 'error');
+            ->assertSessionHas('toasts.0.category', 'error');
         $this->assertDatabaseHas('companies', ['id' => $company->id]);
     }
 

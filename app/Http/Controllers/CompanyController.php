@@ -7,6 +7,7 @@ use App\Http\Requests\Companies\UpdateCompanyRequest;
 use App\Models\Company;
 use App\Models\Department;
 use App\Models\User;
+use App\Support\Toast;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -128,7 +129,7 @@ class CompanyController extends Controller
             'created_at' => now(),
         ]);
 
-        $this->flash('success', 'Company <strong>'.e($company->kode_company).'</strong> created successfully.');
+        $this->flash('success', "Company {$company->kode_company} created successfully.");
 
         return redirect()->route('companies.index');
     }
@@ -201,7 +202,7 @@ class CompanyController extends Controller
             'deskripsi' => $request->validated('deskripsi'),
         ]);
 
-        $this->flash('success', 'Company <strong>'.e($company->kode_company).'</strong> updated successfully.');
+        $this->flash('success', "Company {$company->kode_company} updated successfully.");
 
         return redirect()->route('companies.index');
     }
@@ -219,23 +220,20 @@ class CompanyController extends Controller
         }
 
         if ($company->departments()->exists()) {
-            $this->flash('error', 'Cannot delete company <strong>'.e($company->kode_company).'</strong> while departments are assigned to it.');
+            $this->flash('error', "Cannot delete company {$company->kode_company} while departments are assigned to it.");
 
             return redirect()->route('companies.index');
         }
 
         $code = $company->kode_company;
         $company->delete();
-        $this->flash('success', 'Company <strong>'.e($code).'</strong> deleted successfully.');
+        $this->flash('success', "Company {$code} deleted successfully.");
 
         return redirect()->route('companies.index');
     }
 
     private function flash(string $type, string $message): void
     {
-        session()->flash('medquest_flash', [
-            'type' => $type,
-            'message' => $message,
-        ]);
+        Toast::flash($type, $message);
     }
 }

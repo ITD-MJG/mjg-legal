@@ -8,6 +8,7 @@ use App\Http\Requests\SmtpSetting\SaveSmtpSettingsRequest;
 use App\Http\Requests\SmtpSetting\TestSmtpEmailRequest;
 use App\Models\SmtpSetting;
 use App\Services\Notifications\MailSender;
+use App\Support\Toast;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -77,9 +78,9 @@ class SmtpSettingsController extends Controller
         $result = $this->sendTestEmail->execute($to);
 
         if ($result['ok']) {
-            $this->flash('success', 'Test email successfully sent to <strong>'.e($to).'</strong> via <strong>'.e($result['channel']).'</strong>.');
+            $this->flash('success', "Test email successfully sent to {$to} via {$result['channel']}.");
         } else {
-            $this->flash('error', 'Test email failed: '.e($result['error'] ?: 'SMTP is not enabled or credentials are invalid.'));
+            $this->flash('error', 'Test email failed: '.($result['error'] ?: 'SMTP is not enabled or credentials are invalid.'));
         }
 
         return redirect()->route('smtp.settings');
@@ -94,6 +95,6 @@ class SmtpSettingsController extends Controller
 
     private function flash(string $type, string $message): void
     {
-        session()->flash('medquest_flash', ['type' => $type, 'message' => $message]);
+        Toast::flash($type, $message);
     }
 }

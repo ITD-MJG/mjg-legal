@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Import;
 
+use App\Support\Toast;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -34,10 +35,7 @@ class PreviewImportRequest extends FormRequest
 
     protected function failedValidation(Validator $validator): void
     {
-        session()->flash('medquest_flash', [
-            'type' => 'error',
-            'message' => $validator->errors()->first() ?: 'Please select a valid Excel (.xlsx) or CSV (.csv) file to upload.',
-        ]);
+        Toast::error($validator->errors()->first() ?: 'Please select a valid Excel (.xlsx) or CSV (.csv) file to upload.');
 
         throw new HttpResponseException(redirect()->route('import.index'));
     }

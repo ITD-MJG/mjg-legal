@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Support\Toast;
 use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -27,10 +28,7 @@ class LoginRequest extends FormRequest
 
     public function failedValidation(ValidatorContract $validator): void
     {
-        session()->flash('medquest_flash', [
-            'type' => 'error',
-            'message' => 'Please enter your Email / User Code and Password.',
-        ]);
+        Toast::error('Please enter your Email / User Code and Password.');
 
         $exception = $validator->getException();
         throw (new $exception($validator))

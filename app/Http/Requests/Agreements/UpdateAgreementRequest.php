@@ -7,6 +7,7 @@ use App\Models\Agreement;
 use App\Models\User;
 use App\Services\Agreements\DateFormatter;
 use App\Services\DraftingReview\DraftingPayload;
+use App\Support\Toast;
 use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
@@ -144,10 +145,7 @@ class UpdateAgreementRequest extends FormRequest
 
     protected function failedValidation(ValidatorContract $validator): void
     {
-        session()->flash('medquest_flash', [
-            'type' => 'error',
-            'message' => $validator->errors()->first(),
-        ]);
+        Toast::error($validator->errors()->first());
 
         $exception = $validator->getException();
         throw (new $exception($validator))

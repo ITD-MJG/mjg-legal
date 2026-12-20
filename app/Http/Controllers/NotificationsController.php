@@ -12,6 +12,7 @@ use App\Models\NotificationRecipient;
 use App\Services\Agreements\AgreementQuery;
 use App\Services\Notifications\DeadlineScanner;
 use App\Services\Notifications\NotificationDispatcher;
+use App\Support\Toast;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -87,8 +88,8 @@ class NotificationsController extends Controller
         $email = $rec->email;
         $dept = $rec->department;
         $note = $res['gateway_ready'] ? '' : ' Note: System SMTP is not active yet — configure System SMTP Gateway to send emails directly.';
-        $msg = 'Notification email <strong>'.e($email).'</strong> ('.e($dept).') saved! '
-            .($res['dispatched'] > 0 ? '<strong>'.$res['dispatched'].'</strong> due deadline reminder(s) dispatched immediately.' : 'Ready to receive automated deadline reminders.').$note;
+        $msg = "Notification email {$email} ({$dept}) saved! "
+            .($res['dispatched'] > 0 ? "{$res['dispatched']} due deadline reminder(s) dispatched immediately." : 'Ready to receive automated deadline reminders.').$note;
         $this->flash('success', $msg);
 
         return redirect()->route('notifications.index');
@@ -103,7 +104,7 @@ class NotificationsController extends Controller
         $rec = (new NotificationRecipient)->resolveRouteBinding($recipientId);
         if ($rec && $user->can('toggleRecipient', $rec)) {
             $new = $action->execute($rec);
-            $this->flash('success', 'Recipient <strong>'.e($rec->email).'</strong> is now '.($new ? 'Active' : 'Paused').'.');
+            $this->flash('success', "Recipient {$rec->email} is now ".($new ? 'Active' : 'Paused').'.');
         } elseif ($rec) {
             $this->flash('error', 'You do not have permission to update this recipient.');
         } else {
@@ -122,7 +123,7 @@ class NotificationsController extends Controller
         $rec = (new NotificationRecipient)->resolveRouteBinding($recipientId);
         if ($rec && $user->can('deleteRecipient', $rec)) {
             $action->execute($rec);
-            $this->flash('success', 'Recipient <strong>'.e($rec->email).'</strong> removed.');
+            $this->flash('success', "Recipient {$rec->email} removed.");
         } elseif ($rec) {
             $this->flash('error', 'You do not have permission to delete this recipient.');
         } else {
@@ -144,7 +145,7 @@ class NotificationsController extends Controller
             return redirect()->route('notifications.index');
         }
         $results = $action->execute();
-        $this->flash('success', 'Deadline reminder scan completed: <strong>'.count($results).'</strong> reminder email(s) dispatched.');
+        $this->flash('success', 'Deadline reminder scan completed: '.count($results).' reminder email(s) dispatched.');
 
         return redirect()->route('notifications.index');
     }
@@ -162,6 +163,6 @@ class NotificationsController extends Controller
 
     private function flash(string $type, string $message): void
     {
-        session()->flash('medquest_flash', ['type' => $type, 'message' => $message]);
+        Toast::flash($type, $message);
     }
 }

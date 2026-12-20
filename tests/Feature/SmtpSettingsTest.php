@@ -81,7 +81,7 @@ class SmtpSettingsTest extends TestCase
             'sender_name' => '',
             'sender_email' => '',
         ])->assertRedirect(route('smtp.settings'))
-            ->assertSessionHas('medquest_flash.message', 'System SMTP configuration saved successfully.');
+            ->assertSessionHas('toasts.0.description', 'System SMTP configuration saved successfully.');
 
         $smtp = SmtpSetting::find(1);
         $this->assertTrue((bool) $smtp->smtp_enabled);
@@ -120,12 +120,12 @@ class SmtpSettingsTest extends TestCase
 
         $this->actingAs($admin)->post('/smtp-settings/test', ['test_to_email' => 'bad'])
             ->assertRedirect(route('smtp.settings'))
-            ->assertSessionHas('medquest_flash.message', 'Please provide a valid test recipient email address.');
+            ->assertSessionHas('toasts.0.description', 'Please provide a valid test recipient email address.');
 
         $this->actingAs($admin)->post('/smtp-settings/test', ['test_to_email' => 'recipient@example.test'])
             ->assertRedirect(route('smtp.settings'))
-            ->assertSessionHas('medquest_flash.type', 'success')
-            ->assertSessionHas('medquest_flash.message', fn ($message) => str_contains($message, 'Test email successfully sent to <strong>recipient@example.test</strong> via <strong>SENT_LARAVEL_MAIL</strong>.'));
+            ->assertSessionHas('toasts.0.category', 'success')
+            ->assertSessionHas('toasts.0.description', fn ($message) => str_contains($message, 'Test email successfully sent to recipient@example.test via SENT_LARAVEL_MAIL.'));
 
         SmtpSetting::create([
             'id' => 1,
@@ -142,8 +142,8 @@ class SmtpSettingsTest extends TestCase
 
         $this->actingAs($admin)->post('/smtp-settings/test', ['test_to_email' => 'recipient@example.test'])
             ->assertRedirect(route('smtp.settings'))
-            ->assertSessionHas('medquest_flash.type', 'error')
-            ->assertSessionHas('medquest_flash.message', fn ($message) => str_starts_with($message, 'Test email failed: '));
+            ->assertSessionHas('toasts.0.category', 'error')
+            ->assertSessionHas('toasts.0.description', fn ($message) => str_starts_with($message, 'Test email failed: '));
     }
 
     public function test_legacy_user_is_denied_and_admin_is_allowed(): void
@@ -152,11 +152,11 @@ class SmtpSettingsTest extends TestCase
 
         $this->actingAs($legacy)->get('/smtp-settings')
             ->assertRedirect(route('notifications.index'))
-            ->assertSessionHas('medquest_flash.message', 'Access denied. System SMTP configuration is restricted to Superadmin.');
+            ->assertSessionHas('toasts.0.description', 'Access denied. System SMTP configuration is restricted to Superadmin.');
 
         $this->actingAs($legacy)->post('/smtp-settings/save', ['smtp_host' => 'x'])
             ->assertRedirect(route('notifications.index'))
-            ->assertSessionHas('medquest_flash.message', 'Access denied. System SMTP configuration is restricted to Superadmin.');
+            ->assertSessionHas('toasts.0.description', 'Access denied. System SMTP configuration is restricted to Superadmin.');
 
         $this->actingAs($legacy)->post('/smtp-settings/test', ['test_to_email' => 'a@b.test'])
             ->assertRedirect(route('notifications.index'));

@@ -75,7 +75,7 @@ class ImportFlowTest extends TestCase
             'default_dept' => 'MHO',
             'status_mode' => 'AUTO',
         ])->assertRedirect(route('import.index'))
-            ->assertSessionHas('medquest_flash.type', 'success');
+            ->assertSessionHas('toasts.0.category', 'success');
 
         $preview = session('medquest_import_preview');
         $this->assertSame('rows.csv', $preview['filename']);
@@ -113,7 +113,7 @@ class ImportFlowTest extends TestCase
             'row_status' => [0 => 'SELESAI'],
             'duplicate_mode' => 'skip',
         ])->assertRedirect(route('agreements.index'))
-            ->assertSessionHas('medquest_flash.type', 'success');
+            ->assertSessionHas('toasts.0.category', 'success');
 
         $agreement = Agreement::firstOrFail();
         $this->assertSame('COMPANY', $agreement->doc_type);

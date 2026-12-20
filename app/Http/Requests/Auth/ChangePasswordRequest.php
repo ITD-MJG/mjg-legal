@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Support\Toast;
 use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Hash;
@@ -53,10 +54,7 @@ class ChangePasswordRequest extends FormRequest
 
     public function failedValidation(ValidatorContract $validator): void
     {
-        session()->flash('medquest_flash', [
-            'type' => 'error',
-            'message' => $validator->errors()->first(),
-        ]);
+        Toast::error($validator->errors()->first());
 
         $exception = $validator->getException();
         throw (new $exception($validator))

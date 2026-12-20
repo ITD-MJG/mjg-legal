@@ -33,6 +33,7 @@ use App\Services\Agreements\DateFormatter;
 use App\Services\Agreements\ExpiryCalculator;
 use App\Services\DraftingReview\DraftingCatalog;
 use App\Services\Notifications\DeadlineScanner;
+use App\Support\Toast;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -118,7 +119,7 @@ class AgreementController extends Controller
         $meta = DocType::from($agreement->doc_type)->meta();
 
         if ($agreement->doc_type === DocType::DRAFTING_REVIEW->value && trim((string) $agreement->document_number) === '') {
-            $this->flash('success', 'Document <strong>'.e($meta['title']).'</strong> saved to department <strong>'.e($agreement->department).'</strong> and forwarded to <strong>Bu Fajar (Superadmin)</strong> to fill the Document Number.');
+            $this->flash('success', "Document {$meta['title']} saved to department {$agreement->department} and forwarded to Bu Fajar (Superadmin) to fill the Document Number.");
         } else {
             $extraMsg = '';
             if (! $agreement->expiry_date_na && $agreement->expiry_date && ! in_array($agreement->status_proses, ['SELESAI', 'CANCELED'], true)) {
@@ -128,13 +129,13 @@ class AgreementController extends Controller
                         $stage = NotificationMilestone::resolveForDays($days);
                         if ($stage !== null) {
                             $stageLabel = $stage === NotificationMilestone::H0 ? 'Hari H (H-0)' : $stage->value;
-                            $extraMsg = ' Because the expiry date enters milestone <strong>'.e($stageLabel).'</strong>, reminder email(s) were automatically dispatched to registered recipients.';
+                            $extraMsg = " Because the expiry date enters milestone {$stageLabel}, reminder email(s) were automatically dispatched to registered recipients.";
                         }
                     }
                 } catch (\Throwable) {
                 }
             }
-            $this->flash('success', 'Document <strong>'.e($meta['title']).'</strong> was saved to department <strong>'.e($agreement->department).'</strong> stamped Created By: <strong>'.e($agreement->created_by_log)."</strong>.{$extraMsg}");
+            $this->flash('success', "Document {$meta['title']} was saved to department {$agreement->department} stamped Created By: {$agreement->created_by_log}.{$extraMsg}");
         }
 
         return redirect()->route('agreements.index', [
@@ -326,7 +327,7 @@ class AgreementController extends Controller
 
         $deleted = $action->execute($rawIds, $user);
         if ($deleted > 0) {
-            $this->flash('success', "Successfully deleted <strong>{$deleted} selected document(s)</strong>.");
+            $this->flash('success', "Successfully deleted {$deleted} selected document(s).");
         } else {
             $this->flash('error', 'No documents could be deleted.');
         }
@@ -342,7 +343,7 @@ class AgreementController extends Controller
             ?? ProcessStatus::PENGAJUAN;
         $label = $status->label();
         $number = $agreement->no_urut_dokumen ?: $agreement->id;
-        $this->flash('success', "Status for document #<strong>{$number}</strong> updated to: <strong class='text-uppercase'>{$label}</strong>.");
+        $this->flash('success', "Status for document #{$number} updated to: {$label}.");
 
         return redirect()->back();
     }
@@ -361,7 +362,7 @@ class AgreementController extends Controller
         if ($saved) {
             $tanggalInput = $this->dates->parse((string) $request->input('tanggal_input', '')) ?? date('Y-m-d');
             $stamp = $this->dates->createdByStamp((string) $user->kode_singkatan, $tanggalInput);
-            $this->flash('success', 'New note saved and stamped with <strong>'.e($stamp).'</strong>.');
+            $this->flash('success', "New note saved and stamped with {$stamp}.");
         }
 
         return redirect()->back();
@@ -396,7 +397,7 @@ class AgreementController extends Controller
         $agreement->refresh();
         $uCode = strtoupper((string) $user->kode_singkatan);
         $number = $agreement->no_urut_dokumen ?: $agreement->id;
-        $this->flash('success', "Document Number for #<strong>{$number}</strong> saved by Bu Fajar (<strong>{$uCode}</strong>): <strong>".e($docNo).'</strong>.');
+        $this->flash('success', "Document Number for #{$number} saved by Bu Fajar ({$uCode}): {$docNo}.");
 
         return redirect()->back();
     }
@@ -421,7 +422,7 @@ class AgreementController extends Controller
             (string) $request->input('kode_dept', ''),
             (string) $request->input('nama_dept', '')
         );
-        $this->flash('success', "Department <strong>{$department->kode_dept}</strong> added successfully.");
+        $this->flash('success', "Department {$department->kode_dept} added successfully.");
 
         return redirect()->route('agreements.index', ['dept' => $department->kode_dept ?: 'ALL']);
     }
@@ -444,9 +445,6 @@ class AgreementController extends Controller
 
     private function flash(string $type, string $message): void
     {
-        session()->flash('medquest_flash', [
-            'type' => $type,
-            'message' => $message,
-        ]);
+        Toast::flash($type, $message);
     }
 }

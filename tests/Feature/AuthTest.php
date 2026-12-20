@@ -45,7 +45,7 @@ class AuthTest extends TestCase
     public function test_login_validation_pending_rejected_and_successful_login(): void
     {
         $this->post('/login', [])->assertRedirect(route('login'));
-        $this->assertSame('Please enter your Email / User Code and Password.', session('medquest_flash.message'));
+        $this->assertSame('Please enter your Email / User Code and Password.', session('toasts.0.description'));
 
         $admin = $this->user('admin', [
             'kode_singkatan' => 'adm',
@@ -55,24 +55,26 @@ class AuthTest extends TestCase
         ]);
 
         $this->post('/login', ['identitas' => 'ADM', 'password' => 'wrong'])->assertRedirect(route('login'));
-        $this->assertSame('Invalid Email / User Code or Password.', session('medquest_flash.message'));
+        $this->assertSame('Invalid Email / User Code or Password.', session('toasts.0.description'));
 
         $pending = $this->user('user', ['kode_singkatan' => 'PND', 'email' => null, 'status' => 'pending']);
         $this->post('/login', ['identitas' => 'PND', 'password' => 'secret123'])->assertRedirect(route('login'));
-        $this->assertStringContainsString('Account Under Review', session('medquest_flash.message'));
+        $this->assertSame('Account Under Review', session('toasts.0.title'));
+        $this->assertSame('Your account with code PND has been registered and is currently under review by the Medquest Team. Please wait for Superadmin approval and check back periodically.', session('toasts.0.description'));
 
         $rejected = $this->user('user', ['kode_singkatan' => 'REJ', 'email' => null, 'status' => 'rejected']);
         $this->post('/login', ['identitas' => 'REJ', 'password' => 'secret123'])->assertRedirect(route('login'));
-        $this->assertStringContainsString('Account Registration Rejected', session('medquest_flash.message'));
+        $this->assertSame('Account Registration Rejected', session('toasts.0.title'));
+        $this->assertSame('Registration for account code REJ was rejected by the Superadmin. Please contact the Medquest administrator.', session('toasts.0.description'));
 
         $response = $this->post('/login', ['identitas' => 'adm', 'password' => 'secret123'])
             ->assertRedirect(route('agreements.index', ['dept' => 'MHO']));
         $this->assertAuthenticatedAs($admin);
-        $response->assertSessionMissing('medquest_flash');
+        $response->assertSessionMissing('toasts');
 
         $this->actingAs($admin)->get('/logout')->assertRedirect(route('login'));
         $this->assertGuest();
-        $this->assertSame('You have been signed out.', session('medquest_flash.message'));
+        $this->assertSame('You have been signed out.', session('toasts.0.description'));
     }
 
     public function test_successful_login_does_not_flash_success_notification(): void
@@ -87,7 +89,7 @@ class AuthTest extends TestCase
         $response = $this->post('/login', ['identitas' => 'adm', 'password' => 'secret123']);
 
         $response->assertRedirect(route('agreements.index', ['dept' => 'MHO']));
-        $response->assertSessionMissing('medquest_flash');
+        $response->assertSessionMissing('toasts');
         $this->assertAuthenticatedAs($admin);
     }
 
@@ -96,7 +98,7 @@ class AuthTest extends TestCase
         $admin = $this->user('admin');
 
         $this->get('/register')->assertRedirect(route('login'));
-        $this->assertSame('Account creation is restricted to Superadmin only.', session('medquest_flash.message'));
+        $this->assertSame('Account creation is restricted to Superadmin only.', session('toasts.0.description'));
 
         $superadmin = $this->user('superadmin');
         $this->actingAs($superadmin)->get('/register')->assertRedirect(route('user.approvals'));
@@ -110,35 +112,35 @@ class AuthTest extends TestCase
         $this->actingAs($user);
 
         $this->post('/change-password', [])->assertRedirect();
-        $this->assertSame('Please fill in Current Password, New Password, and Confirm New Password.', session('medquest_flash.message'));
+        $this->assertSame('Please fill in Current Password, New Password, and Confirm New Password.', session('toasts.0.description'));
 
         $this->post('/change-password', [
             'current_password' => 'wrong',
             'new_password' => 'newsecret',
             'confirm_password' => 'newsecret',
         ])->assertRedirect();
-        $this->assertSame('Current password is incorrect.', session('medquest_flash.message'));
+        $this->assertSame('Current password is incorrect.', session('toasts.0.description'));
 
         $this->post('/change-password', [
             'current_password' => 'secret123',
             'new_password' => '123',
             'confirm_password' => '123',
         ])->assertRedirect();
-        $this->assertSame('New password must be at least 6 characters.', session('medquest_flash.message'));
+        $this->assertSame('New password must be at least 6 characters.', session('toasts.0.description'));
 
         $this->post('/change-password', [
             'current_password' => 'secret123',
             'new_password' => 'newsecret',
             'confirm_password' => 'different',
         ])->assertRedirect();
-        $this->assertSame('New password confirmation does not match.', session('medquest_flash.message'));
+        $this->assertSame('New password confirmation does not match.', session('toasts.0.description'));
 
         $this->post('/change-password', [
             'current_password' => 'secret123',
             'new_password' => 'newsecret',
             'confirm_password' => 'newsecret',
         ])->assertRedirect();
-        $this->assertSame('Password updated successfully.', session('medquest_flash.message'));
+        $this->assertSame('Password updated successfully.', session('toasts.0.description'));
         $this->assertTrue(Hash::check('newsecret', $user->fresh()->password));
     }
 

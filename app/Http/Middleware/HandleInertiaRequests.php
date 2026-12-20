@@ -26,7 +26,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => fn () => [
                 'user' => $user instanceof User ? $this->userPayload($user) : null,
             ],
-            'flash' => fn () => session('medquest_flash'),
+            'toasts' => fn () => session('toasts'),
             'layout' => fn () => $user instanceof User ? $this->layout->forRequest($request, $user, '') : null,
             'permissions' => fn () => $user instanceof User ? $this->permissionsPayload($user) : null,
         ]);

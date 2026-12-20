@@ -158,7 +158,7 @@ class DepartmentResourceTest extends TestCase
         $legacy = $this->user('user');
         $this->actingAs($legacy)->get('/departments')
             ->assertRedirect(route('agreements.index'))
-            ->assertSessionHas('medquest_flash.type', 'error');
+            ->assertSessionHas('toasts.0.category', 'error');
     }
 
     public function test_department_can_be_created_updated_and_deleted(): void
@@ -214,7 +214,7 @@ class DepartmentResourceTest extends TestCase
 
         $this->actingAs($admin)->delete("/departments/{$department->id}")
             ->assertRedirect(route('departments.index'))
-            ->assertSessionHas('medquest_flash.type', 'error');
+            ->assertSessionHas('toasts.0.category', 'error');
 
         $this->assertDatabaseHas('departments', ['id' => $department->id]);
     }

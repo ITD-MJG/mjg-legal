@@ -94,7 +94,7 @@ class SharedPropsTest extends TestCase
             ->assertInertia(fn ($page) => $page
                 ->where('permissions.isSuperadmin', false)
                 ->where('layout.userTotalDocs', 1)
-                ->has('flash')
+                ->has('toasts')
                 ->has('auth.user'));
 
         $this->actingAs($legacy)->get('/notifications')

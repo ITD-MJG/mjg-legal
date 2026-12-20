@@ -8,6 +8,7 @@ use App\Models\Agreement;
 use App\Models\Company;
 use App\Models\Department;
 use App\Models\User;
+use App\Support\Toast;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -163,7 +164,7 @@ class DepartmentController extends Controller
             'created_at' => now(),
         ]);
 
-        $this->flash('success', 'Department <strong>'.e($department->kode_dept).'</strong> created successfully.');
+        $this->flash('success', "Department {$department->kode_dept} created successfully.");
 
         return redirect()->route('departments.index');
     }
@@ -203,7 +204,7 @@ class DepartmentController extends Controller
         }
         $department->update($data);
 
-        $this->flash('success', 'Department <strong>'.e($department->kode_dept).'</strong> updated successfully.');
+        $this->flash('success', "Department {$department->kode_dept} updated successfully.");
 
         return redirect()->route('departments.index');
     }
@@ -221,23 +222,20 @@ class DepartmentController extends Controller
         }
 
         if ($department->agreements()->exists()) {
-            $this->flash('error', 'Cannot delete department <strong>'.e($department->kode_dept).'</strong> while documents are assigned to it.');
+            $this->flash('error', "Cannot delete department {$department->kode_dept} while documents are assigned to it.");
 
             return redirect()->route('departments.index');
         }
 
         $code = $department->kode_dept;
         $department->delete();
-        $this->flash('success', 'Department <strong>'.e($code).'</strong> deleted successfully.');
+        $this->flash('success', "Department {$code} deleted successfully.");
 
         return redirect()->route('departments.index');
     }
 
     private function flash(string $type, string $message): void
     {
-        session()->flash('medquest_flash', [
-            'type' => $type,
-            'message' => $message,
-        ]);
+        Toast::flash($type, $message);
     }
 }

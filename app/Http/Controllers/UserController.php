@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Users\DeleteAccount;
 use App\Models\User;
+use App\Support\Toast;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -38,7 +39,7 @@ class UserController extends Controller
 
     private function flash(string $type, string $message): void
     {
-        session()->flash('medquest_flash', ['type' => $type, 'message' => $message]);
+        Toast::flash($type, $message);
     }
 
     private function roleOptions(): array

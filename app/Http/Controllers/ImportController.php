@@ -8,6 +8,7 @@ use App\Models\Department;
 use App\Services\Import\ImportExecutor;
 use App\Services\Import\ImportPreview;
 use App\Services\Import\TemplateBuilder;
+use App\Support\Toast;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -101,7 +102,7 @@ class ImportController extends Controller
         );
 
         if (empty($result['ok'])) {
-            $this->flash('error', e($result['error'] ?? 'Failed to read Excel file.'));
+            $this->flash('error', $result['error'] ?? 'Failed to read Excel file.');
 
             return redirect()->route('import.index');
         }
@@ -116,7 +117,7 @@ class ImportController extends Controller
         session()->put('medquest_import_preview', $payload);
 
         $count = count($payload['rows']);
-        $this->flash('success', 'Parsed <strong>'.$count.'</strong> document(s) from Excel. Review the auto-detected deadlines &amp; statuses below, then click <strong>Confirm &amp; Import</strong>.');
+        $this->flash('success', "Parsed {$count} document(s) from Excel. Review the auto-detected deadlines & statuses below, then click Confirm & Import.");
 
         return redirect()->route('import.index');
     }
@@ -166,9 +167,9 @@ class ImportController extends Controller
         $skipped = $result['skipped'];
         $this->flash(
             'success',
-            "Excel import completed: <strong>{$imported}</strong> document(s) added"
-            .($updated > 0 ? ", <strong>{$updated}</strong> updated" : '')
-            .($skipped > 0 ? ", <strong>{$skipped}</strong> duplicate(s) skipped" : '')
+            "Excel import completed: {$imported} document(s) added"
+            .($updated > 0 ? ", {$updated} updated" : '')
+            .($skipped > 0 ? ", {$skipped} duplicate(s) skipped" : '')
             .'.'
         );
 
@@ -188,6 +189,6 @@ class ImportController extends Controller
 
     private function flash(string $type, string $message): void
     {
-        session()->flash('medquest_flash', ['type' => $type, 'message' => $message]);
+        Toast::flash($type, $message);
     }
 }

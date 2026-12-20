@@ -6,6 +6,7 @@ use App\Actions\Users\ChangePassword;
 use App\Http\Requests\Auth\ChangePasswordRequest;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
+use App\Support\Toast;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -43,12 +44,18 @@ class AuthController extends Controller
 
         $status = $user->status ?? 'approved';
         if ($status === 'pending') {
-            $this->flash('error', '<div class="fw-bold mb-1"><i class="fas fa-hourglass-half me-1 text-warning"></i> Account Under Review</div>Your account with code <strong>'.e($user->kode_singkatan).'</strong> has been registered and is <strong>currently under review by the Medquest Team</strong>.<br><span class="small opacity-85">Please wait for Superadmin approval and check back periodically.</span>');
+            Toast::error(
+                "Your account with code {$user->kode_singkatan} has been registered and is currently under review by the Medquest Team. Please wait for Superadmin approval and check back periodically.",
+                'Account Under Review'
+            );
 
             return redirect()->route('login');
         }
         if ($status === 'rejected') {
-            $this->flash('error', '<div class="fw-bold mb-1"><i class="fas fa-times-circle me-1 text-danger"></i> Account Registration Rejected</div>Registration for account code <strong>'.e($user->kode_singkatan).'</strong> was rejected by the Superadmin. Please contact the Medquest administrator.');
+            Toast::error(
+                "Registration for account code {$user->kode_singkatan} was rejected by the Superadmin. Please contact the Medquest administrator.",
+                'Account Registration Rejected'
+            );
 
             return redirect()->route('login');
         }
@@ -112,9 +119,6 @@ class AuthController extends Controller
 
     private function flash(string $type, string $message): void
     {
-        session()->flash('medquest_flash', [
-            'type' => $type,
-            'message' => $message,
-        ]);
+        Toast::flash($type, $message);
     }
 }
