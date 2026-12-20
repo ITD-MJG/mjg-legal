@@ -11,6 +11,12 @@
         </div>
     </div>
 
+    @if ($errors->any())
+        <div role="alert" class="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+            {{ $errors->first() }}
+        </div>
+    @endif
+
     <section class="card">
         <header class="border-b pb-4">
             <h2>Document Detail</h2>

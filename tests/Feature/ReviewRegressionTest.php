@@ -384,6 +384,87 @@ class ReviewRegressionTest extends TestCase
             ->assertRedirect();
         $this->assertNotSame('success', $lastToast()['category'] ?? null);
     }
+
+    public function test_detail_validation_failures_redirect_back_with_visible_errors_and_toast(): void
+    {
+        $admin = $this->user('admin');
+        $drafting = $this->agreement([
+            'doc_type' => 'DRAFTING_REVIEW',
+            'document_number' => '051',
+            'created_by_user_id' => $admin->id,
+            'created_by_code' => $admin->kode_singkatan,
+        ]);
+        $coop = $this->agreement([
+            'document_number' => 'DOC-9',
+            'expiry_date' => '2027-12-31',
+            'created_by_user_id' => $admin->id,
+            'created_by_code' => $admin->kode_singkatan,
+        ]);
+
+        $lastToast = function (): array {
+            $toasts = session('toasts', []);
+
+            return is_array($toasts) && $toasts !== [] ? (array) end($toasts) : [];
+        };
+
+        $draftingUrl = route('documents.show', ['document' => $drafting->uuid]);
+        Livewire::actingAs($admin)
+            ->test(DocumentDetail::class, ['document' => $drafting->uuid])
+            ->set('draftingForm.requested_date', '31/02/2026')
+            ->call('updateDraftingDates')
+            ->assertHasErrors('requested_date')
+            ->assertRedirect($draftingUrl);
+        $this->assertSame('error', $lastToast()['category'] ?? null);
+        $this->assertStringContainsString('Invalid date format', (string) ($lastToast()['description'] ?? ''));
+        $this->actingAs($admin)->get($draftingUrl)
+            ->assertOk()
+            ->assertSee('Invalid date format in Review / Approval / Archive dates. Please use dd/mm/yyyy (one per line).')
+            ->assertSee('data-category="error"', false);
+
+        $coopUrl = route('documents.show', ['document' => $coop->uuid]);
+        Livewire::actingAs($admin)
+            ->test(DocumentDetail::class, ['document' => $coop->uuid])
+            ->set('noteForm.catatan_baru', 'Test')
+            ->set('noteForm.new_expiry_date', '31/02/2026')
+            ->call('storeNote')
+            ->assertHasErrors('new_expiry_date')
+            ->assertRedirect($coopUrl);
+        $this->assertSame('error', $lastToast()['category'] ?? null);
+        $this->assertStringContainsString('Invalid New Expiry Date', (string) ($lastToast()['description'] ?? ''));
+        $this->assertSame('2027-12-31', $coop->fresh()->expiry_date);
+        $this->actingAs($admin)->get($coopUrl)
+            ->assertOk()
+            ->assertSee('Invalid New Expiry Date format. Please use dd/mm/yyyy.')
+            ->assertSee('data-category="error"', false);
+
+        Livewire::actingAs($admin)
+            ->test(DocumentDetail::class, ['document' => $coop->uuid])
+            ->set('statusForm.status_proses', ['INVALID'])
+            ->call('updateStatus')
+            ->assertHasErrors('status_proses')
+            ->assertRedirect($coopUrl);
+        $this->assertSame('error', $lastToast()['category'] ?? null);
+        $this->assertStringContainsString('status proses', strtolower((string) ($lastToast()['description'] ?? '')));
+        $this->actingAs($admin)->get($coopUrl)
+            ->assertOk()
+            ->assertSee('data-category="error"', false)
+            ->assertSeeText('status proses');
+
+        Livewire::actingAs($admin)
+            ->test(DocumentDetail::class, ['document' => $drafting->uuid])
+            ->set('documentNumberForm.document_number', '')
+            ->call('fillDocumentNumber')
+            ->assertHasErrors('document_number')
+            ->assertRedirect($draftingUrl);
+        $this->assertSame('error', $lastToast()['category'] ?? null);
+        $this->assertStringContainsString('Please enter a valid Document Number.', (string) ($lastToast()['description'] ?? ''));
+        $this->assertSame('051', $drafting->fresh()->document_number);
+        $this->actingAs($admin)->get($draftingUrl)
+            ->assertOk()
+            ->assertSee('Please enter a valid Document Number.')
+            ->assertSee('data-category="error"', false);
+    }
+
     public function test_notification_logs_respect_agreement_visibility_for_drafting_records(): void
     {
         $legacy = $this->user('user', [

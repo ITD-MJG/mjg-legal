@@ -415,6 +415,14 @@ class Detail extends Component
     {
         Toast::error($e->validator->errors()->first());
         $this->setErrorBag($e->validator->errors());
+
+        if (! $this->agreement) {
+            return;
+        }
+
+        redirect()
+            ->route('documents.show', ['document' => $this->agreement->uuid])
+            ->withErrors($e->validator->errors());
     }
 
     private function authorizedAgreement(?\App\Models\User $user, string $ability): Agreement
