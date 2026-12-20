@@ -2,6 +2,9 @@
 import { reactive, watch } from 'vue'
 import { router } from '@inertiajs/vue3'
 import Modal from '../Modal.vue'
+import { Button } from '@/Components/ui/button'
+import { Input } from '@/Components/ui/input'
+import { Label } from '@/Components/ui/label'
 
 const props = defineProps({ open: { type: Boolean, default: false } })
 const emit = defineEmits(['close'])
@@ -22,9 +25,18 @@ const save = () => {
 <template>
     <Modal :open="open" title="Add Department" @close="$emit('close')">
         <form class="space-y-3" @submit.prevent="save">
-            <div class="space-y-1"><label class="label">Department Code</label><input v-model="form.kode_dept" class="input w-full" required /></div>
-            <div class="space-y-1"><label class="label">Department Name</label><input v-model="form.nama_dept" class="input w-full" required /></div>
-            <div class="flex justify-end gap-2"><button type="button" class="btn" data-variant="outline" @click="$emit('close')">Cancel</button><button type="submit" class="btn">Save Department</button></div>
+            <div class="space-y-1">
+                <Label for="kode_dept">Department Code</Label>
+                <Input id="kode_dept" v-model="form.kode_dept" class="w-full" required />
+            </div>
+            <div class="space-y-1">
+                <Label for="nama_dept">Department Name</Label>
+                <Input id="nama_dept" v-model="form.nama_dept" class="w-full" required />
+            </div>
+            <div class="flex justify-end gap-2">
+                <Button type="button" variant="outline" @click="$emit('close')">Cancel</Button>
+                <Button type="submit">Save Department</Button>
+            </div>
         </form>
     </Modal>
 </template>

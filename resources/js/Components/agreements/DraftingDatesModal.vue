@@ -2,6 +2,10 @@
 import { reactive, watch } from 'vue'
 import { router } from '@inertiajs/vue3'
 import Modal from '../Modal.vue'
+import { Button } from '@/Components/ui/button'
+import { Checkbox } from '@/Components/ui/checkbox'
+import { Input } from '@/Components/ui/input'
+import { Label } from '@/Components/ui/label'
 
 const props = defineProps({
     open: { type: Boolean, default: false },
@@ -38,13 +42,19 @@ const save = () => {
     <Modal :open="open" title="Update Drafting Dates" @close="$emit('close')">
         <form class="grid gap-3 md:grid-cols-2" @submit.prevent="save">
             <div v-for="field in draftFields" :key="field" class="space-y-1">
-                <label class="label text-xs">{{ field.replaceAll('_', ' ') }}</label>
+                <Label :for="field" class="text-xs">{{ field.replaceAll('_', ' ') }}</Label>
                 <div class="flex items-center gap-2">
-                    <input v-model="draftForm[field]" class="input w-full" placeholder="dd/mm/yyyy" :disabled="draftNa[field]" />
-                    <label class="flex items-center gap-1 text-xs"><input v-model="draftNa[field]" type="checkbox" /> N/A</label>
+                    <Input :id="field" v-model="draftForm[field]" class="w-full" placeholder="dd/mm/yyyy" :disabled="draftNa[field]" />
+                    <div class="flex items-center gap-1 text-xs">
+                        <Checkbox :id="`${field}_na`" v-model="draftNa[field]" />
+                        <Label :for="`${field}_na`" class="text-xs font-normal">N/A</Label>
+                    </div>
                 </div>
             </div>
-            <div class="flex justify-end gap-2 md:col-span-2"><button type="button" class="btn" data-variant="outline" @click="$emit('close')">Cancel</button><button type="submit" class="btn">Save Drafting Dates</button></div>
+            <div class="flex justify-end gap-2 md:col-span-2">
+                <Button type="button" variant="outline" @click="$emit('close')">Cancel</Button>
+                <Button type="submit">Save Drafting Dates</Button>
+            </div>
         </form>
     </Modal>
 </template>

@@ -4,6 +4,17 @@ import { Head, Link, router, usePage } from '@inertiajs/vue3'
 import HistoryTimeline from '../../Components/agreements/HistoryTimeline.vue'
 import FileField from '../../Components/agreements/FileField.vue'
 import DraftingFields from '../../Components/agreements/DraftingFields.vue'
+import { Badge } from '@/Components/ui/badge'
+import { Button } from '@/Components/ui/button'
+import {
+    Card,
+    CardContent,
+    CardHeader,
+    CardTitle,
+} from '@/Components/ui/card'
+import { Input } from '@/Components/ui/input'
+import { NativeSelect, NativeSelectOption } from '@/Components/ui/native-select'
+import { Textarea } from '@/Components/ui/textarea'
 
 const props = defineProps({
     id: { type: Number, required: true },
@@ -62,17 +73,23 @@ const printPage = () => window.print()
                 <p class="text-sm text-muted-foreground">{{ agr.document_title }}</p>
             </div>
             <div class="flex gap-2 print:hidden">
-                <Link :href="backUrl || '/agreements'" class="btn" data-variant="outline">Back</Link>
-                <Link :href="`/edit/${id}`" class="btn" data-variant="outline">Edit</Link>
-                <button type="button" class="btn" data-variant="outline" @click="printPage">Print</button>
+                <Button as-child variant="outline">
+                    <Link :href="backUrl || '/agreements'">Back</Link>
+                </Button>
+                <Button as-child variant="outline">
+                    <Link :href="`/edit/${id}`">Edit</Link>
+                </Button>
+                <Button type="button" variant="outline" @click="printPage">Print</Button>
             </div>
         </div>
 
-        <div class="card">
-            <div class="card-header"><h2 class="card-title">Document Detail</h2></div>
-            <div class="card-content grid gap-4 md:grid-cols-2">
+        <Card>
+            <CardHeader>
+                <CardTitle>Document Detail</CardTitle>
+            </CardHeader>
+            <CardContent class="grid gap-4 md:grid-cols-2">
                 <div><div class="text-xs text-muted-foreground">Document Type</div><div class="font-medium">{{ typeMeta?.label || docType }}</div></div>
-                <div><div class="text-xs text-muted-foreground">Status</div><div><span class="badge" :class="statusMeta?.badge_class">{{ statusMeta?.label || agr.status_proses }}</span></div></div>
+                <div><div class="text-xs text-muted-foreground">Status</div><div><Badge variant="outline" :class="statusMeta?.badge_class">{{ statusMeta?.label || agr.status_proses }}</Badge></div></div>
                 <div><div class="text-xs text-muted-foreground">Department</div><div class="font-medium">{{ agr.department }}</div></div>
                 <div><div class="text-xs text-muted-foreground">No. Urut Dokumen</div><div class="font-medium">{{ agr.no_urut_dokumen }}</div></div>
                 <div><div class="text-xs text-muted-foreground">Company</div><div class="font-medium">{{ agr.company_name }}</div></div>
@@ -89,47 +106,62 @@ const printPage = () => window.print()
                 <div v-if="note || agr.note" class="md:col-span-2"><div class="text-xs text-muted-foreground">Note</div><div class="whitespace-pre-wrap font-medium">{{ note || agr.note }}</div></div>
                 <div v-if="docLink" class="md:col-span-2"><div class="text-xs text-muted-foreground">Attachment</div><a :href="docLink" target="_blank" class="underline">Download File</a></div>
                 <div v-if="parentAgreement" class="md:col-span-2"><div class="text-xs text-muted-foreground">Parent Agreement</div><Link :href="`/detail/${parentAgreement.id}`" class="underline">{{ parentAgreement.document_number || parentAgreement.id }}</Link></div>
-            </div>
-        </div>
+            </CardContent>
+        </Card>
 
-        <div v-if="docType === 'DRAFTING_REVIEW'" class="card">
-            <div class="card-header"><h2 class="card-title">Drafting / Review Log</h2></div>
-            <DraftingFields :agr="agr" :fields="draftFields" />
-        </div>
+        <Card v-if="docType === 'DRAFTING_REVIEW'">
+            <CardHeader>
+                <CardTitle>Drafting / Review Log</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <DraftingFields :agr="agr" :fields="draftFields" />
+            </CardContent>
+        </Card>
 
-        <div class="card print:hidden">
-            <div class="card-header"><h2 class="card-title">Actions</h2></div>
-            <div class="card-content grid gap-4 md:grid-cols-2">
+        <Card class="print:hidden">
+            <CardHeader>
+                <CardTitle>Actions</CardTitle>
+            </CardHeader>
+            <CardContent class="grid gap-4 md:grid-cols-2">
                 <form class="space-y-2" @submit.prevent="saveStatus">
                     <div class="text-sm font-medium">Update Process Status</div>
-                    <select v-model="statusForm.status_proses" class="select w-full"><option v-for="s in statusChoices" :key="s" :value="s">{{ s }}</option></select>
-                    <input v-model="statusForm.tanggal_selesai" class="input w-full" placeholder="Tanggal selesai (dd/mm/yyyy)" />
-                    <textarea v-model="statusForm.catatan_status" class="textarea w-full" rows="2" placeholder="Status note"></textarea>
-                    <button type="submit" class="btn">Update Status</button>
+                    <NativeSelect v-model="statusForm.status_proses" class="w-full">
+                        <NativeSelectOption v-for="s in statusChoices" :key="s" :value="s">{{ s }}</NativeSelectOption>
+                    </NativeSelect>
+                    <Input v-model="statusForm.tanggal_selesai" class="w-full" placeholder="Tanggal selesai (dd/mm/yyyy)" />
+                    <Textarea v-model="statusForm.catatan_status" class="w-full" rows="2" placeholder="Status note" />
+                    <Button type="submit">Update Status</Button>
                 </form>
                 <div class="space-y-4">
                     <form v-if="canFillDocumentNumber" class="space-y-2" @submit.prevent="saveDocNo">
                         <div class="text-sm font-medium">Fill Document Number</div>
-                        <input v-model="docNoForm.document_number" class="input w-full" required />
-                        <button type="submit" class="btn">Save Document Number</button>
+                        <Input v-model="docNoForm.document_number" class="w-full" required />
+                        <Button type="submit">Save Document Number</Button>
                     </form>
                     <form class="space-y-2" @submit.prevent="saveNote">
                         <div class="text-sm font-medium">Add Note</div>
-                        <textarea v-model="noteForm.catatan_baru" class="textarea w-full" rows="2" required></textarea>
-                        <div class="grid gap-2 sm:grid-cols-2"><input v-model="noteForm.tanggal_input" class="input w-full" placeholder="dd/mm/yyyy" /><input v-model="noteForm.new_expiry_date" class="input w-full" placeholder="New expiry (optional)" /></div>
-                        <button type="submit" class="btn">Save Note</button>
+                        <Textarea v-model="noteForm.catatan_baru" class="w-full" rows="2" required />
+                        <div class="grid gap-2 sm:grid-cols-2">
+                            <Input v-model="noteForm.tanggal_input" class="w-full" placeholder="dd/mm/yyyy" />
+                            <Input v-model="noteForm.new_expiry_date" class="w-full" placeholder="New expiry (optional)" />
+                        </div>
+                        <Button type="submit">Save Note</Button>
                     </form>
                     <div class="space-y-2">
                         <div class="text-sm font-medium">Upload Document File</div>
                         <FileField @selected="upload" />
                     </div>
                 </div>
-            </div>
-        </div>
+            </CardContent>
+        </Card>
 
-        <div class="card">
-            <div class="card-header"><h2 class="card-title">History</h2></div>
-            <HistoryTimeline :histories="histories" />
-        </div>
+        <Card>
+            <CardHeader>
+                <CardTitle>History</CardTitle>
+            </CardHeader>
+            <CardContent class="overflow-x-auto">
+                <HistoryTimeline :histories="histories" />
+            </CardContent>
+        </Card>
     </div>
 </template>

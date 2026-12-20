@@ -1,6 +1,14 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
 import { Head, Link, router, usePage } from '@inertiajs/vue3'
+import { Alert, AlertDescription } from '@/Components/ui/alert'
+import { Badge } from '@/Components/ui/badge'
+import { Button } from '@/Components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
+import { Input } from '@/Components/ui/input'
+import { Label } from '@/Components/ui/label'
+import { NativeSelect, NativeSelectOption } from '@/Components/ui/native-select'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table'
 import Modal from '../../Components/Modal.vue'
 
 defineProps({
@@ -45,92 +53,140 @@ const previewHtml = computed(() => emailPreview.value?.body_html || '')
                 <p class="text-sm text-muted-foreground">Documents expiring within 90 days and notification logs.</p>
             </div>
             <div class="flex gap-2">
-                <button v-if="canRunScan" type="button" class="btn" data-variant="outline" @click="runNow">Run Notification Scan Now</button>
-                <Link v-if="canManageSmtp" href="/smtp-settings" class="btn" data-variant="outline">Email SMTP Settings</Link>
+                <Button v-if="canRunScan" type="button" variant="outline" @click="runNow">Run Notification Scan Now</Button>
+                <Button v-if="canManageSmtp" as-child variant="outline">
+                    <Link href="/smtp-settings">Email SMTP Settings</Link>
+                </Button>
             </div>
         </div>
 
-        <div v-if="smtpStatus && (smtpStatus.ready === false || smtpStatus.enabled === false || smtpStatus.configured === false)" class="alert" data-variant="warning">
-            <div>SMTP notifications are not fully configured. <Link href="/smtp-settings" class="underline">Open SMTP Settings</Link></div>
-        </div>
+        <Alert v-if="smtpStatus && (smtpStatus.ready === false || smtpStatus.enabled === false || smtpStatus.configured === false)" class="border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300">
+            <AlertDescription>
+                <div>SMTP notifications are not fully configured. <Link href="/smtp-settings" class="underline">Open SMTP Settings</Link></div>
+            </AlertDescription>
+        </Alert>
 
-        <div class="card overflow-x-auto">
-            <div class="card-header"><h2 class="card-title">Upcoming Deadlines (H-90 to H-0)</h2></div>
-            <div class="card-content">
-                <table class="table w-full text-sm">
-                    <thead><tr class="border-b text-left"><th class="p-2">Document No</th><th class="p-2">Customer / Title</th><th class="p-2">Department</th><th class="p-2">Expiry</th><th class="p-2">Days Left</th><th class="p-2">Detail</th></tr></thead>
-                    <tbody>
-                        <tr v-for="item in upcomingH" :key="item.id" class="border-b">
-                            <td class="p-2 font-medium">{{ item.document_number || '-' }}</td>
-                            <td class="p-2">{{ item.customer || item.document_title }}</td>
-                            <td class="p-2">{{ item.department }}</td>
-                            <td class="p-2">{{ item.expiry_date }}</td>
-                            <td class="p-2"><span class="badge">{{ item.sisa_hari }} days</span></td>
-                            <td class="p-2"><Link :href="`/detail/${item.id}`" class="underline">View</Link></td>
-                        </tr>
-                        <tr v-if="!upcomingH.length"><td colspan="6" class="p-6 text-center text-muted-foreground">No upcoming deadlines.</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+        <Card class="gap-0 overflow-hidden py-0">
+            <CardHeader class="border-b px-4 py-3"><CardTitle>Upcoming Deadlines (H-90 to H-0)</CardTitle></CardHeader>
+            <Table class="w-full text-sm">
+                <TableHeader>
+                    <TableRow class="border-b text-left">
+                        <TableHead class="p-2">Document No</TableHead>
+                        <TableHead class="p-2">Customer / Title</TableHead>
+                        <TableHead class="p-2">Department</TableHead>
+                        <TableHead class="p-2">Expiry</TableHead>
+                        <TableHead class="p-2">Days Left</TableHead>
+                        <TableHead class="p-2">Detail</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    <TableRow v-for="item in upcomingH" :key="item.id" class="border-b">
+                        <TableCell class="p-2 whitespace-normal font-medium">{{ item.document_number || '-' }}</TableCell>
+                        <TableCell class="p-2 whitespace-normal">{{ item.customer || item.document_title }}</TableCell>
+                        <TableCell class="p-2 whitespace-normal">{{ item.department }}</TableCell>
+                        <TableCell class="p-2 whitespace-normal">{{ item.expiry_date }}</TableCell>
+                        <TableCell class="p-2"><Badge variant="outline">{{ item.sisa_hari }} days</Badge></TableCell>
+                        <TableCell class="p-2"><Link :href="`/detail/${item.id}`" class="underline">View</Link></TableCell>
+                    </TableRow>
+                    <TableRow v-if="!upcomingH.length">
+                        <TableCell colspan="6" class="p-6 text-center text-muted-foreground">No upcoming deadlines.</TableCell>
+                    </TableRow>
+                </TableBody>
+            </Table>
+        </Card>
 
-        <div class="card">
-            <div class="card-header flex items-center justify-between"><h2 class="card-title">Notification Recipients</h2></div>
-            <div class="card-content space-y-4">
+        <Card>
+            <CardHeader><CardTitle>Notification Recipients</CardTitle></CardHeader>
+            <CardContent class="space-y-4">
                 <form class="grid gap-3 md:grid-cols-4" @submit.prevent="addRecipient">
-                    <div class="space-y-1"><label class="label text-xs">Email</label><input v-model="addForm.email" type="email" class="input w-full" required /></div>
-                    <div class="space-y-1"><label class="label text-xs">Label</label><input v-model="addForm.label" type="text" class="input w-full" /></div>
                     <div class="space-y-1">
-                        <label class="label text-xs">Department</label>
-                        <select v-model="addForm.department" class="select w-full">
-                            <option value="">All / None</option>
-                            <option v-for="d in recipientDepts" :key="d.kode_dept" :value="d.kode_dept">{{ d.kode_dept }} - {{ d.nama_dept }}</option>
-                        </select>
+                        <Label for="recipient_email" class="text-xs">Email</Label>
+                        <Input id="recipient_email" v-model="addForm.email" type="email" class="w-full" required />
                     </div>
-                    <div class="flex items-end"><button type="submit" class="btn w-full">Add Recipient</button></div>
+                    <div class="space-y-1">
+                        <Label for="recipient_label" class="text-xs">Label</Label>
+                        <Input id="recipient_label" v-model="addForm.label" type="text" class="w-full" />
+                    </div>
+                    <div class="space-y-1">
+                        <Label for="recipient_department" class="text-xs">Department</Label>
+                        <NativeSelect id="recipient_department" v-model="addForm.department" class="w-full">
+                            <NativeSelectOption value="">All / None</NativeSelectOption>
+                            <NativeSelectOption v-for="d in recipientDepts" :key="d.kode_dept" :value="d.kode_dept">{{ d.kode_dept }} - {{ d.nama_dept }}</NativeSelectOption>
+                        </NativeSelect>
+                    </div>
+                    <div class="flex items-end">
+                        <Button type="submit" class="w-full">Add Recipient</Button>
+                    </div>
                 </form>
-                <table class="table w-full text-sm">
-                    <thead><tr class="border-b text-left"><th class="p-2">Email</th><th class="p-2">Label</th><th class="p-2">Department</th><th class="p-2">Active</th><th class="p-2">Actions</th></tr></thead>
-                    <tbody>
-                        <tr v-for="rec in recipients" :key="rec.id" class="border-b">
-                            <td class="p-2">{{ rec.email }}</td>
-                            <td class="p-2">{{ rec.label }}</td>
-                            <td class="p-2">{{ rec.department || '-' }}</td>
-                            <td class="p-2">{{ rec.is_active ? 'Yes' : 'No' }}</td>
-                            <td class="p-2 flex gap-2">
-                                <button type="button" class="btn" data-variant="outline" data-size="sm" @click="toggleRecipient(rec)">{{ rec.is_active ? 'Disable' : 'Enable' }}</button>
-                                <button type="button" class="btn" data-variant="destructive" data-size="sm" @click="deleteRecipient(rec)">Delete</button>
-                            </td>
-                        </tr>
-                        <tr v-if="!recipients.length"><td colspan="5" class="p-4 text-center text-muted-foreground">No recipients.</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+                <Table class="w-full text-sm">
+                    <TableHeader>
+                        <TableRow class="border-b text-left">
+                            <TableHead class="p-2">Email</TableHead>
+                            <TableHead class="p-2">Label</TableHead>
+                            <TableHead class="p-2">Department</TableHead>
+                            <TableHead class="p-2">Active</TableHead>
+                            <TableHead class="p-2">Actions</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        <TableRow v-for="rec in recipients" :key="rec.id" class="border-b">
+                            <TableCell class="p-2 whitespace-normal">{{ rec.email }}</TableCell>
+                            <TableCell class="p-2 whitespace-normal">{{ rec.label }}</TableCell>
+                            <TableCell class="p-2 whitespace-normal">{{ rec.department || '-' }}</TableCell>
+                            <TableCell class="p-2 whitespace-normal">{{ rec.is_active ? 'Yes' : 'No' }}</TableCell>
+                            <TableCell class="p-2">
+                                <div class="flex gap-2">
+                                    <Button type="button" variant="outline" size="sm" @click="toggleRecipient(rec)">{{ rec.is_active ? 'Disable' : 'Enable' }}</Button>
+                                    <Button type="button" variant="destructive" size="sm" @click="deleteRecipient(rec)">Delete</Button>
+                                </div>
+                            </TableCell>
+                        </TableRow>
+                        <TableRow v-if="!recipients.length">
+                            <TableCell colspan="5" class="p-4 text-center text-muted-foreground">No recipients.</TableCell>
+                        </TableRow>
+                    </TableBody>
+                </Table>
+            </CardContent>
+        </Card>
 
-        <div class="card overflow-x-auto">
-            <div class="card-header flex items-center justify-between">
-                <h2 class="card-title">Email Logs</h2>
-                <button v-if="canClearAllLogs" type="button" class="btn" data-variant="outline" data-size="sm" @click="clearLogs">Clear Logs</button>
-            </div>
-            <div class="card-content">
-                <table class="table w-full text-sm">
-                    <thead><tr class="border-b text-left"><th class="p-2">Sent At</th><th class="p-2">Document</th><th class="p-2">Recipient</th><th class="p-2">Type</th><th class="p-2">Subject</th><th class="p-2">Status</th><th class="p-2">Preview</th></tr></thead>
-                    <tbody>
-                        <tr v-for="log in emailLogs" :key="log.id" class="border-b align-top">
-                            <td class="p-2">{{ log.sent_at || log.created_at }}</td>
-                            <td class="p-2"><Link :href="`/detail/${log.agreement_id}`" class="underline">{{ log.document_number || log.agreement_id }}</Link><div class="text-xs text-muted-foreground">{{ log.customer }}</div></td>
-                            <td class="p-2">{{ log.recipient_email }}</td>
-                            <td class="p-2">{{ log.tipe_notif }}</td>
-                            <td class="p-2">{{ log.subject }}</td>
-                            <td class="p-2">{{ log.status_kirim }}</td>
-                            <td class="p-2"><button type="button" class="btn" data-variant="outline" data-size="sm" @click="emailPreview = log">Preview</button></td>
-                        </tr>
-                        <tr v-if="!emailLogs.length"><td colspan="7" class="p-6 text-center text-muted-foreground">No email logs yet.</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+        <Card class="gap-0 overflow-hidden py-0">
+            <CardHeader class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
+                <CardTitle>Email Logs</CardTitle>
+                <Button v-if="canClearAllLogs" type="button" variant="outline" size="sm" @click="clearLogs">Clear Logs</Button>
+            </CardHeader>
+            <Table class="w-full text-sm">
+                <TableHeader>
+                    <TableRow class="border-b text-left">
+                        <TableHead class="p-2">Sent At</TableHead>
+                        <TableHead class="p-2">Document</TableHead>
+                        <TableHead class="p-2">Recipient</TableHead>
+                        <TableHead class="p-2">Type</TableHead>
+                        <TableHead class="p-2">Subject</TableHead>
+                        <TableHead class="p-2">Status</TableHead>
+                        <TableHead class="p-2">Preview</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    <TableRow v-for="log in emailLogs" :key="log.id" class="border-b align-top">
+                        <TableCell class="p-2 align-top whitespace-normal">{{ log.sent_at || log.created_at }}</TableCell>
+                        <TableCell class="p-2 align-top whitespace-normal">
+                            <Link :href="`/detail/${log.agreement_id}`" class="underline">{{ log.document_number || log.agreement_id }}</Link>
+                            <div class="text-xs text-muted-foreground">{{ log.customer }}</div>
+                        </TableCell>
+                        <TableCell class="p-2 align-top whitespace-normal">{{ log.recipient_email }}</TableCell>
+                        <TableCell class="p-2 align-top whitespace-normal">{{ log.tipe_notif }}</TableCell>
+                        <TableCell class="p-2 align-top whitespace-normal">{{ log.subject }}</TableCell>
+                        <TableCell class="p-2 align-top whitespace-normal">{{ log.status_kirim }}</TableCell>
+                        <TableCell class="p-2 align-top whitespace-normal">
+                            <Button type="button" variant="outline" size="sm" @click="emailPreview = log">Preview</Button>
+                        </TableCell>
+                    </TableRow>
+                    <TableRow v-if="!emailLogs.length">
+                        <TableCell colspan="7" class="p-6 text-center text-muted-foreground">No email logs yet.</TableCell>
+                    </TableRow>
+                </TableBody>
+            </Table>
+        </Card>
 
         <Modal :open="!!emailPreview" title="Email Preview" @close="emailPreview = null">
             <div class="max-h-[70vh] space-y-2 overflow-auto">

@@ -1,5 +1,6 @@
 <script setup>
 import { Head, Link } from '@inertiajs/vue3'
+import { Button } from '@/Components/ui/button'
 
 defineProps({
     pendingInfo: { type: Object, default: null },
@@ -19,6 +20,8 @@ defineProps({
             <div class="flex justify-between gap-4"><dt class="text-muted-foreground">Department</dt><dd class="font-medium">{{ pendingInfo.departemen }}</dd></div>
             <div class="flex justify-between gap-4"><dt class="text-muted-foreground">Email</dt><dd class="font-medium">{{ pendingInfo.email }}</dd></div>
         </dl>
-        <Link href="/login" class="btn w-full" data-variant="outline">Back to Sign In</Link>
+        <Button as-child variant="outline" class="w-full">
+            <Link href="/login">Back to Sign In</Link>
+        </Button>
     </div>
 </template>

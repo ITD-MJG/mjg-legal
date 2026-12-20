@@ -1,6 +1,14 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
 import { Head, router, useForm } from '@inertiajs/vue3'
+import { Badge } from '@/Components/ui/badge'
+import { Button } from '@/Components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
+import { Checkbox } from '@/Components/ui/checkbox'
+import { Input } from '@/Components/ui/input'
+import { Label } from '@/Components/ui/label'
+import { NativeSelect, NativeSelectOption } from '@/Components/ui/native-select'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table'
 
 const props = defineProps({
     importDepts: { type: Array, default: () => [] },
@@ -81,141 +89,153 @@ const badgeText = (row) => row.expiry_short_label || row.expiry_info?.short_labe
             <p class="text-sm text-muted-foreground">Upload an Excel file to preview and import legal documents.</p>
         </div>
 
-        <div class="card">
-            <div class="card-header"><h2 class="card-title">Download Template</h2></div>
-            <div class="card-content flex flex-wrap gap-2">
-                <a href="/import?download_template=ALL" class="btn" data-variant="outline" data-size="sm">All Templates</a>
-                <a href="/import?download_template=COOPERATION" class="btn" data-variant="outline" data-size="sm">Cooperation</a>
-                <a href="/import?download_template=COMPANY" class="btn" data-variant="outline" data-size="sm">Company Document</a>
-                <a href="/import?download_template=PRINCIPAL" class="btn" data-variant="outline" data-size="sm">Principal Document</a>
-                <a href="/import?download_template=DRAFTING_REVIEW" class="btn" data-variant="outline" data-size="sm">Drafting / Review Log</a>
-            </div>
-        </div>
+        <Card>
+            <CardHeader><CardTitle>Download Template</CardTitle></CardHeader>
+            <CardContent class="flex flex-wrap gap-2">
+                <Button as-child variant="outline" size="sm">
+                    <a href="/import?download_template=ALL">All Templates</a>
+                </Button>
+                <Button as-child variant="outline" size="sm">
+                    <a href="/import?download_template=COOPERATION">Cooperation</a>
+                </Button>
+                <Button as-child variant="outline" size="sm">
+                    <a href="/import?download_template=COMPANY">Company Document</a>
+                </Button>
+                <Button as-child variant="outline" size="sm">
+                    <a href="/import?download_template=PRINCIPAL">Principal Document</a>
+                </Button>
+                <Button as-child variant="outline" size="sm">
+                    <a href="/import?download_template=DRAFTING_REVIEW">Drafting / Review Log</a>
+                </Button>
+            </CardContent>
+        </Card>
 
-        <form class="card" @submit.prevent="submitPreview">
-            <div class="card-header"><h2 class="card-title">Upload Excel File</h2></div>
-            <div class="card-content grid gap-4 md:grid-cols-2">
-                <div class="space-y-1 md:col-span-2">
-                    <label class="label" for="excel_file">Excel / CSV File (.xlsx / .csv) <span class="text-destructive">*</span></label>
-                    <input id="excel_file" type="file" class="input w-full" accept=".xlsx,.csv" required @change="pickFile" />
-                </div>
-                <div class="space-y-1">
-                    <label class="label">Document Type Mode</label>
-                    <select v-model="previewForm.doc_type_mode" class="select w-full">
-                        <option value="AUTO">Auto-Detect from Excel (Recommended)</option>
-                        <option value="COOPERATION">Force: COOPERATION AGREEMENT</option>
-                        <option value="COMPANY">Force: ORIGINAL COMPANY DOC</option>
-                        <option value="PRINCIPAL">Force: PRINCIPAL DOCUMENT</option>
-                        <option value="DRAFTING_REVIEW">Force: DRAFTING / REVIEW LOG</option>
-                    </select>
-                </div>
-                <div class="space-y-1">
-                    <label class="label">Default Department</label>
-                    <select v-model="previewForm.default_dept" class="select w-full">
-                        <option v-for="d in importDepts" :key="d.kode_dept" :value="d.kode_dept">{{ d.kode_dept }} - {{ d.nama_dept }}</option>
-                    </select>
-                </div>
-                <div class="space-y-1">
-                    <label class="label">Status Mode</label>
-                    <select v-model="previewForm.status_mode" class="select w-full">
-                        <option value="AUTO">Auto-Detect from Excel &amp; Content</option>
-                        <option value="PENGAJUAN">Force: Submission</option>
-                        <option value="BERJALAN">Force: On Process (In Progress)</option>
-                        <option value="SELESAI">Force: Completed</option>
-                        <option value="CANCELED">Force: Canceled</option>
-                    </select>
-                </div>
-                <div class="flex items-end">
-                    <button type="submit" class="btn" :disabled="previewForm.processing">Preview Import</button>
-                </div>
-            </div>
+        <form @submit.prevent="submitPreview">
+            <Card>
+                <CardHeader><CardTitle>Upload Excel File</CardTitle></CardHeader>
+                <CardContent class="grid gap-4 md:grid-cols-2">
+                    <div class="space-y-1 md:col-span-2">
+                        <Label for="excel_file">Excel / CSV File (.xlsx / .csv) <span class="text-destructive">*</span></Label>
+                        <Input id="excel_file" type="file" class="w-full" accept=".xlsx,.csv" required @change="pickFile" />
+                    </div>
+                    <div class="space-y-1">
+                        <Label for="doc_type_mode">Document Type Mode</Label>
+                        <NativeSelect id="doc_type_mode" v-model="previewForm.doc_type_mode" class="w-full">
+                            <NativeSelectOption value="AUTO">Auto-Detect from Excel (Recommended)</NativeSelectOption>
+                            <NativeSelectOption value="COOPERATION">Force: COOPERATION AGREEMENT</NativeSelectOption>
+                            <NativeSelectOption value="COMPANY">Force: ORIGINAL COMPANY DOC</NativeSelectOption>
+                            <NativeSelectOption value="PRINCIPAL">Force: PRINCIPAL DOCUMENT</NativeSelectOption>
+                            <NativeSelectOption value="DRAFTING_REVIEW">Force: DRAFTING / REVIEW LOG</NativeSelectOption>
+                        </NativeSelect>
+                    </div>
+                    <div class="space-y-1">
+                        <Label for="default_dept">Default Department</Label>
+                        <NativeSelect id="default_dept" v-model="previewForm.default_dept" class="w-full">
+                            <NativeSelectOption v-for="d in importDepts" :key="d.kode_dept" :value="d.kode_dept">{{ d.kode_dept }} - {{ d.nama_dept }}</NativeSelectOption>
+                        </NativeSelect>
+                    </div>
+                    <div class="space-y-1">
+                        <Label for="status_mode">Status Mode</Label>
+                        <NativeSelect id="status_mode" v-model="previewForm.status_mode" class="w-full">
+                            <NativeSelectOption value="AUTO">Auto-Detect from Excel &amp; Content</NativeSelectOption>
+                            <NativeSelectOption value="PENGAJUAN">Force: Submission</NativeSelectOption>
+                            <NativeSelectOption value="BERJALAN">Force: On Process (In Progress)</NativeSelectOption>
+                            <NativeSelectOption value="SELESAI">Force: Completed</NativeSelectOption>
+                            <NativeSelectOption value="CANCELED">Force: Canceled</NativeSelectOption>
+                        </NativeSelect>
+                    </div>
+                    <div class="flex items-end">
+                        <Button type="submit" :disabled="previewForm.processing">Preview Import</Button>
+                    </div>
+                </CardContent>
+            </Card>
         </form>
 
-        <div v-if="rows.length" class="card overflow-x-auto">
-            <div class="card-header flex flex-wrap items-center justify-between gap-2">
+        <Card v-if="rows.length" class="gap-0 overflow-hidden py-0">
+            <CardHeader class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
                 <div>
-                    <h2 class="card-title">Import Preview</h2>
+                    <CardTitle>Import Preview</CardTitle>
                     <p class="text-xs text-muted-foreground">
                         File: {{ preview.filename || 'Excel File' }} · {{ rows.length }} row(s)
                         <span v-if="preview.skipped?.length"> · {{ preview.skipped.length }} skipped</span>
                     </p>
                 </div>
-                <button type="button" class="btn" data-variant="outline" data-size="sm" @click="clearPreview">Clear Preview</button>
-            </div>
-            <div class="card-content space-y-3 p-4">
+                <Button type="button" variant="outline" size="sm" @click="clearPreview">Clear Preview</Button>
+            </CardHeader>
+            <CardContent class="space-y-3 p-4">
                 <div class="flex flex-wrap items-center gap-3">
-                    <label class="text-sm">Duplicates:</label>
-                    <select v-model="duplicateMode" class="select">
-                        <option value="skip">Skip Existing Duplicates</option>
-                        <option value="update">Update Existing Duplicates</option>
-                        <option value="insert">Insert as New</option>
-                    </select>
+                    <Label for="duplicate_mode" class="text-sm">Duplicates:</Label>
+                    <NativeSelect id="duplicate_mode" v-model="duplicateMode">
+                        <NativeSelectOption value="skip">Skip Existing Duplicates</NativeSelectOption>
+                        <NativeSelectOption value="update">Update Existing Duplicates</NativeSelectOption>
+                        <NativeSelectOption value="insert">Insert as New</NativeSelectOption>
+                    </NativeSelect>
                     <span class="text-xs text-muted-foreground">Selected: {{ rows.filter((_, i) => selected[i]).length }} / {{ rows.length }}</span>
                 </div>
-                <table class="table w-full text-xs">
-                    <thead>
-                        <tr class="border-b text-left">
-                            <th class="p-2"><input v-model="allChecked" type="checkbox" aria-label="Select all rows" /></th>
-                            <th class="p-2">Row</th>
-                            <th class="p-2">Type</th>
-                            <th class="p-2">Department</th>
-                            <th class="p-2">Company</th>
-                            <th class="p-2">Document</th>
-                            <th class="p-2">Expiry</th>
-                            <th class="p-2">Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="(row, idx) in rows" :key="idx" class="border-b align-top" :class="row.row_class">
-                            <td class="p-2"><input v-model="selected[idx]" type="checkbox" /></td>
-                            <td class="p-2">#{{ row.source_row ?? (idx + 1) }}<div class="text-muted-foreground">{{ row.source_sheet }}</div></td>
-                            <td class="p-2">
-                                <select v-model="rowDocType[idx]" class="select w-full">
-                                    <option value="COOPERATION">COOPERATION</option>
-                                    <option value="COMPANY">COMPANY</option>
-                                    <option value="PRINCIPAL">PRINCIPAL</option>
-                                    <option value="DRAFTING_REVIEW">DRAFTING LOG</option>
-                                </select>
-                            </td>
-                            <td class="p-2">
-                                <select v-model="rowDept[idx]" class="select w-full">
-                                    <option v-for="d in importDepts" :key="d.kode_dept" :value="d.kode_dept">{{ d.kode_dept }}</option>
-                                    <option v-if="!importDepts.some(d => d.kode_dept === rowDept[idx])" :value="rowDept[idx]">{{ rowDept[idx] }}</option>
-                                </select>
-                            </td>
-                            <td class="p-2">
-                                <select v-model="rowCompany[idx]" class="select w-full">
-                                    <option value="">--</option>
-                                    <option v-for="c in ['Medquest Jaya Global', 'Medquest Mitra Global', 'Medquest Mitra Indonesia']" :key="c" :value="c">{{ c }}</option>
-                                    <option v-if="rowCompany[idx] && !['Medquest Jaya Global', 'Medquest Mitra Global', 'Medquest Mitra Indonesia'].includes(rowCompany[idx])" :value="rowCompany[idx]">{{ rowCompany[idx] }}</option>
-                                </select>
-                            </td>
-                            <td class="p-2">
+                <Table class="w-full text-xs">
+                    <TableHeader>
+                        <TableRow class="border-b text-left">
+                            <TableHead class="p-2"><Checkbox v-model="allChecked" aria-label="Select all rows" /></TableHead>
+                            <TableHead class="p-2">Row</TableHead>
+                            <TableHead class="p-2">Type</TableHead>
+                            <TableHead class="p-2">Department</TableHead>
+                            <TableHead class="p-2">Company</TableHead>
+                            <TableHead class="p-2">Document</TableHead>
+                            <TableHead class="p-2">Expiry</TableHead>
+                            <TableHead class="p-2">Status</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        <TableRow v-for="(row, idx) in rows" :key="idx" class="border-b align-top" :class="row.row_class">
+                            <TableCell class="p-2 align-top"><Checkbox v-model="selected[idx]" /></TableCell>
+                            <TableCell class="p-2 align-top whitespace-normal">#{{ row.source_row ?? (idx + 1) }}<div class="text-muted-foreground">{{ row.source_sheet }}</div></TableCell>
+                            <TableCell class="p-2 align-top whitespace-normal">
+                                <NativeSelect v-model="rowDocType[idx]" class="w-full">
+                                    <NativeSelectOption value="COOPERATION">COOPERATION</NativeSelectOption>
+                                    <NativeSelectOption value="COMPANY">COMPANY</NativeSelectOption>
+                                    <NativeSelectOption value="PRINCIPAL">PRINCIPAL</NativeSelectOption>
+                                    <NativeSelectOption value="DRAFTING_REVIEW">DRAFTING LOG</NativeSelectOption>
+                                </NativeSelect>
+                            </TableCell>
+                            <TableCell class="p-2 align-top whitespace-normal">
+                                <NativeSelect v-model="rowDept[idx]" class="w-full">
+                                    <NativeSelectOption v-for="d in importDepts" :key="d.kode_dept" :value="d.kode_dept">{{ d.kode_dept }}</NativeSelectOption>
+                                    <NativeSelectOption v-if="!importDepts.some(d => d.kode_dept === rowDept[idx])" :value="rowDept[idx]">{{ rowDept[idx] }}</NativeSelectOption>
+                                </NativeSelect>
+                            </TableCell>
+                            <TableCell class="p-2 align-top whitespace-normal">
+                                <NativeSelect v-model="rowCompany[idx]" class="w-full">
+                                    <NativeSelectOption value="">--</NativeSelectOption>
+                                    <NativeSelectOption v-for="c in ['Medquest Jaya Global', 'Medquest Mitra Global', 'Medquest Mitra Indonesia']" :key="c" :value="c">{{ c }}</NativeSelectOption>
+                                    <NativeSelectOption v-if="rowCompany[idx] && !['Medquest Jaya Global', 'Medquest Mitra Global', 'Medquest Mitra Indonesia'].includes(rowCompany[idx])" :value="rowCompany[idx]">{{ rowCompany[idx] }}</NativeSelectOption>
+                                </NativeSelect>
+                            </TableCell>
+                            <TableCell class="p-2 align-top whitespace-normal">
                                 <div class="font-semibold">{{ row.document_number }}</div>
                                 <div>{{ row.document_title }}</div>
                                 <div class="text-muted-foreground">{{ row.customer }}</div>
-                                <span v-if="row.duplicate_id" class="badge" data-variant="destructive">Already in DB (#{{ row.duplicate_id }})</span>
-                            </td>
-                            <td class="p-2">
+                                <Badge v-if="row.duplicate_id" variant="destructive">Already in DB (#{{ row.duplicate_id }})</Badge>
+                            </TableCell>
+                            <TableCell class="p-2 align-top whitespace-normal">
                                 <div>{{ row.expiry_date }}</div>
                                 <span>{{ badgeText(row) }}</span>
                                 <div v-if="row.date_warnings?.length" class="text-destructive">{{ row.date_warnings.join('; ') }}</div>
-                            </td>
-                            <td class="p-2">
-                                <select v-model="rowStatus[idx]" class="select w-full">
-                                    <option value="PENGAJUAN">PENGAJUAN</option>
-                                    <option value="BERJALAN">BERJALAN</option>
-                                    <option value="SELESAI">SELESAI</option>
-                                    <option value="CANCELED">CANCELED</option>
-                                </select>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                            </TableCell>
+                            <TableCell class="p-2 align-top whitespace-normal">
+                                <NativeSelect v-model="rowStatus[idx]" class="w-full">
+                                    <NativeSelectOption value="PENGAJUAN">PENGAJUAN</NativeSelectOption>
+                                    <NativeSelectOption value="BERJALAN">BERJALAN</NativeSelectOption>
+                                    <NativeSelectOption value="SELESAI">SELESAI</NativeSelectOption>
+                                    <NativeSelectOption value="CANCELED">CANCELED</NativeSelectOption>
+                                </NativeSelect>
+                            </TableCell>
+                        </TableRow>
+                    </TableBody>
+                </Table>
                 <div class="flex justify-end">
-                    <button type="button" class="btn" @click="confirmImport">Confirm Import</button>
+                    <Button type="button" @click="confirmImport">Confirm Import</Button>
                 </div>
-            </div>
-        </div>
+            </CardContent>
+        </Card>
     </div>
 </template>

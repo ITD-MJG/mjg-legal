@@ -1,5 +1,8 @@
 <script setup>
 import { Head, useForm } from '@inertiajs/vue3'
+import { Button } from '@/Components/ui/button'
+import { Input } from '@/Components/ui/input'
+import { Label } from '@/Components/ui/label'
 
 const form = useForm({ identitas: '', password: '' })
 const submit = () => form.post('/login', { onFinish: () => form.reset('password') })
@@ -15,16 +18,16 @@ const submit = () => form.post('/login', { onFinish: () => form.reset('password'
         </div>
         <form class="space-y-4" @submit.prevent="submit">
             <div class="space-y-1">
-                <label class="label" for="identitas">Email / User Code</label>
-                <input id="identitas" v-model="form.identitas" type="text" class="input w-full" placeholder="Enter your email or user code..." required autofocus autocomplete="username" />
+                <Label for="identitas">Email / User Code</Label>
+                <Input id="identitas" v-model="form.identitas" type="text" class="w-full" placeholder="Enter your email or user code..." required autofocus autocomplete="username" />
                 <p v-if="form.errors.identitas" class="text-sm text-destructive">{{ form.errors.identitas }}</p>
             </div>
             <div class="space-y-1">
-                <label class="label" for="password">Password</label>
-                <input id="password" v-model="form.password" type="password" class="input w-full" required autocomplete="current-password" />
+                <Label for="password">Password</Label>
+                <Input id="password" v-model="form.password" type="password" class="w-full" required autocomplete="current-password" />
                 <p v-if="form.errors.password" class="text-sm text-destructive">{{ form.errors.password }}</p>
             </div>
-            <button type="submit" class="btn w-full" :disabled="form.processing">Sign In</button>
+            <Button type="submit" class="w-full" :disabled="form.processing">Sign In</Button>
         </form>
     </div>
 </template>

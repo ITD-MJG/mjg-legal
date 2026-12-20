@@ -1,4 +1,3 @@
-import 'basecoat-css/all';
 import { createInertiaApp } from '@inertiajs/vue3';
 import { createApp, h } from 'vue';
 import AppLayout from './Layouts/AppLayout.vue';

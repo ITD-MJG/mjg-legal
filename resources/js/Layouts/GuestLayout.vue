@@ -1,10 +1,11 @@
 <script setup>
-import ThemeSwitcher from '../Components/ThemeSwitcher.vue'
-import FlashMessage from '../Components/FlashMessage.vue'
+import ThemeSwitcher from '@/Components/ThemeSwitcher.vue'
+import FlashMessage from '@/Components/FlashMessage.vue'
+import { Card, CardContent } from '@/Components/ui/card'
 </script>
 
 <template>
-    <div class="flex min-h-screen flex-col bg-muted/30">
+    <div class="flex min-h-svh flex-col bg-muted/30">
         <header class="flex items-center justify-between px-6 py-4">
             <a href="/login" class="flex items-center gap-2 font-semibold text-foreground">
                 <img src="/assets/img/logo_medquest.png" alt="Medquest" class="h-8 w-auto" />
@@ -15,11 +16,11 @@ import FlashMessage from '../Components/FlashMessage.vue'
         <main class="flex flex-1 flex-col items-center justify-center px-4 pb-12">
             <div class="w-full max-w-md space-y-4">
                 <FlashMessage />
-                <div class="card">
-                    <div class="card-content">
+                <Card>
+                    <CardContent>
                         <slot />
-                    </div>
-                </div>
+                    </CardContent>
+                </Card>
             </div>
         </main>
     </div>

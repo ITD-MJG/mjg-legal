@@ -1,5 +1,22 @@
 <script setup>
 import { Head, Link } from '@inertiajs/vue3'
+import { Badge } from '@/Components/ui/badge'
+import { Button } from '@/Components/ui/button'
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/Components/ui/card'
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '@/Components/ui/table'
 
 defineProps({
     role: { type: Object, required: true },
@@ -22,50 +39,52 @@ defineProps({
                 </p>
             </div>
             <div class="flex flex-wrap gap-2">
-                <Link href="/settings/roles" class="btn" data-variant="outline">Back to Roles</Link>
-                <Link :href="`/settings/roles/${role.id}/edit`" class="btn">Edit Role</Link>
+                <Button as-child variant="outline">
+                    <Link href="/settings/roles">Back to Roles</Link>
+                </Button>
+                <Button as-child>
+                    <Link :href="`/settings/roles/${role.id}/edit`">Edit Role</Link>
+                </Button>
             </div>
         </div>
 
-        <section class="card gap-0 overflow-hidden py-0">
-            <div class="border-b px-4 py-3 md:px-5">
-                <h2 class="text-sm font-semibold">Permissions</h2>
-                <p class="text-xs text-muted-foreground">Permissions currently granted by this role.</p>
-            </div>
-            <div class="flex flex-wrap gap-1.5 p-4 md:p-5">
-                <span v-for="permission in role.permissions" :key="permission" class="badge" data-variant="secondary">{{ permission }}</span>
+        <Card class="gap-0 overflow-hidden py-0">
+            <CardHeader class="border-b px-4 py-3 md:px-5">
+                <CardTitle class="text-sm font-semibold">Permissions</CardTitle>
+                <CardDescription class="text-xs">Permissions currently granted by this role.</CardDescription>
+            </CardHeader>
+            <CardContent class="flex flex-wrap gap-1.5 p-4 md:p-5">
+                <Badge v-for="permission in role.permissions" :key="permission" variant="secondary">{{ permission }}</Badge>
                 <span v-if="!role.permissions.length" class="text-sm text-muted-foreground">No permissions assigned.</span>
-            </div>
-        </section>
+            </CardContent>
+        </Card>
 
-        <section class="card gap-0 overflow-hidden py-0">
-            <div class="border-b px-4 py-3 md:px-5">
-                <h2 class="text-sm font-semibold">Users with this role</h2>
-                <p class="text-xs text-muted-foreground">{{ role.users.length }} user(s) assigned.</p>
-            </div>
-            <div class="overflow-x-auto px-0">
-                <table class="table w-full min-w-[560px] text-sm">
-                    <thead class="bg-muted/40 text-xs text-muted-foreground">
-                        <tr class="border-b text-left">
-                            <th class="p-3 font-medium">Name</th>
-                            <th class="p-3 font-medium">Code</th>
-                            <th class="p-3 font-medium">Email</th>
-                            <th class="p-3 font-medium">Role</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="user in role.users" :key="user.id" class="border-b last:border-0">
-                            <td class="p-3"><Link :href="`/settings/users/${user.id}`" class="underline-offset-2 hover:underline">{{ user.nama_lengkap }}</Link></td>
-                            <td class="p-3">{{ user.kode_singkatan }}</td>
-                            <td class="p-3">{{ user.email || '—' }}</td>
-                            <td class="p-3"><span class="badge" data-variant="outline">{{ user.role }}</span></td>
-                        </tr>
-                        <tr v-if="!role.users.length">
-                            <td colspan="4" class="p-8 text-center text-muted-foreground">No users assigned to this role.</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
+        <Card class="gap-0 overflow-hidden py-0">
+            <CardHeader class="border-b px-4 py-3 md:px-5">
+                <CardTitle class="text-sm font-semibold">Users with this role</CardTitle>
+                <CardDescription class="text-xs">{{ role.users.length }} user(s) assigned.</CardDescription>
+            </CardHeader>
+            <Table class="min-w-[560px]">
+                <TableHeader class="bg-muted/40 text-xs text-muted-foreground">
+                    <TableRow class="border-b text-left">
+                        <TableHead class="p-3 font-medium">Name</TableHead>
+                        <TableHead class="p-3 font-medium">Code</TableHead>
+                        <TableHead class="p-3 font-medium">Email</TableHead>
+                        <TableHead class="p-3 font-medium">Role</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    <TableRow v-for="user in role.users" :key="user.id" class="border-b transition-colors last:border-0 hover:bg-muted/30">
+                        <TableCell class="whitespace-normal p-3"><Link :href="`/settings/users/${user.id}`" class="underline-offset-2 hover:underline">{{ user.nama_lengkap }}</Link></TableCell>
+                        <TableCell class="whitespace-nowrap p-3">{{ user.kode_singkatan }}</TableCell>
+                        <TableCell class="whitespace-normal p-3">{{ user.email || '—' }}</TableCell>
+                        <TableCell class="whitespace-normal p-3"><Badge variant="outline">{{ user.role }}</Badge></TableCell>
+                    </TableRow>
+                    <TableRow v-if="!role.users.length">
+                        <TableCell colspan="4" class="whitespace-normal p-8 text-center text-muted-foreground">No users assigned to this role.</TableCell>
+                    </TableRow>
+                </TableBody>
+            </Table>
+        </Card>
     </div>
 </template>

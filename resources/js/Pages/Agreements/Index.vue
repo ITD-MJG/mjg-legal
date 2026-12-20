@@ -10,6 +10,15 @@ import NoteModal from '../../Components/agreements/NoteModal.vue'
 import DraftingDatesModal from '../../Components/agreements/DraftingDatesModal.vue'
 import FillDocNoModal from '../../Components/agreements/FillDocNoModal.vue'
 import AddDepartmentModal from '../../Components/agreements/AddDepartmentModal.vue'
+import { Button } from '@/Components/ui/button'
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/Components/ui/card'
+import { Input } from '@/Components/ui/input'
 
 const props = defineProps({
     filters: { type: Object, default: () => ({}) },
@@ -52,67 +61,71 @@ const statusChoices = computed(() => currentRow.value?.doc_type === 'DRAFTING_RE
                 <p class="text-sm text-muted-foreground">{{ isDocumentsResource ? 'Manage legal documents, monitor statuses, and track expiry dates.' : 'Selamat datang di Dashboard Monitoring Sistem Arsip Legal' }}</p>
             </div>
             <div class="flex flex-wrap gap-2">
-                <Link href="/create" class="btn">+ Add New Document</Link>
-                <button v-if="permissions.canManageDepartments" type="button" class="btn" data-variant="outline" @click="openModal('department')">+ Add Department</button>
+                <Button as-child>
+                    <Link href="/create">+ Add New Document</Link>
+                </Button>
+                <Button v-if="permissions.canManageDepartments" type="button" variant="outline" @click="openModal('department')">+ Add Department</Button>
             </div>
         </div>
 
-        <section class="card gap-0 overflow-hidden py-0" aria-labelledby="overview-heading">
-            <div class="border-b px-4 py-4 md:px-5">
-                <h2 id="overview-heading" class="text-sm font-semibold">Overview</h2>
-                <p class="text-xs text-muted-foreground">Process status and expiry health for the current view.</p>
-            </div>
-            <div class="border-b p-4 md:p-5">
-                <StatusTabs :counts="counts" :active="f.proses" @change="setProses" />
-            </div>
-            <div class="grid grid-cols-2 gap-px bg-border px-0 md:grid-cols-5">
-                <div class="bg-background p-4">
-                    <div class="text-xs font-medium text-muted-foreground">Total documents</div>
-                    <div class="mt-2 text-2xl font-semibold tabular-nums">{{ stats.statTotal ?? 0 }}</div>
-                    <div class="mt-2 text-xs text-muted-foreground">Visible in this view</div>
+        <Card class="gap-0 overflow-hidden py-0" aria-labelledby="overview-heading">
+            <CardHeader class="border-b px-4 py-4 md:px-5">
+                <CardTitle id="overview-heading" class="text-sm font-semibold">Overview</CardTitle>
+                <CardDescription class="text-xs">Process status and expiry health for the current view.</CardDescription>
+            </CardHeader>
+            <CardContent class="p-0">
+                <div class="border-b p-4 md:p-5">
+                    <StatusTabs :counts="counts" :active="f.proses" @change="setProses" />
                 </div>
-                <div class="bg-background p-4">
-                    <div class="flex items-baseline justify-between gap-2">
-                        <span class="text-xs font-medium text-muted-foreground">Safe</span>
-                        <span class="text-xs tabular-nums text-muted-foreground">{{ stats.pctSafe ?? 0 }}%</span>
+                <div class="grid grid-cols-2 gap-px bg-border px-0 md:grid-cols-5">
+                    <div class="bg-background p-4">
+                        <div class="text-xs font-medium text-muted-foreground">Total documents</div>
+                        <div class="mt-2 text-2xl font-semibold tabular-nums">{{ stats.statTotal ?? 0 }}</div>
+                        <div class="mt-2 text-xs text-muted-foreground">Visible in this view</div>
                     </div>
-                    <div class="mt-2 text-2xl font-semibold tabular-nums">{{ stats.statSafe ?? 0 }}</div>
-                    <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                        <div class="h-full rounded-full bg-emerald-500" :style="{ width: pctWidth(stats.pctSafe) }"></div>
+                    <div class="bg-background p-4">
+                        <div class="flex items-baseline justify-between gap-2">
+                            <span class="text-xs font-medium text-muted-foreground">Safe</span>
+                            <span class="text-xs tabular-nums text-muted-foreground">{{ stats.pctSafe ?? 0 }}%</span>
+                        </div>
+                        <div class="mt-2 text-2xl font-semibold tabular-nums">{{ stats.statSafe ?? 0 }}</div>
+                        <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                            <div class="h-full rounded-full bg-emerald-500" :style="{ width: pctWidth(stats.pctSafe) }"></div>
+                        </div>
+                    </div>
+                    <div class="bg-background p-4">
+                        <div class="flex items-baseline justify-between gap-2">
+                            <span class="text-xs font-medium text-muted-foreground">Deadline</span>
+                            <span class="text-xs tabular-nums text-muted-foreground">{{ stats.pctDeadline ?? 0 }}%</span>
+                        </div>
+                        <div class="mt-2 text-2xl font-semibold tabular-nums">{{ stats.statDeadline ?? 0 }}</div>
+                        <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                            <div class="h-full rounded-full bg-amber-500" :style="{ width: pctWidth(stats.pctDeadline) }"></div>
+                        </div>
+                    </div>
+                    <div class="bg-background p-4">
+                        <div class="flex items-baseline justify-between gap-2">
+                            <span class="text-xs font-medium text-muted-foreground">Urgent</span>
+                            <span class="text-xs tabular-nums text-muted-foreground">{{ stats.pctUrgent ?? 0 }}%</span>
+                        </div>
+                        <div class="mt-2 text-2xl font-semibold tabular-nums">{{ stats.statUrgent ?? 0 }}</div>
+                        <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                            <div class="h-full rounded-full bg-orange-500" :style="{ width: pctWidth(stats.pctUrgent) }"></div>
+                        </div>
+                    </div>
+                    <div class="col-span-2 bg-background p-4 md:col-span-1">
+                        <div class="flex items-baseline justify-between gap-2">
+                            <span class="text-xs font-medium text-muted-foreground">Expired</span>
+                            <span class="text-xs tabular-nums text-muted-foreground">{{ stats.pctExpired ?? 0 }}%</span>
+                        </div>
+                        <div class="mt-2 text-2xl font-semibold tabular-nums">{{ stats.statExpired ?? 0 }}</div>
+                        <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                            <div class="h-full rounded-full bg-red-500" :style="{ width: pctWidth(stats.pctExpired) }"></div>
+                        </div>
                     </div>
                 </div>
-                <div class="bg-background p-4">
-                    <div class="flex items-baseline justify-between gap-2">
-                        <span class="text-xs font-medium text-muted-foreground">Deadline</span>
-                        <span class="text-xs tabular-nums text-muted-foreground">{{ stats.pctDeadline ?? 0 }}%</span>
-                    </div>
-                    <div class="mt-2 text-2xl font-semibold tabular-nums">{{ stats.statDeadline ?? 0 }}</div>
-                    <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                        <div class="h-full rounded-full bg-amber-500" :style="{ width: pctWidth(stats.pctDeadline) }"></div>
-                    </div>
-                </div>
-                <div class="bg-background p-4">
-                    <div class="flex items-baseline justify-between gap-2">
-                        <span class="text-xs font-medium text-muted-foreground">Urgent</span>
-                        <span class="text-xs tabular-nums text-muted-foreground">{{ stats.pctUrgent ?? 0 }}%</span>
-                    </div>
-                    <div class="mt-2 text-2xl font-semibold tabular-nums">{{ stats.statUrgent ?? 0 }}</div>
-                    <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                        <div class="h-full rounded-full bg-orange-500" :style="{ width: pctWidth(stats.pctUrgent) }"></div>
-                    </div>
-                </div>
-                <div class="col-span-2 bg-background p-4 md:col-span-1">
-                    <div class="flex items-baseline justify-between gap-2">
-                        <span class="text-xs font-medium text-muted-foreground">Expired</span>
-                        <span class="text-xs tabular-nums text-muted-foreground">{{ stats.pctExpired ?? 0 }}%</span>
-                    </div>
-                    <div class="mt-2 text-2xl font-semibold tabular-nums">{{ stats.statExpired ?? 0 }}</div>
-                    <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                        <div class="h-full rounded-full bg-red-500" :style="{ width: pctWidth(stats.pctExpired) }"></div>
-                    </div>
-                </div>
-            </div>
-        </section>
+            </CardContent>
+        </Card>
 
         <AgreementTable
             v-model:selected-ids="selectedIds"
@@ -131,12 +144,12 @@ const statusChoices = computed(() => currentRow.value?.doc_type === 'DRAFTING_RE
                             <h2 class="text-sm font-semibold">Documents</h2>
                             <p class="text-xs text-muted-foreground">{{ pagination.total ?? agreements.length }} document(s) · Page {{ pagination.currentPage ?? 1 }} of {{ pagination.totalPages ?? 1 }}</p>
                         </div>
-                        <button v-if="selectedIds.length" type="button" class="btn" data-variant="destructive" data-size="sm" @click="bulkDelete">Delete Selected ({{ selectedIds.length }})</button>
+                        <Button v-if="selectedIds.length" type="button" variant="destructive" size="sm" @click="bulkDelete">Delete Selected ({{ selectedIds.length }})</Button>
                     </div>
                     <div class="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
                         <form class="relative w-full sm:w-64 md:w-80" role="search" @submit.prevent="applyFilters">
                             <svg class="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
-                            <input v-model="f.q" type="search" name="q" class="input h-9 w-full pl-8" placeholder="Document no, title, customer..." aria-label="Search documents" />
+                            <Input v-model="f.q" type="search" name="q" class="w-full pl-8" placeholder="Document no, title, customer..." aria-label="Search documents" />
                         </form>
                         <FilterBar :f="f" :filters="filters" :departments="departments" @apply="applyFilters" @reset="resetFilters" />
                     </div>
@@ -145,7 +158,15 @@ const statusChoices = computed(() => currentRow.value?.doc_type === 'DRAFTING_RE
         </AgreementTable>
 
         <nav v-if="(pagination.totalPages || 1) > 1" class="flex flex-wrap items-center gap-1" aria-label="Pagination">
-            <Link v-for="p in pagination.totalPages" :key="p" :href="pageHref(p)" class="btn" :data-variant="p === pagination.currentPage ? undefined : 'outline'" data-size="sm">{{ p }}</Link>
+            <Button
+                v-for="p in pagination.totalPages"
+                :key="p"
+                as-child
+                :variant="p === pagination.currentPage ? 'default' : 'outline'"
+                size="sm"
+            >
+                <Link :href="pageHref(p)">{{ p }}</Link>
+            </Button>
         </nav>
 
         <NoteModal :open="activeModal === 'note'" :row="currentRow" @close="closeModal" />

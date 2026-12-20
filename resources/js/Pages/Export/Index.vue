@@ -1,6 +1,12 @@
 <script setup>
 import { reactive } from 'vue'
 import { Head, router } from '@inertiajs/vue3'
+import { Button } from '@/Components/ui/button'
+import { Card, CardContent } from '@/Components/ui/card'
+import { Input } from '@/Components/ui/input'
+import { Label } from '@/Components/ui/label'
+import { NativeSelect, NativeSelectOption } from '@/Components/ui/native-select'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table'
 
 const props = defineProps({
     datasetMode: { type: String, default: 'agreements' },
@@ -46,33 +52,99 @@ const printPage = () => window.print()
                 <p class="text-sm text-muted-foreground">Preview and download filtered legal document data.</p>
             </div>
             <div class="flex gap-2 print:hidden">
-                <button type="button" class="btn" data-variant="outline" @click="printPage">Print</button>
-                <a :href="downloadUrl()" class="btn">Download XLSX</a>
+                <Button type="button" variant="outline" @click="printPage">Print</Button>
+                <Button as-child>
+                    <a :href="downloadUrl()">Download XLSX</a>
+                </Button>
             </div>
         </div>
 
         <div class="flex gap-2 print:hidden">
-            <button type="button" class="btn" :data-variant="f.dataset === 'agreements' ? undefined : 'outline'" @click="switchDataset('agreements')">Agreements</button>
-            <button type="button" class="btn" :data-variant="f.dataset === 'deadlines' ? undefined : 'outline'" @click="switchDataset('deadlines')">Deadline Monitoring</button>
+            <Button type="button" :variant="f.dataset === 'agreements' ? 'default' : 'outline'" @click="switchDataset('agreements')">Agreements</Button>
+            <Button type="button" :variant="f.dataset === 'deadlines' ? 'default' : 'outline'" @click="switchDataset('deadlines')">Deadline Monitoring</Button>
         </div>
 
-        <form class="card print:hidden" @submit.prevent="apply">
-            <div class="card-content grid gap-3 p-4 md:grid-cols-4 lg:grid-cols-6">
-                <div class="space-y-1"><label class="label text-xs">Department</label><select v-model="f.dept" class="select w-full"><option value="ALL">All Departments</option><option v-for="d in departments" :key="d.kode_dept" :value="d.kode_dept">{{ d.kode_dept }}</option></select></div>
-                <div class="space-y-1"><label class="label text-xs">Company</label><select v-model="f.company" class="select w-full"><option value="ALL">All Companies</option><option v-for="c in companyOptions" :key="c" :value="c">{{ c }}</option></select></div>
-                <div class="space-y-1"><label class="label text-xs">Document Type</label><select v-model="f.doc_type" class="select w-full"><option value="ALL">All Types</option><option value="COOPERATION">Cooperation Agreement</option><option value="COMPANY">Original Company Doc</option><option value="PRINCIPAL">Principal Document</option><option value="DRAFTING_REVIEW">Drafting / Review Log</option></select></div>
-                <div class="space-y-1"><label class="label text-xs">Process</label><select v-model="f.proses" class="select w-full"><option value="ALL">All Process</option><option value="PENGAJUAN">PENGAJUAN</option><option value="BERJALAN">BERJALAN</option><option value="SELESAI">SELESAI</option><option value="CANCELED">CANCELED</option></select></div>
-                <div class="space-y-1"><label class="label text-xs">Expiry Status</label><select v-model="f.status" class="select w-full"><option value="ALL">All Status</option><option value="EXPIRED">Expired</option><option value="H90_60">H-90 to H-60</option><option value="H30_14">H-30 to H-14</option><option value="H7_3">H-7 to H-3</option><option value="DEADLINE_ALL">Deadline (H-90 to H-0)</option><option value="ACTIVE">Active / No Expiry</option></select></div>
-                <div class="space-y-1"><label class="label text-xs">Date Field</label><select v-model="f.date_field" class="select w-full"><option value="">Any</option><option value="effective_date">Effective Date</option><option value="expiry_date">Expiry Date</option><option value="created_at">Input Date</option><option value="tanggal_selesai">Tanggal Selesai</option></select></div>
-                <div class="space-y-1"><label class="label text-xs">Date From</label><input v-model="f.date_from" class="input w-full" placeholder="dd/mm/yyyy" /></div>
-                <div class="space-y-1"><label class="label text-xs">Date To</label><input v-model="f.date_to" class="input w-full" placeholder="dd/mm/yyyy" /></div>
-                <div class="space-y-1 md:col-span-2"><label class="label text-xs">Search</label><input v-model="f.q" type="search" class="input w-full" /></div>
-                <div class="flex items-end gap-2 md:col-span-2"><button type="submit" class="btn">Apply Filters</button><button type="button" class="btn" data-variant="outline" @click="router.get('/export')">Reset</button></div>
-            </div>
+        <form class="print:hidden" @submit.prevent="apply">
+            <Card>
+                <CardContent class="grid gap-3 p-4 md:grid-cols-4 lg:grid-cols-6">
+                    <div class="space-y-1">
+                        <Label for="export-dept" class="text-xs">Department</Label>
+                        <NativeSelect id="export-dept" v-model="f.dept" class="w-full">
+                            <NativeSelectOption value="ALL">All Departments</NativeSelectOption>
+                            <NativeSelectOption v-for="d in departments" :key="d.kode_dept" :value="d.kode_dept">{{ d.kode_dept }}</NativeSelectOption>
+                        </NativeSelect>
+                    </div>
+                    <div class="space-y-1">
+                        <Label for="export-company" class="text-xs">Company</Label>
+                        <NativeSelect id="export-company" v-model="f.company" class="w-full">
+                            <NativeSelectOption value="ALL">All Companies</NativeSelectOption>
+                            <NativeSelectOption v-for="c in companyOptions" :key="c" :value="c">{{ c }}</NativeSelectOption>
+                        </NativeSelect>
+                    </div>
+                    <div class="space-y-1">
+                        <Label for="export-doc-type" class="text-xs">Document Type</Label>
+                        <NativeSelect id="export-doc-type" v-model="f.doc_type" class="w-full">
+                            <NativeSelectOption value="ALL">All Types</NativeSelectOption>
+                            <NativeSelectOption value="COOPERATION">Cooperation Agreement</NativeSelectOption>
+                            <NativeSelectOption value="COMPANY">Original Company Doc</NativeSelectOption>
+                            <NativeSelectOption value="PRINCIPAL">Principal Document</NativeSelectOption>
+                            <NativeSelectOption value="DRAFTING_REVIEW">Drafting / Review Log</NativeSelectOption>
+                        </NativeSelect>
+                    </div>
+                    <div class="space-y-1">
+                        <Label for="export-proses" class="text-xs">Process</Label>
+                        <NativeSelect id="export-proses" v-model="f.proses" class="w-full">
+                            <NativeSelectOption value="ALL">All Process</NativeSelectOption>
+                            <NativeSelectOption value="PENGAJUAN">PENGAJUAN</NativeSelectOption>
+                            <NativeSelectOption value="BERJALAN">BERJALAN</NativeSelectOption>
+                            <NativeSelectOption value="SELESAI">SELESAI</NativeSelectOption>
+                            <NativeSelectOption value="CANCELED">CANCELED</NativeSelectOption>
+                        </NativeSelect>
+                    </div>
+                    <div class="space-y-1">
+                        <Label for="export-status" class="text-xs">Expiry Status</Label>
+                        <NativeSelect id="export-status" v-model="f.status" class="w-full">
+                            <NativeSelectOption value="ALL">All Status</NativeSelectOption>
+                            <NativeSelectOption value="EXPIRED">Expired</NativeSelectOption>
+                            <NativeSelectOption value="H90_60">H-90 to H-60</NativeSelectOption>
+                            <NativeSelectOption value="H30_14">H-30 to H-14</NativeSelectOption>
+                            <NativeSelectOption value="H7_3">H-7 to H-3</NativeSelectOption>
+                            <NativeSelectOption value="DEADLINE_ALL">Deadline (H-90 to H-0)</NativeSelectOption>
+                            <NativeSelectOption value="ACTIVE">Active / No Expiry</NativeSelectOption>
+                        </NativeSelect>
+                    </div>
+                    <div class="space-y-1">
+                        <Label for="export-date-field" class="text-xs">Date Field</Label>
+                        <NativeSelect id="export-date-field" v-model="f.date_field" class="w-full">
+                            <NativeSelectOption value="">Any</NativeSelectOption>
+                            <NativeSelectOption value="effective_date">Effective Date</NativeSelectOption>
+                            <NativeSelectOption value="expiry_date">Expiry Date</NativeSelectOption>
+                            <NativeSelectOption value="created_at">Input Date</NativeSelectOption>
+                            <NativeSelectOption value="tanggal_selesai">Tanggal Selesai</NativeSelectOption>
+                        </NativeSelect>
+                    </div>
+                    <div class="space-y-1">
+                        <Label for="export-date-from" class="text-xs">Date From</Label>
+                        <Input id="export-date-from" v-model="f.date_from" class="w-full" placeholder="dd/mm/yyyy" />
+                    </div>
+                    <div class="space-y-1">
+                        <Label for="export-date-to" class="text-xs">Date To</Label>
+                        <Input id="export-date-to" v-model="f.date_to" class="w-full" placeholder="dd/mm/yyyy" />
+                    </div>
+                    <div class="space-y-1 md:col-span-2">
+                        <Label for="export-search" class="text-xs">Search</Label>
+                        <Input id="export-search" v-model="f.q" type="search" class="w-full" />
+                    </div>
+                    <div class="flex items-end gap-2 md:col-span-2">
+                        <Button type="submit">Apply Filters</Button>
+                        <Button type="button" variant="outline" @click="router.get('/export')">Reset</Button>
+                    </div>
+                </CardContent>
+            </Card>
         </form>
 
-        <div class="card overflow-x-auto">
-            <div class="space-y-1 border-b p-4 text-center">
+        <Card class="gap-0 overflow-hidden py-0">
+            <div class="space-y-1 border-b px-4 py-3 text-center">
                 <div v-if="dataset.form_meta?.show_form_meta" class="flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
                     <span>Doc No: {{ dataset.form_meta.doc_no }}</span>
                     <span>Effective: {{ dataset.form_meta.effective_date }}</span>
@@ -82,22 +154,22 @@ const printPage = () => window.print()
                 <h2 class="font-semibold">{{ dataset.title }}</h2>
                 <p v-if="dataset.subtitle" class="text-sm text-muted-foreground">{{ dataset.subtitle }}</p>
             </div>
-            <table class="w-full border-collapse text-xs">
-                <thead>
-                    <tr v-if="dataset.header_groups?.length">
-                        <th v-for="(g, i) in dataset.header_groups" :key="i" :colspan="g.colspan" class="border p-2 text-center font-semibold">{{ g.label }}</th>
-                    </tr>
-                    <tr>
-                        <th v-for="(col, i) in dataset.columns || []" :key="i" class="border p-2 text-left font-semibold" :style="col.width ? { width: col.width } : {}">{{ col.label }}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="(row, ri) in dataset.rows || []" :key="ri" :class="row.row_state">
-                        <td v-for="(cell, ci) in row.cells || []" :key="ci" class="border p-2 align-top" :class="{ 'text-center': cell.center, 'font-semibold': cell.bold, 'whitespace-pre-wrap': String(cell.text || '').includes('\n') }">{{ cell.text }}</td>
-                    </tr>
-                    <tr v-if="!(dataset.rows || []).length"><td :colspan="(dataset.columns || []).length || 1" class="border p-6 text-center text-muted-foreground">No data found.</td></tr>
-                </tbody>
-            </table>
-        </div>
+            <Table class="border-collapse text-xs">
+                <TableHeader>
+                    <TableRow v-if="dataset.header_groups?.length">
+                        <TableHead v-for="(g, i) in dataset.header_groups" :key="i" :colspan="g.colspan" class="border p-2 text-center font-semibold">{{ g.label }}</TableHead>
+                    </TableRow>
+                    <TableRow>
+                        <TableHead v-for="(col, i) in dataset.columns || []" :key="i" class="border p-2 text-left font-semibold" :style="col.width ? { width: col.width } : {}">{{ col.label }}</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    <TableRow v-for="(row, ri) in dataset.rows || []" :key="ri" :class="row.row_state">
+                        <TableCell v-for="(cell, ci) in row.cells || []" :key="ci" class="border p-2 align-top" :class="{ 'text-center': cell.center, 'font-semibold': cell.bold, 'whitespace-pre-wrap': String(cell.text || '').includes('\n') }">{{ cell.text }}</TableCell>
+                    </TableRow>
+                    <TableRow v-if="!(dataset.rows || []).length"><TableCell :colspan="(dataset.columns || []).length || 1" class="border p-6 text-center text-muted-foreground">No data found.</TableCell></TableRow>
+                </TableBody>
+            </Table>
+        </Card>
     </div>
 </template>

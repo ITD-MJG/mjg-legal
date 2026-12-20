@@ -1,6 +1,14 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
 import { Head, Link, router } from '@inertiajs/vue3'
+import { Badge } from '@/Components/ui/badge'
+import { Button } from '@/Components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
+import { Checkbox } from '@/Components/ui/checkbox'
+import { Input } from '@/Components/ui/input'
+import { Label } from '@/Components/ui/label'
+import { NativeSelect, NativeSelectOption } from '@/Components/ui/native-select'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table'
 import Modal from '../../Components/Modal.vue'
 
 const props = defineProps({
@@ -61,6 +69,13 @@ const saveDepts = () => {
         onSuccess: () => { deptModalUser.value = null },
     })
 }
+const toggleDept = (code, checked) => {
+    if (checked) {
+        if (!deptSelection.value.includes(code)) deptSelection.value.push(code)
+    } else {
+        deptSelection.value = deptSelection.value.filter((v) => v !== code)
+    }
+}
 </script>
 
 <template>
@@ -71,87 +86,129 @@ const saveDepts = () => {
                 <h1 class="text-2xl font-semibold">Account Approvals</h1>
                 <p class="text-sm text-muted-foreground">Approve, reject, and manage user accounts.</p>
             </div>
-            <button type="button" class="btn" @click="showCreate = true">Create New Account</button>
+            <Button type="button" @click="showCreate = true">Create New Account</Button>
         </div>
 
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div class="card"><div class="card-content py-3"><div class="text-xs text-muted-foreground">Pending</div><div class="text-2xl font-semibold">{{ countPending }}</div></div></div>
-            <div class="card"><div class="card-content py-3"><div class="text-xs text-muted-foreground">Approved</div><div class="text-2xl font-semibold">{{ countApproved }}</div></div></div>
-            <div class="card"><div class="card-content py-3"><div class="text-xs text-muted-foreground">Rejected</div><div class="text-2xl font-semibold">{{ countRejected }}</div></div></div>
-            <div class="card"><div class="card-content py-3"><div class="text-xs text-muted-foreground">Total</div><div class="text-2xl font-semibold">{{ countTotal }}</div></div></div>
+            <Card><CardContent class="py-3"><div class="text-xs text-muted-foreground">Pending</div><div class="text-2xl font-semibold">{{ countPending }}</div></CardContent></Card>
+            <Card><CardContent class="py-3"><div class="text-xs text-muted-foreground">Approved</div><div class="text-2xl font-semibold">{{ countApproved }}</div></CardContent></Card>
+            <Card><CardContent class="py-3"><div class="text-xs text-muted-foreground">Rejected</div><div class="text-2xl font-semibold">{{ countRejected }}</div></CardContent></Card>
+            <Card><CardContent class="py-3"><div class="text-xs text-muted-foreground">Total</div><div class="text-2xl font-semibold">{{ countTotal }}</div></CardContent></Card>
         </div>
 
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div class="flex flex-wrap gap-2">
-                <Link v-for="t in tabs" :key="t.key" :href="tabHref(t.key)" class="btn" :data-variant="tab === t.key ? undefined : 'outline'" data-size="sm">{{ t.label }} ({{ t.count }})</Link>
+                <Button v-for="t in tabs" :key="t.key" as-child :variant="tab === t.key ? 'default' : 'outline'" size="sm">
+                    <Link :href="tabHref(t.key)">{{ t.label }} ({{ t.count }})</Link>
+                </Button>
             </div>
             <form class="flex gap-2" @submit.prevent="applySearch">
-                <input v-model="q" type="search" class="input" placeholder="Search name, code, email..." />
-                <button type="submit" class="btn" data-variant="outline">Search</button>
+                <Input v-model="q" type="search" placeholder="Search name, code, email..." />
+                <Button type="submit" variant="outline">Search</Button>
             </form>
         </div>
 
-        <div class="card overflow-x-auto">
-            <table class="table w-full text-sm">
-                <thead><tr class="border-b text-left"><th class="p-2">Name</th><th class="p-2">User Code</th><th class="p-2">Email</th><th class="p-2">Department</th><th class="p-2">Role</th><th class="p-2">Status</th><th class="p-2">Actions</th></tr></thead>
-                <tbody>
-                    <tr v-for="user in usersList" :key="user.id" class="border-b align-top">
-                        <td class="p-2 font-medium">{{ user.nama_lengkap }}</td>
-                        <td class="p-2">{{ user.kode_singkatan }}</td>
-                        <td class="p-2">{{ user.email || '-' }}</td>
-                        <td class="p-2">{{ user.departemen_default }}<div v-if="user.allowed_departments" class="text-xs text-muted-foreground">{{ user.allowed_departments }}</div></td>
-                        <td class="p-2">{{ user.role }}</td>
-                        <td class="p-2"><span class="badge">{{ user.status }}</span></td>
-                        <td class="p-2">
+        <Card class="gap-0 overflow-hidden py-0">
+            <Table class="w-full text-sm">
+                <TableHeader>
+                    <TableRow class="border-b text-left">
+                        <TableHead class="p-2">Name</TableHead>
+                        <TableHead class="p-2">User Code</TableHead>
+                        <TableHead class="p-2">Email</TableHead>
+                        <TableHead class="p-2">Department</TableHead>
+                        <TableHead class="p-2">Role</TableHead>
+                        <TableHead class="p-2">Status</TableHead>
+                        <TableHead class="p-2">Actions</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    <TableRow v-for="user in usersList" :key="user.id" class="border-b">
+                        <TableCell class="p-2 align-top whitespace-normal font-medium">{{ user.nama_lengkap }}</TableCell>
+                        <TableCell class="p-2 align-top whitespace-normal">{{ user.kode_singkatan }}</TableCell>
+                        <TableCell class="p-2 align-top whitespace-normal">{{ user.email || '-' }}</TableCell>
+                        <TableCell class="p-2 align-top whitespace-normal">{{ user.departemen_default }}<div v-if="user.allowed_departments" class="text-xs text-muted-foreground">{{ user.allowed_departments }}</div></TableCell>
+                        <TableCell class="p-2 align-top whitespace-normal">{{ user.role }}</TableCell>
+                        <TableCell class="p-2 align-top whitespace-normal"><Badge variant="outline">{{ user.status }}</Badge></TableCell>
+                        <TableCell class="p-2 align-top whitespace-normal">
                             <div class="flex flex-wrap items-center gap-1">
-                                <button v-if="user.status === 'pending'" type="button" class="btn" data-size="sm" @click="approve(user)">Approve</button>
-                                <button v-if="user.status === 'pending'" type="button" class="btn" data-variant="destructive" data-size="sm" @click="reject(user)">Reject</button>
-                                <select v-model="roleForm[user.id]" class="select" :aria-label="`Role for ${user.kode_singkatan}`">
-                                    <option value="superadmin">superadmin</option>
-                                    <option value="admin">admin</option>
-                                    <option value="user">user</option>
-                                </select>
-                                <button type="button" class="btn" data-variant="outline" data-size="sm" @click="setRole(user)">Set Role</button>
-                                <button type="button" class="btn" data-variant="outline" data-size="sm" @click="openDeptModal(user)">Departments</button>
-                                <button type="button" class="btn" data-variant="destructive" data-size="sm" @click="remove(user)">Delete</button>
+                                <Button v-if="user.status === 'pending'" type="button" size="sm" @click="approve(user)">Approve</Button>
+                                <Button v-if="user.status === 'pending'" type="button" variant="destructive" size="sm" @click="reject(user)">Reject</Button>
+                                <NativeSelect v-model="roleForm[user.id]" :aria-label="`Role for ${user.kode_singkatan}`">
+                                    <NativeSelectOption value="superadmin">superadmin</NativeSelectOption>
+                                    <NativeSelectOption value="admin">admin</NativeSelectOption>
+                                    <NativeSelectOption value="user">user</NativeSelectOption>
+                                </NativeSelect>
+                                <Button type="button" variant="outline" size="sm" @click="setRole(user)">Set Role</Button>
+                                <Button type="button" variant="outline" size="sm" @click="openDeptModal(user)">Departments</Button>
+                                <Button type="button" variant="destructive" size="sm" @click="remove(user)">Delete</Button>
                             </div>
-                        </td>
-                    </tr>
-                    <tr v-if="!usersList.length"><td colspan="7" class="p-6 text-center text-muted-foreground">No users found.</td></tr>
-                </tbody>
-            </table>
-        </div>
+                        </TableCell>
+                    </TableRow>
+                    <TableRow v-if="!usersList.length">
+                        <TableCell colspan="7" class="p-6 text-center text-muted-foreground">No users found.</TableCell>
+                    </TableRow>
+                </TableBody>
+            </Table>
+        </Card>
 
         <Modal :open="showCreate" title="Create New Account" @close="showCreate = false">
             <form class="grid gap-3 md:grid-cols-2" @submit.prevent="createAccount">
-                <div class="space-y-1"><label class="label">Full Name</label><input v-model="createForm.nama_lengkap" class="input w-full" required /></div>
-                <div class="space-y-1"><label class="label">User Code</label><input v-model="createForm.kode_singkatan" class="input w-full" minlength="2" maxlength="10" required /></div>
-                <div class="space-y-1"><label class="label">Email</label><input v-model="createForm.email" type="email" class="input w-full" /></div>
                 <div class="space-y-1">
-                    <label class="label">Department</label>
-                    <select v-model="createForm.departemen" class="select w-full">
-                        <option value="ALL">ALL</option>
-                        <option v-for="d in allDepartments" :key="d.kode_dept" :value="d.kode_dept">{{ d.kode_dept }} - {{ d.nama_dept }}</option>
-                    </select>
+                    <Label for="create_nama_lengkap">Full Name</Label>
+                    <Input id="create_nama_lengkap" v-model="createForm.nama_lengkap" class="w-full" required />
                 </div>
                 <div class="space-y-1">
-                    <label class="label">Role</label>
-                    <select v-model="createForm.role" class="select w-full"><option value="admin">admin</option><option value="superadmin">superadmin</option></select>
+                    <Label for="create_kode_singkatan">User Code</Label>
+                    <Input id="create_kode_singkatan" v-model="createForm.kode_singkatan" class="w-full" minlength="2" maxlength="10" required />
                 </div>
-                <div class="space-y-1"><label class="label">Password</label><input v-model="createForm.password" type="password" class="input w-full" minlength="6" required /></div>
-                <div class="space-y-1"><label class="label">Confirm Password</label><input v-model="createForm.password_confirm" type="password" class="input w-full" minlength="6" required /></div>
-                <div class="flex justify-end gap-2 md:col-span-2"><button type="button" class="btn" data-variant="outline" @click="showCreate = false">Cancel</button><button type="submit" class="btn">Create Account</button></div>
+                <div class="space-y-1">
+                    <Label for="create_email">Email</Label>
+                    <Input id="create_email" v-model="createForm.email" type="email" class="w-full" />
+                </div>
+                <div class="space-y-1">
+                    <Label for="create_departemen">Department</Label>
+                    <NativeSelect id="create_departemen" v-model="createForm.departemen" class="w-full">
+                        <NativeSelectOption value="ALL">ALL</NativeSelectOption>
+                        <NativeSelectOption v-for="d in allDepartments" :key="d.kode_dept" :value="d.kode_dept">{{ d.kode_dept }} - {{ d.nama_dept }}</NativeSelectOption>
+                    </NativeSelect>
+                </div>
+                <div class="space-y-1">
+                    <Label for="create_role">Role</Label>
+                    <NativeSelect id="create_role" v-model="createForm.role" class="w-full">
+                        <NativeSelectOption value="admin">admin</NativeSelectOption>
+                        <NativeSelectOption value="superadmin">superadmin</NativeSelectOption>
+                    </NativeSelect>
+                </div>
+                <div class="space-y-1">
+                    <Label for="create_password">Password</Label>
+                    <Input id="create_password" v-model="createForm.password" type="password" class="w-full" minlength="6" required />
+                </div>
+                <div class="space-y-1">
+                    <Label for="create_password_confirm">Confirm Password</Label>
+                    <Input id="create_password_confirm" v-model="createForm.password_confirm" type="password" class="w-full" minlength="6" required />
+                </div>
+                <div class="flex justify-end gap-2 md:col-span-2">
+                    <Button type="button" variant="outline" @click="showCreate = false">Cancel</Button>
+                    <Button type="submit">Create Account</Button>
+                </div>
             </form>
         </Modal>
 
         <Modal :open="!!deptModalUser" :title="`Departments — ${deptModalUser?.kode_singkatan || ''}`" @close="deptModalUser = null">
             <form class="space-y-4" @submit.prevent="saveDepts">
                 <div class="grid max-h-72 gap-2 overflow-y-auto sm:grid-cols-2">
-                    <label v-for="d in allDepartments" :key="d.kode_dept" class="flex items-center gap-2 text-sm">
-                        <input v-model="deptSelection" type="checkbox" :value="d.kode_dept" /> {{ d.kode_dept }} - {{ d.nama_dept }}
-                    </label>
+                    <Label v-for="d in allDepartments" :key="d.kode_dept" class="flex items-center gap-2 text-sm">
+                        <Checkbox
+                            :model-value="deptSelection.includes(d.kode_dept)"
+                            @update:model-value="(checked) => toggleDept(d.kode_dept, checked)"
+                        />
+                        {{ d.kode_dept }} - {{ d.nama_dept }}
+                    </Label>
                 </div>
-                <div class="flex justify-end gap-2"><button type="button" class="btn" data-variant="outline" @click="deptModalUser = null">Cancel</button><button type="submit" class="btn">Save Departments</button></div>
+                <div class="flex justify-end gap-2">
+                    <Button type="button" variant="outline" @click="deptModalUser = null">Cancel</Button>
+                    <Button type="submit">Save Departments</Button>
+                </div>
             </form>
         </Modal>
     </div>
