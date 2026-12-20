@@ -1,11 +1,31 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { Link, router, usePage } from '@inertiajs/vue3'
-import { Scale } from '@lucide/vue'
+import {
+    Building2,
+    ChevronsUpDown,
+    FileText,
+    KeyRound,
+    LayoutGrid,
+    LogOut,
+    Scale,
+    Shield,
+    Users,
+} from '@lucide/vue'
 import ThemeSwitcher from '@/Components/ThemeSwitcher.vue'
 import FlashMessage from '@/Components/FlashMessage.vue'
 import Modal from '@/Components/Modal.vue'
+import { Avatar, AvatarFallback } from '@/Components/ui/avatar'
 import { Button } from '@/Components/ui/button'
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuGroup,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/Components/ui/dropdown-menu'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
 import {
@@ -13,14 +33,14 @@ import {
     SidebarContent,
     SidebarFooter,
     SidebarGroup,
+    SidebarGroupContent,
+    SidebarGroupLabel,
     SidebarHeader,
     SidebarInset,
     SidebarMenu,
+    SidebarMenuBadge,
     SidebarMenuButton,
     SidebarMenuItem,
-    SidebarMenuSub,
-    SidebarMenuSubButton,
-    SidebarMenuSubItem,
     SidebarProvider,
 } from '@/Components/ui/sidebar'
 
@@ -39,6 +59,27 @@ const isDepartmentsActive = computed(() => currentPath.value === '/departments' 
 const isUsersActive = computed(() => currentPath.value === '/settings/users' || currentPath.value.startsWith('/settings/users/'))
 const isRolesActive = computed(() => currentPath.value === '/settings/roles' || currentPath.value.startsWith('/settings/roles/'))
 const isPermissionsActive = computed(() => currentPath.value === '/settings/permissions' || currentPath.value.startsWith('/settings/permissions/'))
+const primaryNavigation = computed(() => [
+    {
+        label: 'Dashboard',
+        href: '/agreements',
+        icon: LayoutGrid,
+        active: isDashboardActive.value,
+        badge: isSuperadmin.value && layout.value.pendingDraftingDocNoCount > 0 ? layout.value.pendingDraftingDocNoCount : 0,
+    },
+    { label: 'Documents', href: '/documents', icon: FileText, active: isDocumentsActive.value, badge: 0 },
+    { label: 'Departments', href: '/departments', icon: Building2, active: isDepartmentsActive.value, badge: 0 },
+])
+const settingsNavigation = computed(() => {
+    if (!permissions.value.canManageUsers) {
+        return []
+    }
+    return [
+        { label: 'Users', href: '/settings/users', icon: Users, active: isUsersActive.value, badge: 0 },
+        { label: 'Roles', href: '/settings/roles', icon: Shield, active: isRolesActive.value, badge: 0 },
+        { label: 'Permissions', href: '/settings/permissions', icon: KeyRound, active: isPermissionsActive.value, badge: 0 },
+    ]
+})
 const userInitials = computed(() => {
     const name = authUser.value?.nama_lengkap || authUser.value?.kode_singkatan || '?'
     return name
@@ -82,93 +123,86 @@ const logout = () => router.post('/logout')
             </SidebarHeader>
 
             <SidebarContent>
-                <SidebarGroup>
-                    <SidebarMenu>
-                        <SidebarMenuItem>
-                            <SidebarMenuButton as-child>
-                                <Link href="/agreements" class="font-medium">Workspace</Link>
-                            </SidebarMenuButton>
-                            <SidebarMenuSub>
-                                <SidebarMenuSubItem>
-                                    <SidebarMenuSubButton as-child :is-active="isDashboardActive">
-                                        <Link href="/agreements" :aria-current="isDashboardActive ? 'page' : undefined">
-                                            <span>Dashboard</span>
-                                            <div
-                                                v-if="isSuperadmin && layout.pendingDraftingDocNoCount > 0"
-                                                class="ml-auto inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-md bg-sidebar-primary px-1 text-[11px] font-medium tabular-nums text-sidebar-primary-foreground"
-                                            >
-                                                {{ layout.pendingDraftingDocNoCount }}
-                                            </div>
-                                        </Link>
-                                    </SidebarMenuSubButton>
-                                </SidebarMenuSubItem>
-                                <SidebarMenuSubItem>
-                                    <SidebarMenuSubButton as-child :is-active="isDocumentsActive">
-                                        <Link href="/documents" :aria-current="isDocumentsActive ? 'page' : undefined">
-                                            <span>Documents</span>
-                                        </Link>
-                                    </SidebarMenuSubButton>
-                                </SidebarMenuSubItem>
-                                <SidebarMenuSubItem>
-                                    <SidebarMenuSubButton as-child :is-active="isDepartmentsActive">
-                                        <Link href="/departments" :aria-current="isDepartmentsActive ? 'page' : undefined">
-                                            <span>Departments</span>
-                                        </Link>
-                                    </SidebarMenuSubButton>
-                                </SidebarMenuSubItem>
-                            </SidebarMenuSub>
-                        </SidebarMenuItem>
-
-                        <SidebarMenuItem v-if="permissions.canManageUsers">
-                            <SidebarMenuButton as-child>
-                                <Link href="/settings/users" class="font-medium">Settings</Link>
-                            </SidebarMenuButton>
-                            <SidebarMenuSub>
-                                <SidebarMenuSubItem>
-                                    <SidebarMenuSubButton as-child :is-active="isUsersActive">
-                                        <Link href="/settings/users" :aria-current="isUsersActive ? 'page' : undefined">
-                                            <span>Users</span>
-                                        </Link>
-                                    </SidebarMenuSubButton>
-                                </SidebarMenuSubItem>
-                                <SidebarMenuSubItem>
-                                    <SidebarMenuSubButton as-child :is-active="isRolesActive">
-                                        <Link href="/settings/roles" :aria-current="isRolesActive ? 'page' : undefined">
-                                            <span>Roles</span>
-                                        </Link>
-                                    </SidebarMenuSubButton>
-                                </SidebarMenuSubItem>
-                                <SidebarMenuSubItem>
-                                    <SidebarMenuSubButton as-child :is-active="isPermissionsActive">
-                                        <Link href="/settings/permissions" :aria-current="isPermissionsActive ? 'page' : undefined">
-                                            <span>Permissions</span>
-                                        </Link>
-                                    </SidebarMenuSubButton>
-                                </SidebarMenuSubItem>
-                            </SidebarMenuSub>
-                        </SidebarMenuItem>
-                    </SidebarMenu>
+                <SidebarMenu class="p-2">
+                    <SidebarMenuItem v-for="item in primaryNavigation" :key="item.href">
+                        <SidebarMenuButton as-child :is-active="item.active">
+                            <Link :href="item.href" :aria-current="item.active ? 'page' : undefined">
+                                <component :is="item.icon" />
+                                <span>{{ item.label }}</span>
+                            </Link>
+                        </SidebarMenuButton>
+                        <SidebarMenuBadge v-if="item.badge > 0" class="text-destructive">
+                            {{ item.badge }}
+                        </SidebarMenuBadge>
+                    </SidebarMenuItem>
+                </SidebarMenu>
+                <SidebarGroup v-if="settingsNavigation.length">
+                    <SidebarGroupLabel>Settings</SidebarGroupLabel>
+                    <SidebarGroupContent>
+                        <SidebarMenu>
+                            <SidebarMenuItem v-for="item in settingsNavigation" :key="item.href">
+                                <SidebarMenuButton as-child :is-active="item.active">
+                                    <Link :href="item.href" :aria-current="item.active ? 'page' : undefined">
+                                        <component :is="item.icon" />
+                                        <span>{{ item.label }}</span>
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                        </SidebarMenu>
+                    </SidebarGroupContent>
                 </SidebarGroup>
             </SidebarContent>
 
-            <SidebarFooter v-if="authUser" class="border-t p-3">
-                <div class="flex items-center gap-2.5 py-1">
-                    <div class="flex size-8 shrink-0 items-center justify-center rounded-full bg-sidebar-primary text-xs font-semibold text-sidebar-primary-foreground">
-                        {{ userInitials }}
-                    </div>
-                    <div class="min-w-0">
-                        <div class="truncate text-sm font-medium">{{ authUser.nama_lengkap }}</div>
-                        <div class="truncate text-xs text-sidebar-foreground/65">Code: {{ authUser.kode_singkatan }}</div>
-                    </div>
-                </div>
-                <div class="grid gap-1.5">
-                    <Button type="button" variant="outline" size="sm" class="w-full" @click="showPasswordModal = true">
-                        Change My Password
-                    </Button>
-                    <Button type="button" variant="ghost" size="sm" class="w-full" @click="logout">
-                        Log Out
-                    </Button>
-                </div>
+            <SidebarFooter v-if="authUser" class="border-t">
+                <SidebarMenu>
+                    <SidebarMenuItem>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger as-child>
+                                <SidebarMenuButton
+                                    size="lg"
+                                    class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                                >
+                                    <Avatar class="size-8 rounded-lg">
+                                        <AvatarFallback class="rounded-lg">{{ userInitials }}</AvatarFallback>
+                                    </Avatar>
+                                    <div class="grid flex-1 text-left text-sm leading-tight">
+                                        <span class="truncate font-medium">{{ authUser.nama_lengkap }}</span>
+                                        <span class="truncate text-xs text-sidebar-foreground/65">
+                                            {{ authUser.email || authUser.kode_singkatan }}
+                                        </span>
+                                    </div>
+                                    <ChevronsUpDown class="ml-auto size-4" />
+                                </SidebarMenuButton>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent class="min-w-56 rounded-lg" side="top" align="end" :side-offset="4">
+                                <DropdownMenuLabel class="p-0 font-normal">
+                                    <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+                                        <Avatar class="size-8 rounded-lg">
+                                            <AvatarFallback class="rounded-lg">{{ userInitials }}</AvatarFallback>
+                                        </Avatar>
+                                        <div class="grid flex-1 text-left text-sm leading-tight">
+                                            <span class="truncate font-medium">{{ authUser.nama_lengkap }}</span>
+                                            <span class="truncate text-xs text-muted-foreground">
+                                                {{ authUser.email || authUser.kode_singkatan }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </DropdownMenuLabel>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuGroup>
+                                    <DropdownMenuItem @select="showPasswordModal = true">
+                                        <KeyRound />
+                                        Change My Password
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem @select="logout">
+                                        <LogOut />
+                                        Log Out
+                                    </DropdownMenuItem>
+                                </DropdownMenuGroup>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </SidebarMenuItem>
+                </SidebarMenu>
             </SidebarFooter>
         </Sidebar>
 
