@@ -76,9 +76,9 @@ class CronAndLegacyRedirectTest extends TestCase
         }
 
         $this->get('/?page=edit&id=abc-123&foo=bar')
-            ->assertRedirect(route('documents.edit', ['id' => 'abc-123', 'foo' => 'bar']));
+            ->assertRedirect(route('documents.edit', ['document' => 'abc-123', 'foo' => 'bar']));
         $this->get('/?page=detail&id=abc-123&foo=bar')
-            ->assertRedirect(route('documents.show', ['id' => 'abc-123', 'foo' => 'bar']));
+            ->assertRedirect(route('documents.show', ['document' => 'abc-123', 'foo' => 'bar']));
         $this->get('/?page=edit&foo=bar')
             ->assertRedirect(route('documents.index', ['foo' => 'bar']));
         $this->get('/?page=detail&foo=bar')

@@ -5,6 +5,7 @@ namespace App\Actions\Agreements;
 use App\Models\Agreement;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class AgreementFileStore
 {
@@ -26,7 +27,20 @@ class AgreementFileStore
         }
 
         $fileName = 'doc_'.$agreement->id.'_'.time().'.'.$ext;
-        $file->move($uploadDir, $fileName);
+        $target = $uploadDir.DIRECTORY_SEPARATOR.$fileName;
+
+        if ($file instanceof TemporaryUploadedFile) {
+            $source = $file->getRealPath();
+            if (! is_file($source) || ! @copy($source, $target)) {
+                throw ValidationException::withMessages([
+                    'file_dokumen' => ['Unable to store the uploaded document file.'],
+                ]);
+            }
+            @unlink($source);
+        } else {
+            $file->move($uploadDir, $fileName);
+        }
+
         $agreement->update(['file_attachment' => $fileName]);
 
         return $fileName;

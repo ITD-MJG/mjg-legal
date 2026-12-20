@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Actions\Agreements\UpdateAgreement;
+use App\Livewire\Documents\Detail as DocumentDetail;
 use App\Livewire\Documents\Index as DocumentsIndex;
 use App\Models\Agreement;
 use App\Models\Department;
@@ -343,31 +344,46 @@ class ReviewRegressionTest extends TestCase
         $drafting = $this->agreement(['doc_type' => 'DRAFTING_REVIEW', 'document_number' => '051', 'created_by_user_id' => $admin->id, 'created_by_code' => $admin->kode_singkatan]);
         $coop = $this->agreement(['created_by_user_id' => $admin->id, 'created_by_code' => $admin->kode_singkatan]);
 
-        $this->actingAs($admin)->post('/documents/'.$drafting->id.'/drafting-dates', ['requested_date' => '31/02/2026'])
-            ->assertRedirect()
-            ->assertSessionHas('toasts.0.category', 'error');
-        $this->assertStringContainsString('Invalid date format', (string) session('toasts.0.description'));
+        $lastToast = function (): array {
+            $toasts = session('toasts', []);
 
-        $this->actingAs($admin)->post('/documents/'.$coop->id.'/notes', ['catatan_baru' => 'Test', 'new_expiry_date' => '31/02/2026'])
-            ->assertRedirect()
-            ->assertSessionHas('toasts.0.category', 'error');
-        $this->assertStringContainsString('Invalid New Expiry Date', (string) session('toasts.0.description'));
+            return is_array($toasts) && $toasts !== [] ? (array) end($toasts) : [];
+        };
 
-        $this->actingAs($admin)->post('/documents/'.$drafting->id.'/document-number', ['document_number' => ''])
-            ->assertRedirect()
-            ->assertSessionHas('toasts.0.category', 'error');
-        $this->assertStringContainsString('Please enter a valid Document Number.', (string) session('toasts.0.description'));
+        Livewire::actingAs($admin)
+            ->test(DocumentDetail::class, ['document' => $drafting->uuid])
+            ->call('updateDraftingDates', ['requested_date' => '31/02/2026'])
+            ->assertHasErrors('requested_date');
+        $this->assertSame('error', $lastToast()['category'] ?? null);
+        $this->assertStringContainsString('Invalid date format', (string) ($lastToast()['description'] ?? ''));
 
-        $this->actingAs($admin)->post('/documents/'.$coop->id.'/file', ['file_dokumen' => UploadedFile::fake()->createWithContent('bad.exe', 'x')])
-            ->assertRedirect()
-            ->assertSessionHas('toasts.0.category', 'error');
-        $this->assertStringContainsString('File format must be PDF', (string) session('toasts.0.description'));
+        Livewire::actingAs($admin)
+            ->test(DocumentDetail::class, ['document' => $coop->uuid])
+            ->call('storeNote', ['catatan_baru' => 'Test', 'new_expiry_date' => '31/02/2026'])
+            ->assertHasErrors();
+        $this->assertSame('error', $lastToast()['category'] ?? null);
+        $this->assertStringContainsString('Invalid New Expiry Date', (string) ($lastToast()['description'] ?? ''));
 
-        $this->actingAs($admin)->post('/documents/'.$coop->id.'/notes', ['catatan_baru' => ''])
+        Livewire::actingAs($admin)
+            ->test(DocumentDetail::class, ['document' => $drafting->uuid])
+            ->call('fillDocumentNumber', '')
+            ->assertHasErrors();
+        $this->assertSame('error', $lastToast()['category'] ?? null);
+        $this->assertStringContainsString('Please enter a valid Document Number.', (string) ($lastToast()['description'] ?? ''));
+
+        Livewire::actingAs($admin)
+            ->test(DocumentDetail::class, ['document' => $coop->uuid])
+            ->call('storeFile', UploadedFile::fake()->createWithContent('bad.exe', 'x'))
+            ->assertHasErrors();
+        $this->assertSame('error', $lastToast()['category'] ?? null);
+        $this->assertStringContainsString('File format must be PDF', (string) ($lastToast()['description'] ?? ''));
+
+        Livewire::actingAs($admin)
+            ->test(DocumentDetail::class, ['document' => $coop->uuid])
+            ->call('storeNote', ['catatan_baru' => ''])
             ->assertRedirect();
-        $this->assertNotSame('success', session('toasts.0.category'));
+        $this->assertNotSame('success', $lastToast()['category'] ?? null);
     }
-
     public function test_notification_logs_respect_agreement_visibility_for_drafting_records(): void
     {
         $legacy = $this->user('user', [

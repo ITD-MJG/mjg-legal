@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use App\Livewire\Auth\Login;
+use App\Livewire\Documents\Create as DocumentCreate;
+use App\Livewire\Documents\Detail as DocumentDetail;
+use App\Livewire\Documents\Edit as DocumentEdit;
 use App\Livewire\Documents\Index as DocumentsIndex;
 use App\Models\Agreement;
 use App\Models\DocumentType;
@@ -52,15 +55,16 @@ class DraftingReviewAccessTest extends TestCase
         $this->assertNull($itd->email);
 
         $this->actingAs($diaz);
-        $this->get('/documents/create')->assertInertia(fn (Assert $page) => $page
-            ->component('Agreements/Create')
-            ->where('auth.user.role', 'admin')
-            ->where('layout.pendingApprovalsCount', 0)
-            ->where('allowedDocTypes', fn ($types) => collect($types)->contains('DRAFTING_REVIEW')
+        $this->get('/documents/create')
+            ->assertOk()
+            ->assertSeeLivewire(DocumentCreate::class)
+            ->assertSee('DRAFTING_REVIEW');
+        Livewire::actingAs($diaz)
+            ->test(DocumentCreate::class)
+            ->assertSet('allowedDocTypes', fn ($types) => collect($types)->contains('DRAFTING_REVIEW')
                 && collect($types)->contains('COOPERATION')
                 && collect($types)->contains('COMPANY')
-                && collect($types)->contains('PRINCIPAL'))
-        );
+                && collect($types)->contains('PRINCIPAL'));
 
         $this->post('/change-password', [
             'current_password' => 'medquest123',
@@ -121,37 +125,41 @@ class DraftingReviewAccessTest extends TestCase
         $itd = User::where('kode_singkatan', 'ITD')->firstOrFail();
         $this->actingAs($itd);
 
-        $this->get('/documents/create')->assertInertia(fn (Assert $page) => $page
-            ->component('Agreements/Create')
-            ->where('allowedDocTypes', fn ($types) => collect($types)->contains('DRAFTING_REVIEW'))
-        );
+        $this->get('/documents/create')
+            ->assertOk()
+            ->assertSeeLivewire(DocumentCreate::class);
+        Livewire::actingAs($itd)
+            ->test(DocumentCreate::class)
+            ->assertSet('allowedDocTypes', fn ($types) => collect($types)->contains('DRAFTING_REVIEW'));
 
-        $this->post('/documents', [
-            'doc_type' => 'DRAFTING_REVIEW',
-            'department' => 'MBB',
-            'customer' => 'PT Saba Indomedika',
-            'product_description' => 'HISCL 5000',
-            'form_of_agreement' => 'KSO',
-            'document_number' => '002/KKO.PL/MBB/MJG/I/2022',
-        ])->assertRedirect();
+        Livewire::actingAs($itd)
+            ->test(DocumentCreate::class)
+            ->set('doc_type', 'DRAFTING_REVIEW')
+            ->set('department', 'MBB')
+            ->set('customer', 'PT Saba Indomedika')
+            ->set('product_description', 'HISCL 5000')
+            ->set('form_of_agreement', 'KSO')
+            ->set('document_number', '002/KKO.PL/MBB/MJG/I/2022')
+            ->call('save')
+            ->assertRedirect();
 
         $agreement = Agreement::where('customer', 'PT Saba Indomedika')->firstOrFail();
         $this->assertSame('DRAFTING_REVIEW', $agreement->doc_type);
         $this->assertSame('002/KKO.PL/MBB/MJG/I/2022', $agreement->document_number);
 
-        $this->get('/documents/'.$agreement->id)->assertInertia(fn (Assert $page) => $page
-            ->component('Agreements/Detail')
-            ->where('id', $agreement->id)
-            ->where('agr.document_number', '002/KKO.PL/MBB/MJG/I/2022')
-            ->where('docType', 'DRAFTING_REVIEW')
-        );
+        $this->get('/documents/'.$agreement->uuid)
+            ->assertOk()
+            ->assertSeeLivewire(DocumentDetail::class)
+            ->assertSee('002/KKO.PL/MBB/MJG/I/2022');
+        $detail = Livewire::actingAs($itd)->test(DocumentDetail::class, ['document' => $agreement->uuid]);
+        $this->assertSame($agreement->id, $detail->viewData('id'));
+        $this->assertSame('DRAFTING_REVIEW', $detail->viewData('docType'));
+        $this->assertSame('002/KKO.PL/MBB/MJG/I/2022', $detail->viewData('agr')['document_number']);
     }
-
     public function test_drafting_review_parent_linking_and_natural_order_051_051_1_051_2_052(): void
     {
         $itd = User::where('kode_singkatan', 'ITD')->firstOrFail();
         $diaz = User::where('kode_singkatan', 'DIAZ')->firstOrFail();
-
         $doc051 = Agreement::create([
             'doc_type' => 'DRAFTING_REVIEW',
             'no_urut_dokumen' => 1,
@@ -168,7 +176,6 @@ class DraftingReviewAccessTest extends TestCase
             'created_by_code' => 'ITD',
             'created_by_log' => 'ITD, 10 JAN 2025',
         ]);
-
         $doc052 = Agreement::create([
             'doc_type' => 'DRAFTING_REVIEW',
             'no_urut_dokumen' => 2,
@@ -187,37 +194,37 @@ class DraftingReviewAccessTest extends TestCase
         ]);
 
         $this->actingAs($diaz);
-        $this->post('/documents', [
-            'doc_type' => 'DRAFTING_REVIEW',
-            'parent_agreement_id' => $doc051->id,
-            'department' => 'HC',
-            'customer' => 'PT Alpha Medika',
-            'product_description' => 'Addendum I - Produk Alpha',
-            'form_of_agreement' => 'Addendum',
-        ])->assertRedirect();
-
-        $this->post('/documents', [
-            'doc_type' => 'DRAFTING_REVIEW',
-            'parent_agreement_id' => $doc051->id,
-            'department' => 'HC',
-            'customer' => 'PT Alpha Medika',
-            'product_description' => 'Addendum II - Produk Alpha',
-            'form_of_agreement' => 'Addendum',
-        ])->assertRedirect();
-
+        foreach ([
+            'Addendum I - Produk Alpha',
+            'Addendum II - Produk Alpha',
+        ] as $productDescription) {
+            Livewire::actingAs($diaz)
+                ->test(DocumentCreate::class)
+                ->set('doc_type', 'DRAFTING_REVIEW')
+                ->set('parent_agreement_id', $doc051->id)
+                ->set('department', 'HC')
+                ->set('customer', 'PT Alpha Medika')
+                ->set('product_description', $productDescription)
+                ->set('form_of_agreement', 'Addendum')
+                ->call('save')
+                ->assertRedirect();
+        }
         $child1 = Agreement::where('product_description', 'Addendum I - Produk Alpha')->firstOrFail();
         $child2 = Agreement::where('product_description', 'Addendum II - Produk Alpha')->firstOrFail();
         $this->assertSame($doc051->id, $child1->parent_agreement_id);
         $this->assertSame($doc051->id, $child2->parent_agreement_id);
 
         $this->actingAs($itd);
-        $this->post('/documents/'.$child1->id.'/document-number', [
-            'document_number' => '051.1/KKO/HC/MJG/I/2025',
-        ])->assertRedirect();
-
-        $this->post('/documents/'.$child2->id.'/document-number', [
-            'document_number' => '051.2/KKO/HC/MJG/I/2025',
-        ])->assertRedirect();
+        Livewire::actingAs($itd)
+            ->test(DocumentDetail::class, ['document' => $child1->uuid])
+            ->set('documentNumberForm.document_number', '051.1/KKO/HC/MJG/I/2025')
+            ->call('fillDocumentNumber')
+            ->assertRedirect();
+        Livewire::actingAs($itd)
+            ->test(DocumentDetail::class, ['document' => $child2->uuid])
+            ->set('documentNumberForm.document_number', '051.2/KKO/HC/MJG/I/2025')
+            ->call('fillDocumentNumber')
+            ->assertRedirect();
 
         $expected = [
             '051/KKO/HC/MJG/I/2025',
@@ -225,7 +232,6 @@ class DraftingReviewAccessTest extends TestCase
             '051.2/KKO/HC/MJG/I/2025',
             '052/KKO/HC/MJG/II/2025',
         ];
-
         $component = $this->listing($diaz, ['doc_type' => 'DRAFTING_REVIEW']);
         $this->assertSame('DRAFTING_REVIEW', $component->viewData('filters')['selectedDocType']);
         $numbers = collect($component->viewData('agreements'))->pluck('document_number')
@@ -241,30 +247,28 @@ class DraftingReviewAccessTest extends TestCase
                     ->flatMap(fn ($row) => collect($row['cells'] ?? [])->pluck('text'))
                     ->filter(fn ($text) => in_array($text, $expected, true))
                     ->values()->all();
-
                 return $texts === $expected;
             })
         );
     }
-
     public function test_sidebar_removes_process_links_and_drafting_review_supports_canceled_status(): void
     {
         $itd = User::where('kode_singkatan', 'ITD')->firstOrFail();
         $diaz = User::where('kode_singkatan', 'DIAZ')->firstOrFail();
-
         $component = $this->listing($diaz, []);
         $this->assertContains($component->viewData('filters')['selectedDept'], ['ALL', '']);
 
-        $this->post('/documents', [
-            'doc_type' => 'DRAFTING_REVIEW',
-            'department' => 'HC',
-            'company_name' => 'Medquest Jaya Global',
-            'customer' => 'PT Batal Sejahtera',
-            'product_description' => 'Produk Batal',
-            'form_of_agreement' => 'Perjanjian Kerjasama',
-            'status_proses' => 'CANCELED',
-        ])->assertRedirect();
-
+        Livewire::actingAs($diaz)
+            ->test(DocumentCreate::class)
+            ->set('doc_type', 'DRAFTING_REVIEW')
+            ->set('department', 'HC')
+            ->set('company_name', 'Medquest Jaya Global')
+            ->set('customer', 'PT Batal Sejahtera')
+            ->set('product_description', 'Produk Batal')
+            ->set('form_of_agreement', 'Perjanjian Kerjasama')
+            ->set('status_proses', 'CANCELED')
+            ->call('save')
+            ->assertRedirect();
         $canceledDoc = Agreement::where('customer', 'PT Batal Sejahtera')->firstOrFail();
         $this->assertSame('CANCELED', $canceledDoc->status_proses);
         $this->assertSame('Medquest Jaya Global', $canceledDoc->company_name);
@@ -290,15 +294,12 @@ class DraftingReviewAccessTest extends TestCase
                 ->where('dataset', function ($dataset) {
                     $hasDoc = collect($dataset['rows'] ?? [])->contains(function ($row) {
                         $texts = collect($row['cells'] ?? [])->pluck('text');
-
                         return $row['row_state'] === 'canceled'
                             && $texts->contains(fn ($text) => str_contains((string) $text, 'PT Batal Sejahtera'));
                     });
-
                     return $hasDoc && ($dataset['form_meta']['show_form_meta'] ?? false) === true;
                 })
             );
-
         $this->get('/export?doc_type=DRAFTING_REVIEW&proses=CANCELED&company='.urlencode('Medquest Mitra Global'))
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Export/Index')
@@ -307,38 +308,39 @@ class DraftingReviewAccessTest extends TestCase
                         return collect($row['cells'] ?? [])->pluck('text')
                             ->contains(fn ($text) => str_contains((string) $text, 'PT Batal Sejahtera'));
                     });
-
                     return ! $hasDoc && ($dataset['form_meta']['show_form_meta'] ?? false) === false;
                 })
             );
 
         $this->actingAs($itd);
-        $this->post('/documents', [
-            'doc_type' => 'COOPERATION',
-            'department' => 'HC',
-            'customer' => 'PT Non Drafting',
-            'product_description' => 'Produk Non Drafting',
-            'status_proses' => 'CANCELED',
-        ])->assertRedirect();
-
+        Livewire::actingAs($itd)
+            ->test(DocumentCreate::class)
+            ->set('doc_type', 'COOPERATION')
+            ->set('department', 'HC')
+            ->set('customer', 'PT Non Drafting')
+            ->set('product_description', 'Produk Non Drafting')
+            ->set('expiry_date_na', true)
+            ->set('status_proses', 'CANCELED')
+            ->call('save')
+            ->assertRedirect();
         $nonDraftDoc = Agreement::where('customer', 'PT Non Drafting')->firstOrFail();
         $this->assertSame('PENGAJUAN', $nonDraftDoc->status_proses);
-
         $component = $this->listing($itd, ['doc_type' => 'COOPERATION']);
         $this->assertSame('COOPERATION', $component->viewData('filters')['selectedDocType']);
         $this->assertTrue(collect($component->viewData('agreements'))->contains('customer', 'PT Non Drafting'));
 
-        $this->post('/documents/'.$canceledDoc->id.'/drafting-dates', [
-            'requested_date' => '15/01/2022',
-            'review_sent_1' => '19/01/2022',
-            'review_received_1' => '25/01/2022',
-            'review_sent_2' => "28/01/2022\n31/01/2022",
-            'review_received_2' => '28/01/2022',
-            'approval_print_date' => '02/02/2022',
-        ])->assertRedirect();
-
+        Livewire::actingAs($itd)
+            ->test(DocumentDetail::class, ['document' => $canceledDoc->uuid])
+            ->call('updateDraftingDates', [
+                'requested_date' => '15/01/2022',
+                'review_sent_1' => '19/01/2022',
+                'review_received_1' => '25/01/2022',
+                'review_sent_2' => "28/01/2022\n31/01/2022",
+                'review_received_2' => '28/01/2022',
+                'approval_print_date' => '02/02/2022',
+            ])
+            ->assertRedirect();
         $this->assertSame("2022-01-28\n2022-01-31", $canceledDoc->fresh()->review_sent_2);
-
         $component = $this->listing($itd, ['doc_type' => 'DRAFTING_REVIEW']);
         $row = collect($component->viewData('agreements'))->firstWhere('id', $canceledDoc->id);
         $this->assertNotNull($row);
@@ -392,6 +394,26 @@ class DraftingReviewAccessTest extends TestCase
         $this->assertNotContains($drafting->id, $visibleIds);
         $this->assertTrue($legacy->can('create', [Agreement::class, 'LICENSE']));
         $this->assertFalse($legacy->can('create', [Agreement::class, DocumentType::DRAFTING_REVIEW]));
+
+        $this->actingAs($legacy)->get('/documents/'.$drafting->uuid)
+            ->assertRedirect(route('documents.index'))
+            ->assertDontSee('PT Drafting Viewer');
+        $this->assertSame('error', session('toasts.0.category'));
+        $this->assertStringContainsString('not found', (string) session('toasts.0.description'));
+        $this->actingAs($legacy)->get('/documents/'.$drafting->uuid.'/edit')
+            ->assertRedirect(route('documents.index'));
+        Livewire::actingAs($legacy)
+            ->test(DocumentDetail::class, ['document' => $drafting->uuid])
+            ->assertRedirect(route('documents.index'));
+        Livewire::actingAs($legacy)
+            ->test(DocumentEdit::class, ['document' => $drafting->uuid])
+            ->assertRedirect(route('documents.index'));
+        Livewire::actingAs($legacy)
+            ->withQueryParams([])
+            ->test(DocumentsIndex::class)
+            ->call('updateStatus', $drafting->uuid, ['status_proses' => 'BERJALAN'])
+            ->assertForbidden();
+        $this->assertSame('PENGAJUAN', $drafting->fresh()->status_proses);
     }
 
 }

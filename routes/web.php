@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\AgreementController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\CronController;
@@ -16,6 +15,9 @@ use App\Http\Controllers\UserApprovalsController;
 use App\Http\Controllers\UserController;
 use App\Livewire\Auth\Login;
 use App\Livewire\Dashboard\Index as DashboardIndex;
+use App\Livewire\Documents\Create as DocumentCreate;
+use App\Livewire\Documents\Detail as DocumentDetail;
+use App\Livewire\Documents\Edit as DocumentEdit;
 use App\Livewire\Documents\Index as DocumentsIndex;
 use App\Livewire\Documents\Types\Create as DocumentTypeCreate;
 use App\Livewire\Documents\Types\Edit as DocumentTypeEdit;
@@ -34,22 +36,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardIndex::class)->name('dashboard.index');
 
     Route::get('/documents', DocumentsIndex::class)->name('documents.index');
-    Route::post('/documents', [AgreementController::class, 'store'])->name('documents.store');
-    Route::get('/documents/create', [AgreementController::class, 'create'])->name('documents.create');
+    Route::get('/documents/create', DocumentCreate::class)->name('documents.create');
     Route::get('/documents/types', DocumentTypeIndex::class)->name('documents.types.index');
     Route::get('/documents/types/create', DocumentTypeCreate::class)->name('documents.types.create');
     Route::get('/documents/types/{documentType}/edit', DocumentTypeEdit::class)->name('documents.types.edit');
-    Route::post('/documents/bulk-delete', [AgreementController::class, 'bulkDelete'])->name('documents.bulk-delete');
-    Route::get('/documents/{id}/edit', [AgreementController::class, 'edit'])->name('documents.edit');
-    Route::patch('/documents/{agreement}', [AgreementController::class, 'update'])->name('documents.update');
-    Route::put('/documents/{agreement}', [AgreementController::class, 'update']);
-    Route::delete('/documents/{agreement}', [AgreementController::class, 'destroy'])->name('documents.destroy');
-    Route::post('/documents/{agreement}/status', [AgreementController::class, 'updateStatus'])->name('documents.status.update');
-    Route::post('/documents/{agreement}/notes', [AgreementController::class, 'storeNote'])->name('documents.notes.store');
-    Route::post('/documents/{agreement}/drafting-dates', [AgreementController::class, 'updateDraftingDates'])->name('documents.drafting-dates.update');
-    Route::post('/documents/{agreement}/document-number', [AgreementController::class, 'fillDocumentNumber'])->name('documents.document-number.update');
-    Route::post('/documents/{agreement}/file', [AgreementController::class, 'storeFile'])->name('documents.file.store');
-    Route::get('/documents/{id}', [AgreementController::class, 'show'])->name('documents.show');
+    Route::get('/documents/{document}/edit', DocumentEdit::class)->name('documents.edit');
+    Route::get('/documents/{document}', DocumentDetail::class)->name('documents.show');
 });
 Route::get('/companies', [CompanyController::class, 'index'])->name('companies.index');
 Route::get('/companies/create', [CompanyController::class, 'create'])->name('companies.create');
@@ -60,7 +52,6 @@ Route::put('/companies/{company}', [CompanyController::class, 'update']);
 Route::delete('/companies/{company}', [CompanyController::class, 'destroy'])->name('companies.destroy');
 Route::get('/companies/{company}', [CompanyController::class, 'show'])->name('companies.show');
 
-Route::post('/departments', [AgreementController::class, 'storeDepartment'])->name('departments.store');
 Route::get('/departments', [DepartmentController::class, 'index'])->name('departments.index');
 Route::get('/departments/create', [DepartmentController::class, 'create'])->name('departments.create');
 Route::post('/departments/create', [DepartmentController::class, 'store'])->name('departments.store.resource');

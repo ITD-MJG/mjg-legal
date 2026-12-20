@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use App\Livewire\Dashboard\Index as DashboardIndex;
+use App\Livewire\Documents\Create as DocumentCreate;
+use App\Livewire\Documents\Detail as DocumentDetail;
+use App\Livewire\Documents\Edit as DocumentEdit;
 use App\Livewire\Documents\Index as DocumentsIndex;
 use App\Models\Agreement;
 use App\Models\AgreementHistory;
@@ -173,29 +176,42 @@ class AgreementRoutesTest extends TestCase
 
         $this->actingAs($admin)->get('/documents/create')
             ->assertOk()
-            ->assertInertia(fn ($page) => $page
-                ->component('Agreements/Create')
-                ->has('allowedDocTypes')
-                ->has('departments')
-                ->has('nextNums'));
+            ->assertSeeLivewire(DocumentCreate::class)
+            ->assertSee('Add New Document');
 
-        $this->actingAs($admin)->get('/documents/'.$agreement->id)
-            ->assertOk()
-            ->assertInertia(fn ($page) => $page
-                ->component('Agreements/Detail')
-                ->where('id', $agreement->id)
-                ->has('histories')
-                ->has('expInfo'));
+        Livewire::actingAs($admin)
+            ->test(DocumentCreate::class)
+            ->assertSet('doc_type', 'COOPERATION')
+            ->assertSet('department', 'MHO')
+            ->assertSet('tanggal_input', now()->format('d/m/Y'))
+            ->assertSet('serial_number', 'N/A')
+            ->assertSet('effective_date', now()->format('d/m/Y'))
+            ->assertSee('Document Information');
 
-        $this->actingAs($admin)->get('/documents/'.$agreement->id.'/edit')
+        $this->actingAs($admin)->get('/documents/'.$agreement->uuid)
             ->assertOk()
-            ->assertInertia(fn ($page) => $page
-                ->component('Agreements/Edit')
-                ->where('id', $agreement->id)
-                ->has('agr')
-                ->has('departments'));
+            ->assertSeeLivewire(DocumentDetail::class)
+            ->assertSee($agreement->document_number)
+            ->assertSee('Document Detail')
+            ->assertSee('History');
+
+        $detail = Livewire::actingAs($admin)->test(DocumentDetail::class, ['document' => $agreement->uuid]);
+        $this->assertSame($agreement->id, $detail->viewData('id'));
+        $this->assertNotNull($detail->viewData('histories'));
+        $this->assertNotNull($detail->viewData('expInfo'));
+
+        $this->actingAs($admin)->get('/documents/'.$agreement->uuid.'/edit')
+            ->assertOk()
+            ->assertSeeLivewire(DocumentEdit::class)
+            ->assertSee('Edit Document');
+
+        Livewire::actingAs($admin)
+            ->test(DocumentEdit::class, ['document' => $agreement->uuid])
+            ->assertSet('doc_type', 'COOPERATION')
+            ->assertSet('department', 'MHO')
+            ->assertSet('document_number', $agreement->document_number)
+            ->assertSee('Update Document');
     }
-
     public function test_static_document_type_routes_still_resolve_before_dynamic_document_routes(): void
     {
         $custom = DocumentType::create(['code' => 'ROUTE_TEST_TYPE', 'title' => 'Route Test Type', 'is_active' => true]);
@@ -218,92 +234,112 @@ class AgreementRoutesTest extends TestCase
     public function test_canonical_agreement_endpoints_work_for_start_to_finish(): void
     {
         $admin = $this->user('admin');
-        $this->actingAs($admin);
 
-        $response = $this->post('/documents', [
-            'doc_type' => 'COOPERATION',
-            'department' => 'MHO',
-            'document_number' => 'NEW-001',
-            'customer' => 'New Customer',
-            'product_description' => 'New Product',
-            'expiry_date_na' => '1',
-            'status_proses' => 'PENGAJUAN',
-            'note' => '',
-            'tanggal_input' => '15/01/2026',
-        ]);
-        $response->assertRedirect('/documents?dept=MHO&doc_type=COOPERATION');
+        Livewire::actingAs($admin)
+            ->test(DocumentCreate::class)
+            ->set('doc_type', 'COOPERATION')
+            ->set('department', 'MHO')
+            ->set('no_urut_dokumen', 731)
+            ->set('document_number', 'NEW-001')
+            ->set('customer', 'New Customer')
+            ->set('product_description', 'New Product')
+            ->set('expiry_date_na', true)
+            ->set('status_proses', 'PENGAJUAN')
+            ->set('note', '')
+            ->set('tanggal_input', '15/01/2026')
+            ->call('save')
+            ->assertRedirect('/documents?dept=MHO&doc_type=COOPERATION');
         $this->assertDatabaseHas('agreements', ['document_number' => 'NEW-001', 'customer' => 'New Customer']);
         $agreement = Agreement::where('document_number', 'NEW-001')->firstOrFail();
         $this->assertSame('CREATE', AgreementHistory::where('agreement_id', $agreement->id)->first()->aksi);
 
-        $this->patch('/documents/'.$agreement->id, [
-            'department' => 'MHO',
-            'document_number' => 'NEW-001',
-            'customer' => 'Updated Customer',
-            'product_description' => 'Updated Product',
-            'status_proses' => 'BERJALAN',
-            'note' => 'Note',
-            'created_by_log' => 'RT1, 15 JAN 2026',
-        ])->assertRedirect('/documents?dept=MHO&doc_type=COOPERATION');
+        Livewire::actingAs($admin)
+            ->test(DocumentEdit::class, ['document' => $agreement->uuid])
+            ->set('department', 'MHO')
+            ->set('document_number', 'NEW-001')
+            ->set('customer', 'Updated Customer')
+            ->set('product_description', 'Updated Product')
+            ->set('status_proses', 'BERJALAN')
+            ->set('note', 'Note')
+            ->set('created_by_log', 'RT1, 15 JAN 2026')
+            ->call('save')
+            ->assertRedirect('/documents?dept=MHO&doc_type=COOPERATION');
         $this->assertSame('Updated Customer', $agreement->fresh()->customer);
 
-        $this->post('/documents/'.$agreement->id.'/status', [
-            'status_proses' => 'SELESAI',
-            'tanggal_selesai' => '20/03/2026',
-            'catatan_status' => 'Done',
-        ])->assertRedirect();
+        Livewire::actingAs($admin)
+            ->test(DocumentDetail::class, ['document' => $agreement->uuid])
+            ->set('statusForm.status_proses', 'SELESAI')
+            ->set('statusForm.tanggal_selesai', '20/03/2026')
+            ->set('statusForm.catatan_status', 'Done')
+            ->call('updateStatus')
+            ->assertRedirect(route('documents.show', ['document' => $agreement->uuid]));
         $fresh = $agreement->fresh();
         $this->assertSame('SELESAI', $fresh->status_proses);
         $this->assertSame('2026-03-20', $fresh->tanggal_selesai);
 
-        $this->post('/documents/'.$agreement->id.'/notes', [
-            'catatan_baru' => 'Follow up note',
-            'tanggal_input' => '21/03/2026',
-        ])->assertRedirect();
+        Livewire::actingAs($admin)
+            ->test(DocumentDetail::class, ['document' => $agreement->uuid])
+            ->set('noteForm.catatan_baru', 'Follow up note')
+            ->set('noteForm.tanggal_input', '21/03/2026')
+            ->call('storeNote')
+            ->assertRedirect(route('documents.show', ['document' => $agreement->uuid]));
         $this->assertStringContainsString('Follow up note', $agreement->fresh()->note);
 
         $file = UploadedFile::fake()->create('signed.pdf', 10, 'application/pdf');
-        $this->post('/documents/'.$agreement->id.'/file', ['file_dokumen' => $file])->assertRedirect();
+        Livewire::actingAs($admin)
+            ->test(DocumentDetail::class, ['document' => $agreement->uuid])
+            ->set('file_dokumen', $file)
+            ->call('storeFile')
+            ->assertRedirect(route('documents.show', ['document' => $agreement->uuid]));
         $this->assertNotNull($agreement->fresh()->file_attachment);
 
-        $this->post('/documents/bulk-delete', ['agreement_ids' => [$agreement->id]])->assertRedirect();
+        Livewire::actingAs($admin)
+            ->test(DocumentDetail::class, ['document' => $agreement->uuid])
+            ->call('bulkDelete', [$agreement->id])
+            ->assertRedirect(route('documents.index'));
         $this->assertDatabaseMissing('agreements', ['id' => $agreement->id]);
     }
-
     public function test_drafting_routes_guard_doc_number_and_update_dates(): void
     {
         $admin = $this->user('admin');
-        $this->actingAs($admin);
 
-        $this->post('/documents', [
-            'doc_type' => 'DRAFTING_REVIEW',
-            'department' => 'MBB',
-            'customer' => 'PT Saba',
-            'product_description' => 'HISCL 5000',
-            'form_of_agreement' => 'KSO',
-            'status_proses' => 'PENGAJUAN',
-        ])->assertRedirect('/documents?dept=MBB&doc_type=DRAFTING_REVIEW');
-
+        Livewire::actingAs($admin)
+            ->test(DocumentCreate::class)
+            ->set('doc_type', 'DRAFTING_REVIEW')
+            ->set('department', 'MBB')
+            ->set('customer', 'PT Saba')
+            ->set('product_description', 'HISCL 5000')
+            ->set('form_of_agreement', 'KSO')
+            ->set('status_proses', 'PENGAJUAN')
+            ->call('save')
+            ->assertRedirect('/documents?dept=MBB&doc_type=DRAFTING_REVIEW');
         $agreement = Agreement::where('doc_type', 'DRAFTING_REVIEW')->firstOrFail();
 
-        $this->post('/documents/'.$agreement->id.'/document-number', ['document_number' => '051.1'])
-            ->assertRedirect();
+        Livewire::actingAs($admin)
+            ->test(DocumentDetail::class, ['document' => $agreement->uuid])
+            ->set('documentNumberForm.document_number', '051.1')
+            ->call('fillDocumentNumber')
+            ->assertRedirect(route('documents.show', ['document' => $agreement->uuid]));
         $this->assertSame('051.1', $agreement->fresh()->document_number);
 
-        $this->post('/documents/'.$agreement->id.'/drafting-dates', [
-            'requested_date' => '02/01/2022',
-            'review_sent_1' => '10/01/2022',
-            'review_received_1' => '20/01/2022',
-            'review_received_2_na' => '1',
-        ])->assertRedirect();
+        Livewire::actingAs($admin)
+            ->test(DocumentDetail::class, ['document' => $agreement->uuid])
+            ->call('updateDraftingDates', [
+                'requested_date' => '02/01/2022',
+                'review_sent_1' => '10/01/2022',
+                'review_received_1' => '20/01/2022',
+                'review_received_2_na' => '1',
+            ])
+            ->assertRedirect(route('documents.show', ['document' => $agreement->uuid]));
         $this->assertSame('2022-01-02', $agreement->fresh()->requested_date);
         $this->assertSame('N/A', $agreement->fresh()->review_received_2);
 
-        $this->post('/departments', ['kode_dept' => 'NEWD', 'nama_dept' => 'New Division'])
+        Livewire::actingAs($admin)
+            ->test(DocumentDetail::class, ['document' => $agreement->uuid])
+            ->call('addDepartment', ['kode_dept' => 'NEWD', 'nama_dept' => 'New Division'])
             ->assertRedirect('/documents?dept=NEWD');
         $this->assertDatabaseHas('departments', ['kode_dept' => 'NEWD']);
     }
-
     public function test_removed_agreement_and_legacy_routes_are_gone_and_canonical_routes_remain(): void
     {
         $admin = $this->user('admin');
@@ -319,13 +355,25 @@ class AgreementRoutesTest extends TestCase
         }
 
         foreach ([
-            'dashboard.index', 'documents.index', 'documents.create', 'documents.store',
-            'documents.edit', 'documents.update', 'documents.destroy', 'documents.show',
-            'documents.bulk-delete', 'documents.status.update', 'documents.notes.store',
-            'documents.drafting-dates.update', 'documents.document-number.update', 'documents.file.store',
+            'documents.store', 'documents.update', 'documents.destroy', 'documents.bulk-delete',
+            'documents.status.update', 'documents.notes.store', 'documents.drafting-dates.update',
+            'documents.document-number.update', 'documents.file.store', 'departments.store',
+        ] as $removed) {
+            $this->assertFalse(Route::has($removed), "Route {$removed} should be removed.");
+        }
+
+        foreach ([
+            'dashboard.index', 'documents.index', 'documents.create',
+            'documents.edit', 'documents.show',
+            'documents.types.index', 'documents.types.create', 'documents.types.edit',
         ] as $kept) {
             $this->assertTrue(Route::has($kept), "Route {$kept} should exist.");
         }
+
+        $this->actingAs($admin)->post('/documents', [])->assertStatus(405);
+        $this->actingAs($admin)->patch('/documents/'.$agreement->id, [])->assertStatus(405);
+        $this->actingAs($admin)->delete('/documents/'.$agreement->id)->assertStatus(405);
+        $this->actingAs($admin)->post('/documents/'.$agreement->id.'/status', [])->assertNotFound();
 
         $this->actingAs($admin)->get('/agreements')->assertNotFound();
         $this->actingAs($admin)->get('/create')->assertNotFound();
@@ -338,7 +386,6 @@ class AgreementRoutesTest extends TestCase
         $this->actingAs($admin)->post('/edit/'.$agreement->id, [])->assertNotFound();
         $this->actingAs($admin)->post('/detail/'.$agreement->id.'/upload', [])->assertNotFound();
     }
-
     public function test_listing_query_state_round_trips_and_filter_changes_reset_page(): void
     {
         $admin = $this->user('admin');
@@ -678,15 +725,16 @@ class AgreementRoutesTest extends TestCase
         ]);
 
         $this->actingAs($legacy)
-            ->post('/documents/'.$agreement->id.'/notes', ['catatan_baru' => 'Hacked']);
+            ->get('/documents/'.$agreement->uuid)
+            ->assertRedirect(route('documents.index'));
+        $this->assertSame('Document record not found.', $this->lastToast()['description'] ?? null);
 
+        Livewire::actingAs($legacy)
+            ->test(DocumentDetail::class, ['document' => $agreement->uuid])
+            ->assertRedirect(route('documents.index'));
         $this->assertSame('N/A', $agreement->fresh()->note);
-
-        $this->actingAs($legacy)
-            ->delete('/documents/'.$agreement->id);
         $this->assertDatabaseHas('agreements', ['id' => $agreement->id]);
     }
-
     public function test_custom_active_document_types_appear_in_create_form_and_detail_exposes_db_type_label(): void
     {
         $admin = $this->user('admin');
@@ -695,25 +743,195 @@ class AgreementRoutesTest extends TestCase
 
         $this->actingAs($admin)->get('/documents/create?doc_type=LICENSE')
             ->assertOk()
-            ->assertInertia(fn ($page) => $page
-                ->component('Agreements/Create')
-                ->where('selectedDocType', 'LICENSE')
-                ->where('allowedDocTypes', fn ($types) => collect($types)->contains('LICENSE')
-                    && ! collect($types)->contains('RETIRED'))
-                ->where('nextNums.LICENSE', 1));
+            ->assertSeeLivewire(DocumentCreate::class)
+            ->assertSee('License Agreement')
+            ->assertDontSee('Retired Agreement');
+
+        Livewire::actingAs($admin)
+            ->withQueryParams(['doc_type' => 'LICENSE'])
+            ->test(DocumentCreate::class)
+            ->assertSet('doc_type', 'LICENSE')
+            ->assertSet('allowedDocTypes', fn ($types) => collect($types)->contains('LICENSE')
+                && ! collect($types)->contains('RETIRED'))
+            ->assertSet('nextNums.LICENSE', 1)
+            ->assertSee('License Agreement')
+            ->assertDontSee('Retired Agreement');
 
         $agreement = $this->agreement($admin, ['doc_type' => 'LICENSE']);
+        $detail = Livewire::actingAs($admin)->test(DocumentDetail::class, ['document' => $agreement->uuid]);
+        $this->assertSame('License Agreement', $detail->viewData('typeLabel'));
+        $detail->assertSee('License Agreement');
 
-        $this->actingAs($admin)->get('/documents/'.$agreement->id)
+        $this->actingAs($admin)->get('/documents/'.$agreement->uuid)
             ->assertOk()
-            ->assertInertia(fn ($page) => $page
-                ->component('Agreements/Detail')
-                ->where('typeLabel', 'License Agreement'));
+            ->assertSeeLivewire(DocumentDetail::class)
+            ->assertSee('License Agreement')
+            ->assertSeeHtml('data-variant="secondary"');
 
-        $this->actingAs($admin)->get('/documents/'.$agreement->id.'/edit')
+        $this->actingAs($admin)->get('/documents/'.$agreement->uuid.'/edit')
             ->assertOk()
-            ->assertInertia(fn ($page) => $page
-                ->component('Agreements/Edit')
-                ->where('typeLabel', 'License Agreement'));
+            ->assertSeeLivewire(DocumentEdit::class)
+            ->assertSee('License Agreement');
+
+        Livewire::actingAs($admin)
+            ->test(DocumentEdit::class, ['document' => $agreement->uuid])
+            ->assertSet('typeLabel', 'License Agreement');
     }
+    public function test_custom_active_type_creation_uses_standard_workflow_and_shows_badge(): void
+    {
+        $admin = $this->user('admin');
+        DocumentType::create(['code' => 'LICENSE', 'title' => 'License Agreement', 'is_active' => true]);
+
+        Livewire::actingAs($admin)
+            ->test(DocumentCreate::class)
+            ->set('doc_type', 'LICENSE')
+            ->set('department', 'MHO')
+            ->set('no_urut_dokumen', 901)
+            ->set('document_number', 'LIC-001')
+            ->set('customer', 'License Customer')
+            ->set('product_description', 'License Product')
+            ->set('effective_date', '01/01/2026')
+            ->set('expiry_date', '31/12/2026')
+            ->set('status_proses', 'CANCELED')
+            ->call('save')
+            ->assertRedirect('/documents?dept=MHO&doc_type=LICENSE');
+
+        $agreement = Agreement::where('document_number', 'LIC-001')->firstOrFail();
+        $this->assertSame('LICENSE', $agreement->doc_type);
+        $this->assertSame('PENGAJUAN', $agreement->status_proses);
+
+        $this->actingAs($admin)->get('/documents/'.$agreement->uuid)
+            ->assertOk()
+            ->assertSee('License Agreement')
+            ->assertSeeHtml('data-variant="secondary"');
+
+        Livewire::actingAs($admin)
+            ->test(DocumentEdit::class, ['document' => $agreement->uuid])
+            ->assertSet('typeLabel', 'License Agreement')
+            ->assertSeeHtml('data-variant="secondary"');
+    }
+
+    public function test_company_principal_and_drafting_workflows_remain_enforced_via_livewire_forms(): void
+    {
+        $admin = $this->user('admin');
+
+        Livewire::actingAs($admin)
+            ->test(DocumentCreate::class)
+            ->set('doc_type', 'COMPANY')
+            ->set('department', 'LAC')
+            ->set('no_urut_dokumen', 902)
+            ->set('document_title', '')
+            ->set('issued_by', '')
+            ->call('save')
+            ->assertHasErrors('company');
+        $this->assertDatabaseMissing('agreements', ['doc_type' => 'COMPANY', 'document_number' => 'N/A', 'no_urut_dokumen' => 902]);
+
+        Livewire::actingAs($admin)
+            ->test(DocumentCreate::class)
+            ->set('doc_type', 'COMPANY')
+            ->set('department', 'LAC')
+            ->set('no_urut_dokumen', 902)
+            ->set('document_title', 'Deed of Appointment')
+            ->set('issued_by', 'Board of Directors')
+            ->set('effective_date_na', true)
+            ->set('expiry_date_na', true)
+            ->set('status_proses', 'CANCELED')
+            ->call('save')
+            ->assertRedirect('/documents?dept=LAC&doc_type=COMPANY');
+        $company = Agreement::where('no_urut_dokumen', 902)->where('doc_type', 'COMPANY')->firstOrFail();
+        $this->assertSame('PENGAJUAN', $company->status_proses);
+        $this->assertSame('Board of Directors', $company->customer);
+        $this->assertSame('Deed of Appointment', $company->product_description);
+
+        Livewire::actingAs($admin)
+            ->test(DocumentCreate::class)
+            ->set('doc_type', 'PRINCIPAL')
+            ->set('department', 'LAC')
+            ->set('no_urut_dokumen', 903)
+            ->set('document_title', 'Principal Agreement')
+            ->set('issued_by', 'Issuer')
+            ->set('principal_name', '')
+            ->call('save')
+            ->assertHasErrors('principal');
+
+        Livewire::actingAs($admin)
+            ->test(DocumentCreate::class)
+            ->set('doc_type', 'PRINCIPAL')
+            ->set('department', 'LAC')
+            ->set('no_urut_dokumen', 903)
+            ->set('document_title', 'Principal Agreement')
+            ->set('issued_by', 'Issuer')
+            ->set('principal_name', 'PT Principal')
+            ->set('effective_date_na', true)
+            ->set('expiry_date_na', true)
+            ->call('save')
+            ->assertRedirect('/documents?dept=LAC&doc_type=PRINCIPAL');
+        $principal = Agreement::where('no_urut_dokumen', 903)->where('doc_type', 'PRINCIPAL')->firstOrFail();
+        $this->assertSame('PT Principal', $principal->customer);
+        $this->assertSame('Principal Agreement', $principal->product_description);
+
+        Livewire::actingAs($admin)
+            ->test(DocumentCreate::class)
+            ->set('doc_type', 'DRAFTING_REVIEW')
+            ->set('department', 'MBB')
+            ->set('no_urut_dokumen', 904)
+            ->set('customer', '')
+            ->set('product_description', '')
+            ->call('save')
+            ->assertHasErrors('drafting');
+
+        Livewire::actingAs($admin)
+            ->test(DocumentCreate::class)
+            ->set('doc_type', 'DRAFTING_REVIEW')
+            ->set('department', 'MBB')
+            ->set('no_urut_dokumen', 904)
+            ->set('customer', 'PT Drafting')
+            ->set('product_description', 'Drafting Product')
+            ->set('form_of_agreement', 'KSO')
+            ->set('status_proses', 'CANCELED')
+            ->call('save')
+            ->assertRedirect('/documents?dept=MBB&doc_type=DRAFTING_REVIEW');
+        $drafting = Agreement::where('no_urut_dokumen', 904)->where('doc_type', 'DRAFTING_REVIEW')->firstOrFail();
+        $this->assertSame('CANCELED', $drafting->status_proses);
+
+        Livewire::actingAs($admin)
+            ->test(DocumentDetail::class, ['document' => $drafting->uuid])
+            ->set('statusForm.status_proses', 'BERJALAN')
+            ->call('updateStatus')
+            ->assertRedirect(route('documents.show', ['document' => $drafting->uuid]));
+        $this->assertSame('BERJALAN', $drafting->fresh()->status_proses);
+    }
+
+    public function test_non_default_per_page_is_preserved_in_listing_redirects_and_page_urls(): void
+    {
+        $admin = $this->user('admin');
+        $agreement = $this->agreement($admin, [
+            'document_number' => 'DOC-PER-PAGE',
+            'customer' => 'Per Page Customer',
+            'created_by_user_id' => $admin->id,
+            'created_by_code' => strtoupper($admin->kode_singkatan),
+        ]);
+
+        $component = Livewire::actingAs($admin)
+            ->withQueryParams(['perPage' => 25, 'p' => 2, 'dept' => 'MHO'])
+            ->test(DocumentsIndex::class)
+            ->assertSet('perPage', 25)
+            ->assertSet('page', 2);
+
+        $this->assertStringContainsString('perPage=25', $component->instance()->pageUrl(3));
+        $component->call('updateStatus', $agreement->uuid, [
+            'status_proses' => 'BERJALAN',
+        ])->assertRedirect(route('documents.index', [
+            'dept' => 'MHO',
+            'company' => 'ALL',
+            'status' => 'ALL',
+            'doc_type' => 'ALL',
+            'proses' => 'ALL',
+            'sort' => 'default',
+            'dir' => 'asc',
+            'p' => 2,
+            'perPage' => 25,
+        ]));
+    }
+
 }

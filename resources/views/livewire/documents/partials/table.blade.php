@@ -64,7 +64,7 @@
                             </td>
                             <td class="whitespace-normal p-3 align-top">
                                 <a
-                                    href="{{ route('documents.show', ['id' => $row['uuid']]) }}"
+                                    href="{{ route('documents.show', ['document' => $row['uuid']]) }}"
                                     class="font-medium break-words underline-offset-2 hover:underline"
                                 >{{ ($row['document_number'] ?? '') !== '' ? $row['document_number'] : '(No Document Number)' }}</a>
                                 @if (! empty($row['parent_doc']))
@@ -106,7 +106,7 @@
                             <td class="whitespace-normal p-3 align-top">
                                 <div class="flex flex-wrap gap-1">
                                     <a
-                                        href="{{ route('documents.edit', ['id' => $row['uuid']]) }}"
+                                        href="{{ route('documents.edit', ['document' => $row['uuid']]) }}"
                                         class="btn"
                                         data-variant="outline"
                                         data-size="sm"

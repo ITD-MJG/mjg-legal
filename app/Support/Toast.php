@@ -6,6 +6,8 @@ class Toast
 {
     public const SESSION_KEY = 'toasts';
 
+    private static ?array $pendingToasts = null;
+
     private const DEFAULT_TITLES = [
         'success' => 'Success',
         'error' => 'Error',
@@ -53,6 +55,18 @@ class Toast
             'description' => $description,
         ];
 
+        self::$pendingToasts = $toasts;
+
         session()->flash(self::SESSION_KEY, $toasts);
+    }
+
+    public static function pendingToasts(): ?array
+    {
+        return self::$pendingToasts;
+    }
+
+    public static function clearPendingToasts(): void
+    {
+        self::$pendingToasts = null;
     }
 }

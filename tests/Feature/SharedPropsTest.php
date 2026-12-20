@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Documents\Detail as DocumentDetail;
 use App\Models\Agreement;
 use App\Models\Department;
 use App\Models\User;
@@ -94,13 +95,14 @@ class SharedPropsTest extends TestCase
         $this->assertSame('MHO', $captured['currDept']);
         $this->assertSame(1, $captured['userTotalDocs']);
 
+        $captured = [];
         $this->actingAs($legacy)->get('/documents/'.$mine->uuid)
             ->assertOk()
-            ->assertInertia(fn ($page) => $page
-                ->where('permissions.isSuperadmin', false)
-                ->where('layout.userTotalDocs', 1)
-                ->has('toasts')
-                ->has('auth.user'));
+            ->assertSeeLivewire(DocumentDetail::class)
+            ->assertSee('id="toaster"', false);
+        $this->assertFalse($captured['permissions']['isSuperadmin']);
+        $this->assertSame(1, $captured['userTotalDocs']);
+        $this->assertSame('LEG', $captured['user']['kode_singkatan']);
 
         $this->actingAs($legacy)->get('/notifications')
             ->assertOk()

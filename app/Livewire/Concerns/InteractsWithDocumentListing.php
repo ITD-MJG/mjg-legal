@@ -550,7 +550,7 @@ trait InteractsWithDocumentListing
 
     protected function listingQueryParams(): array
     {
-        return [
+        $params = [
             'dept' => $this->dept,
             'company' => $this->company,
             'status' => $this->status,
@@ -565,6 +565,12 @@ trait InteractsWithDocumentListing
             'pending_docno' => $this->pending_docno,
             'p' => $this->page,
         ];
+
+        if ($this->perPage !== 15) {
+            $params['perPage'] = $this->perPage;
+        }
+
+        return $params;
     }
 
     protected function listingRequest(): Request

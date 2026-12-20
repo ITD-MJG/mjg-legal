@@ -5,6 +5,9 @@ namespace Tests\Feature;
 use App\Enums\NotificationMilestone;
 use App\Enums\ProcessStatus;
 use App\Livewire\Auth\Login;
+use App\Livewire\Documents\Create as DocumentCreate;
+use App\Livewire\Documents\Detail as DocumentDetail;
+use App\Livewire\Documents\Edit as DocumentEdit;
 use App\Livewire\Documents\Index as DocumentsIndex;
 use App\Models\Agreement;
 use App\Models\EmailNotification;
@@ -88,11 +91,13 @@ class MedquestSystemTest extends TestCase
             $this->assertArrayHasKey('status_label', $row);
         }
 
-        $this->get('/documents/create')->assertInertia(fn (Assert $page) => $page
-            ->component('Agreements/Create')
-            ->where('allowedDocTypes', fn ($types) => collect($types)->contains('COOPERATION'))
-            ->where('selectedDocType', fn ($type) => in_array($type, ['COOPERATION', 'COMPANY', 'PRINCIPAL', 'DRAFTING_REVIEW'], true))
-        );
+        $this->get('/documents/create')
+            ->assertOk()
+            ->assertSeeLivewire(DocumentCreate::class);
+        Livewire::actingAs($superadmin)
+            ->test(DocumentCreate::class)
+            ->assertSet('allowedDocTypes', fn ($types) => collect($types)->contains('COOPERATION'))
+            ->assertSet('doc_type', fn ($type) => in_array($type, ['COOPERATION', 'COMPANY', 'PRINCIPAL', 'DRAFTING_REVIEW'], true));
 
         $this->get('/notifications')->assertInertia(fn (Assert $page) => $page
             ->component('Notifications/Index')
@@ -218,9 +223,11 @@ class MedquestSystemTest extends TestCase
         $idsToDelete = Agreement::whereIn('document_number', ['DOC-GA-801', 'DOC-MHO-802'])->pluck('id')->all();
         $this->assertCount(2, $idsToDelete);
 
-        $this->post('/documents/bulk-delete', [
-            'agreement_ids' => $idsToDelete,
-        ])->assertRedirect();
+        $bulkAnchor = Agreement::where('document_number', 'DOC-GA-801')->firstOrFail();
+        Livewire::actingAs($superadmin)
+            ->test(DocumentDetail::class, ['document' => $bulkAnchor->uuid])
+            ->call('bulkDelete', $idsToDelete)
+            ->assertRedirect(route('documents.index'));
 
         $rows = collect($this->listing($userGa->fresh(), [])->viewData('agreements'));
         $this->assertFalse($rows->contains('customer', 'Vendor Gedung Khusus GA'));
@@ -230,32 +237,36 @@ class MedquestSystemTest extends TestCase
         $targetAgr = Agreement::where('customer', 'UDD PMI Kota Surabaya')->first();
         $this->assertNotNull($targetAgr);
 
-        $this->post('/documents/'.$targetAgr->id.'/status', [
-            'status_proses' => 'BERJALAN',
-        ])->assertRedirect();
+        Livewire::actingAs($superadmin)
+            ->test(DocumentDetail::class, ['document' => $targetAgr->uuid])
+            ->set('statusForm.status_proses', 'BERJALAN')
+            ->call('updateStatus')
+            ->assertRedirect(route('documents.show', ['document' => $targetAgr->uuid]));
 
         $this->assertSame('BERJALAN', $targetAgr->fresh()->status_proses);
 
-        $editResp = $this->patch('/documents/'.$targetAgr->id, [
-            'department' => $targetAgr->department,
-            'status_proses' => 'BERJALAN',
-            'no_urut_dokumen' => $targetAgr->no_urut_dokumen,
-            'document_number' => $targetAgr->document_number,
-            'customer' => $targetAgr->customer,
-            'product_description' => $targetAgr->product_description,
-            'serial_number' => $targetAgr->serial_number,
-            'expiry_date' => $targetAgr->expiry_date,
-            'note' => $targetAgr->note,
-            'created_by_log' => $targetAgr->created_by_log,
-        ]);
-        $editResp->assertRedirect();
-        $this->get($editResp->headers->get('Location'))->assertStatus(200);
+        Livewire::actingAs($superadmin)
+            ->test(DocumentEdit::class, ['document' => $targetAgr->uuid])
+            ->set('department', $targetAgr->department)
+            ->set('status_proses', 'BERJALAN')
+            ->set('no_urut_dokumen', $targetAgr->no_urut_dokumen)
+            ->set('document_number', $targetAgr->document_number)
+            ->set('customer', $targetAgr->customer)
+            ->set('product_description', $targetAgr->product_description)
+            ->set('serial_number', $targetAgr->serial_number)
+            ->set('expiry_date', $targetAgr->expiry_date)
+            ->set('note', $targetAgr->note)
+            ->set('created_by_log', $targetAgr->created_by_log)
+            ->call('save')
+            ->assertRedirect();
 
-        $this->post('/documents/'.$targetAgr->id.'/status', [
-            'status_proses' => 'SELESAI',
-            'tanggal_selesai' => '2026-11-16',
-            'catatan_status' => 'Dokumen selesai diparaf',
-        ])->assertRedirect();
+        Livewire::actingAs($superadmin)
+            ->test(DocumentDetail::class, ['document' => $targetAgr->uuid])
+            ->set('statusForm.status_proses', 'SELESAI')
+            ->set('statusForm.tanggal_selesai', '2026-11-16')
+            ->set('statusForm.catatan_status', 'Dokumen selesai diparaf')
+            ->call('updateStatus')
+            ->assertRedirect(route('documents.show', ['document' => $targetAgr->uuid]));
 
         $this->assertSame('SELESAI', $targetAgr->fresh()->status_proses);
         $this->assertSame('2026-11-16', $targetAgr->fresh()->tanggal_selesai);
@@ -339,18 +350,21 @@ class MedquestSystemTest extends TestCase
         $this->assertNotNull($superadmin);
         $this->actingAs($superadmin);
 
-        $this->post('/documents', [
-            'doc_type' => 'COOPERATION',
-            'department' => 'LAC',
-            'document_number' => 'DMY-001',
-            'customer' => 'Hospital DMY',
-            'product_description' => 'DMY Device',
-            'tanggal_input' => '17/11/2026',
-            'effective_date' => '01/11/2026',
-            'expiry_date' => '25/12/2026',
-            'status_proses' => 'SELESAI',
-            'tanggal_selesai' => '18/11/2026',
-        ])->assertRedirect();
+        Livewire::actingAs($superadmin)
+            ->test(DocumentCreate::class)
+            ->set('doc_type', 'COOPERATION')
+            ->set('department', 'LAC')
+            ->set('document_number', 'DMY-001')
+            ->set('customer', 'Hospital DMY')
+            ->set('product_description', 'DMY Device')
+            ->set('no_urut_dokumen', 950)
+            ->set('tanggal_input', '17/11/2026')
+            ->set('effective_date', '01/11/2026')
+            ->set('expiry_date', '25/12/2026')
+            ->set('status_proses', 'SELESAI')
+            ->set('tanggal_selesai', '18/11/2026')
+            ->call('save')
+            ->assertRedirect();
 
         $agr = Agreement::where('document_number', 'DMY-001')->first();
         $this->assertNotNull($agr);
@@ -358,13 +372,14 @@ class MedquestSystemTest extends TestCase
         $this->assertSame('2026-12-25', $agr->expiry_date);
         $this->assertSame('2026-11-18', $agr->tanggal_selesai);
 
-        $this->get('/documents/'.$agr->id.'/edit')->assertInertia(fn (Assert $page) => $page
-            ->component('Agreements/Edit')
-            ->where('id', $agr->id)
-            ->where('agr.effective_date_input', '01/11/2026')
-            ->where('agr.expiry_date_input', '25/12/2026')
-            ->where('agr.tanggal_selesai_input', '18/11/2026')
-        );
+        $this->get('/documents/'.$agr->uuid.'/edit')
+            ->assertOk()
+            ->assertSeeLivewire(DocumentEdit::class);
+        Livewire::actingAs($superadmin)
+            ->test(DocumentEdit::class, ['document' => $agr->uuid])
+            ->assertSet('effective_date', '01/11/2026')
+            ->assertSet('expiry_date', '25/12/2026')
+            ->assertSet('tanggal_selesai', '18/11/2026');
     }
 
     public function test_export_documents_page_and_xlsx_download_match_table_layout_and_scope(): void

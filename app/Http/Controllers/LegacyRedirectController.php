@@ -34,8 +34,12 @@ class LegacyRedirectController extends Controller
             return redirect()->route(Auth::check() ? 'dashboard.index' : 'login', $query);
         }
 
-        if (in_array($page, ['edit', 'detail'], true) && ! isset($query['id'])) {
-            return redirect()->route('documents.index', $query);
+        if (in_array($page, ['edit', 'detail'], true)) {
+            if (! isset($query['id'])) {
+                return redirect()->route('documents.index', $query);
+            }
+            $query['document'] = $query['id'];
+            unset($query['id']);
         }
 
         if ($page === 'change_password') {

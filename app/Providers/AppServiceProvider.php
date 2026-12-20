@@ -7,9 +7,14 @@ use App\Models\User;
 use App\Policies\NotificationPolicy;
 use App\Services\Layout\LayoutDataBuilder;
 use App\Support\PermissionPayload;
+use App\Support\Toast;
+use Illuminate\Foundation\Http\Events\RequestHandled;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Features\SupportRedirects\SupportRedirects;
+use function Livewire\after;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -17,6 +22,23 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Event::listen(RequestHandled::class, static fn () => Toast::clearPendingToasts());
+
+        after('response', function (): void {
+            $toasts = Toast::pendingToasts();
+            Toast::clearPendingToasts();
+
+            if ($toasts === null || session()->has('toasts')) {
+                return;
+            }
+
+            session()->put('toasts', $toasts);
+
+            if (! in_array('toasts', session()->get('_flash.new', []), true)) {
+                session()->push('_flash.new', 'toasts');
+            }
+        });
+
         Gate::policy(NotificationRecipient::class, NotificationPolicy::class);
 
         Gate::before(function (User $user, string $ability) {

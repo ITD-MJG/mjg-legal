@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Documents\Detail as DocumentDetail;
 use App\Models\Agreement;
 use App\Models\AgreementHistory;
 use App\Models\Company;
@@ -15,6 +16,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class UuidRouteKeyTest extends TestCase
@@ -134,11 +136,14 @@ class UuidRouteKeyTest extends TestCase
 
         $this->actingAs($user)->get('/documents/'.$agreement->uuid)
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Agreements/Detail')
-                ->where('uuid', $agreement->uuid)
-                ->where('id', $agreement->id)
-            );
+            ->assertSeeLivewire(DocumentDetail::class);
+        $detail = Livewire::actingAs($user)->test(DocumentDetail::class, ['document' => $agreement->uuid]);
+        $this->assertSame($agreement->uuid, $detail->viewData('uuid'));
+        $this->assertSame($agreement->id, $detail->viewData('id'));
+
+        $this->actingAs($user)->get('/documents/not-a-valid-uuid')
+            ->assertRedirect(route('documents.index'));
+        $this->assertSame('Document record not found.', session('toasts.0.description'));
 
         $this->actingAs($user)->get('/settings/users/'.$user->uuid.'/edit')
             ->assertOk()
