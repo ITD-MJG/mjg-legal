@@ -214,6 +214,9 @@
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /></svg>
                     </button>
                     <div class="ml-auto flex items-center gap-1">
+                        @if (! empty($user) && ($permissions['canViewNotifications'] ?? false))
+                            <livewire:notifications.bell />
+                        @endif
                         <x-theme-switcher />
                     </div>
                 </div>

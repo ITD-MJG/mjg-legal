@@ -149,16 +149,25 @@
     <section class="card gap-0 overflow-hidden py-0">
         <header class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
             <h2 class="text-sm font-semibold">Email Logs</h2>
-            @if ($canClearAllLogs)
+            <div class="flex flex-wrap items-center gap-1">
                 <button
                     type="button"
                     class="btn"
                     data-variant="outline"
                     data-size="sm"
-                    wire:click="clearLogs"
-                    wire:confirm="Clear all email logs?"
-                >Clear Logs</button>
-            @endif
+                    wire:click="markAllAsRead"
+                >Mark as Read</button>
+                @if ($canClearAllLogs)
+                    <button
+                        type="button"
+                        class="btn"
+                        data-variant="outline"
+                        data-size="sm"
+                        wire:click="clearLogs"
+                        wire:confirm="Clear all email logs?"
+                    >Clear All</button>
+                @endif
+            </div>
         </header>
         <div class="overflow-x-auto rounded-b-xl px-0">
             <div class="table-container">
@@ -172,11 +181,12 @@
                             <th class="p-2 font-medium">Subject</th>
                             <th class="p-2 font-medium">Status</th>
                             <th class="p-2 font-medium">Preview</th>
+                            <th class="p-2 font-medium">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($emailLogs as $log)
-                            <tr wire:key="email-log-{{ $log['id'] }}" class="border-b align-top last:border-0">
+                            <tr wire:key="email-log-{{ $log['id'] }}" class="border-b align-top last:border-0 {{ $log['is_read'] ? '' : 'bg-muted/30' }}">
                                 <td class="whitespace-normal p-2 align-top">{{ $log['sent_at'] ?? $log['created_at'] ?? '' }}</td>
                                 <td class="whitespace-normal p-2 align-top">
                                     <a href="{{ route('documents.show', ['document' => $log['agreement_uuid'] ?? $log['agreement_id']]) }}" class="underline">{{ $log['document_number'] ?? $log['agreement_id'] }}</a>
@@ -184,15 +194,40 @@
                                 </td>
                                 <td class="whitespace-normal p-2 align-top">{{ $log['recipient_email'] ?? '' }}</td>
                                 <td class="whitespace-normal p-2 align-top">{{ $log['tipe_notif'] ?? '' }}</td>
-                                <td class="whitespace-normal p-2 align-top">{{ $log['subject'] ?? '' }}</td>
+                                <td class="whitespace-normal p-2 align-top">
+                                    <div>{{ $log['subject'] ?? '' }}</div>
+                                    <span class="mt-1 inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium {{ $log['is_read'] ? 'bg-muted text-muted-foreground' : 'bg-primary/15 text-primary' }}">{{ $log['is_read'] ? 'Read' : 'Unread' }}</span>
+                                </td>
                                 <td class="whitespace-normal p-2 align-top">{{ $log['status_kirim'] ?? '' }}</td>
                                 <td class="whitespace-normal p-2 align-top">
                                     <button type="button" class="btn" data-variant="outline" data-size="sm" wire:click="openPreview({{ $log['id'] }})">Preview</button>
                                 </td>
+                                <td class="whitespace-normal p-2 align-top">
+                                    @if ($log['can_modify'])
+                                        <div class="flex flex-wrap gap-1">
+                                            <button
+                                                type="button"
+                                                class="btn"
+                                                data-variant="outline"
+                                                data-size="sm"
+                                                wire:click="markAsRead({{ $log['id'] }})"
+                                                @disabled($log['is_read'])
+                                            >Mark as Read</button>
+                                            <button
+                                                type="button"
+                                                class="btn"
+                                                data-variant="destructive"
+                                                data-size="sm"
+                                                wire:click="clearLog({{ $log['id'] }})"
+                                                wire:confirm="Clear this email log?"
+                                            >Clear</button>
+                                        </div>
+                                    @endif
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="p-6 text-center text-muted-foreground">No email logs yet.</td>
+                                <td colspan="8" class="p-6 text-center text-muted-foreground">No email logs yet.</td>
                             </tr>
                         @endforelse
                     </tbody>

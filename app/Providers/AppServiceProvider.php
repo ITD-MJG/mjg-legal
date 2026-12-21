@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\EmailNotification;
 use App\Models\NotificationRecipient;
 use App\Models\User;
 use App\Policies\NotificationPolicy;
@@ -40,6 +41,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Gate::policy(NotificationRecipient::class, NotificationPolicy::class);
+        Gate::policy(EmailNotification::class, NotificationPolicy::class);
 
         Gate::before(function (User $user, string $ability) {
             return $user->isStrictSuperadmin() ? true : null;

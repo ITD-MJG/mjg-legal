@@ -220,6 +220,93 @@ class Index extends Component
         $this->redirectRoute('notifications.index');
     }
 
+    public function markAllAsRead(): void
+    {
+        $user = $this->currentUser();
+        if (! $user) {
+            $this->redirectRoute('login');
+
+            return;
+        }
+
+        if (! $user->can('view-notifications')) {
+            $this->denyView();
+
+            return;
+        }
+
+        $query = EmailNotification::query()->where('is_read', false);
+        if (! $user->can('clear-all-notification-logs')) {
+            $query->where(function ($q) use ($user) {
+                $q->where('user_id', $user->id)
+                    ->orWhere('recipient_code', strtoupper((string) $user->kode_singkatan));
+            });
+        }
+        $query->update(['is_read' => true]);
+
+        Toast::success('All notifications marked as read.');
+        $this->redirectRoute('notifications.index');
+    }
+
+    public function markAsRead(int $logId): void
+    {
+        $user = $this->currentUser();
+        if (! $user) {
+            $this->redirectRoute('login');
+
+            return;
+        }
+
+        if (! $user->can('view-notifications')) {
+            $this->denyView();
+
+            return;
+        }
+
+        $log = EmailNotification::find($logId);
+        if (! $log || ! $this->canModifyLog($user, $log)) {
+            Toast::error('You do not have permission to update this email log.');
+            $this->redirectRoute('notifications.index');
+
+            return;
+        }
+
+        if (! $log->is_read) {
+            $log->is_read = true;
+            $log->save();
+        }
+        Toast::success('Email log marked as read.');
+        $this->redirectRoute('notifications.index');
+    }
+
+    public function clearLog(int $logId): void
+    {
+        $user = $this->currentUser();
+        if (! $user) {
+            $this->redirectRoute('login');
+
+            return;
+        }
+
+        if (! $user->can('view-notifications')) {
+            $this->denyView();
+
+            return;
+        }
+
+        $log = EmailNotification::find($logId);
+        if (! $log || ! $this->canModifyLog($user, $log)) {
+            Toast::error('You do not have permission to clear this email log.');
+            $this->redirectRoute('notifications.index');
+
+            return;
+        }
+
+        $log->delete();
+        Toast::success('Email log cleared.');
+        $this->redirectRoute('notifications.index');
+    }
+
     public function openPreview(int $logId): void
     {
         $user = $this->currentUser();
@@ -309,7 +396,14 @@ class Index extends Component
         if (! $privileged) {
             $queries->visibleTo($logs, $user, 'a');
         }
-        $emailLogs = $logs->orderByDesc('e.id')->limit(100)->get()->map(fn ($r) => (array) $r)->all();
+        $emailLogs = $logs->orderByDesc('e.id')->limit(100)->get()->map(function ($r) use ($user) {
+            $row = (array) $r;
+            $row['is_read'] = (bool) ($row['is_read'] ?? false);
+            $row['can_modify'] = $this->logBelongsToUser($user, $row)
+                || $user->can('clear-all-notification-logs');
+
+            return $row;
+        })->all();
 
         return view('livewire.notifications.index', [
             'upcomingH' => $upcomingH,
@@ -329,6 +423,34 @@ class Index extends Component
         $user = Auth::user();
 
         return $user instanceof User ? $user : null;
+    }
+
+    private function canModifyLog(User $user, EmailNotification $log): bool
+    {
+        if (! $user->can('viewLog', $log)) {
+            return false;
+        }
+
+        if ($user->can('clear-all-notification-logs')) {
+            return true;
+        }
+
+        return $this->logBelongsToUser($user, [
+            'user_id' => $log->user_id,
+            'recipient_code' => $log->recipient_code,
+        ]);
+    }
+
+    private function logBelongsToUser(User $user, array $log): bool
+    {
+        if ((int) ($log['user_id'] ?? 0) === (int) $user->id) {
+            return true;
+        }
+
+        $code = strtoupper(trim((string) ($log['recipient_code'] ?? '')));
+        $userCode = strtoupper(trim((string) $user->kode_singkatan));
+
+        return $userCode !== '' && $code === $userCode;
     }
 
     private function denyView(): void
