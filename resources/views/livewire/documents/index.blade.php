@@ -6,9 +6,6 @@
         </div>
         <div class="flex flex-wrap gap-2">
             <a href="{{ route('documents.create') }}" class="btn">+ Add New Document</a>
-            @if ($permissions['canManageDepartments'] ?? false)
-                <button type="button" class="btn" data-variant="outline" wire:click="openModal('department')">+ Add Department</button>
-            @endif
         </div>
     </div>
 

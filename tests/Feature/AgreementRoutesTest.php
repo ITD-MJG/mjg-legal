@@ -146,7 +146,7 @@ class AgreementRoutesTest extends TestCase
             ->assertSee('Documents')
             ->assertSee('Manage legal documents, monitor statuses, and track expiry dates.')
             ->assertSee('+ Add New Document')
-            ->assertSee('+ Add Department')
+            ->assertDontSee('+ Add Department')
             ->assertSee('Total documents')
             ->assertSee('Safe')
             ->assertSee('Deadline')
