@@ -136,11 +136,14 @@ class SharedPropsTest extends TestCase
         $html = view('components.layouts.app', ['slot' => 'Layout probe'])->render();
 
         $this->assertStringContainsString('Layout Superadmin', $html);
-        $this->assertStringContainsString('bg-[#101098]', $html);
+        $this->assertStringContainsString('/assets/img/logo_medquest.png', $html);
+        $this->assertStringContainsString('Medquest Legal', $html);
         $this->assertStringContainsString('href="'.route('dashboard.index').'"', $html);
         $this->assertStringContainsString('href="'.route('documents.types.index').'"', $html);
         $this->assertStringContainsString('id="toaster"', $html);
         $this->assertStringContainsString('href="'.route('settings.users.index').'"', $html);
+        $this->assertStringContainsString('href="'.route('settings.roles.index').'"', $html);
+        $this->assertStringContainsString('href="'.route('settings.permissions.index').'"', $html);
         $this->assertStringContainsString('href="'.route('user.approvals').'"', $html);
         $this->assertSame('SUP', $captured['user']['kode_singkatan']);
         $this->assertSame('MHO', $captured['sidebarDepts'][0]['kode_dept']);
@@ -165,6 +168,8 @@ class SharedPropsTest extends TestCase
 
         $this->assertStringContainsString('Layout Admin', $html);
         $this->assertStringNotContainsString('href="'.route('settings.users.index').'"', $html);
+        $this->assertStringNotContainsString('href="'.route('settings.roles.index').'"', $html);
+        $this->assertStringNotContainsString('href="'.route('settings.permissions.index').'"', $html);
         $this->assertStringNotContainsString('href="'.route('user.approvals').'"', $html);
         $this->assertSame('ADM', $captured['user']['kode_singkatan']);
         $this->assertTrue($captured['permissions']['isSuperadmin']);
