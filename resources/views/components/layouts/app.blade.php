@@ -178,7 +178,7 @@
                                         </span>
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ml-auto size-4" aria-hidden="true"><path d="m7 15 5 5 5-5" /><path d="m7 9 5-5 5 5" /></svg>
                                     </button>
-                                    <div id="user-menu-popover" data-popover aria-hidden="true" class="w-56">
+                                    <div id="user-menu-popover" data-side="top" data-align="start" data-popover aria-hidden="true" class="w-56">
                                         <div role="menu" id="user-menu-menu" aria-labelledby="user-menu-trigger">
                                             <div role="group">
                                                 <div data-group-label aria-hidden="true">Account</div>
