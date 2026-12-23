@@ -601,4 +601,20 @@ class AgreementQueryTest extends TestCase
         $this->assertSame('ALL', $inactiveProps['filters']['selectedDocType']);
     }
 
+    public function test_department_column_falls_back_to_company_code_without_departments(): void
+    {
+        $admin = $this->makeUser('admin', 'ADM1');
+        $parent = \App\Models\Company::firstOrCreate(['kode_company' => 'MJG'], ['nama_company' => 'Medquest Jaya Global']);
+        \App\Models\Company::firstOrCreate(['kode_company' => 'MMG'], ['nama_company' => 'Medquest Mitra Global']);
+        \App\Models\Department::firstOrCreate(['kode_dept' => 'MHO'], ['nama_dept' => 'MHO'])->forceFill(['company_id' => $parent->id])->save();
+
+        foreach (['Medquest Jaya Global', 'Medquest Mitra Global', null] as $company) {
+            $this->makeAgreement(['creator' => $admin, 'company_name' => $company]);
+        }
+
+        $shown = array_column($this->dashboard($admin)['agreements'], 'org_code', 'company_name');
+        $this->assertSame('MHO', $shown['Medquest Jaya Global']);
+        $this->assertSame('MMG', $shown['Medquest Mitra Global']);
+        $this->assertSame('MHO', $shown['']);
+    }
 }

@@ -3,6 +3,7 @@
 namespace App\Services\Agreements;
 
 use App\Enums\ProcessStatus;
+use App\Models\Company;
 use App\Models\DocumentType;
 
 class AgreementPresenter
@@ -22,7 +23,10 @@ class AgreementPresenter
         $uCode = strtoupper(trim($userCode));
         $typeTitles = DocumentType::query()->pluck('title', 'code')->all();
 
-        return array_map(function ($row) use ($docMap, $suggestions, $uCode, $typeTitles) {
+        // Companies without departments are identified by their own code.
+        $companyCodes = Company::doesntHave('departments')->pluck('kode_company', 'nama_company')->all();
+
+        return array_map(function ($row) use ($companyCodes, $docMap, $suggestions, $uCode, $typeTitles) {
             $row = (array) $row;
             $isNa = ! empty($row['expiry_date_na']) || empty($row['expiry_date']);
             $expInfo = $this->expiry->expiryInfo($row['expiry_date'] ?? null, $isNa);
@@ -46,6 +50,7 @@ class AgreementPresenter
             $row['status_meta'] = $statusMeta;
             $row['type_label'] = $typeLabel;
             $row['row_class'] = $rowClass;
+            $row['org_code'] = $companyCodes[$row['company_name'] ?? ''] ?? $row['department'] ?? '';
             $row['effective_formatted'] = $this->dates->format(
                 $row['effective_date'] ?? null,
                 ! empty($row['effective_date_na'])

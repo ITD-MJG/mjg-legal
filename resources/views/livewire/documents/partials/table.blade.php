@@ -19,13 +19,13 @@
                                 @checked($allSelected)
                             >
                         </th>
-                        @foreach (['document_number' => 'Document No', 'detail' => 'Detail', 'department' => 'Department', 'status' => 'Status', 'effective' => 'Effective', 'expiry' => 'Expiry'] as $column => $label)
+                        @foreach (['document_number' => 'Document No', 'detail' => 'Detail', 'department' => 'Department/Company', 'status' => 'Status', 'effective' => 'Effective', 'expiry' => 'Expiry'] as $column => $label)
                             @php
                                 $activeSort = $sort === $column;
                                 $ariaSort = $activeSort ? ($dir === 'desc' ? 'descending' : 'ascending') : 'none';
                             @endphp
                             <th
-                                class="{{ $column === 'document_number' ? 'w-[170px]' : ($column === 'department' ? 'w-[76px]' : ($column === 'status' ? 'w-[104px]' : ($column === 'effective' ? 'w-[112px]' : ($column === 'expiry' ? 'w-[150px]' : '')))) }} p-3 font-medium"
+                                class="{{ $column === 'document_number' ? 'w-[170px]' : ($column === 'department' ? 'w-[150px]' : ($column === 'status' ? 'w-[104px]' : ($column === 'effective' ? 'w-[112px]' : ($column === 'expiry' ? 'w-[150px]' : '')))) }} p-3 font-medium"
                                 data-column="{{ $column }}"
                                 aria-sort="{{ $ariaSort }}"
                             >
@@ -84,7 +84,7 @@
                                     <div class="text-xs text-muted-foreground">Issued By: {{ $row['issued_by'] ?? '' }} &middot; Principal: {{ $row['principal_name'] ?? '' }}</div>
                                 @endif
                             </td>
-                            <td class="whitespace-nowrap p-3 align-top">{{ $row['department'] ?? '' }}</td>
+                            <td class="whitespace-nowrap p-3 align-top">{{ $row['org_code'] ?? '' }}</td>
                             <td class="whitespace-nowrap p-3 align-top">
                                 <span class="badge {{ $row['status_badge_class'] ?? '' }}" data-variant="outline">{{ $row['status_label'] ?? '' }}</span>
                             </td>
