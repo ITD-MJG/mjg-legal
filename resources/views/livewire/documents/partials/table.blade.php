@@ -54,11 +54,17 @@
                 </thead>
                 <tbody>
                     @forelse ($agreements as $row)
+                        {{-- Mouse shortcut; keyboard users have the View button. --}}
                         <tr
                             wire:key="document-row-{{ $row['id'] }}"
-                            class="border-b align-top transition-colors last:border-0 {{ $row['row_class'] ?? '' }}"
+                            data-href="{{ route('documents.show', ['document' => $row['uuid']]) }}"
+                            x-on:click="
+                                if ($event.target.closest('a, button, input, [data-no-row-click]') || window.getSelection().toString()) return;
+                                $event.ctrlKey || $event.metaKey ? window.open($el.dataset.href, '_blank') : window.location.assign($el.dataset.href)
+                            "
+                            class="cursor-pointer border-b align-top transition-colors last:border-0 {{ $row['row_class'] ?? '' }}"
                         >
-                            <td class="p-3 align-top">
+                            <td class="cursor-default p-3 align-top" data-no-row-click>
                                 <input
                                     type="checkbox"
                                     aria-label="Select {{ $row['id'] }}"
@@ -67,10 +73,7 @@
                                 >
                             </td>
                             <td class="whitespace-normal p-3 align-top">
-                                <a
-                                    href="{{ route('documents.show', ['document' => $row['uuid']]) }}"
-                                    class="font-medium break-words underline-offset-2 hover:underline"
-                                >{{ ($row['document_number'] ?? '') !== '' ? $row['document_number'] : '(No Document Number)' }}</a>
+                                <div class="font-medium break-words">{{ ($row['document_number'] ?? '') !== '' ? $row['document_number'] : '(No Document Number)' }}</div>
                                 @if (! empty($row['parent_doc']))
                                     <div class="text-xs text-muted-foreground">Parent: {{ $row['parent_doc']['document_number'] ?? '' }}</div>
                                 @endif
@@ -100,7 +103,7 @@
                                     <div class="text-xs {{ $expiryLabelClass }}">{{ $row['expiry_info']['label'] }}</div>
                                 @endif
                             </td>
-                            <td class="whitespace-normal p-3 align-top">
+                            <td class="cursor-default whitespace-normal p-3 align-top" data-no-row-click>
                                 <div class="flex flex-wrap gap-1">
                                     <a
                                         href="{{ route('documents.show', ['document' => $row['uuid']]) }}"

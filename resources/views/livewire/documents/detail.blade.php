@@ -95,8 +95,6 @@
         @include('livewire.documents.partials.drafting-fields', ['agr' => $agr, 'fields' => $draftingFields])
     @endif
 
-    @include('livewire.documents.partials.detail-actions')
-
     <section class="card">
         <header class="border-b pb-4">
             <h2>History</h2>
