@@ -176,7 +176,7 @@ trait InteractsWithDocumentListing
 
     public function sortBy(string $column): void
     {
-        if (! in_array($column, ['document_number', 'detail', 'department', 'status', 'effective', 'expiry'], true)) {
+        if (! in_array($column, ['document_number', 'detail', 'department', 'status', 'created', 'effective', 'expiry'], true)) {
             return;
         }
 

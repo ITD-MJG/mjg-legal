@@ -5,6 +5,7 @@ namespace App\Services\Agreements;
 use App\Enums\ProcessStatus;
 use App\Models\Company;
 use App\Models\DocumentType;
+use Illuminate\Support\Carbon;
 
 class AgreementPresenter
 {
@@ -51,6 +52,9 @@ class AgreementPresenter
             $row['type_label'] = $typeLabel;
             $row['row_class'] = $rowClass;
             $row['org_code'] = $companyCodes[$row['company_name'] ?? ''] ?? $row['department'] ?? '';
+            $createdAt = empty($row['created_at']) ? null : Carbon::parse($row['created_at']);
+            $row['created_date'] = $createdAt?->format('d F Y') ?? '';
+            $row['created_time'] = $createdAt?->format('H:i:s') ?? '';
             $row['effective_formatted'] = $this->dates->format(
                 $row['effective_date'] ?? null,
                 ! empty($row['effective_date_na'])

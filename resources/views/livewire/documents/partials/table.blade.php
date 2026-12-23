@@ -12,7 +12,7 @@
 
     <div class="overflow-x-auto px-0">
         <div class="table-container">
-            <table class="table w-full min-w-[980px] text-sm">
+            <table class="table w-full min-w-[1100px] text-sm">
                 <thead class="bg-muted/40 text-xs text-muted-foreground">
                     <tr class="border-b text-left hover:bg-transparent">
                         <th class="w-10 p-3 font-medium">
@@ -23,13 +23,13 @@
                                 @checked($allSelected)
                             >
                         </th>
-                        @foreach (['document_number' => 'Document No', 'detail' => 'Detail', 'department' => 'Department/Company', 'status' => 'Status', 'effective' => 'Effective', 'expiry' => 'Expiry'] as $column => $label)
+                        @foreach (['document_number' => 'Document No', 'detail' => 'Detail', 'department' => 'Department/Company', 'status' => 'Status', 'created' => 'Created At', 'effective' => 'Effective', 'expiry' => 'Expiry'] as $column => $label)
                             @php
                                 $activeSort = $sort === $column;
                                 $ariaSort = $activeSort ? ($dir === 'desc' ? 'descending' : 'ascending') : 'none';
                             @endphp
                             <th
-                                class="{{ $column === 'document_number' ? 'w-[170px]' : ($column === 'department' ? 'w-[150px]' : ($column === 'status' ? 'w-[104px]' : ($column === 'effective' ? 'w-[112px]' : ($column === 'expiry' ? 'w-[150px]' : '')))) }} p-3 font-medium"
+                                class="{{ $column === 'document_number' ? 'w-[170px]' : ($column === 'department' ? 'w-[150px]' : ($column === 'status' ? 'w-[104px]' : (in_array($column, ['created', 'effective'], true) ? 'w-[112px]' : ($column === 'expiry' ? 'w-[150px]' : '')))) }} p-3 font-medium"
                                 data-column="{{ $column }}"
                                 aria-sort="{{ $ariaSort }}"
                             >
@@ -87,6 +87,10 @@
                             <td class="whitespace-nowrap p-3 align-top">{{ $row['org_code'] ?? '' }}</td>
                             <td class="whitespace-nowrap p-3 align-top">
                                 <span class="badge {{ $row['status_badge_class'] ?? '' }}" data-variant="outline">{{ $row['status_label'] ?? '' }}</span>
+                            </td>
+                            <td class="whitespace-nowrap p-3 align-top">
+                                <div>{{ $row['created_date'] ?? '' }}</div>
+                                <div class="text-xs text-muted-foreground">{{ $row['created_time'] ?? '' }}</div>
                             </td>
                             <td class="whitespace-nowrap p-3 align-top">{{ $row['effective_formatted'] ?? '' }}</td>
                             <td class="whitespace-nowrap p-3 align-top">
@@ -147,7 +151,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="whitespace-normal p-8 text-center text-muted-foreground">No documents found.</td>
+                            <td colspan="9" class="whitespace-normal p-8 text-center text-muted-foreground">No documents found.</td>
                         </tr>
                     @endforelse
                 </tbody>

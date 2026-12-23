@@ -29,7 +29,7 @@ class AgreementQuery
     private const SORTS = [
         'default', 'newest', 'oldest', 'deadline_asc', 'deadline_desc',
         'effective_asc', 'effective_desc', 'completed_desc',
-        'document_number', 'detail', 'department', 'status', 'effective', 'expiry',
+        'document_number', 'detail', 'department', 'status', 'created', 'effective', 'expiry',
     ];
 
     private DateFormatter $dates;
@@ -460,6 +460,9 @@ class AgreementQuery
                 ->orderBy('a.id'),
             'status' => $query
                 ->orderByRaw("COALESCE(a.status_proses, '') {$dir}")
+                ->orderBy('a.id'),
+            'created' => $query
+                ->orderBy('a.created_at', $direction === 'desc' ? 'desc' : 'asc')
                 ->orderBy('a.id'),
             'effective' => $query
                 ->orderByRaw('CASE WHEN a.effective_date IS NULL OR a.effective_date_na = 1 THEN 1 ELSE 0 END ASC')

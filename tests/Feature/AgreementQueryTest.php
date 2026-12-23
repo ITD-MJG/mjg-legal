@@ -660,4 +660,21 @@ class AgreementQueryTest extends TestCase
         $component->call('filterByExpiry', 'EXPIRED')->assertSet('status', 'ALL');
         $this->assertCount(4, $component->viewData('agreements'));
     }
+
+    public function test_documents_table_shows_and_sorts_by_created_at(): void
+    {
+        $admin = $this->makeUser('admin', 'ADM1');
+        $newer = $this->makeAgreement(['creator' => $admin]);
+        $older = $this->makeAgreement(['creator' => $admin]);
+        DB::table('agreements')->where('id', $newer->id)->update(['created_at' => '2026-03-05 14:07:09']);
+        DB::table('agreements')->where('id', $older->id)->update(['created_at' => '2026-01-02 08:00:01']);
+
+        $rows = $this->dashboard($admin, ['sort' => 'created', 'dir' => 'asc'])['agreements'];
+        $this->assertSame([$older->id, $newer->id], array_column($rows, 'id'));
+
+        Livewire::actingAs($admin)->test(\App\Livewire\Documents\Index::class)
+            ->assertSeeInOrder(['Created At', 'Effective'])
+            ->assertSee('05 March 2026')
+            ->assertSee('14:07:09');
+    }
 }
