@@ -145,7 +145,7 @@ class SharedPropsTest extends TestCase
         $this->assertStringContainsString('href="'.route('settings.roles.index').'"', $html);
         $this->assertStringContainsString('href="'.route('settings.permissions.index').'"', $html);
         $this->assertStringContainsString('href="'.route('user.approvals').'"', $html);
-        $this->assertStringContainsString('id="user-menu-popover" data-side="top" data-align="start" data-popover', $html);
+        $this->assertStringContainsString('id="user-menu-popover" data-side="bottom" data-align="end" data-popover', $html);
         $this->assertSame('SUP', $captured['user']['kode_singkatan']);
         $this->assertSame('MHO', $captured['sidebarDepts'][0]['kode_dept']);
         $this->assertTrue($captured['permissions']['isSuperadmin']);

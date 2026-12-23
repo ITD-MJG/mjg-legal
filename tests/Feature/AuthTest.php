@@ -119,12 +119,23 @@ class AuthTest extends TestCase
     {
         $this->get('/login')
             ->assertOk()
-            ->assertSee('#101098')
+            ->assertSee('#101399')
             ->assertSee('/assets/img/logo_medquest.png')
             ->assertSee('id="toaster"', false)
             ->assertSee('class="toaster"', false)
             ->assertSee('Sign In')
             ->assertSee('wire:submit="login"', false);
+    }
+
+    public function test_login_form_is_inside_livewire_component_root(): void
+    {
+        $response = $this->get('/login')->assertOk();
+
+        $dom = new \DOMDocument();
+        @$dom->loadHTML($response->getContent());
+        $xpath = new \DOMXPath($dom);
+
+        $this->assertSame(1, $xpath->query('//*[@*[name()="wire:id"]]//form[@*[name()="wire:submit"]]')->length);
     }
 
     public function test_register_is_restricted_and_login_page_redirects_authenticated_users(): void

@@ -52,7 +52,7 @@
                     @forelse ($agreements as $row)
                         <tr
                             wire:key="document-row-{{ $row['id'] }}"
-                            class="border-b align-top transition-colors last:border-0 hover:bg-muted/30 {{ $row['row_class'] ?? '' }}"
+                            class="border-b align-top transition-colors last:border-0 {{ $row['row_class'] ?? '' }}"
                         >
                             <td class="p-3 align-top">
                                 <input

@@ -72,7 +72,7 @@ class MedquestSystemTest extends TestCase
     {
         $this->get('/login')
             ->assertOk()
-            ->assertSee('#101098')
+            ->assertSee('#101399')
             ->assertSee('/assets/img/logo_medquest.png')
             ->assertDontSee('Create New Account')
             ->assertDontSee('e.g. FJR');

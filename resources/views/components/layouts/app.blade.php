@@ -164,65 +164,70 @@
                         </div>
                     @endif
                 </section>
-
-                @if (! empty($user))
-                    <footer class="border-t p-2">
-                        <ul>
-                            <li>
-                                <div class="dropdown-menu inline-flex w-full" id="user-menu">
-                                    <button type="button" id="user-menu-trigger" aria-haspopup="menu" aria-controls="user-menu-menu" aria-expanded="false" class="btn h-auto w-full justify-start gap-2 p-2" data-variant="ghost">
-                                        <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-accent text-xs font-medium">{{ $initials }}</span>
-                                        <span class="grid flex-1 text-left text-sm leading-tight">
-                                            <span class="truncate font-medium">{{ $user['nama_lengkap'] ?? '' }}</span>
-                                            <span class="truncate text-xs text-sidebar-foreground/65">{{ ! empty($user['email']) ? $user['email'] : ($user['kode_singkatan'] ?? '') }}</span>
-                                        </span>
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ml-auto size-4" aria-hidden="true"><path d="m7 15 5 5 5-5" /><path d="m7 9 5-5 5 5" /></svg>
-                                    </button>
-                                    <div id="user-menu-popover" data-side="top" data-align="start" data-popover aria-hidden="true" class="w-56">
-                                        <div role="menu" id="user-menu-menu" aria-labelledby="user-menu-trigger">
-                                            <div role="group">
-                                                <div data-group-label aria-hidden="true">Account</div>
-                                                <button type="button" role="menuitem" class="flex w-full items-center gap-2 px-2 py-1.5 text-sm" onclick="document.getElementById('change-password-dialog')?.showModal()">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /><circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></svg>
-                                                    <span>Change My Password</span>
-                                                </button>
-                                            </div>
-                                            <hr role="separator" />
-                                            <div role="group">
-                                                <form method="POST" action="{{ route('logout') }}">
-                                                    @csrf
-                                                    <button type="submit" role="menuitem" class="flex w-full items-center gap-2 px-2 py-1.5 text-sm">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" x2="9" y1="12" y2="12" /></svg>
-                                                        <span>Log Out</span>
-                                                    </button>
-                                                </form>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </li>
-                        </ul>
-                    </footer>
-                @endif
             </nav>
         </aside>
 
         <main class="min-h-svh min-w-0 bg-muted/20">
-            <header class="sticky top-0 z-30 border-b bg-background">
-                <div class="mx-auto flex h-16 w-full max-w-[1440px] items-center gap-3 px-4 md:px-6">
-                    <button type="button" class="btn mr-auto md:hidden" data-variant="ghost" data-size="icon-sm" aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="true" onclick="document.getElementById('sidebar')?.toggle()">
+            <header class="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+                <div class="mx-auto flex h-14 w-full max-w-[1600px] items-center gap-2 px-4 lg:px-6">
+                    <button type="button" class="btn md:hidden" data-variant="ghost" data-size="icon-sm" aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="true" onclick="document.getElementById('sidebar')?.toggle()">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /></svg>
                     </button>
-                    <div class="ml-auto flex items-center gap-1">
+                    <nav aria-label="Breadcrumb" class="breadcrumb min-w-0 flex-1">
+                        <ol class="flex-nowrap gap-2 overflow-hidden text-sm">
+                            @if (filled($title) && $title !== 'Dashboard')
+                                <li class="hidden min-w-0 sm:inline-flex"><a href="{{ route('dashboard.index') }}" class="truncate text-muted-foreground transition-colors hover:text-foreground">Dashboard</a></li>
+                                <li aria-hidden="true" class="hidden text-muted-foreground sm:inline-flex">/</li>
+                            @endif
+                            <li class="min-w-0" aria-current="page"><span class="truncate font-semibold text-foreground">{{ filled($title) ? $title : 'Dashboard' }}</span></li>
+                        </ol>
+                    </nav>
+                    <div class="flex items-center gap-1">
                         @if (! empty($user) && ($permissions['canViewNotifications'] ?? false))
                             <livewire:notifications.bell />
                         @endif
                         <x-theme-switcher />
+                        @if (! empty($user))
+                            <div class="dropdown-menu inline-flex" id="user-menu">
+                                <button type="button" id="user-menu-trigger" aria-haspopup="menu" aria-controls="user-menu-menu" aria-expanded="false" class="btn h-auto gap-2 px-2 text-sm" data-variant="ghost" data-size="lg" aria-label="Account menu" title="{{ $user['nama_lengkap'] ?? 'Account' }}">
+                                    <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">{{ $initials }}</span>
+                                    <span class="hidden max-w-40 truncate font-medium sm:inline">{{ $displayName }}</span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                                </button>
+                                <div id="user-menu-popover" data-side="bottom" data-align="end" data-popover aria-hidden="true" class="w-72 max-w-[calc(100vw-2rem)]">
+                                    <div role="menu" id="user-menu-menu" aria-labelledby="user-menu-trigger">
+                                        <div class="flex items-center gap-3 border-b border-border bg-muted/30 px-4 py-3">
+                                            <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">{{ $initials }}</span>
+                                            <div class="min-w-0">
+                                                <p class="truncate text-sm font-semibold">{{ $displayName }}</p>
+                                                <p class="truncate text-xs text-muted-foreground">{{ $user['email'] ?? '' }}</p>
+                                            </div>
+                                        </div>
+                                        <div role="group">
+                                            <button type="button" role="menuitem" class="flex w-full items-center gap-2 px-2 py-1.5 text-sm" onclick="document.getElementById('change-password-dialog')?.showModal()">
+                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /><circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></svg>
+                                                <span>Change My Password</span>
+                                            </button>
+                                        </div>
+                                        <hr role="separator" />
+                                        <div role="group">
+                                            <form method="POST" action="{{ route('logout') }}">
+                                                @csrf
+                                                <button type="submit" role="menuitem" class="flex w-full items-center gap-2 px-2 py-1.5 text-sm">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" x2="9" y1="12" y2="12" /></svg>
+                                                    <span>Log Out</span>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
                     </div>
                 </div>
             </header>
 
-            <div class="mx-auto w-full max-w-[1440px] space-y-5 px-4 py-5 md:px-6 md:py-6">
+            <div class="mx-auto w-full max-w-[1600px] space-y-5 p-4 lg:p-6">
                 <x-toaster />
                 {{ $slot }}
             </div>
