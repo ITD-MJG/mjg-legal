@@ -18,8 +18,14 @@
                 <textarea id="detail_catatan_baru" wire:model="noteForm.catatan_baru" class="textarea w-full" rows="2" required></textarea>
                 @error('catatan_baru') <p role="alert" class="text-xs text-destructive">{{ $message }}</p> @enderror
                 <div class="grid gap-2 sm:grid-cols-2">
-                    <input id="detail_tanggal_input" type="text" wire:model="noteForm.tanggal_input" class="input w-full" placeholder="dd/mm/yyyy">
-                    <input id="detail_new_expiry_date" type="text" wire:model="noteForm.new_expiry_date" class="input w-full" placeholder="New expiry (optional)">
+                    <div class="space-y-1" role="group">
+                        <label for="detail_tanggal_input" class="text-xs">Note Date</label>
+                        <x-date-input id="detail_tanggal_input" model="noteForm.tanggal_input" />
+                    </div>
+                    <div class="space-y-1" role="group">
+                        <label for="detail_new_expiry_date" class="text-xs">New Expiry Date (optional)</label>
+                        <x-date-input id="detail_new_expiry_date" model="noteForm.new_expiry_date" />
+                    </div>
                 </div>
                 @error('tanggal_input') <p role="alert" class="text-xs text-destructive">{{ $message }}</p> @enderror
                 @error('new_expiry_date') <p role="alert" class="text-xs text-destructive">{{ $message }}</p> @enderror

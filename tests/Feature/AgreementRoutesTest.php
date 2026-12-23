@@ -191,7 +191,8 @@ class AgreementRoutesTest extends TestCase
             ->assertOk()
             ->assertSeeLivewire(DocumentDetail::class)
             ->assertSee($agreement->document_number)
-            ->assertSee('Document Detail')
+            ->assertSee('Document Information')
+            ->assertSee('Validity & Notes')
             ->assertSee('History');
 
         $detail = Livewire::actingAs($admin)->test(DocumentDetail::class, ['document' => $agreement->uuid]);

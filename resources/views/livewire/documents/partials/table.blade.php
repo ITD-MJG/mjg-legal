@@ -103,6 +103,12 @@
                             <td class="whitespace-normal p-3 align-top">
                                 <div class="flex flex-wrap gap-1">
                                     <a
+                                        href="{{ route('documents.show', ['document' => $row['uuid']]) }}"
+                                        class="btn"
+                                        data-variant="outline"
+                                        data-size="sm"
+                                    >View</a>
+                                    <a
                                         href="{{ route('documents.edit', ['document' => $row['uuid']]) }}"
                                         class="btn"
                                         data-variant="outline"

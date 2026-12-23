@@ -33,11 +33,11 @@
             <div class="grid gap-3 md:grid-cols-2">
                 <div class="space-y-1" role="group">
                     <label for="tanggal_input">Note Date</label>
-                    <input id="tanggal_input" type="text" wire:model="noteForm.tanggal_input" class="input w-full" placeholder="dd/mm/yyyy">
+                    <x-date-input id="tanggal_input" model="noteForm.tanggal_input" />
                 </div>
                 <div class="space-y-1" role="group">
                     <label for="new_expiry_date">New Expiry Date (optional)</label>
-                    <input id="new_expiry_date" type="text" wire:model="noteForm.new_expiry_date" class="input w-full" placeholder="dd/mm/yyyy">
+                    <x-date-input id="new_expiry_date" model="noteForm.new_expiry_date" />
                 </div>
             </div>
         </section>
