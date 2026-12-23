@@ -473,4 +473,28 @@ class ReviewRegressionTest extends TestCase
 
         $this->assertFalse(app(NotificationPolicy::class)->viewLog($legacy, $draftLog));
     }
+
+    public function test_drafting_modal_loads_dates_as_dd_mm_yyyy_for_the_date_fields(): void
+    {
+        $admin = User::create(['nama_lengkap' => 'Draft Admin', 'email' => 'draftadmin@example.test', 'password' => 'x', 'kode_singkatan' => 'ADM', 'role' => 'superadmin', 'status' => 'approved']);
+        $admin->assignRole('superadmin');
+        $agreement = Agreement::create([
+            'doc_type' => 'DRAFTING_REVIEW', 'status_proses' => 'PENGAJUAN', 'department' => 'MHO',
+            'document_number' => '', 'customer' => 'C', 'product_description' => 'P', 'serial_number' => 'N/A',
+            'effective_date_na' => 1, 'expiry_date_na' => 1, 'created_by_user_id' => $admin->id,
+            'created_by_code' => 'ADM', 'created_by_log' => 'ADM',
+            'requested_date' => "2026-01-15\n2026-01-16", 'review_sent_1' => '2026-02-01',
+        ]);
+
+        Livewire::actingAs($admin)->test(\App\Livewire\Documents\Index::class)
+            ->call('openModal', 'draft', $agreement->uuid)
+            ->assertSet('draftingForm.review_sent_1', '01/02/2026')
+            ->assertSet('draftingForm.requested_date', "15/01/2026\n16/01/2026")
+            ->assertSet('draftingFreeText', ['requested_date'])
+            ->call('saveDraftingModal')
+            ->assertHasNoErrors();
+
+        $this->assertSame('2026-02-01', $agreement->fresh()->review_sent_1);
+        $this->assertSame("2026-01-15\n2026-01-16", $agreement->fresh()->requested_date);
+    }
 }

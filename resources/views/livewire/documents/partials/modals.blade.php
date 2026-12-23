@@ -63,24 +63,17 @@
         </header>
         <section class="grid gap-3 md:grid-cols-2">
             @foreach ($draftingFields as $field)
-                <div class="space-y-1" role="group">
+                <div class="space-y-1" role="group" wire:key="draft-{{ $modalUuid }}-{{ $field }}">
                     <label for="{{ $field }}" class="text-xs">{{ str_replace('_', ' ', $field) }}</label>
                     <div class="flex items-center gap-2">
-                        <input
-                            id="{{ $field }}"
-                            type="text"
-                            @if ($loop->first) autofocus @endif
-                            wire:model="draftingForm.{{ $field }}"
-                            class="input w-full"
-                            placeholder="dd/mm/yyyy"
-                            @disabled(! empty($draftingNa[$field]))
-                        >
-                        <div class="flex items-center gap-1 text-xs">
-                            <input
-                                id="{{ $field }}_na"
-                                type="checkbox"
-                                wire:model="draftingNa.{{ $field }}"
-                            >
+                        @if (in_array($field, $draftingFreeText, true))
+                            <textarea id="{{ $field }}" wire:model="draftingForm.{{ $field }}" class="textarea w-full" rows="2"
+                                placeholder="dd/mm/yyyy" @disabled(! empty($draftingNa[$field]))></textarea>
+                        @else
+                            <x-date-input :id="$field" :model="'draftingForm.'.$field" :disabled="! empty($draftingNa[$field])" :autofocus="$loop->first" />
+                        @endif
+                        <div class="flex shrink-0 items-center gap-1 text-xs">
+                            <input id="{{ $field }}_na" type="checkbox" wire:model.live="draftingNa.{{ $field }}">
                             <label for="{{ $field }}_na" class="text-xs font-normal">N/A</label>
                         </div>
                     </div>

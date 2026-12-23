@@ -97,6 +97,9 @@ trait InteractsWithDocumentListing
 
     public array $draftingNa = [];
 
+    /** Fields a single date picker cannot hold. */
+    public array $draftingFreeText = [];
+
     public array $documentNumberForm = [
         'document_number' => '',
     ];
@@ -300,11 +303,17 @@ trait InteractsWithDocumentListing
             $dates = app(DateFormatter::class);
             $this->draftingForm = [];
             $this->draftingNa = [];
+            $this->draftingFreeText = [];
             foreach (self::LISTING_DRAFTING_FIELDS as $field) {
                 $raw = $agreement->{$field};
                 $isNa = $raw === 'N/A';
                 $this->draftingNa[$field] = $isNa;
-                $this->draftingForm[$field] = $isNa || $raw === null ? '' : (string) $raw;
+                $lines = $isNa ? [] : (preg_split('/\R/', trim((string) $raw), -1, PREG_SPLIT_NO_EMPTY) ?: []);
+                $value = implode("\n", array_map(fn (string $line) => $dates->formatInput($line, trim($line)), $lines));
+                $this->draftingForm[$field] = $value;
+                if ($value !== '' && ! preg_match('#^\d{2}/\d{2}/\d{4}$#D', $value)) {
+                    $this->draftingFreeText[] = $field;
+                }
             }
         } elseif ($modal === 'docno') {
             $suggested = null;

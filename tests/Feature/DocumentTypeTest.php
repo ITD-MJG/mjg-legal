@@ -158,7 +158,7 @@ class DocumentTypeTest extends TestCase
         ]));
 
         $this->assertSame(
-            '<span class="badge" data-variant="secondary">Custom &amp; Title</span>',
+            '<span class="badge h-auto max-w-full whitespace-normal rounded-md text-left" data-variant="secondary">Custom &amp; Title</span>',
             $html
         );
     }
