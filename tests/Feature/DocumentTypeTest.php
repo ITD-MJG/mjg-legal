@@ -8,6 +8,7 @@ use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use ReflectionClass;
 use Tests\TestCase;
@@ -167,5 +168,30 @@ class DocumentTypeTest extends TestCase
     {
         $this->assertFalse(class_exists('App\\Enums\\DocType'));
         $this->assertFileDoesNotExist(app_path('Enums/DocType.php'));
+    }
+
+    public function test_document_types_collation_alignment_migration(): void
+    {
+        if (DB::getDriverName() !== 'mysql') {
+            $this->markTestSkipped('Collation alignment only applies to MySQL/MariaDB.');
+        }
+
+        DB::statement('ALTER TABLE `document_types` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_bin');
+
+        $migration = require database_path('migrations/2026_12_21_000001_align_document_types_collation.php');
+        $migration->up();
+
+        $target = DB::selectOne(
+            'SELECT COLLATION_NAME AS collation FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = ?',
+            [DB::getDatabaseName(), 'agreements', 'doc_type']
+        );
+        $actual = DB::selectOne(
+            'SELECT COLLATION_NAME AS collation FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = ?',
+            [DB::getDatabaseName(), 'document_types', 'code']
+        );
+
+        $this->assertSame($target->collation, $actual->collation);
+        $type = DocumentType::query()->withCount('agreements')->where('code', DocumentType::COOPERATION)->firstOrFail();
+        $this->assertIsInt($type->agreements_count);
     }
 }
