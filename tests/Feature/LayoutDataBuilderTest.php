@@ -117,7 +117,6 @@ class LayoutDataBuilderTest extends TestCase
         $this->assertSame('ADM', $layout['user']['kode_singkatan']);
         $this->assertSame(['COOPERATION', 'COMPANY', 'PRINCIPAL', 'DRAFTING_REVIEW'], $layout['allowedDocTypes']);
         $this->assertFalse($layout['isDraftingReviewUser']);
-        $this->assertSame(1, $layout['pendingDraftingDocNoCount']);
         $this->assertSame(1, $layout['alertHCount']);
         $this->assertSame(2, $layout['totalNotifCount']);
         $this->assertCount(3, $layout['sidebarDepts']);
@@ -167,7 +166,6 @@ class LayoutDataBuilderTest extends TestCase
 
         $this->assertSame('ALL', $layout['selectedProses']);
         $this->assertSame(['COOPERATION', 'COMPANY', 'PRINCIPAL'], $layout['allowedDocTypes']);
-        $this->assertSame(0, $layout['pendingDraftingDocNoCount']);
         $this->assertSame(3, $layout['userTotalDocs']);
         $this->assertSame(['MHO' => 1, 'MBB' => 1, 'GA' => 1], $layout['userDeptCounts']);
         $this->assertSame(1, $layout['userBerjalanDocs']);

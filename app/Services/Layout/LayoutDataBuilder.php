@@ -3,7 +3,6 @@
 namespace App\Services\Layout;
 
 use App\Models\Department;
-use App\Models\DocumentType;
 use App\Models\EmailNotification;
 use App\Models\User;
 use App\Services\Agreements\AgreementQuery;
@@ -96,22 +95,12 @@ class LayoutDataBuilder
         $allDepts = Department::orderBy('id', 'asc')->get()->map->toArray()->all();
         $sidebarDepts = $allDepts;
 
-        $pendingDraftingDocNoCount = 0;
-        if ($privileged) {
-            $pendingDraftingDocNoCount = DB::table('agreements')
-                ->where('doc_type', DocumentType::DRAFTING_REVIEW)
-                ->where(function ($q) {
-                    $q->whereNull('document_number')->orWhereRaw("TRIM(document_number) = ''");
-                })->count();
-        }
-
         return [
             'currPage' => $currPage,
             'currDept' => $currDept,
             'user' => $userArray,
             'allowedDocTypes' => $user->allowedDocTypes(),
             'isDraftingReviewUser' => false,
-            'pendingDraftingDocNoCount' => $pendingDraftingDocNoCount,
             'alertHCount' => $alertHCount,
             'totalNotifCount' => $totalNotifCount,
             'sidebarDepts' => $sidebarDepts,

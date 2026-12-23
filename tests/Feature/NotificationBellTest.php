@@ -260,4 +260,18 @@ class NotificationBellTest extends TestCase
 
         $this->actingAs($user)->get(route('notifications.all'))->assertForbidden();
     }
+
+    public function test_clicking_a_notification_opens_its_document_and_marks_it_read(): void
+    {
+        $admin = $this->u('admin', 'ADMO');
+        $agreement = $this->makeAgreement($admin);
+        $log = $this->makeNotification($admin, $agreement, 'Open me');
+
+        Livewire::actingAs($admin)->test(Bell::class)
+            ->assertSee('wire:click="open('.$log->id.')"', false)
+            ->call('open', $log->id)
+            ->assertRedirect(route('documents.show', ['document' => $agreement->uuid]));
+
+        $this->assertTrue($log->fresh()->is_read);
+    }
 }

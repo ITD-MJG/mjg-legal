@@ -146,7 +146,6 @@ class SharedPropsTest extends TestCase
         $this->assertTrue($captured['permissions']['isSuperadmin']);
         $this->assertTrue($captured['permissions']['canManageUsers']);
         $this->assertTrue($captured['permissions']['canManageDocumentTypes']);
-        $this->assertArrayHasKey('pendingDraftingDocNoCount', $captured);
         $this->assertArrayHasKey('allowedDocTypes', $captured);
 
         $captured = [];
@@ -163,7 +162,6 @@ class SharedPropsTest extends TestCase
         $this->assertFalse($captured['permissions']['canManageUsers']);
         $this->assertArrayHasKey('canManageDocumentTypes', $captured['permissions']);
         $this->assertTrue($captured['permissions']['canManageDocumentTypes']);
-        $this->assertArrayHasKey('pendingDraftingDocNoCount', $captured);
 
         $legacy = $this->user('user', ['kode_singkatan' => 'LEG']);
         $captured = [];

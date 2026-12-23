@@ -13,6 +13,31 @@ use Livewire\Component;
 
 class Bell extends Component
 {
+    public function open(int $logId): void
+    {
+        $user = $this->currentUser();
+        if (! $user || ! $user->can('view-notifications')) {
+            return;
+        }
+
+        $log = $this->scopedQuery($user)->whereKey($logId)->first();
+        if (! $log) {
+            Toast::error('Notification not found.');
+
+            return;
+        }
+
+        $log->update(['is_read' => true]);
+
+        if ($log->agreement) {
+            $this->redirectRoute('documents.show', ['document' => $log->agreement->uuid]);
+
+            return;
+        }
+
+        $this->dispatch('notifications-updated');
+    }
+
     public function markAllAsRead(): void
     {
         $user = $this->currentUser();

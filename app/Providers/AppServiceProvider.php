@@ -55,7 +55,6 @@ class AppServiceProvider extends ServiceProvider
                     'user' => null,
                     'allowedDocTypes' => [],
                     'isDraftingReviewUser' => false,
-                    'pendingDraftingDocNoCount' => 0,
                     'alertHCount' => 0,
                     'totalNotifCount' => 0,
                     'sidebarDepts' => [],
