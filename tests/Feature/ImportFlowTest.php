@@ -87,7 +87,6 @@ class ImportFlowTest extends TestCase
         $legacy = $this->user('user', [
             'kode_singkatan' => 'IMPLEG',
             'departemen_default' => 'MHO',
-            'allowed_departments' => 'MHO',
         ]);
         $noImport = $this->user('user', [], false);
 
@@ -351,7 +350,6 @@ class ImportFlowTest extends TestCase
         $legacy = $this->user('user', [
             'kode_singkatan' => 'LEG',
             'departemen_default' => 'MHO',
-            'allowed_departments' => 'MHO',
         ]);
 
         $path = '/tmp/opencode/direct_import.csv';
@@ -359,8 +357,8 @@ class ImportFlowTest extends TestCase
 
         $result = app(ImportPreview::class)->create($legacy, $path, 'direct.csv', 'AUTO', 'GA', 'AUTO');
         $this->assertTrue($result['ok']);
-        $this->assertSame('MHO', $result['options']['default_dept']);
-        $this->assertSame('MHO', $result['rows'][0]['department']);
+        $this->assertSame('GA', $result['options']['default_dept']);
+        $this->assertSame('GA', $result['rows'][0]['department']);
 
         $confirmed = app(ImportExecutor::class)->confirm(
             $result,

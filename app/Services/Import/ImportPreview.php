@@ -46,14 +46,7 @@ class ImportPreview
         }
 
         $privileged = $user->isPrivileged();
-        $allowedDepts = $user->allowedDepartments();
         $defaultDept = strtoupper(preg_replace('/[^A-Za-z0-9_-]/', '', trim($defaultDept)) ?: '') ?: 'LAC';
-        if (! $privileged && ! in_array('ALL', $allowedDepts, true) && ! in_array($defaultDept, $allowedDepts, true)) {
-            $fallback = strtoupper((string) $user->departemen_default);
-            $defaultDept = ($fallback !== '' && $fallback !== 'ALL' && in_array($fallback, $allowedDepts, true))
-                ? $fallback
-                : (($allowedDepts[0] ?? null) ?: 'LAC');
-        }
 
         $allowedDocTypes = $user->allowedDocTypes();
         if ($docTypeMode !== 'AUTO' && ! in_array($docTypeMode, $allowedDocTypes, true)) {
@@ -107,9 +100,6 @@ class ImportPreview
 
         $rowsWithFlags = [];
         foreach ($mapped['rows'] as $row) {
-            if (! $privileged && ! in_array('ALL', $allowedDepts, true) && ! in_array($row['department'], $allowedDepts, true)) {
-                $row['department'] = $defaultDept;
-            }
             $rKeyNo = $row['doc_type'].'|'.$row['department'].'|'.strtoupper(trim((string) $row['document_number']));
             $rTitleKey = $row['doc_type'].'|'.$row['department'].'|'.strtoupper(trim((string) ($row['document_title'] ?: $row['customer'])));
             $row['duplicate_id'] = $dupByDocNo[$rKeyNo] ?? ($dupByTitle[$rTitleKey] ?? null);

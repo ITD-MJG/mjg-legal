@@ -41,23 +41,6 @@
 
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div class="space-y-1" role="group">
-                        <label for="user-password">Password</label>
-                        <input id="user-password" type="password" wire:model="password" class="input w-full" required>
-                        @error('password')
-                            <p role="alert" class="text-xs text-destructive">{{ $message }}</p>
-                        @enderror
-                    </div>
-                    <div class="space-y-1" role="group">
-                        <label for="user-password-confirm">Confirm Password</label>
-                        <input id="user-password-confirm" type="password" wire:model="password_confirm" class="input w-full" required>
-                        @error('password_confirm')
-                            <p role="alert" class="text-xs text-destructive">{{ $message }}</p>
-                        @enderror
-                    </div>
-                </div>
-
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <div class="space-y-1" role="group">
                         <label for="user-role">Role</label>
                         <select id="user-role" wire:model="role" class="select w-full" required>
                             <option value="" disabled>Select a role</option>
@@ -70,34 +53,15 @@
                         @enderror
                     </div>
                     <div class="space-y-1" role="group">
-                        <label for="user-status">Status</label>
-                        <select id="user-status" wire:model="status" class="select w-full" required>
-                            @foreach ($statuses as $statusOption)
-                                <option value="{{ $statusOption }}">{{ $statusOption }}</option>
-                            @endforeach
-                        </select>
-                        @error('status')
-                            <p role="alert" class="text-xs text-destructive">{{ $message }}</p>
-                        @enderror
-                    </div>
-                </div>
-
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <div class="space-y-1" role="group">
                         <label for="user-default-dept">Default Department</label>
                         <input id="user-default-dept" type="text" wire:model="departemen_default" class="input w-full" placeholder="ALL" required>
                         @error('departemen_default')
                             <p role="alert" class="text-xs text-destructive">{{ $message }}</p>
                         @enderror
                     </div>
-                    <div class="space-y-1" role="group">
-                        <label for="user-allowed-depts">Allowed Departments</label>
-                        <input id="user-allowed-depts" type="text" wire:model="allowed_departments" class="input w-full" placeholder="Optional, comma-separated codes">
-                        @error('allowed_departments')
-                            <p role="alert" class="text-xs text-destructive">{{ $message }}</p>
-                        @enderror
-                    </div>
                 </div>
+
+                <p class="text-xs text-muted-foreground">New users sign in with the default password <span class="font-medium">{{ \App\Models\User::DEFAULT_PASSWORD }}</span> and can change it from their account menu.</p>
             </section>
             <footer class="justify-end gap-2 border-t bg-transparent px-4 py-3 md:px-5">
                 <a href="{{ route('settings.users.index') }}" class="btn" data-variant="outline">Cancel</a>

@@ -29,7 +29,7 @@ class MigrationAndSeederTest extends TestCase
         foreach (['parent_agreement_id', 'company_name', 'form_of_agreement', 'requested_date', 'review_sent_1', 'review_received_1', 'review_sent_2', 'review_received_2', 'approval_print_date', 'approval_signed_mjg_date', 'approval_sent_date', 'archived_lac_date', 'notif_h0_sent_at'] as $column) {
             $this->assertTrue(Schema::hasColumn('agreements', $column), "Missing agreements.{$column}");
         }
-        foreach (['departemen_default', 'allowed_departments', 'role', 'status'] as $column) {
+        foreach (['departemen_default', 'role', 'status'] as $column) {
             $this->assertTrue(Schema::hasColumn('users', $column), "Missing users.{$column}");
         }
         $this->assertTrue(Schema::getColumnType('users', 'email') === 'varchar' || Schema::getColumnType('users', 'email') === 'string');

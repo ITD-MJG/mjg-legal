@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Documents\Index;
 use App\Models\Agreement;
+use App\Models\Company;
+use App\Models\Department;
 use App\Models\DocumentType;
 use App\Models\User;
 use App\Services\Agreements\AgreementQuery;
@@ -31,7 +34,6 @@ class AgreementQueryTest extends TestCase
             'email' => strtolower($code).'@example.test',
             'password' => 'medquest123',
             'departemen_default' => 'ALL',
-            'allowed_departments' => null,
             'role' => $role,
             'status' => 'approved',
         ], $overrides));
@@ -73,11 +75,9 @@ class AgreementQueryTest extends TestCase
         $admin = $this->makeUser('admin', 'ADM1');
         $legacy = $this->makeUser('user', 'USR1', [
             'departemen_default' => 'MHO',
-            'allowed_departments' => 'MHO,GA',
         ]);
         $allAllowed = $this->makeUser('user', 'USR2', [
             'departemen_default' => 'ALL',
-            'allowed_departments' => 'ALL',
         ]);
 
         $own = $this->makeAgreement(['department' => 'MBB', 'creator' => $legacy, 'document_number' => 'OWN']);
@@ -90,7 +90,7 @@ class AgreementQueryTest extends TestCase
             ->visibleTo(DB::table('agreements'), $legacy)
             ->pluck('id')->all();
         sort($visibleForLegacy);
-        $this->assertSame([$own->id, $byCode->id, $deptAllowed->id], $visibleForLegacy);
+        $this->assertSame([$own->id, $byCode->id, $deptAllowed->id, $otherDept->id], $visibleForLegacy);
 
         $visibleAll = app(AgreementQuery::class)
             ->visibleTo(DB::table('agreements'), $allAllowed)
@@ -292,7 +292,6 @@ class AgreementQueryTest extends TestCase
         $admin = $this->makeUser('admin', 'ADM4');
         $legacy = $this->makeUser('user', 'USR4', [
             'departemen_default' => 'MHO',
-            'allowed_departments' => 'MHO',
         ]);
         $today = now()->startOfDay();
         $old = $this->makeAgreement([
@@ -524,7 +523,6 @@ class AgreementQueryTest extends TestCase
         $admin = $this->makeUser('admin', 'ADM7');
         $legacy = $this->makeUser('user', 'USR7', [
             'departemen_default' => 'MHO',
-            'allowed_departments' => 'MHO',
         ]);
         $today = now()->startOfDay();
 
@@ -564,7 +562,7 @@ class AgreementQueryTest extends TestCase
         $this->assertSame([$d90->id], array_column($companyItems, 'id'));
 
         $legacyItems = $query->upcomingDeadlineItems($legacy);
-        $this->assertSame([$d0->id, $d5->id], array_column($legacyItems, 'id'));
+        $this->assertSame([$d0->id, $d5->id, $d90->id], array_column($legacyItems, 'id'));
 
         $ranged = $query->upcomingDeadlineItems(
             $admin,
@@ -578,6 +576,7 @@ class AgreementQueryTest extends TestCase
         $this->assertSame('MHO', $export['filters']['selectedDept']);
         $this->assertSame(5, count($export['allMatchingAgreements']));
     }
+
     public function test_custom_active_document_type_appears_in_filters_and_presenter_label(): void
     {
         $admin = $this->makeUser('admin', 'ADM9');
@@ -605,9 +604,9 @@ class AgreementQueryTest extends TestCase
     public function test_department_column_falls_back_to_company_code_without_departments(): void
     {
         $admin = $this->makeUser('admin', 'ADM1');
-        $parent = \App\Models\Company::firstOrCreate(['kode_company' => 'MJG'], ['nama_company' => 'Medquest Jaya Global']);
-        \App\Models\Company::firstOrCreate(['kode_company' => 'MMG'], ['nama_company' => 'Medquest Mitra Global']);
-        \App\Models\Department::firstOrCreate(['kode_dept' => 'MHO'], ['nama_dept' => 'MHO'])->forceFill(['company_id' => $parent->id])->save();
+        $parent = Company::firstOrCreate(['kode_company' => 'MJG'], ['nama_company' => 'Medquest Jaya Global']);
+        Company::firstOrCreate(['kode_company' => 'MMG'], ['nama_company' => 'Medquest Mitra Global']);
+        Department::firstOrCreate(['kode_dept' => 'MHO'], ['nama_dept' => 'MHO'])->forceFill(['company_id' => $parent->id])->save();
 
         foreach (['Medquest Jaya Global', 'Medquest Mitra Global', null] as $company) {
             $this->makeAgreement(['creator' => $admin, 'company_name' => $company]);
@@ -626,7 +625,7 @@ class AgreementQueryTest extends TestCase
             $this->makeAgreement(['creator' => $admin]);
         }
 
-        Livewire::actingAs($admin)->test(\App\Livewire\Documents\Index::class)
+        Livewire::actingAs($admin)->test(Index::class)
             ->assertSee('Showing 1 to 15 of 16 results')
             ->assertSee('Rows per page')
             ->call('nextPage', 'p')
@@ -649,7 +648,7 @@ class AgreementQueryTest extends TestCase
             ]);
         }
 
-        $component = Livewire::actingAs($admin)->test(\App\Livewire\Documents\Index::class);
+        $component = Livewire::actingAs($admin)->test(Index::class);
 
         foreach (['SAFE' => 3, 'DEADLINE_ALL' => 2, 'URGENT' => 1, 'EXPIRED' => 1] as $band => $count) {
             $component->call('filterByExpiry', $band)->assertSet('status', $band);

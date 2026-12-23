@@ -26,7 +26,7 @@ class LegacyRedirectController extends Controller
             'export' => 'export.index',
             'notifications' => 'notifications.index',
             'smtp_settings' => 'smtp.settings',
-            'user_approvals' => 'user.approvals',
+            'user_approvals' => 'settings.users.index',
             'change_password' => 'dashboard.index',
         ];
 

@@ -8,11 +8,10 @@ use App\Livewire\Documents\Detail as DocumentDetail;
 use App\Livewire\Documents\Edit as DocumentEdit;
 use App\Livewire\Documents\Index as DocumentsIndex;
 use App\Livewire\Export\Index as ExportIndex;
-use App\Livewire\UserApprovals\Index as UserApprovalsIndex;
 use App\Models\Agreement;
 use App\Models\DocumentType;
-use App\Services\Agreements\AgreementQuery;
 use App\Models\User;
+use App\Services\Agreements\AgreementQuery;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -80,56 +79,8 @@ class DraftingReviewAccessTest extends TestCase
             ->call('login');
         $this->assertAuthenticatedAs($diaz->fresh());
 
-        $this->get('/user-approvals')->assertRedirect(route('documents.index'));
+        $this->get('/settings/users')->assertRedirect(route('documents.index'));
 
-        $this->actingAs($itd);
-        $component = Livewire::test(UserApprovalsIndex::class);
-        $this->actingAs($diaz);
-        $component->set('nama_lengkap', 'Blocked Admin Attempt')
-            ->set('kode_singkatan', 'BAA')
-            ->set('email', 'baa@medquest.co.id')
-            ->set('departemen', 'ALL')
-            ->set('role', 'admin')
-            ->set('password', 'secret123')
-            ->set('password_confirm', 'secret123')
-            ->call('createAccount');
-        $toasts = session('toasts', []);
-        $lastToast = is_array($toasts) && $toasts !== [] ? (array) end($toasts) : [];
-        $this->assertSame('Access denied. Only Superadmin can create new accounts.', $lastToast['description'] ?? null);
-        $this->assertDatabaseMissing('users', ['kode_singkatan' => 'BAA']);
-
-        $this->actingAs($itd);
-        $this->get('/user-approvals')
-            ->assertOk()
-            ->assertSeeLivewire(UserApprovalsIndex::class)
-            ->assertSee('Account Approvals');
-        Livewire::actingAs($itd)
-            ->test(UserApprovalsIndex::class)
-            ->assertViewHas('usersList', fn ($users) => collect($users)->every(fn ($u) => ! str_contains((string) $u['nama_lengkap'], 'MAS DYAS')));
-
-        Livewire::actingAs($itd)
-            ->test(UserApprovalsIndex::class)
-            ->set('nama_lengkap', 'Superadmin Created Admin')
-            ->set('kode_singkatan', 'SCA')
-            ->set('email', '')
-            ->set('departemen', 'ALL')
-            ->set('role', 'admin')
-            ->set('password', 'secret123')
-            ->set('password_confirm', 'secret123')
-            ->call('createAccount')
-            ->assertRedirect(route('user.approvals', ['tab' => 'approved']));
-        $this->assertDatabaseHas('users', [
-            'kode_singkatan' => 'SCA',
-            'role' => 'admin',
-            'status' => 'approved',
-        ]);
-
-        $scaUser = User::where('kode_singkatan', 'SCA')->firstOrFail();
-        Livewire::actingAs($itd)
-            ->test(UserApprovalsIndex::class)
-            ->call('delete', $scaUser->id)
-            ->assertRedirect(route('user.approvals', ['tab' => 'approved']));
-        $this->assertDatabaseMissing('users', ['kode_singkatan' => 'SCA']);
         $this->assertDatabaseMissing('users', ['kode_singkatan' => 'DIAS']);
     }
 
@@ -169,6 +120,7 @@ class DraftingReviewAccessTest extends TestCase
         $this->assertSame('DRAFTING_REVIEW', $detail->viewData('docType'));
         $this->assertSame('002/KKO.PL/MBB/MJG/I/2022', $detail->viewData('agr')['document_number']);
     }
+
     public function test_drafting_review_parent_linking_and_natural_order_051_051_1_051_2_052(): void
     {
         $itd = User::where('kode_singkatan', 'ITD')->firstOrFail();
@@ -266,6 +218,7 @@ class DraftingReviewAccessTest extends TestCase
             ->values()->all();
         $this->assertSame($expected, $texts);
     }
+
     public function test_sidebar_removes_process_links_and_drafting_review_supports_canceled_status(): void
     {
         $itd = User::where('kode_singkatan', 'ITD')->firstOrFail();
@@ -368,6 +321,7 @@ class DraftingReviewAccessTest extends TestCase
         $this->assertNotNull($row);
         $this->assertSame("2022-01-28\n2022-01-31", $row['review_sent_2']);
     }
+
     public function test_allowed_document_types_come_from_active_rows_and_keep_drafting_visibility_blocked(): void
     {
         $itd = User::where('kode_singkatan', 'ITD')->firstOrFail();
@@ -377,7 +331,6 @@ class DraftingReviewAccessTest extends TestCase
             'email' => 'ldv@example.test',
             'password' => 'secret123',
             'departemen_default' => 'ALL',
-            'allowed_departments' => 'ALL',
             'role' => 'user',
             'status' => 'approved',
         ]);
@@ -431,5 +384,4 @@ class DraftingReviewAccessTest extends TestCase
             ->test(DocumentEdit::class, ['document' => $drafting->uuid])
             ->assertRedirect(route('documents.index'));
     }
-
 }

@@ -60,26 +60,9 @@ class AgreementQuery
             return $query;
         }
 
-        $query->where(function ($q) use ($prefix) {
+        return $query->where(function ($q) use ($prefix) {
             $q->where($prefix.'doc_type', '!=', DocumentType::DRAFTING_REVIEW)
                 ->orWhereNull($prefix.'doc_type');
-        });
-
-        $allowedDepts = $user->allowedDepartments();
-        if (in_array('ALL', $allowedDepts, true)) {
-            return $query;
-        }
-
-        $userId = (int) $user->id;
-        $userCode = strtoupper(trim((string) $user->kode_singkatan));
-
-        return $query->where(function ($q) use ($prefix, $userId, $userCode, $allowedDepts) {
-            $q->where($prefix.'created_by_user_id', $userId)
-                ->orWhere($prefix.'created_by_code', $userCode);
-
-            if ($allowedDepts !== []) {
-                $q->orWhereIn($prefix.'department', $allowedDepts);
-            }
         });
     }
 

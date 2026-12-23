@@ -2,8 +2,8 @@
 
 namespace App\Actions\Agreements;
 
+use App\Models\Agreement;
 use App\Models\User;
-use App\Services\Agreements\AgreementQuery;
 use Illuminate\Support\Facades\DB;
 
 class BulkDeleteAgreements
@@ -15,8 +15,10 @@ class BulkDeleteAgreements
             return 0;
         }
 
-        $query = app(AgreementQuery::class)->visibleTo(DB::table('agreements'), $user);
+        $allowed = Agreement::whereIn('id', $ids)->get()
+            ->filter(fn (Agreement $agreement): bool => $user->can('delete', $agreement))
+            ->modelKeys();
 
-        return $query->whereIn('id', $ids)->delete();
+        return DB::table('agreements')->whereIn('id', $allowed)->delete();
     }
 }

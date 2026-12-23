@@ -179,7 +179,7 @@ class UpdateAgreementTest extends TestCase
     {
         Mail::fake();
         $admin = $this->user();
-        $legacy = $this->user('user', ['departemen_default' => 'ALL', 'allowed_departments' => 'ALL']);
+        $legacy = $this->user('user', ['departemen_default' => 'ALL']);
 
         $company = $this->agreement($admin, ['doc_type' => 'COMPANY']);
         $updatedCompany = app(UpdateAgreement::class)->execute($company, [
@@ -339,7 +339,7 @@ class UpdateAgreementTest extends TestCase
     {
         Mail::fake();
         $admin = $this->user();
-        $legacy = $this->user('user', ['departemen_default' => 'MHO', 'allowed_departments' => 'MHO']);
+        $legacy = $this->user('user', ['departemen_default' => 'MHO']);
 
         $own = $this->agreement($legacy, ['department' => 'MHO', 'created_by_code' => $legacy->kode_singkatan]);
         AgreementHistory::create([
@@ -359,16 +359,16 @@ class UpdateAgreementTest extends TestCase
             $legacy
         );
 
-        $this->assertSame(2, $deleted);
+        $this->assertSame(3, $deleted);
         $this->assertDatabaseMissing('agreements', ['id' => $own->id]);
         $this->assertDatabaseMissing('agreement_histories', ['agreement_id' => $own->id]);
-        $this->assertDatabaseHas('agreements', ['id' => $otherDept->id]);
+        $this->assertDatabaseMissing('agreements', ['id' => $otherDept->id]);
         $this->assertDatabaseMissing('agreements', ['id' => $sameDept->id]);
         $this->assertDatabaseHas('agreements', ['id' => $drafting->id]);
 
         // Privileged deletes everything selected; empty selection returns 0.
         $this->assertSame(0, app(BulkDeleteAgreements::class)->execute([], $admin));
-        $this->assertSame(2, app(BulkDeleteAgreements::class)->execute([$otherDept->id, $drafting->id], $admin));
+        $this->assertSame(1, app(BulkDeleteAgreements::class)->execute([$otherDept->id, $drafting->id], $admin));
 
         $single = $this->agreement($admin);
         app(DeleteAgreement::class)->execute($single);

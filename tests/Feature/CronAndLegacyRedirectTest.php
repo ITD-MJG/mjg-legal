@@ -67,7 +67,7 @@ class CronAndLegacyRedirectTest extends TestCase
             'export' => 'export.index',
             'notifications' => 'notifications.index',
             'smtp_settings' => 'smtp.settings',
-            'user_approvals' => 'user.approvals',
+            'user_approvals' => 'settings.users.index',
         ];
 
         foreach ($map as $page => $routeName) {

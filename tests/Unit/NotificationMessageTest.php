@@ -3,7 +3,6 @@
 namespace Tests\Unit;
 
 use App\Models\DocumentType;
-use App\Models\User;
 use App\Services\Notifications\MessageBuilder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -106,24 +105,6 @@ class NotificationMessageTest extends TestCase
         }
     }
 
-    public function test_approved_account_message(): void
-    {
-        $user = new User([
-            'nama_lengkap' => 'Diaz <Test>',
-            'kode_singkatan' => 'DIAZ',
-        ]);
-
-        $this->assertSame(
-            '[MEDQUEST] Your Account Has Been Approved - DIAZ',
-            MessageBuilder::approvedAccountSubject($user)
-        );
-
-        $html = MessageBuilder::approvedAccountHtml($user);
-        $this->assertStringContainsString('Account Approved', $html);
-        $this->assertStringContainsString('Diaz &lt;Test&gt; (DIAZ)', $html);
-        $this->assertStringContainsString(route('login'), $html);
-        $this->assertStringContainsString('Sign In Now', $html);
-    }
     public function test_expiry_html_reads_document_type_title_from_database(): void
     {
         DocumentType::create(['code' => 'LICENSE', 'title' => 'LICENSE AGREEMENT', 'is_active' => true]);
@@ -134,5 +115,4 @@ class NotificationMessageTest extends TestCase
 
         $this->assertStringContainsString('LICENSE AGREEMENT', $html);
     }
-
 }

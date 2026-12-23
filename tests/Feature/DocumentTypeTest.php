@@ -28,7 +28,6 @@ class DocumentTypeTest extends TestCase
             'email' => 'dt'.self::$sequence.'@example.test',
             'password' => 'secret123',
             'departemen_default' => 'ALL',
-            'allowed_departments' => null,
             'role' => $role,
             'status' => 'approved',
         ], $overrides));

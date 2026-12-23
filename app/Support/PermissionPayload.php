@@ -12,7 +12,6 @@ class PermissionPayload
             'isSuperadmin' => $user->isPrivileged(),
             'isStrictSuperadmin' => $user->isStrictSuperadmin(),
             'allowedDocTypes' => $user->allowedDocTypes(),
-            'allowedDepartments' => $user->allowedDepartments(),
             'canImport' => $user->can('import-agreements'),
             'canViewNotifications' => $user->can('view-notifications'),
             'canManageUsers' => $user->can('manage-user-approvals'),

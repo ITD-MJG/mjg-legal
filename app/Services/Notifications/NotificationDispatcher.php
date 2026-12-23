@@ -5,7 +5,6 @@ namespace App\Services\Notifications;
 use App\Enums\NotificationMilestone;
 use App\Models\Agreement;
 use App\Models\EmailNotification;
-use App\Models\User;
 use App\Services\Agreements\ExpiryCalculator;
 use App\Services\Notifications\Channels\RelayChannel;
 
@@ -157,30 +156,5 @@ class NotificationDispatcher
     public function runAutoExpiryNotifications(bool $force = false): array
     {
         return app(DeadlineScanner::class)->run($force);
-    }
-
-    public function sendAccountApprovedNotification(User $user): bool
-    {
-        if (empty($user->email) || ! filter_var($user->email, FILTER_VALIDATE_EMAIL)) {
-            return false;
-        }
-
-        $subject = MessageBuilder::approvedAccountSubject($user);
-        $html = MessageBuilder::approvedAccountHtml($user);
-        $channel = null;
-
-        if ($this->mailSender->send($user->email, $subject, $html, [], $channel)) {
-            return true;
-        }
-
-        return app(RelayChannel::class)->postFormSubmit($user->email, [
-            '_subject' => $subject,
-            '_template' => 'table',
-            '_captcha' => 'false',
-            'Status' => 'APPROVED',
-            'Nama_Lengkap' => $user->nama_lengkap,
-            'Kode_User' => $user->kode_singkatan,
-            'Login_URL' => route('login'),
-        ]);
     }
 }

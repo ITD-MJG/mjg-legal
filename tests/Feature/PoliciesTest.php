@@ -29,7 +29,6 @@ class PoliciesTest extends TestCase
             'kode_singkatan' => $code,
             'password' => 'secret123',
             'departemen_default' => $dept,
-            'allowed_departments' => $allowed,
             'role' => $role,
             'status' => 'approved',
         ]);
@@ -77,8 +76,8 @@ class PoliciesTest extends TestCase
         $this->assertTrue($policy->view($user, $own));
         $this->assertTrue($policy->view($user, $deptDoc));
         $this->assertFalse($policy->view($user, $drafting));
-        $this->assertFalse($policy->view($user, $otherDept));
-        $this->assertFalse($policy->update($user, $otherDept));
+        $this->assertTrue($policy->view($user, $otherDept));
+        $this->assertTrue($policy->update($user, $otherDept));
 
         $allDepts = $this->makeUser('user', 'GA', 'ALL', 'ALL');
         $this->assertTrue($policy->view($allDepts, $otherDept));
@@ -135,7 +134,7 @@ class PoliciesTest extends TestCase
         $this->assertTrue($policy->viewLog($user, $ownLog));
         $this->assertTrue($policy->viewLog($user, $codeLog));
         $this->assertTrue($policy->viewLog($user, $deptLog));
-        $this->assertFalse($policy->viewLog($user, $unrelatedLog));
+        $this->assertTrue($policy->viewLog($user, $unrelatedLog));
         $this->assertTrue($policy->viewLog($admin, $unrelatedLog));
 
         $this->assertTrue($policy->clearLogs($admin));

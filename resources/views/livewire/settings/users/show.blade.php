@@ -40,10 +40,6 @@
                     <dd class="mt-1 text-sm">{{ $user->departemen_default ?: '—' }}</dd>
                 </div>
                 <div class="bg-background p-4">
-                    <dt class="text-xs font-medium text-muted-foreground">Allowed Departments</dt>
-                    <dd class="mt-1 text-sm">{{ $user->allowed_departments ?: '—' }}</dd>
-                </div>
-                <div class="bg-background p-4">
                     <dt class="text-xs font-medium text-muted-foreground">Status</dt>
                     <dd class="mt-1">
                         <span class="badge" data-variant="{{ $user->status === 'approved' ? 'secondary' : ($user->status === 'pending' ? 'outline' : 'destructive') }}">{{ $user->status }}</span>

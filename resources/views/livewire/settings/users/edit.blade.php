@@ -7,7 +7,7 @@
             <span> / Edit</span>
         </div>
         <h1 class="text-2xl font-semibold tracking-tight">Edit User</h1>
-        <p class="text-sm text-muted-foreground">Update user details, status, and role assignment.</p>
+        <p class="text-sm text-muted-foreground">Update user details and role assignment.</p>
     </div>
 
     <form wire:submit="save" class="max-w-2xl">
@@ -41,23 +41,6 @@
 
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div class="space-y-1" role="group">
-                        <label for="user-password">New Password</label>
-                        <input id="user-password" type="password" wire:model="password" class="input w-full" placeholder="Leave blank to keep current password">
-                        @error('password')
-                            <p role="alert" class="text-xs text-destructive">{{ $message }}</p>
-                        @enderror
-                    </div>
-                    <div class="space-y-1" role="group">
-                        <label for="user-password-confirm">Confirm New Password</label>
-                        <input id="user-password-confirm" type="password" wire:model="password_confirm" class="input w-full">
-                        @error('password_confirm')
-                            <p role="alert" class="text-xs text-destructive">{{ $message }}</p>
-                        @enderror
-                    </div>
-                </div>
-
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <div class="space-y-1" role="group">
                         <label for="user-role">Role</label>
                         <select id="user-role" wire:model="role" class="select w-full" required>
                             @foreach ($roles as $roleOption)
@@ -69,30 +52,9 @@
                         @enderror
                     </div>
                     <div class="space-y-1" role="group">
-                        <label for="user-status">Status</label>
-                        <select id="user-status" wire:model="status" class="select w-full" required>
-                            @foreach ($statuses as $statusOption)
-                                <option value="{{ $statusOption }}">{{ $statusOption }}</option>
-                            @endforeach
-                        </select>
-                        @error('status')
-                            <p role="alert" class="text-xs text-destructive">{{ $message }}</p>
-                        @enderror
-                    </div>
-                </div>
-
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <div class="space-y-1" role="group">
                         <label for="user-default-dept">Default Department</label>
                         <input id="user-default-dept" type="text" wire:model="departemen_default" class="input w-full" placeholder="ALL" required>
                         @error('departemen_default')
-                            <p role="alert" class="text-xs text-destructive">{{ $message }}</p>
-                        @enderror
-                    </div>
-                    <div class="space-y-1" role="group">
-                        <label for="user-allowed-depts">Allowed Departments</label>
-                        <input id="user-allowed-depts" type="text" wire:model="allowed_departments" class="input w-full" placeholder="Optional, comma-separated codes">
-                        @error('allowed_departments')
                             <p role="alert" class="text-xs text-destructive">{{ $message }}</p>
                         @enderror
                     </div>

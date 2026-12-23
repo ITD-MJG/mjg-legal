@@ -90,7 +90,7 @@
                             <th class="p-3 font-medium">Department</th>
                             <th class="p-3 font-medium">Role</th>
                             <th class="p-3 font-medium">Status</th>
-                            <th class="w-[190px] p-3 font-medium">Actions</th>
+                            <th class="w-[260px] p-3 font-medium">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -120,6 +120,17 @@
                                     <div class="flex flex-wrap gap-1">
                                         <a href="{{ route('settings.users.show', ['user' => $user['uuid']]) }}" class="btn" data-variant="outline" data-size="sm">View</a>
                                         <a href="{{ route('settings.users.edit', ['user' => $user['uuid']]) }}" class="btn" data-variant="outline" data-size="sm">Edit</a>
+                                        @if ($user['id'] !== $currentUserId)
+                                            @if ($user['status'] !== 'approved')
+                                                <button type="button" class="btn" data-variant="outline" data-size="sm" wire:click="setStatus('{{ $user['uuid'] }}', 'approved')">Approve</button>
+                                            @endif
+                                            <button type="button" class="btn" data-variant="outline" data-size="sm"
+                                                x-on:click="$dispatch('confirm-delete', { title: 'Reset password', label: 'Reset Password', message: @js('Reset the password of '.$user['nama_lengkap'].' to the default password?'), action: () => $wire.resetPassword('{{ $user['uuid'] }}') })">Reset Password</button>
+                                            @if ($user['status'] !== 'rejected')
+                                                <button type="button" class="btn" data-variant="outline" data-size="sm"
+                                                    x-on:click="$dispatch('confirm-delete', { title: 'Reject user', label: 'Reject', message: @js('Reject '.$user['nama_lengkap'].'? They will no longer be able to sign in.'), action: () => $wire.setStatus('{{ $user['uuid'] }}', 'rejected') })">Reject</button>
+                                            @endif
+                                        @endif
                                         <button
                                             type="button"
                                             class="btn"

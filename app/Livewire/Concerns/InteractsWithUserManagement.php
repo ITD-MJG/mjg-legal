@@ -61,7 +61,6 @@ trait InteractsWithUserManagement
             'kode_singkatan' => $user->kode_singkatan,
             'email' => $user->email,
             'departemen_default' => $user->departemen_default,
-            'allowed_departments' => $user->allowed_departments,
             'role' => $user->role,
             'status' => $user->status,
             'roles' => $user->roles->map(fn (Role $role) => [

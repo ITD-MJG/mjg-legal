@@ -37,7 +37,6 @@ class LayoutDataBuilder
             'kode_singkatan' => strtoupper((string) $user->kode_singkatan),
             'email' => $user->email,
             'departemen_default' => $user->departemen_default,
-            'allowed_departments' => $user->allowed_departments,
             'role' => $user->role,
             'status' => $user->status,
         ];
@@ -50,9 +49,7 @@ class LayoutDataBuilder
         $userPengajuanDocs = 0;
         $userBerjalanDocs = 0;
         $userSelesaiDocs = 0;
-        $pendingApprovalsCount = 0;
 
-        $allowedDepts = $user->allowedDepartments();
         $privileged = $user->isPrivileged();
         $userCode = strtoupper(trim((string) $user->kode_singkatan));
 
@@ -97,19 +94,7 @@ class LayoutDataBuilder
         }
 
         $allDepts = Department::orderBy('id', 'asc')->get()->map->toArray()->all();
-        if ($privileged || in_array('ALL', $allowedDepts, true)) {
-            $sidebarDepts = $allDepts;
-        } else {
-            $sidebarDepts = array_values(array_filter($allDepts, function ($dept) use ($allowedDepts, $userDeptCounts) {
-                $code = strtoupper((string) ($dept['kode_dept'] ?? ''));
-
-                return in_array($code, $allowedDepts, true) || ! empty($userDeptCounts[$code]);
-            }));
-        }
-
-        if ($privileged) {
-            $pendingApprovalsCount = User::where('status', 'pending')->count();
-        }
+        $sidebarDepts = $allDepts;
 
         $pendingDraftingDocNoCount = 0;
         if ($privileged) {
@@ -136,7 +121,6 @@ class LayoutDataBuilder
             'userBerjalanDocs' => $userBerjalanDocs,
             'userSelesaiDocs' => $userSelesaiDocs,
             'selectedProses' => $selectedProses,
-            'pendingApprovalsCount' => $pendingApprovalsCount,
         ];
     }
 }

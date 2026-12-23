@@ -27,16 +27,7 @@ class AgreementPolicy
             return false;
         }
 
-        $allowedDepts = $user->allowedDepartments();
-        if (in_array('ALL', $allowedDepts, true)) {
-            return true;
-        }
-
-        $docDept = strtoupper(trim((string) $agreement->department));
-
-        return (int) $agreement->created_by_user_id === (int) $user->id
-            || strtoupper(trim((string) $agreement->created_by_code)) === strtoupper(trim((string) $user->kode_singkatan))
-            || ($docDept !== '' && in_array($docDept, $allowedDepts, true));
+        return true;
     }
 
     public function create(User $user, string $docType = DocumentType::COOPERATION): bool

@@ -13,6 +13,7 @@ use App\Models\DocumentType;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Route;
 use Livewire\Livewire;
@@ -39,7 +40,6 @@ class AgreementRoutesTest extends TestCase
             'email' => 'route'.self::$seq.'@example.test',
             'password' => 'secret123',
             'departemen_default' => 'ALL',
-            'allowed_departments' => 'ALL',
             'role' => $role,
             'status' => 'approved',
         ], $overrides));
@@ -211,13 +211,14 @@ class AgreementRoutesTest extends TestCase
             ->assertSet('document_number', $agreement->document_number)
             ->assertSee('Update Document');
     }
+
     public function test_static_document_type_routes_still_resolve_before_dynamic_document_routes(): void
     {
         $custom = DocumentType::create(['code' => 'ROUTE_TEST_TYPE', 'title' => 'Route Test Type', 'is_active' => true]);
 
-        $index = Route::getRoutes()->match(\Illuminate\Http\Request::create('/documents/types', 'GET'));
-        $create = Route::getRoutes()->match(\Illuminate\Http\Request::create('/documents/types/create', 'GET'));
-        $edit = Route::getRoutes()->match(\Illuminate\Http\Request::create('/documents/types/'.$custom->uuid.'/edit', 'GET'));
+        $index = Route::getRoutes()->match(Request::create('/documents/types', 'GET'));
+        $create = Route::getRoutes()->match(Request::create('/documents/types/create', 'GET'));
+        $edit = Route::getRoutes()->match(Request::create('/documents/types/'.$custom->uuid.'/edit', 'GET'));
 
         $this->assertSame('documents.types.index', $index->getName());
         $this->assertSame('documents.types.create', $create->getName());
@@ -297,6 +298,7 @@ class AgreementRoutesTest extends TestCase
             ->assertRedirect(route('documents.index'));
         $this->assertDatabaseMissing('agreements', ['id' => $agreement->id]);
     }
+
     public function test_drafting_routes_guard_doc_number_and_update_dates(): void
     {
         $admin = $this->user('admin');
@@ -338,6 +340,7 @@ class AgreementRoutesTest extends TestCase
             ->assertRedirect('/documents?dept=NEWD');
         $this->assertDatabaseHas('departments', ['kode_dept' => 'NEWD']);
     }
+
     public function test_removed_agreement_and_legacy_routes_are_gone_and_canonical_routes_remain(): void
     {
         $admin = $this->user('admin');
@@ -384,6 +387,7 @@ class AgreementRoutesTest extends TestCase
         $this->actingAs($admin)->post('/edit/'.$agreement->id, [])->assertNotFound();
         $this->actingAs($admin)->post('/detail/'.$agreement->id.'/upload', [])->assertNotFound();
     }
+
     public function test_listing_query_state_round_trips_and_filter_changes_reset_page(): void
     {
         $admin = $this->user('admin');
@@ -635,7 +639,6 @@ class AgreementRoutesTest extends TestCase
         $this->assertSame('success', ($this->lastToast()['category'] ?? null));
     }
 
-
     public function test_listing_actions_preserve_active_query_state_in_redirects(): void
     {
         $admin = $this->user('admin');
@@ -711,10 +714,9 @@ class AgreementRoutesTest extends TestCase
     public function test_out_of_scope_legacy_user_cannot_mutate_or_delete(): void
     {
         $admin = $this->user('admin');
-        $agreement = $this->agreement($admin, ['department' => 'LAC']);
+        $agreement = $this->agreement($admin, ['department' => 'LAC', 'doc_type' => 'DRAFTING_REVIEW']);
         $legacy = $this->user('user', [
             'departemen_default' => 'MHO',
-            'allowed_departments' => 'MHO',
         ]);
 
         $this->actingAs($legacy)
@@ -728,6 +730,7 @@ class AgreementRoutesTest extends TestCase
         $this->assertSame('N/A', $agreement->fresh()->note);
         $this->assertDatabaseHas('agreements', ['id' => $agreement->id]);
     }
+
     public function test_custom_active_document_types_appear_in_create_form_and_detail_exposes_db_type_label(): void
     {
         $admin = $this->user('admin');
@@ -770,6 +773,7 @@ class AgreementRoutesTest extends TestCase
             ->test(DocumentEdit::class, ['document' => $agreement->uuid])
             ->assertSet('typeLabel', 'License Agreement');
     }
+
     public function test_custom_active_type_creation_uses_standard_workflow_and_shows_badge(): void
     {
         $admin = $this->user('admin');
@@ -956,5 +960,4 @@ class AgreementRoutesTest extends TestCase
 
         $component->call('$refresh')->assertStatus(404);
     }
-
 }

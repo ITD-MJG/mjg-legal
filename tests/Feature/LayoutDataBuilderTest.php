@@ -38,7 +38,6 @@ class LayoutDataBuilderTest extends TestCase
             'email' => strtolower($code).'@example.test',
             'password' => 'medquest123',
             'departemen_default' => 'ALL',
-            'allowed_departments' => null,
             'role' => $role,
             'status' => 'approved',
         ], $overrides));
@@ -127,19 +126,16 @@ class LayoutDataBuilderTest extends TestCase
         $this->assertSame(2, $layout['userPengajuanDocs']);
         $this->assertSame(1, $layout['userBerjalanDocs']);
         $this->assertSame(1, $layout['userSelesaiDocs']);
-        $this->assertSame(1, $layout['pendingApprovalsCount']);
     }
 
-    public function test_legacy_layout_is_scoped_to_visible_documents_and_allowed_departments(): void
+    public function test_legacy_layout_is_scoped_to_visible_documents(): void
     {
         $admin = $this->makeUser('admin', 'ADM2');
         $legacy = $this->makeUser('user', 'USR', [
             'departemen_default' => 'MHO',
-            'allowed_departments' => 'MHO',
         ]);
         $otherLegacy = $this->makeUser('user', 'OTH', [
             'departemen_default' => 'GA',
-            'allowed_departments' => 'GA',
         ]);
 
         $own = $this->makeAgreement($legacy, [
@@ -172,16 +168,14 @@ class LayoutDataBuilderTest extends TestCase
         $this->assertSame('ALL', $layout['selectedProses']);
         $this->assertSame(['COOPERATION', 'COMPANY', 'PRINCIPAL'], $layout['allowedDocTypes']);
         $this->assertSame(0, $layout['pendingDraftingDocNoCount']);
-        $this->assertSame(0, $layout['pendingApprovalsCount']);
-        $this->assertSame(2, $layout['userTotalDocs']);
-        $this->assertSame(['MHO' => 1, 'GA' => 1], $layout['userDeptCounts']);
+        $this->assertSame(3, $layout['userTotalDocs']);
+        $this->assertSame(['MHO' => 1, 'MBB' => 1, 'GA' => 1], $layout['userDeptCounts']);
         $this->assertSame(1, $layout['userBerjalanDocs']);
         $this->assertSame(1, $layout['userSelesaiDocs']);
-        // Own MHO doc + MHO doc visible through creator/dept scope; drafting excluded.
-        $this->assertSame(2, $layout['totalNotifCount']);
+        // Drafting is excluded.
+        $this->assertSame(3, $layout['totalNotifCount']);
         $this->assertSame(1, $layout['alertHCount']);
-        // MHO allowed + GA with own doc; MBB hidden.
-        $this->assertSame(['MHO', 'GA'], array_column($layout['sidebarDepts'], 'kode_dept'));
+        $this->assertContains('MBB', array_column($layout['sidebarDepts'], 'kode_dept'));
         $this->assertNotContains($drafting->id, [$own->id]);
     }
 }

@@ -34,7 +34,6 @@ class AuthTest extends TestCase
             'email' => 'user'.$n.'@example.test',
             'password' => 'secret123',
             'departemen_default' => 'ALL',
-            'allowed_departments' => null,
             'role' => $role,
             'status' => 'approved',
         ], $overrides));
@@ -131,7 +130,7 @@ class AuthTest extends TestCase
     {
         $response = $this->get('/login')->assertOk();
 
-        $dom = new \DOMDocument();
+        $dom = new \DOMDocument;
         @$dom->loadHTML($response->getContent());
         $xpath = new \DOMXPath($dom);
 
@@ -146,7 +145,7 @@ class AuthTest extends TestCase
         $this->assertSame('Account creation is restricted to Superadmin only.', session('toasts.0.description'));
 
         $superadmin = $this->user('superadmin');
-        $this->actingAs($superadmin)->get('/register')->assertRedirect(route('user.approvals'));
+        $this->actingAs($superadmin)->get('/register')->assertRedirect(route('settings.users.index'));
         $this->actingAs($admin)->get('/login')->assertRedirect(route('dashboard.index'));
 
         $this->withSession(['registered_pending' => [
@@ -225,7 +224,6 @@ class AuthTest extends TestCase
             '/export',
             '/notifications',
             '/smtp-settings',
-            '/user-approvals',
             '/settings/users',
             '/settings/users/create',
             '/settings/roles',
@@ -258,7 +256,6 @@ class AuthTest extends TestCase
             'export.index',
             'notifications.index',
             'smtp.settings',
-            'user.approvals',
             'settings.users.index',
             'settings.users.create',
             'settings.users.show',
@@ -287,7 +284,6 @@ class AuthTest extends TestCase
         $admin = $this->user('admin', ['kode_singkatan' => 'ADM']);
         $legacy = $this->user('user', [
             'kode_singkatan' => 'LEG',
-            'allowed_departments' => 'MHO, GA',
             'departemen_default' => 'MHO',
         ]);
 
@@ -301,7 +297,6 @@ class AuthTest extends TestCase
         $this->assertTrue($permissions['isSuperadmin']);
         $this->assertTrue($permissions['isStrictSuperadmin']);
         $this->assertSame(['COOPERATION', 'COMPANY', 'PRINCIPAL', 'DRAFTING_REVIEW'], $permissions['allowedDocTypes']);
-        $this->assertSame(['ALL'], $permissions['allowedDepartments']);
         $this->assertTrue($permissions['canImport']);
         $this->assertTrue($permissions['canManageUsers']);
         $this->assertTrue($permissions['canManageSmtp']);
@@ -312,7 +307,6 @@ class AuthTest extends TestCase
         $this->assertTrue($permissions['canUseDraftingReview']);
         $this->assertTrue($permissions['canFillDocumentNumber']);
         $this->assertSame($superadmin->id, $captured['user']['id']);
-        $this->assertArrayHasKey('pendingApprovalsCount', $captured);
 
         $captured = [];
         $this->actingAs($admin)->get('/documents')->assertOk();
@@ -325,7 +319,6 @@ class AuthTest extends TestCase
         $this->assertTrue($permissions['canUseDraftingReview']);
         $this->assertTrue($permissions['canFillDocumentNumber']);
         $this->assertSame(['COOPERATION', 'COMPANY', 'PRINCIPAL', 'DRAFTING_REVIEW'], $permissions['allowedDocTypes']);
-        $this->assertSame(['ALL'], $permissions['allowedDepartments']);
 
         $captured = [];
         $this->actingAs($legacy)->get('/documents')->assertOk();
@@ -333,7 +326,6 @@ class AuthTest extends TestCase
         $this->assertFalse($permissions['isSuperadmin']);
         $this->assertFalse($permissions['isStrictSuperadmin']);
         $this->assertSame(['COOPERATION', 'COMPANY', 'PRINCIPAL'], $permissions['allowedDocTypes']);
-        $this->assertSame(['MHO', 'GA'], $permissions['allowedDepartments']);
         $this->assertTrue($permissions['canImport']);
         $this->assertFalse($permissions['canManageUsers']);
         $this->assertFalse($permissions['canManageSmtp']);

@@ -13,7 +13,7 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         if (Auth::check()) {
-            return redirect()->route($request->user()->isPrivileged() ? 'user.approvals' : 'dashboard.index');
+            return redirect()->route($request->user()->can('manage-user-approvals') ? 'settings.users.index' : 'dashboard.index');
         }
 
         $this->flash('error', 'Account creation is restricted to Superadmin only.');

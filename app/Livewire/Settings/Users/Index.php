@@ -7,6 +7,7 @@ use App\Livewire\Concerns\InteractsWithUserManagement;
 use App\Models\User;
 use App\Support\Toast;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -46,6 +47,35 @@ class Index extends Component
         $this->q = '';
         $this->role = '';
         $this->status = '';
+    }
+
+    public function setStatus(string $uuid, string $status): void
+    {
+        $actor = $this->authorizeUserManagement();
+        $target = $actor ? (new User)->resolveRouteBinding($uuid) : null;
+        // Changing your own status could lock you out.
+        if (! $target || $target->is($actor) || ! in_array($status, self::USER_STATUSES, true)) {
+            return;
+        }
+
+        $target->update(['status' => $status]);
+        Toast::success("User {$status}.");
+    }
+
+    public function resetPassword(string $uuid): void
+    {
+        $actor = $this->authorizeUserManagement();
+        $target = $actor ? (new User)->resolveRouteBinding($uuid) : null;
+        // Own password is changed via "Change My Password".
+        if (! $target || $target->is($actor)) {
+            return;
+        }
+
+        $target->forceFill([
+            'password' => User::DEFAULT_PASSWORD,
+            'remember_token' => Str::random(60),
+        ])->save();
+        Toast::success('Password reset to '.User::DEFAULT_PASSWORD);
     }
 
     public function delete(string $uuid): void

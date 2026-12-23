@@ -6,6 +6,7 @@ use App\Livewire\Settings\Users\Create as UsersCreate;
 use App\Livewire\Settings\Users\Edit as UsersEdit;
 use App\Livewire\Settings\Users\Index as UsersIndex;
 use App\Livewire\Settings\Users\Show as UsersShow;
+use App\Models\Department;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,6 +26,10 @@ class UserResourceTest extends TestCase
     {
         parent::setUp();
         $this->seed(RolesAndPermissionsSeeder::class);
+
+        foreach (['LEGAL', 'CORP'] as $code) {
+            Department::create(['kode_dept' => $code, 'nama_dept' => $code]);
+        }
     }
 
     private function user(string $role = 'superadmin', array $overrides = []): User
@@ -36,7 +41,6 @@ class UserResourceTest extends TestCase
             'email' => 'resource'.self::$seq.'@example.test',
             'password' => 'secret123',
             'departemen_default' => 'ALL',
-            'allowed_departments' => 'ALL',
             'role' => $role,
             'status' => 'approved',
         ], $overrides));
@@ -58,12 +62,8 @@ class UserResourceTest extends TestCase
             'nama_lengkap' => 'Dewi Auditor',
             'kode_singkatan' => 'dwi1',
             'email' => 'DEWI@example.test',
-            'password' => 'secret123',
-            'password_confirm' => 'secret123',
             'role' => 'auditor',
             'departemen_default' => 'legal',
-            'allowed_departments' => 'legal, corp',
-            'status' => 'approved',
         ], $overrides);
     }
 
@@ -73,12 +73,8 @@ class UserResourceTest extends TestCase
             'nama_lengkap',
             'kode_singkatan',
             'email',
-            'password',
-            'password_confirm',
             'role',
             'departemen_default',
-            'allowed_departments',
-            'status',
         ] as $field) {
             $component->set($field, $payload[$field] ?? '');
         }
@@ -198,8 +194,7 @@ class UserResourceTest extends TestCase
             ->assertSee('Create User');
 
         Livewire::actingAs($superadmin)->test(UsersCreate::class)
-            ->assertViewHas('roles', fn ($roles) => count($roles) === 4)
-            ->assertViewHas('statuses', fn ($statuses) => $statuses === ['approved', 'pending', 'rejected']);
+            ->assertViewHas('roles', fn ($roles) => count($roles) === 4);
 
         $component = $this->fillCreate(Livewire::actingAs($superadmin)->test(UsersCreate::class), $this->createPayload());
         $component->call('save');
@@ -208,11 +203,11 @@ class UserResourceTest extends TestCase
         $component->assertRedirect(route('settings.users.show', ['user' => $created->uuid]));
         $this->assertSame('dewi@example.test', $created->email);
         $this->assertSame('LEGAL', $created->departemen_default);
-        $this->assertSame('LEGAL, CORP', $created->allowed_departments);
+        $this->assertSame('approved', $created->status);
         $this->assertSame('user', $created->role);
         $this->assertTrue($created->hasRole('auditor'));
-        $this->assertTrue(Hash::check('secret123', $created->password));
-        $this->assertSame('User created successfully.', $this->lastToast()['description'] ?? null);
+        $this->assertTrue(Hash::check(User::DEFAULT_PASSWORD, $created->password));
+        $this->assertSame('User created with the default password Legal2026!', $this->lastToast()['description'] ?? null);
         $this->assertSame('success', $this->lastToast()['category'] ?? null);
 
         $this->actingAs($superadmin)->get('/settings/users/'.$created->id)
@@ -247,23 +242,16 @@ class UserResourceTest extends TestCase
             'nama_lengkap' => '',
             'kode_singkatan' => 'A',
             'email' => 'not-an-email',
-            'password' => 'secret123',
-            'password_confirm' => 'different',
             'role' => 'missing-role',
             'departemen_default' => str_repeat('D', 51),
-            'allowed_departments' => str_repeat('A', 256),
-            'status' => 'bogus',
         ]);
 
         $component->call('save')->assertHasErrors([
             'nama_lengkap',
             'kode_singkatan',
             'email',
-            'password',
             'role',
             'departemen_default',
-            'allowed_departments',
-            'status',
         ]);
         $this->assertDatabaseMissing('users', ['email' => 'not-an-email']);
     }
@@ -283,18 +271,13 @@ class UserResourceTest extends TestCase
 
         Livewire::actingAs($superadmin)->test(UsersEdit::class, ['user' => $target])
             ->assertViewHas('roles', fn ($roles) => count($roles) === 4)
-            ->assertSet('role', 'admin')
-            ->assertSet('status', 'approved');
+            ->assertSet('role', 'admin');
 
         $edit = Livewire::actingAs($superadmin)->test(UsersEdit::class, ['user' => $target]);
         $edit->set('nama_lengkap', 'Target Updated')
             ->set('email', 'target.updated@example.test')
-            ->set('password', '')
-            ->set('password_confirm', '')
             ->set('role', 'auditor')
             ->set('departemen_default', 'finance')
-            ->set('allowed_departments', '')
-            ->set('status', 'pending')
             ->call('save')
             ->assertRedirect(route('settings.users.show', ['user' => $target->uuid]));
 
@@ -303,8 +286,6 @@ class UserResourceTest extends TestCase
         $this->assertSame('TGT1', $target->kode_singkatan);
         $this->assertSame('target.updated@example.test', $target->email);
         $this->assertSame('FINANCE', $target->departemen_default);
-        $this->assertNull($target->allowed_departments);
-        $this->assertSame('pending', $target->status);
         $this->assertSame('user', $target->role);
         $this->assertTrue($target->hasRole('auditor'));
         $this->assertTrue(Hash::check('secret123', $target->password));
@@ -313,19 +294,15 @@ class UserResourceTest extends TestCase
         $edit = Livewire::actingAs($superadmin)->test(UsersEdit::class, ['user' => $target]);
         $edit->set('nama_lengkap', 'Target Updated')
             ->set('email', 'target.updated@example.test')
-            ->set('password', 'newpass123')
-            ->set('password_confirm', 'newpass123')
             ->set('role', 'admin')
             ->set('departemen_default', 'ALL')
-            ->set('allowed_departments', 'ALL')
-            ->set('status', 'approved')
             ->call('save')
             ->assertRedirect(route('settings.users.show', ['user' => $target->uuid]));
 
         $target->refresh();
         $this->assertSame('admin', $target->role);
         $this->assertTrue($target->hasRole('admin'));
-        $this->assertTrue(Hash::check('newpass123', $target->password));
+        $this->assertTrue(Hash::check('secret123', $target->password));
 
         Livewire::actingAs($superadmin)->test(UsersIndex::class)
             ->call('delete', $superadmin->uuid)
@@ -351,24 +328,50 @@ class UserResourceTest extends TestCase
         $component = Livewire::actingAs($superadmin)->test(UsersEdit::class, ['user' => $target]);
         $component->set('nama_lengkap', '')
             ->set('email', 'taken@example.test')
-            ->set('password', 'secret123')
-            ->set('password_confirm', 'different')
             ->set('role', 'missing-role')
             ->set('departemen_default', str_repeat('D', 51))
-            ->set('status', 'bogus')
             ->call('save')
             ->assertHasErrors([
                 'nama_lengkap',
                 'email',
-                'password',
                 'role',
                 'departemen_default',
-                'status',
             ]);
 
         $target->refresh();
         $this->assertSame('Original Name', $target->nama_lengkap);
         $this->assertSame('TGT2', $target->kode_singkatan);
         $this->assertDatabaseHas('users', ['id' => $other->id, 'email' => 'taken@example.test']);
+    }
+
+    public function test_status_can_be_changed_from_the_user_list_but_not_for_yourself(): void
+    {
+        $superadmin = $this->user('superadmin');
+        $target = $this->user('user', ['status' => 'pending']);
+
+        $index = Livewire::actingAs($superadmin)->test(UsersIndex::class);
+        $index->call('setStatus', $target->uuid, 'approved');
+        $this->assertSame('approved', $target->fresh()->status);
+
+        $index->call('setStatus', $target->uuid, 'rejected');
+        $this->assertSame('rejected', $target->fresh()->status);
+
+        $index->call('setStatus', $superadmin->uuid, 'rejected');
+        $this->assertSame('approved', $superadmin->fresh()->status);
+    }
+
+    public function test_superadmin_can_reset_another_users_password_but_not_their_own(): void
+    {
+        $superadmin = $this->user('superadmin');
+        $target = $this->user('user');
+
+        $index = Livewire::actingAs($superadmin)->test(UsersIndex::class)
+            ->assertSee('Reset Password')
+            ->call('resetPassword', $target->uuid);
+
+        $this->assertTrue(Hash::check(User::DEFAULT_PASSWORD, $target->fresh()->password));
+
+        $index->call('resetPassword', $superadmin->uuid);
+        $this->assertTrue(Hash::check('secret123', $superadmin->fresh()->password));
     }
 }

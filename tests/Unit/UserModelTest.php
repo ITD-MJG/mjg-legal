@@ -26,25 +26,12 @@ class UserModelTest extends TestCase
             'kode_singkatan' => 'T'.(++self::$sequence),
             'password' => 'secret123',
             'departemen_default' => $dept,
-            'allowed_departments' => $allowed,
             'role' => $role,
             'status' => 'approved',
         ]);
         $user->assignRole($role);
 
         return $user;
-    }
-
-    public function test_allowed_departments_parses_explicit_list_none_and_default_fallback(): void
-    {
-        $this->assertSame(['GA', 'MHO'], $this->user('user', 'ALL', 'ga, mho')->allowedDepartments());
-        $this->assertSame([], $this->user('user', 'GA', 'NONE')->allowedDepartments());
-        $this->assertSame(['LAC'], $this->user('user', 'LAC', null)->allowedDepartments());
-        $this->assertSame(['ALL'], $this->user('user', 'ALL', null)->allowedDepartments());
-        $this->assertSame([], $this->user('user', 'NONE', null)->allowedDepartments());
-        $this->assertSame([], $this->user('user', '', '')->allowedDepartments());
-        $this->assertSame(['ALL'], $this->user('admin', 'GA', 'NONE')->allowedDepartments());
-        $this->assertSame(['ALL'], $this->user('superadmin', 'GA', 'NONE')->allowedDepartments());
     }
 
     public function test_allowed_doc_types_depends_on_privileged_role(): void

@@ -21,11 +21,12 @@ use App\Livewire\Settings\Roles\Edit as RolesEdit;
 use App\Livewire\Settings\Roles\Index as RolesIndex;
 use App\Livewire\Settings\Roles\Show as RolesShow;
 use App\Livewire\Settings\Users\Create as UsersCreate;
+use App\Livewire\Settings\Users\Edit;
 use App\Livewire\Settings\Users\Edit as UsersEdit;
+use App\Livewire\Settings\Users\Index;
 use App\Livewire\Settings\Users\Index as UsersIndex;
 use App\Livewire\Settings\Users\Show as UsersShow;
 use App\Livewire\SmtpSettings\Index as SmtpSettingsIndex;
-use App\Livewire\UserApprovals\Index as UserApprovalsIndex;
 use App\Models\Agreement;
 use App\Models\EmailNotification;
 use App\Models\SmtpSetting;
@@ -35,12 +36,14 @@ use App\Services\Agreements\ExpiryCalculator;
 use App\Services\Export\XlsxWriter;
 use App\Services\Import\RowMapper;
 use App\Services\Import\WorkbookReader;
-use Database\Seeders\RolesAndPermissionsSeeder;
 use App\Services\Notifications\DeadlineScanner;
+use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class MedquestSystemTest extends TestCase
@@ -132,15 +135,6 @@ class MedquestSystemTest extends TestCase
             ->assertSeeLivewire(SmtpSettingsIndex::class)
             ->assertSee('Email SMTP Settings');
 
-        $this->get('/user-approvals')
-            ->assertOk()
-            ->assertSeeLivewire(UserApprovalsIndex::class)
-            ->assertSee('Account Approvals');
-        Livewire::actingAs($superadmin)
-            ->test(UserApprovalsIndex::class)
-            ->assertViewHas('usersList')
-            ->assertViewHas('allDepartments');
-
         $this->get('/settings/users')
             ->assertOk()
             ->assertSeeLivewire(UsersIndex::class)
@@ -158,8 +152,8 @@ class MedquestSystemTest extends TestCase
             ->assertSeeLivewire(UsersEdit::class)
             ->assertSee('Edit User');
 
-        $superRole = \Spatie\Permission\Models\Role::findByName('superadmin', 'web');
-        $viewNotifications = \Spatie\Permission\Models\Permission::findByName('view-notifications', 'web');
+        $superRole = Role::findByName('superadmin', 'web');
+        $viewNotifications = Permission::findByName('view-notifications', 'web');
 
         $this->get('/settings/roles')
             ->assertOk()
@@ -267,12 +261,12 @@ class MedquestSystemTest extends TestCase
 
         $rows = collect($this->listing($userGa, [])->viewData('agreements'));
         $this->assertTrue($rows->contains('customer', 'Vendor Gedung Khusus GA'));
-        $this->assertFalse($rows->contains('customer', 'RS Khusus Onkologi MHO'));
+        $this->assertTrue($rows->contains('customer', 'RS Khusus Onkologi MHO'));
 
         $rows = collect($this->listing($userMho, [])->viewData('agreements'));
         $this->assertTrue($rows->contains('customer', 'RS Khusus Onkologi MHO'));
         $this->assertTrue($rows->contains('customer', 'RSUP Dr. Sardjito Yogyakarta'));
-        $this->assertFalse($rows->contains('customer', 'Vendor Gedung Khusus GA'));
+        $this->assertTrue($rows->contains('customer', 'Vendor Gedung Khusus GA'));
 
         $superadmin = User::where('kode_singkatan', 'ITD')->first();
         $rows = collect($this->listing($superadmin, [])->viewData('agreements'));
@@ -281,23 +275,11 @@ class MedquestSystemTest extends TestCase
         $this->assertTrue($rows->contains('customer', 'UDD PMI Kota Surabaya'));
 
         Livewire::actingAs($superadmin)
-            ->test(UserApprovalsIndex::class)
-            ->call('updateDepartments', $userGa->id, ['GA', 'MHO'])
-            ->assertRedirect(route('user.approvals', ['tab' => 'approved']));
-        $this->assertStringContainsString('GA', (string) $userGa->fresh()->allowed_departments);
-        $this->assertStringContainsString('MHO', (string) $userGa->fresh()->allowed_departments);
-
-        $rows = collect($this->listing($userGa->fresh(), [])->viewData('agreements'));
-        $this->assertTrue($rows->contains('customer', 'Vendor Gedung Khusus GA'));
-        $this->assertTrue($rows->contains('customer', 'RS Khusus Onkologi MHO'));
-        $this->assertFalse($rows->contains('customer', 'UDD PMI Kota Surabaya'));
-
-        Livewire::actingAs($superadmin)
-            ->test(UserApprovalsIndex::class)
-            ->call('setRole', $userGa->id, 'admin')
-            ->assertRedirect(route('user.approvals', ['tab' => 'approved']));
+            ->test(Edit::class, ['user' => $userGa->fresh()])
+            ->set('role', 'admin')
+            ->call('save')
+            ->assertHasNoErrors();
         $this->assertSame('admin', $userGa->fresh()->role);
-        $this->assertSame('ALL', $userGa->fresh()->departemen_default);
 
         $rows = collect($this->listing($userGa->fresh(), [])->viewData('agreements'));
         $this->assertTrue($rows->contains('customer', 'Vendor Gedung Khusus GA'));
@@ -662,7 +644,7 @@ class MedquestSystemTest extends TestCase
         $texts = collect($dataset['rows'] ?? [])
             ->flatMap(fn ($row) => collect($row['cells'] ?? [])->pluck('text'))->implode("\n");
         $this->assertStringContainsString('RS Medquest Export Test', $texts);
-        $this->assertStringNotContainsString('ITD Secret Customer', $texts);
+        $this->assertStringContainsString('ITD Secret Customer', $texts);
 
         $this->actingAs($superadmin);
 
@@ -850,9 +832,9 @@ class MedquestSystemTest extends TestCase
         ]);
 
         Livewire::actingAs($superadmin)
-            ->test(UserApprovalsIndex::class)
-            ->call('approve', $pendingUser->id)
-            ->assertRedirect(route('user.approvals', ['tab' => 'approved']));
+            ->test(Index::class)
+            ->call('setStatus', $pendingUser->uuid, 'approved')
+            ->assertHasNoErrors();
 
         $this->assertSame('approved', $pendingUser->fresh()->status);
 

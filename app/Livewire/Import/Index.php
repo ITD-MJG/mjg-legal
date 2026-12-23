@@ -2,8 +2,8 @@
 
 namespace App\Livewire\Import;
 
-use App\Models\DocumentType;
 use App\Models\Department;
+use App\Models\DocumentType;
 use App\Models\User;
 use App\Services\Import\ImportExecutor;
 use App\Services\Import\ImportPreview;
@@ -56,7 +56,7 @@ class Index extends Component
         }
 
         $preview = $this->previewPayload();
-        $importDepts = $this->importDepartments($user);
+        $importDepts = $this->importDepartments();
         $defaultImportDept = $this->resolveDefaultImportDept($user, $importDepts);
 
         $this->doc_type_mode = strtoupper((string) ($preview['options']['doc_type_mode'] ?? 'AUTO')) ?: 'AUTO';
@@ -248,7 +248,7 @@ class Index extends Component
         }
 
         $preview = $this->previewPayload();
-        $importDepts = $this->importDepartments($user);
+        $importDepts = $this->importDepartments();
         $defaultImportDept = $this->resolveDefaultImportDept($user, $importDepts);
         $documentTypes = $this->documentTypesFor($user);
         $rows = (array) ($preview['rows'] ?? []);
@@ -300,19 +300,9 @@ class Index extends Component
         return is_array($preview) ? $preview : [];
     }
 
-    private function importDepartments(User $user): array
+    private function importDepartments(): array
     {
-        $allDepts = Department::orderBy('id', 'asc')->get()->map->toArray()->all();
-        $allowedDepts = $user->allowedDepartments();
-
-        if ($user->isPrivileged() || in_array('ALL', $allowedDepts, true)) {
-            return $allDepts;
-        }
-
-        return array_values(array_filter(
-            $allDepts,
-            fn ($d) => in_array(strtoupper((string) ($d['kode_dept'] ?? '')), $allowedDepts, true)
-        ));
+        return Department::orderBy('id', 'asc')->get()->map->toArray()->all();
     }
 
     private function resolveDefaultImportDept(User $user, array $importDepts): string

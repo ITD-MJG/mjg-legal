@@ -10,7 +10,6 @@
     $departmentsActive = request()->routeIs('departments.*');
     $notificationsActive = request()->routeIs('notifications.index');
     $smtpActive = request()->routeIs('smtp.settings');
-    $userApprovalsActive = request()->routeIs('user.approvals');
     $usersActive = request()->routeIs('settings.users.*') || request()->routeIs('settings.roles.*') || request()->routeIs('settings.permissions.*');
     $navLinkClass = 'flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground';
     $subNavLinkClass = 'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground';
@@ -144,12 +143,6 @@
                                             </li>
                                         </ul>
                                     </details>
-                                </li>
-                                <li>
-                                    <a href="{{ route('user.approvals') }}" class="{{ $navLinkClass }}" @if ($userApprovalsActive) aria-current="page" @endif>
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="m16 11 2 2 4-4" /></svg>
-                                        <span>Account Approvals</span>
-                                    </a>
                                 </li>
                                 @endif
                                 @if ($permissions['canManageSmtp'] ?? false)

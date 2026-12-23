@@ -24,23 +24,7 @@ class NotificationPolicy
             return false;
         }
 
-        if ((int) $log->user_id === (int) $user->id) {
-            return true;
-        }
-
-        if (strtoupper(trim((string) $log->recipient_code)) === strtoupper(trim((string) $user->kode_singkatan))) {
-            return true;
-        }
-
-        $allowedDepts = $user->allowedDepartments();
-        if (in_array('ALL', $allowedDepts, true)) {
-            return true;
-        }
-
-        $agreement = $log->agreement;
-        $agreementDept = strtoupper(trim((string) ($agreement->department ?? '')));
-
-        return $agreementDept !== '' && in_array($agreementDept, $allowedDepts, true);
+        return true;
     }
 
     public function clearLogs(User $user): bool

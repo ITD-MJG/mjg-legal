@@ -15,13 +15,14 @@ class User extends Authenticatable
 
     protected $table = 'users';
 
+    public const DEFAULT_PASSWORD = 'Legal2026!';
+
     protected $fillable = [
         'nama_lengkap',
         'kode_singkatan',
         'email',
         'password',
         'departemen_default',
-        'allowed_departments',
         'role',
         'status',
     ];
@@ -51,33 +52,6 @@ class User extends Authenticatable
     public function isStrictSuperadmin(): bool
     {
         return $this->hasRole('superadmin');
-    }
-
-    public function allowedDepartments(): array
-    {
-        if ($this->isPrivileged()) {
-            return ['ALL'];
-        }
-
-        $rawAllowed = $this->allowed_departments;
-        if ($rawAllowed !== null && trim((string) $rawAllowed) !== '') {
-            $trimmed = strtoupper(trim((string) $rawAllowed));
-            if ($trimmed === 'NONE') {
-                return [];
-            }
-
-            return array_values(array_filter(array_map('trim', explode(',', $trimmed))));
-        }
-
-        $defaultDept = strtoupper(trim((string) ($this->departemen_default ?? '')));
-        if ($defaultDept === '' || $defaultDept === 'NONE') {
-            return [];
-        }
-        if ($defaultDept === 'ALL') {
-            return ['ALL'];
-        }
-
-        return array_values(array_filter(array_map('trim', explode(',', $defaultDept))));
     }
 
     public function allowedDocTypes(): array

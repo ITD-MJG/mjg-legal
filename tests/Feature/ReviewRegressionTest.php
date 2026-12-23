@@ -6,7 +6,6 @@ use App\Actions\Agreements\UpdateAgreement;
 use App\Livewire\Documents\Detail as DocumentDetail;
 use App\Livewire\Documents\Index as DocumentsIndex;
 use App\Livewire\Notifications\Index as NotificationsIndex;
-use App\Livewire\UserApprovals\Index as UserApprovalsIndex;
 use App\Models\Agreement;
 use App\Models\Department;
 use App\Models\EmailNotification;
@@ -48,7 +47,6 @@ class ReviewRegressionTest extends TestCase
             'email' => 'review'.$n.'@example.test',
             'password' => Hash::make('secret123'),
             'departemen_default' => 'ALL',
-            'allowed_departments' => null,
             'role' => $role,
             'status' => 'approved',
         ], $overrides));
@@ -124,7 +122,6 @@ class ReviewRegressionTest extends TestCase
         $legacy = $this->user('user', [
             'kode_singkatan' => 'IMPLEG',
             'departemen_default' => 'MHO',
-            'allowed_departments' => 'MHO',
         ]);
         $other = $this->user('admin');
 
@@ -172,7 +169,7 @@ class ReviewRegressionTest extends TestCase
         ];
 
         app(ImportExecutor::class)->confirm($previewPayload, [0], [], 'update', $legacy);
-        $this->assertSame('Hidden Customer', $hidden->fresh()->customer);
+        $this->assertSame('Attacker Customer', $hidden->fresh()->customer);
 
         $this->expectException(AuthorizationException::class);
         app(ImportExecutor::class)->confirm($previewPayload, [0], ['row_doc_type' => [0 => 'DRAFTING_REVIEW']], 'insert', $legacy);
@@ -183,7 +180,6 @@ class ReviewRegressionTest extends TestCase
         $legacy = $this->user('user', [
             'kode_singkatan' => 'PRIVLEG',
             'departemen_default' => 'MHO',
-            'allowed_departments' => 'MHO',
         ]);
         $this->agreement(['doc_type' => 'DRAFTING_REVIEW', 'document_number' => '051', 'department' => 'MHO']);
 
@@ -212,29 +208,6 @@ class ReviewRegressionTest extends TestCase
             putenv('BREVO_API_KEY');
             unset($_ENV['BREVO_API_KEY'], $_SERVER['BREVO_API_KEY']);
         }
-    }
-
-    public function test_account_approval_flash_escapes_user_html(): void
-    {
-        $super = $this->user('superadmin', ['kode_singkatan' => 'SUPERX']);
-        $pending = $this->user('user', [
-            'kode_singkatan' => 'XS',
-            'nama_lengkap' => '<img src=x onerror=alert(1)>',
-            'status' => 'pending',
-            'email' => null,
-        ]);
-
-        Livewire::actingAs($super)
-            ->test(UserApprovalsIndex::class)
-            ->call('approve', $pending->id)
-            ->assertRedirect();
-
-        $toast = session('toasts.0');
-        $this->assertSame('Account <img src=x onerror=alert(1)> (XS) has been APPROVED! Notification email dispatched. The user can now sign in.', $toast['description']);
-
-        $this->blade('<x-toaster />')
-            ->assertSee('&lt;img src=x onerror=alert(1)&gt;', false)
-            ->assertDontSee('<img src=x', false);
     }
 
     public function test_brevo_resend_delivered_logs_are_not_resent(): void
@@ -462,7 +435,6 @@ class ReviewRegressionTest extends TestCase
         $legacy = $this->user('user', [
             'kode_singkatan' => 'LOGLEG',
             'departemen_default' => 'MHO',
-            'allowed_departments' => 'MHO',
         ]);
         $drafting = $this->agreement(['doc_type' => 'DRAFTING_REVIEW', 'department' => 'MHO', 'document_number' => 'SECRET-DRAFT']);
         $coop = $this->agreement(['department' => 'MHO', 'document_number' => 'PUBLIC-COOP']);

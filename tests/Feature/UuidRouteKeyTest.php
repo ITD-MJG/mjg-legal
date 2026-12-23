@@ -51,7 +51,6 @@ class UuidRouteKeyTest extends TestCase
             'email' => 'uuid-admin@example.test',
             'password' => 'secret123',
             'departemen_default' => 'ALL',
-            'allowed_departments' => 'ALL',
             'role' => 'superadmin',
             'status' => 'approved',
         ]);
@@ -110,7 +109,6 @@ class UuidRouteKeyTest extends TestCase
             'email' => 'uuid-route@example.test',
             'password' => 'secret123',
             'departemen_default' => 'ALL',
-            'allowed_departments' => 'ALL',
             'role' => 'superadmin',
             'status' => 'approved',
         ]);

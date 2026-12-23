@@ -189,20 +189,4 @@ class NotificationDispatcherTest extends TestCase
         $this->assertNotEmpty($forced);
         $this->assertNotNull($second->fresh()->notif_h30_sent_at);
     }
-
-    public function test_account_approved_notification_sends_for_valid_email(): void
-    {
-        $user = User::create([
-            'nama_lengkap' => 'Approved User',
-            'kode_singkatan' => 'APP',
-            'email' => 'approved@example.com',
-            'password' => 'secret123',
-            'departemen_default' => 'LAC',
-            'role' => 'user',
-            'status' => 'pending',
-        ]);
-
-        $this->assertTrue(app(NotificationDispatcher::class)->sendAccountApprovedNotification($user));
-        $this->assertFalse(app(NotificationDispatcher::class)->sendAccountApprovedNotification(new User(['email' => 'invalid'])));
-    }
 }

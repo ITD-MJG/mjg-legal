@@ -46,7 +46,6 @@ class AgreementMutationActionsTest extends TestCase
             'email' => 'user'.$n.'@example.test',
             'password' => 'password',
             'departemen_default' => 'ALL',
-            'allowed_departments' => 'ALL',
             'role' => $role === 'superadmin' ? 'superadmin' : $role,
             'status' => 'approved',
         ], $overrides));
@@ -144,8 +143,8 @@ class AgreementMutationActionsTest extends TestCase
     public function test_note_actions_and_requests_deny_out_of_scope_legacy_user(): void
     {
         $owner = $this->user('admin');
-        $agreement = $this->agreement(['creator' => $owner, 'department' => 'MHO']);
-        $user = $this->user('user', ['kode_singkatan' => 'LEGX', 'departemen_default' => 'GA', 'allowed_departments' => 'GA']);
+        $agreement = $this->agreement(['creator' => $owner, 'department' => 'MHO', 'doc_type' => 'DRAFTING_REVIEW']);
+        $user = $this->user('user', ['kode_singkatan' => 'LEGX', 'departemen_default' => 'GA']);
 
         $this->expectException(AuthorizationException::class);
         app(RecordAgreementNote::class)->execute($agreement, ['catatan_baru' => 'x', 'tanggal_input' => '01/01/2026'], $user);
@@ -257,7 +256,7 @@ class AgreementMutationActionsTest extends TestCase
     public function test_requests_authorize_policy_rules_and_upload_rejects_bad_extension(): void
     {
         $admin = $this->user('admin');
-        $legacy = $this->user('user', ['kode_singkatan' => 'LEGQ', 'departemen_default' => 'GA', 'allowed_departments' => 'GA']);
+        $legacy = $this->user('user', ['kode_singkatan' => 'LEGQ', 'departemen_default' => 'GA']);
         $agreement = $this->agreement(['creator' => $admin, 'department' => 'MHO']);
 
         $note = StoreNoteRequest::create('/documents/'.$agreement->id.'/notes', 'POST', ['catatan_baru' => 'Hi']);

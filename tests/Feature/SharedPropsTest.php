@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Livewire\Documents\Detail as DocumentDetail;
 use App\Livewire\Notifications\Index as NotificationsIndex;
-use App\Livewire\UserApprovals\Index as UserApprovalsIndex;
 use App\Models\Agreement;
 use App\Models\Department;
 use App\Models\User;
@@ -48,7 +47,6 @@ class SharedPropsTest extends TestCase
         $legacy = $this->user('user', [
             'kode_singkatan' => 'LEG',
             'departemen_default' => 'MHO',
-            'allowed_departments' => 'MHO',
         ]);
 
         $mine = Agreement::create([
@@ -85,7 +83,6 @@ class SharedPropsTest extends TestCase
         $this->assertSame(1, $captured['userTotalDocs']);
         $this->assertSame(1, $captured['userDeptCounts']['MHO']);
         $this->assertSame('MHO', $captured['sidebarDepts'][0]['kode_dept']);
-        $this->assertSame(0, $captured['pendingApprovalsCount']);
 
         $captured = [];
         $this->actingAs($legacy)->get('/documents?dept=MHO')->assertOk();
@@ -93,7 +90,6 @@ class SharedPropsTest extends TestCase
         $this->assertFalse($captured['permissions']['isStrictSuperadmin']);
         $this->assertFalse($captured['permissions']['canUseDraftingReview']);
         $this->assertFalse($captured['permissions']['canManageDocumentTypes']);
-        $this->assertSame(['MHO'], $captured['permissions']['allowedDepartments']);
         $this->assertSame('MHO', $captured['currDept']);
         $this->assertSame(1, $captured['userTotalDocs']);
 
@@ -144,7 +140,6 @@ class SharedPropsTest extends TestCase
         $this->assertStringContainsString('href="'.route('settings.users.index').'"', $html);
         $this->assertStringContainsString('href="'.route('settings.roles.index').'"', $html);
         $this->assertStringContainsString('href="'.route('settings.permissions.index').'"', $html);
-        $this->assertStringContainsString('href="'.route('user.approvals').'"', $html);
         $this->assertStringContainsString('id="user-menu-popover" data-side="bottom" data-align="end" data-popover', $html);
         $this->assertSame('SUP', $captured['user']['kode_singkatan']);
         $this->assertSame('MHO', $captured['sidebarDepts'][0]['kode_dept']);
@@ -155,15 +150,6 @@ class SharedPropsTest extends TestCase
         $this->assertArrayHasKey('allowedDocTypes', $captured);
 
         $captured = [];
-        $this->actingAs($superadmin)->get('/user-approvals')
-            ->assertOk()
-            ->assertSeeLivewire(UserApprovalsIndex::class)
-            ->assertSee('Account Approvals')
-            ->assertSee('id="toaster"', false);
-        $this->assertSame('SUP', $captured['user']['kode_singkatan']);
-        $this->assertSame(0, $captured['pendingApprovalsCount']);
-
-        $captured = [];
         $this->actingAs($admin);
         $html = view('components.layouts.app', ['slot' => 'Layout probe'])->render();
 
@@ -171,7 +157,6 @@ class SharedPropsTest extends TestCase
         $this->assertStringNotContainsString('href="'.route('settings.users.index').'"', $html);
         $this->assertStringNotContainsString('href="'.route('settings.roles.index').'"', $html);
         $this->assertStringNotContainsString('href="'.route('settings.permissions.index').'"', $html);
-        $this->assertStringNotContainsString('href="'.route('user.approvals').'"', $html);
         $this->assertSame('ADM', $captured['user']['kode_singkatan']);
         $this->assertTrue($captured['permissions']['isSuperadmin']);
         $this->assertFalse($captured['permissions']['isStrictSuperadmin']);

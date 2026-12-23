@@ -36,7 +36,6 @@ use App\Livewire\Settings\Users\Edit as SettingsUserEdit;
 use App\Livewire\Settings\Users\Index as SettingsUserIndex;
 use App\Livewire\Settings\Users\Show as SettingsUserShow;
 use App\Livewire\SmtpSettings\Index as SmtpSettingsIndex;
-use App\Livewire\UserApprovals\Index as UserApprovalsIndex;
 use Illuminate\Support\Facades\Route;
 
 Route::match(['get', 'post'], '/', [LegacyRedirectController::class, 'root'])->name('home');
@@ -76,7 +75,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/smtp-settings', SmtpSettingsIndex::class)->name('smtp.settings');
 
-    Route::get('/user-approvals', UserApprovalsIndex::class)->name('user.approvals');
+    Route::redirect('/user-approvals', '/settings/users');
 
     Route::prefix('settings')->name('settings.')->group(function () {
         Route::get('/users', SettingsUserIndex::class)->name('users.index');

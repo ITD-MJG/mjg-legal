@@ -31,7 +31,6 @@ class SuperadminBypassTest extends TestCase
             'email' => 'bypass'.self::$seq.'@example.test',
             'password' => 'secret123',
             'departemen_default' => 'ALL',
-            'allowed_departments' => 'ALL',
             'role' => $role,
             'status' => 'approved',
         ]);

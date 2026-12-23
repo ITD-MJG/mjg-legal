@@ -127,7 +127,6 @@ class ExportFlowTest extends TestCase
         $legacy = $this->user('user', [
             'kode_singkatan' => 'LEG',
             'departemen_default' => 'MHO',
-            'allowed_departments' => 'MHO',
         ]);
         $other = $this->user('admin');
         $mine = $this->agreement([
@@ -148,7 +147,7 @@ class ExportFlowTest extends TestCase
         $this->assertSame('deadlines', $deadline->viewData('datasetMode'));
         $dataset = $deadline->viewData('dataset');
         $this->assertSame('DEADLINE MONITORING (H-90 TO H-0)', $dataset['title']);
-        $this->assertCount(1, $dataset['rows']);
+        $this->assertCount(2, $dataset['rows']);
         $this->assertStringContainsString($mine->customer, $dataset['rows'][0]['cells'][3]['text']);
 
         $filtered = $this->exportComponent($legacy, ['doc_type' => 'COOPERATION']);

@@ -35,12 +35,8 @@ class ImportExecutor
         $uId = (int) $user->getKey();
         $uCode = strtoupper((string) $user->kode_singkatan);
         $privileged = $user->isPrivileged();
-        $allowedDepts = $user->allowedDepartments();
         $allowedDocTypes = $user->allowedDocTypes();
         $defaultImportDept = strtoupper((string) ($preview['options']['default_dept'] ?? ($user->departemen_default ?: 'LAC'))) ?: 'LAC';
-        if (! $privileged && ! in_array('ALL', $allowedDepts, true) && ! in_array($defaultImportDept, $allowedDepts, true)) {
-            $defaultImportDept = ($allowedDepts[0] ?? null) ?: $defaultImportDept;
-        }
         $importFileLabel = (string) ($preview['filename'] ?? 'Excel Import');
 
         $nextOrderByType = [
@@ -66,7 +62,7 @@ class ImportExecutor
         DB::transaction(function () use (
             $rows, $selectedIndices, $overrideTypes, $overrideDepts, $overrideCompanies, $overrideStatuses,
             $dupMode, &$nextOrderByType, &$importedCount, &$updatedCount, &$skippedCount,
-            $uId, $uCode, $privileged, $allowedDepts, $allowedDocTypes, $activeDocTypeCodes, $defaultImportDept, $importFileLabel, $user
+            $uId, $uCode, $privileged, $allowedDocTypes, $activeDocTypeCodes, $defaultImportDept, $importFileLabel, $user
         ) {
             foreach ($selectedIndices as $idx) {
                 if (! isset($rows[$idx])) {
@@ -83,9 +79,6 @@ class ImportExecutor
                 }
 
                 $department = strtoupper(preg_replace('/[^A-Za-z0-9_-]/', '', trim((string) ($overrideDepts[$idx] ?? $row['department'] ?? $defaultImportDept))) ?: '') ?: $defaultImportDept;
-                if (! $privileged && ! in_array('ALL', $allowedDepts, true) && ! in_array($department, $allowedDepts, true)) {
-                    $department = $defaultImportDept;
-                }
                 if ($privileged && $department !== '' && $department !== 'ALL') {
                     Department::firstOrCreate(['kode_dept' => $department], ['nama_dept' => $department.' Division']);
                 }

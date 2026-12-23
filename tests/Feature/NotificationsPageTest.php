@@ -96,7 +96,7 @@ class NotificationsPageTest extends TestCase
 
     public function test_run_now_clear_logs_and_permission_denials(): void
     {
-        $user = $this->u('user', ['departemen_default' => 'MHO', 'allowed_departments' => 'MHO']);
+        $user = $this->u('user', ['departemen_default' => 'MHO']);
 
         Livewire::actingAs($user)
             ->test(NotificationsIndex::class)

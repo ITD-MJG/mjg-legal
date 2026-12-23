@@ -3,7 +3,6 @@
 namespace App\Services\Notifications;
 
 use App\Models\DocumentType;
-use App\Models\User;
 use App\Services\Agreements\DateFormatter;
 use App\Services\Agreements\ExpiryCalculator;
 
@@ -161,23 +160,5 @@ class MessageBuilder
   </div>
 </body>
 </html>';
-    }
-
-    public static function approvedAccountSubject(User $user): string
-    {
-        return '[MEDQUEST] Your Account Has Been Approved - '.$user->kode_singkatan;
-    }
-
-    public static function approvedAccountHtml(User $user): string
-    {
-        $loginUrl = route('login');
-
-        return '<!DOCTYPE html><html><body style="font-family:Arial,sans-serif;background:#f8fafc;padding:24px;">'
-            .'<div style="max-width:560px;margin:auto;background:#ffffff;border:1px solid #cbd5e1;padding:24px;">'
-            .'<h2 style="margin-top:0;color:#15803d;">Account Approved</h2>'
-            .'<p>Hello <strong>'.e($user->nama_lengkap).' ('.e($user->kode_singkatan).')</strong>,</p>'
-            .'<p>Your Medquest Legal Document Monitoring account has been approved by the Superadmin. You can now sign in and manage your deadline reminders.</p>'
-            .'<p><a href="'.e($loginUrl).'" style="display:inline-block;background:#1e3a8a;color:#ffffff;padding:10px 18px;text-decoration:none;font-weight:bold;">Sign In Now</a></p>'
-            .'</div></body></html>';
     }
 }
