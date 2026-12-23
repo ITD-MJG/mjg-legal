@@ -19,7 +19,7 @@
             font-family: ui-sans-serif, system-ui, sans-serif;
             line-height: 1.6;
         }
-        main { width: 100%; max-width: 30rem; padding: 2.5rem 2rem; border-radius: 0.75rem; background: #fff; color: #14142b; }
+        main { width: 100%; max-width: 30rem; padding: 2.5rem 2rem; border-radius: 0.75rem; background: #fff; color: #14142b; text-align: center; }
         img { display: block; height: 2.5rem; width: auto; max-width: 100%; margin: 0 auto 2rem; }
         h1 { font-size: 1.75rem; line-height: 1.25; letter-spacing: -0.02em; margin-bottom: 0.75rem; }
         p { color: #565a75; }
