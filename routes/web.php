@@ -21,6 +21,7 @@ use App\Livewire\Documents\Index as DocumentsIndex;
 use App\Livewire\Documents\Types\Create as DocumentTypeCreate;
 use App\Livewire\Documents\Types\Edit as DocumentTypeEdit;
 use App\Livewire\Documents\Types\Index as DocumentTypeIndex;
+use App\Livewire\Feedback\Create as FeedbackCreate;
 use App\Livewire\Notifications\All as NotificationsAll;
 use App\Livewire\Notifications\Index as NotificationsIndex;
 use App\Livewire\Settings\Permissions\Create as SettingsPermissionCreate;
@@ -74,6 +75,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/notifications/all', NotificationsAll::class)->name('notifications.all');
 
     Route::get('/smtp-settings', SmtpSettingsIndex::class)->name('smtp.settings');
+
+    Route::get('/feedback', FeedbackCreate::class)->name('feedback.create');
 
     Route::redirect('/user-approvals', '/settings/users');
 

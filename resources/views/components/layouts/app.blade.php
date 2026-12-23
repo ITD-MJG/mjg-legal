@@ -97,6 +97,13 @@
                                 </details>
                             </li>
 
+                            <li>
+                                <a href="{{ route('feedback.create') }}" class="{{ $navLinkClass }}" @if (request()->routeIs('feedback.create')) aria-current="page" @endif>
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
+                                    <span>Feedback</span>
+                                </a>
+                            </li>
+
                             @if ($permissions['canViewNotifications'] ?? false)
                                 <li>
                                     <a href="{{ route('notifications.index') }}" class="{{ $navLinkClass }}" @if ($notificationsActive) aria-current="page" @endif>
