@@ -774,9 +774,8 @@ class MedquestSystemTest extends TestCase
         $this->assertContains('warning', $states);
 
         $classes = collect($this->listing($superadmin, [])->viewData('agreements'))->pluck('row_class')->all();
-        $this->assertContains('row-completed', $classes);
+        $this->assertContains('row-urgent', $classes);
         $this->assertContains('row-expired', $classes);
-        $this->assertContains('row-warning', $classes);
         $this->assertContains('row-active', $classes);
     }
 

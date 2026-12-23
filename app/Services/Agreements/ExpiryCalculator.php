@@ -50,10 +50,10 @@ class ExpiryCalculator
             return $this->info('warning', 'row-urgent', 'badge-h3', "Urgent: {$days} Days Left ⚠️", "{$days} Days Left ⚠️", '3 Days Left', $days);
         }
         if ($days <= 7) {
-            return $this->info('warning', 'row-warning', 'badge-h7', "Expiring Soon ({$days} Days Left)", "{$days} Days Left", '7 Days Left', $days);
+            return $this->info('warning', 'row-urgent', 'badge-h7', "Expiring Soon ({$days} Days Left)", "{$days} Days Left", '7 Days Left', $days);
         }
         if ($days <= 14) {
-            return $this->info('warning', 'row-warning', 'badge-h14', "{$days} Days Left", "{$days} Days Left", '14 Days Left', $days);
+            return $this->info('warning', 'row-urgent', 'badge-h14', "{$days} Days Left", "{$days} Days Left", '14 Days Left', $days);
         }
         if ($days <= 30) {
             return $this->info('warning', 'row-warning-soft', 'badge-h30', "{$days} Days Left", "{$days} Days Left", '30 Days Left', $days);

@@ -59,14 +59,21 @@ class ExpiryCalculatorTest extends TestCase
         $c = new ExpiryCalculator;
 
         $this->assertSame('Expires Today! ⚠️', $c->expiryInfo('2026-06-01', false)['label']);
+        $this->assertSame('row-urgent', $c->expiryInfo('2026-06-01', false)['row_class']);
         $this->assertSame('Urgent: 3 Days Left ⚠️', $c->expiryInfo('2026-06-04', false)['label']);
+        $this->assertSame('row-urgent', $c->expiryInfo('2026-06-04', false)['row_class']);
         $this->assertSame('7 Days Left', $c->expiryInfo('2026-06-05', false)['next_stage']);
         $this->assertSame('Expiring Soon (4 Days Left)', $c->expiryInfo('2026-06-05', false)['label']);
+        $this->assertSame('row-urgent', $c->expiryInfo('2026-06-05', false)['row_class']);
         $this->assertSame('14 Days Left', $c->expiryInfo('2026-06-15', false)['next_stage']);
+        $this->assertSame('row-urgent', $c->expiryInfo('2026-06-15', false)['row_class']);
         $this->assertSame('30 Days Left', $c->expiryInfo('2026-06-29', false)['next_stage']);
         $this->assertSame('60 Days Left', $c->expiryInfo('2026-07-30', false)['next_stage']);
         $this->assertSame('90 Days Left', $c->expiryInfo('2026-08-30', false)['next_stage']);
+        $this->assertSame('row-warning-soft', $c->expiryInfo('2026-06-29', false)['row_class']);
+        $this->assertSame('row-warning-soft', $c->expiryInfo('2026-08-30', false)['row_class']);
         $this->assertSame('active', $c->expiryInfo('2026-09-01', false)['status']);
+        $this->assertSame('row-active', $c->expiryInfo('2026-09-01', false)['row_class']);
         $this->assertSame('Active (92 Days Left)', $c->expiryInfo('2026-09-01', false)['label']);
         $this->assertSame('Active (92 days)', $c->expiryInfo('2026-09-01', false)['short_label']);
         $this->assertSame('On Track', $c->expiryInfo('2026-09-01', false)['next_stage']);

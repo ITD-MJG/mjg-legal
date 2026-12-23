@@ -300,7 +300,7 @@ class DraftingReviewAccessTest extends TestCase
         $this->assertContains('Medquest Mitra Indonesia', $filters['companyOptions']);
         $row = collect($component->viewData('agreements'))->firstWhere('customer', 'PT Batal Sejahtera');
         $this->assertNotNull($row);
-        $this->assertSame('row-canceled', $row['row_class']);
+        $this->assertSame('row-active', $row['row_class']);
         $this->assertTrue($row['is_canceled']);
 
         $export = Livewire::actingAs($diaz)

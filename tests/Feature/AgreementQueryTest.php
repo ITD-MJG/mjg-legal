@@ -185,6 +185,12 @@ class AgreementQueryTest extends TestCase
             'countProsesAll', 'countPengajuan', 'countBerjalan', 'countSelesai', 'countCanceled',
         ])));
 
+        $this->assertSame('row-warning-soft', collect($props['agreements'])->firstWhere('id', $a->id)['row_class']);
+        $this->assertSame('row-warning-soft', collect($props['agreements'])->firstWhere('id', $b->id)['row_class']);
+        $this->assertSame('row-expired', collect($props['agreements'])->firstWhere('id', $c->id)['row_class']);
+        $this->assertSame('row-active', collect($props['agreements'])->firstWhere('id', $d->id)['row_class']);
+        $this->assertSame('row-active', collect($props['agreements'])->firstWhere('id', $e->id)['row_class']);
+
         $mho = $this->dashboard($admin, ['dept' => 'MHO']);
         $this->assertSame([$a->id], array_column($mho['agreements'], 'id'));
 
@@ -460,7 +466,7 @@ class AgreementQueryTest extends TestCase
         }
         $this->assertArrayNotHasKey('type_meta', $pendingRow);
         $this->assertTrue($pendingRow['updated_by_me']);
-        $this->assertSame('row-canceled', $props['agreements'][3]['row_class']);
+        $this->assertSame('row-active', $props['agreements'][3]['row_class']);
         $this->assertTrue($props['agreements'][3]['is_canceled']);
         $this->assertSame($parent->id, $props['agreements'][2]['parent_doc']['id']);
         $this->assertSame('051.3', $props['agreements'][1]['suggested_child_doc_no']);

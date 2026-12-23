@@ -40,18 +40,7 @@ class AgreementPresenter
             }
             $typeLabel = $typeTitles[$typeCode] ?? $typeCode;
 
-            $rowClass = '';
-            if ($process === ProcessStatus::CANCELED) {
-                $rowClass = 'row-canceled';
-            } elseif ($process === ProcessStatus::SELESAI) {
-                $rowClass = 'row-completed';
-            } elseif ($expInfo['status'] === 'expired') {
-                $rowClass = 'row-expired';
-            } elseif ($expInfo['status'] === 'warning') {
-                $rowClass = 'row-warning';
-            } elseif ($expInfo['status'] === 'active') {
-                $rowClass = 'row-active';
-            }
+            $rowClass = $expInfo['row_class'] ?? 'row-active';
 
             $row['expiry_info'] = $expInfo;
             $row['status_meta'] = $statusMeta;
