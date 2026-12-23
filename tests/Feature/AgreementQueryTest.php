@@ -674,7 +674,7 @@ class AgreementQueryTest extends TestCase
 
         Livewire::actingAs($admin)->test(\App\Livewire\Documents\Index::class)
             ->assertSeeInOrder(['Created At', 'Effective'])
-            ->assertSee('05 March 2026')
+            ->assertSee('05 MAR 2026')
             ->assertSee('14:07:09');
     }
 }
