@@ -43,8 +43,8 @@
         </div>
 
         @if ($isDocumentsResource)
-            <div class="grid grid-cols-2 gap-px border-t bg-border px-0 md:grid-cols-5">
-                <div class="bg-primary/5 p-4 dark:bg-primary/10">
+            <div class="grid grid-cols-2 gap-3 border-t p-4 md:grid-cols-5 md:p-5">
+                <div class="rounded-xl bg-primary/5 p-4 dark:bg-primary/10">
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                             <div class="text-xs font-medium text-muted-foreground">Total documents</div>
@@ -56,74 +56,30 @@
                     </div>
                     <div class="mt-2 text-xs text-muted-foreground">Visible in this view</div>
                 </div>
-                <div class="bg-emerald-50 p-4 dark:bg-emerald-950/25">
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="min-w-0">
-                            <div class="flex items-baseline gap-2">
-                                <span class="text-xs font-medium text-muted-foreground">Safe</span>
-                                <span class="text-xs tabular-nums text-muted-foreground">{{ $stats['pctSafe'] ?? 0 }}%</span>
-                            </div>
-                            <div class="mt-2 text-3xl font-semibold tabular-nums">{{ $stats['statSafe'] ?? 0 }}</div>
+                @foreach ([
+                    ['Safe', 'shield-check', 'text-emerald-600 dark:text-emerald-400', 'bg-emerald-50 dark:bg-emerald-950/25', 'bg-emerald-500'],
+                    ['Deadline', 'calendar-days', 'text-amber-600 dark:text-amber-400', 'bg-amber-50 dark:bg-amber-950/25', 'bg-amber-500'],
+                    ['Urgent', 'exclamation-triangle', 'text-orange-600 dark:text-orange-400', 'bg-orange-50 dark:bg-orange-950/25', 'bg-orange-500'],
+                    ['Expired', 'exclamation-circle', 'text-red-600 dark:text-red-400', 'bg-red-50 dark:bg-red-950/25', 'bg-red-500'],
+                ] as [$label, $icon, $iconClass, $bgClass, $barClass])
+                    <div class="flex min-h-24 flex-col justify-between gap-4 rounded-xl border border-border {{ $bgClass }} p-4 shadow-xs {{ $loop->last ? 'col-span-2 md:col-span-1' : '' }}">
+                        <div class="flex items-start justify-between gap-3">
+                            <span class="text-3xl leading-none font-semibold tracking-tight tabular-nums">{{ $stats['stat'.$label] ?? 0 }}</span>
+                            <span class="flex size-9 shrink-0 items-center justify-center rounded-lg border bg-background/70 dark:bg-background/30 {{ $iconClass }}">
+                                <x-heroicon :name="$icon" class="size-5" />
+                            </span>
                         </div>
-                        <span class="flex size-9 shrink-0 items-center justify-center rounded-lg border bg-background/70 dark:bg-background/30 text-emerald-600 dark:text-emerald-400">
-                            <x-heroicon name="shield-check" class="size-5" />
-                        </span>
-                    </div>
-                    <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                        <div class="h-full rounded-full bg-emerald-500" style="width: {{ min(100, max(0, (int) ($stats['pctSafe'] ?? 0))) }}%"></div>
-                    </div>
-                </div>
-                <div class="bg-amber-50 p-4 dark:bg-amber-950/25">
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="min-w-0">
-                            <div class="flex items-baseline gap-2">
-                                <span class="text-xs font-medium text-muted-foreground">Deadline</span>
-                                <span class="text-xs tabular-nums text-muted-foreground">{{ $stats['pctDeadline'] ?? 0 }}%</span>
+                        <div class="space-y-2">
+                            <div class="flex items-baseline justify-between gap-2">
+                                <span class="text-sm font-medium">{{ $label }}</span>
+                                <span class="text-xs tabular-nums text-muted-foreground">{{ $stats['pct'.$label] ?? 0 }}%</span>
                             </div>
-                            <div class="mt-2 text-3xl font-semibold tabular-nums">{{ $stats['statDeadline'] ?? 0 }}</div>
-                        </div>
-                        <span class="flex size-9 shrink-0 items-center justify-center rounded-lg border bg-background/70 dark:bg-background/30 text-amber-600 dark:text-amber-400">
-                            <x-heroicon name="calendar-days" class="size-5" />
-                        </span>
-                    </div>
-                    <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                        <div class="h-full rounded-full bg-amber-500" style="width: {{ min(100, max(0, (int) ($stats['pctDeadline'] ?? 0))) }}%"></div>
-                    </div>
-                </div>
-                <div class="bg-orange-50 p-4 dark:bg-orange-950/25">
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="min-w-0">
-                            <div class="flex items-baseline gap-2">
-                                <span class="text-xs font-medium text-muted-foreground">Urgent</span>
-                                <span class="text-xs tabular-nums text-muted-foreground">{{ $stats['pctUrgent'] ?? 0 }}%</span>
+                            <div class="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                                <div class="h-full rounded-full {{ $barClass }}" style="width: {{ min(100, max(0, (int) ($stats['pct'.$label] ?? 0))) }}%"></div>
                             </div>
-                            <div class="mt-2 text-3xl font-semibold tabular-nums">{{ $stats['statUrgent'] ?? 0 }}</div>
                         </div>
-                        <span class="flex size-9 shrink-0 items-center justify-center rounded-lg border bg-background/70 dark:bg-background/30 text-orange-600 dark:text-orange-400">
-                            <x-heroicon name="exclamation-triangle" class="size-5" />
-                        </span>
                     </div>
-                    <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                        <div class="h-full rounded-full bg-orange-500" style="width: {{ min(100, max(0, (int) ($stats['pctUrgent'] ?? 0))) }}%"></div>
-                    </div>
-                </div>
-                <div class="col-span-2 bg-red-50 p-4 md:col-span-1 dark:bg-red-950/25">
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="min-w-0">
-                            <div class="flex items-baseline gap-2">
-                                <span class="text-xs font-medium text-muted-foreground">Expired</span>
-                                <span class="text-xs tabular-nums text-muted-foreground">{{ $stats['pctExpired'] ?? 0 }}%</span>
-                            </div>
-                            <div class="mt-2 text-3xl font-semibold tabular-nums">{{ $stats['statExpired'] ?? 0 }}</div>
-                        </div>
-                        <span class="flex size-9 shrink-0 items-center justify-center rounded-lg border bg-background/70 dark:bg-background/30 text-red-600 dark:text-red-400">
-                            <x-heroicon name="exclamation-circle" class="size-5" />
-                        </span>
-                    </div>
-                    <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                        <div class="h-full rounded-full bg-red-500" style="width: {{ min(100, max(0, (int) ($stats['pctExpired'] ?? 0))) }}%"></div>
-                    </div>
-                </div>
+                @endforeach
             </div>
         @endif
     </div>
