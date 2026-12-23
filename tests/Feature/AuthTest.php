@@ -10,6 +10,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\View;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -93,6 +95,28 @@ class AuthTest extends TestCase
         $this->actingAs($admin)->get('/logout')->assertRedirect(route('login'));
         $this->assertGuest();
         $this->assertSame('You have been signed out.', session('toasts.0.description'));
+    }
+
+    public function test_remember_me_sets_the_remember_cookie(): void
+    {
+        $user = $this->user('user', ['password' => 'secret123']);
+        $cookie = Auth::guard()->getRecallerName();
+
+        Livewire::test(Login::class)
+            ->set('identitas', $user->email)
+            ->set('password', 'secret123')
+            ->call('login');
+        $this->assertFalse(Cookie::hasQueued($cookie));
+
+        Auth::logout();
+        Cookie::flushQueuedCookies();
+
+        Livewire::test(Login::class)
+            ->set('identitas', $user->email)
+            ->set('password', 'secret123')
+            ->set('remember', true)
+            ->call('login');
+        $this->assertTrue(Cookie::hasQueued($cookie));
     }
 
     public function test_successful_login_does_not_flash_success_notification(): void

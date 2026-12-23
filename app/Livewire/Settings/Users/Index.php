@@ -58,7 +58,12 @@ class Index extends Component
             return;
         }
 
-        $target->update(['status' => $status]);
+        $target->forceFill(['status' => $status]);
+        // Drop the "Remember Me" cookie of anyone losing access.
+        if ($status !== 'approved') {
+            $target->remember_token = Str::random(60);
+        }
+        $target->save();
         Toast::success("User {$status}.");
     }
 

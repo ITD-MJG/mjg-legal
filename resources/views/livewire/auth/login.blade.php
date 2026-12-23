@@ -44,11 +44,16 @@
             </div>
         </div>
 
+        <label for="remember" class="flex w-fit cursor-pointer items-center gap-2 font-normal text-black">
+            <input id="remember" type="checkbox" wire:model="remember" class="input !size-4">
+            <span>Remember Me</span>
+        </label>
+
         <button type="submit" class="btn mt-1 h-auto min-h-10 w-full !px-8 !py-3 text-sm font-semibold !bg-[#101399] !text-white hover:!bg-[#0D0F7A] focus-visible:!ring-[#101399]/40 sm:mt-2 sm:min-h-12 sm:!py-4 sm:text-base" data-variant="primary" data-size="lg" wire:loading.attr="disabled" wire:target="login">
             <span wire:loading.remove wire:target="login">Sign In</span>
             <span wire:loading wire:target="login">Signing in…</span>
         </button>
     </form>
 
-    <p class="mt-4 text-center text-xs text-muted-foreground sm:mt-6">Need access? Contact your Superadmin.</p>
+    <p class="mt-4 text-center text-xs text-muted-foreground sm:mt-6">Need access? Contact IT Department.</p>
 </div>

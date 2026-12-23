@@ -18,6 +18,8 @@ class Login extends Component
 
     public string $password = '';
 
+    public bool $remember = false;
+
     public function mount(): void
     {
         if (Auth::check()) {
@@ -74,7 +76,7 @@ class Login extends Component
             return;
         }
 
-        Auth::login($user);
+        Auth::login($user, $this->remember);
         session()->regenerate();
 
         $redirectQuery = [];
