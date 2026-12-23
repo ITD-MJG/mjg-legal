@@ -6,7 +6,6 @@ use App\Livewire\UserApprovals\Index as UserApprovalsIndex;
 use App\Models\Agreement;
 use App\Models\AgreementHistory;
 use App\Models\Department;
-use App\Models\NotificationRecipient;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -237,13 +236,6 @@ class UserApprovalTest extends TestCase
 
         $pending->refresh();
         $this->assertSame('approved', $pending->status);
-        $this->assertDatabaseHas('notification_recipients', [
-            'email' => 'pending@example.test',
-            'department' => 'MHO',
-            'label' => 'Pending Person (PND)',
-            'is_active' => 1,
-            'added_by_user_id' => $super->id,
-        ]);
         $this->assertStringContainsString('APPROVED', (string) session('toasts.0.description'));
     }
 
@@ -292,14 +284,6 @@ class UserApprovalTest extends TestCase
             'tanggal_input' => '2026-01-01',
             'aksi' => 'CREATE',
         ]);
-        $recipient = NotificationRecipient::create([
-            'email' => 'target@example.test',
-            'department' => 'MHO',
-            'label' => 'Target',
-            'is_active' => true,
-            'added_by_user_id' => $target->id,
-        ]);
-
         Livewire::actingAs($super)
             ->test(UserApprovalsIndex::class)
             ->call('delete', $target->id)
@@ -309,7 +293,6 @@ class UserApprovalTest extends TestCase
         $this->assertDatabaseMissing('users', ['id' => $target->id]);
         $this->assertSame($super->id, (int) $agreement->fresh()->created_by_user_id);
         $this->assertSame($super->id, (int) $history->fresh()->user_id);
-        $this->assertSame($super->id, (int) $recipient->fresh()->added_by_user_id);
     }
 
     public function test_set_role_and_update_departments_sync_roles_and_legacy_columns(): void

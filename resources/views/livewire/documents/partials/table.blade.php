@@ -6,7 +6,11 @@
 <section class="card gap-0 overflow-visible py-0">
     @include('livewire.documents.partials.filters')
 
-    <div class="overflow-x-auto rounded-b-xl px-0">
+    @php
+        $paginator = new \Illuminate\Pagination\LengthAwarePaginator($agreements, $pagination['total'] ?? 0, $pagination['perPage'] ?? 15, $pagination['currentPage'] ?? 1, ['pageName' => 'p']);
+    @endphp
+
+    <div class="overflow-x-auto px-0">
         <div class="table-container">
             <table class="table w-full min-w-[980px] text-sm">
                 <thead class="bg-muted/40 text-xs text-muted-foreground">
@@ -76,13 +80,6 @@
                             </td>
                             <td class="whitespace-normal p-3 align-top">
                                 <div class="font-medium">{{ ($row['customer'] ?? '') !== '' ? $row['customer'] : ($row['document_title'] ?? '') }}</div>
-                                <div class="text-xs text-muted-foreground">{{ $row['document_title'] ?? '' }}</div>
-                                @if (! empty($row['product_description']))
-                                    <div class="text-xs text-muted-foreground">Product: {{ $row['product_description'] }}</div>
-                                @endif
-                                @if (! empty($row['issued_by']) || ! empty($row['principal_name']))
-                                    <div class="text-xs text-muted-foreground">Issued By: {{ $row['issued_by'] ?? '' }} &middot; Principal: {{ $row['principal_name'] ?? '' }}</div>
-                                @endif
                             </td>
                             <td class="whitespace-nowrap p-3 align-top">{{ $row['org_code'] ?? '' }}</td>
                             <td class="whitespace-nowrap p-3 align-top">
@@ -111,20 +108,6 @@
                                         data-variant="outline"
                                         data-size="sm"
                                     >Edit</a>
-                                    <button
-                                        type="button"
-                                        class="btn"
-                                        data-variant="outline"
-                                        data-size="sm"
-                                        wire:click="openModal('status', '{{ $row['uuid'] }}')"
-                                    >Status</button>
-                                    <button
-                                        type="button"
-                                        class="btn"
-                                        data-variant="outline"
-                                        data-size="sm"
-                                        wire:click="openModal('note', '{{ $row['uuid'] }}')"
-                                    >Note</button>
                                     @if (($row['doc_type'] ?? '') === 'DRAFTING_REVIEW')
                                         <button
                                             type="button"
@@ -148,8 +131,7 @@
                                         class="btn"
                                         data-variant="destructive"
                                         data-size="sm"
-                                        wire:click="deleteAgreement('{{ $row['uuid'] }}')"
-                                        wire:confirm="Delete this document?"
+                                        x-on:click="$dispatch('confirm-delete', { message: 'Delete this document? This cannot be undone.', action: () => $wire.deleteAgreement('{{ $row['uuid'] }}') })"
                                     >Delete</button>
                                 </div>
                             </td>
@@ -162,5 +144,9 @@
                 </tbody>
             </table>
         </div>
+    </div>
+
+    <div class="px-4 pb-3">
+        <x-table-pagination :paginator="$paginator" :per-page="$perPage" />
     </div>
 </section>

@@ -10,6 +10,7 @@ use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class AgreementQueryTest extends TestCase
@@ -616,5 +617,48 @@ class AgreementQueryTest extends TestCase
         $this->assertSame('MHO', $shown['Medquest Jaya Global']);
         $this->assertSame('MMG', $shown['Medquest Mitra Global']);
         $this->assertSame('MHO', $shown['']);
+    }
+
+    public function test_documents_table_shows_row_count_and_pages_through_results(): void
+    {
+        $admin = $this->makeUser('admin', 'ADM1');
+        foreach (range(1, 16) as $i) {
+            $this->makeAgreement(['creator' => $admin]);
+        }
+
+        Livewire::actingAs($admin)->test(\App\Livewire\Documents\Index::class)
+            ->assertSee('Showing 1 to 15 of 16 results')
+            ->assertSee('Rows per page')
+            ->call('nextPage', 'p')
+            ->assertSee('Showing 16 to 16 of 16 results')
+            ->call('previousPage', 'p')
+            ->assertSet('page', 1)
+            ->set('perPage', 25)
+            ->assertSee('Showing 1 to 16 of 16 results');
+    }
+
+    public function test_expiry_cards_filter_documents_and_keep_their_counts(): void
+    {
+        $admin = $this->makeUser('admin', 'ADM3');
+        foreach (['SOON-10' => 10, 'LATER-50' => 50, 'PAST-1' => -1, 'FAR-200' => 200] as $number => $days) {
+            $this->makeAgreement([
+                'creator' => $admin,
+                'document_number' => $number,
+                'expiry_date' => today()->addDays($days)->toDateString(),
+                'expiry_date_na' => 0,
+            ]);
+        }
+
+        $component = Livewire::actingAs($admin)->test(\App\Livewire\Documents\Index::class);
+
+        foreach (['SAFE' => 3, 'DEADLINE_ALL' => 2, 'URGENT' => 1, 'EXPIRED' => 1] as $band => $count) {
+            $component->call('filterByExpiry', $band)->assertSet('status', $band);
+            $this->assertCount($count, $component->viewData('agreements'), $band);
+            $this->assertSame(4, $component->viewData('stats')['statTotal']);
+            $this->assertSame(3, $component->viewData('stats')['statSafe']);
+        }
+
+        $component->call('filterByExpiry', 'EXPIRED')->assertSet('status', 'ALL');
+        $this->assertCount(4, $component->viewData('agreements'));
     }
 }

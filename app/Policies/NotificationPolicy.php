@@ -4,45 +4,10 @@ namespace App\Policies;
 
 use App\Models\DocumentType;
 use App\Models\EmailNotification;
-use App\Models\NotificationRecipient;
 use App\Models\User;
 
 class NotificationPolicy
 {
-    public function manageRecipients(User $user): bool
-    {
-        return $user->checkPermissionTo('manage-notification-recipients');
-    }
-
-    public function toggleRecipient(User $user, NotificationRecipient $recipient): bool
-    {
-        if (! $this->manageRecipients($user)) {
-            return false;
-        }
-
-        if ($user->isPrivileged()) {
-            return true;
-        }
-
-        $allowedDepts = $user->allowedDepartments();
-        if (in_array('ALL', $allowedDepts, true)) {
-            return true;
-        }
-
-        $recDept = strtoupper(trim((string) $recipient->department));
-        $recEmail = strtolower(trim((string) $recipient->email));
-        $ownEmail = strtolower(trim((string) $user->email));
-
-        return ($recDept !== '' && in_array($recDept, $allowedDepts, true))
-            || (int) $recipient->added_by_user_id === (int) $user->id
-            || ($ownEmail !== '' && $recEmail === $ownEmail);
-    }
-
-    public function deleteRecipient(User $user, NotificationRecipient $recipient): bool
-    {
-        return $this->toggleRecipient($user, $recipient);
-    }
-
     public function viewLog(User $user, EmailNotification $log): bool
     {
         if (! $user->checkPermissionTo('view-notifications')) {

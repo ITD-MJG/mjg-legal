@@ -8,6 +8,7 @@ use App\Models\AgreementHistory;
 use App\Models\Department;
 use App\Models\DocumentType;
 use App\Models\User;
+use App\Services\Agreements\StatusWorkflow;
 use App\Services\Agreements\DateFormatter;
 use App\Services\Agreements\ExpiryCalculator;
 use App\Services\DraftingReview\DraftingCatalog;
@@ -181,10 +182,12 @@ class CreateAgreement
                 'aksi' => 'CREATE',
             ]);
 
+            app(StatusWorkflow::class)->advance($agreement, [], $user, $file !== null);
+
             return $agreement;
         });
 
-        if (! $expiryNa && $expiryDate && ! in_array($status, ['SELESAI', 'CANCELED'], true)) {
+        if (! $expiryNa && $expiryDate && $agreement->status_proses !== 'CANCELED') {
             try {
                 $days = $this->expiry->daysUntilExpiry($expiryDate);
                 $milestone = NotificationMilestone::resolveForDays($days);

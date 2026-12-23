@@ -178,7 +178,7 @@ class NotificationDispatcherTest extends TestCase
 
         $scanner = app(DeadlineScanner::class);
         $first = $scanner->run(false);
-        $this->assertCount(1, $first);
+        $this->assertCount(2, $first);
         $this->assertSame('H-30', $first[0]['tipe']);
         $this->assertNotNull($agreement->fresh()->notif_h30_sent_at);
 

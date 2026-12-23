@@ -74,8 +74,8 @@ class ExpiryCalculatorTest extends TestCase
         $this->assertSame('row-warning-soft', $c->expiryInfo('2026-08-30', false)['row_class']);
         $this->assertSame('active', $c->expiryInfo('2026-09-01', false)['status']);
         $this->assertSame('row-active', $c->expiryInfo('2026-09-01', false)['row_class']);
-        $this->assertSame('Active (92 Days Left)', $c->expiryInfo('2026-09-01', false)['label']);
-        $this->assertSame('Active (92 days)', $c->expiryInfo('2026-09-01', false)['short_label']);
+        $this->assertSame('92 Days Left', $c->expiryInfo('2026-09-01', false)['label']);
+        $this->assertSame('92 Days Left', $c->expiryInfo('2026-09-01', false)['short_label']);
         $this->assertSame('On Track', $c->expiryInfo('2026-09-01', false)['next_stage']);
     }
 

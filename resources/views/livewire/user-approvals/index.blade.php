@@ -109,8 +109,7 @@
                                             class="btn"
                                             data-variant="destructive"
                                             data-size="sm"
-                                            wire:click="delete('{{ $user['id'] }}')"
-                                            wire:confirm="Delete account {{ $user['kode_singkatan'] }}?"
+                                            x-on:click="$dispatch('confirm-delete', { message: @js('Delete account '.$user['kode_singkatan'].'? This cannot be undone.'), action: () => $wire.delete('{{ $user['id'] }}') })"
                                         >Delete</button>
                                     </div>
                                 </td>

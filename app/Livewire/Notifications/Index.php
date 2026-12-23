@@ -2,35 +2,82 @@
 
 namespace App\Livewire\Notifications;
 
-use App\Actions\Notifications\AddRecipient;
 use App\Actions\Notifications\ClearLogs;
-use App\Actions\Notifications\DeleteRecipient;
 use App\Actions\Notifications\RunNotificationScan;
-use App\Actions\Notifications\ToggleRecipient;
 use App\Models\Department;
+use App\Models\DocumentType;
 use App\Models\EmailNotification;
-use App\Models\NotificationRecipient;
 use App\Models\User;
+use App\Services\Agreements\AgreementPresenter;
 use App\Services\Agreements\AgreementQuery;
+use App\Services\DraftingReview\DraftingCatalog;
 use App\Services\Notifications\DeadlineScanner;
 use App\Services\Notifications\NotificationDispatcher;
 use App\Support\Toast;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
+use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 #[Layout('components.layouts.app')]
 #[Title('Deadline Monitoring')]
 class Index extends Component
 {
-    public string $email = '';
+    use WithPagination;
 
-    public string $label = '';
+    private const SORTS = ['document_number', 'detail', 'department', 'status', 'effective', 'expiry'];
 
-    public string $department = '';
+    private const LOG_SORTS = [
+        'sent_at' => 'e.sent_at',
+        'document' => 'a.document_number',
+        'recipient' => 'e.recipient_email',
+        'type' => 'e.tipe_notif',
+        'subject' => 'e.subject',
+        'status' => 'e.status_kirim',
+    ];
+
+    #[Url(except: '')]
+    public string $q = '';
+
+    #[Url(except: 'ALL')]
+    public string $dept = 'ALL';
+
+    #[Url(except: 'ALL')]
+    public string $company = 'ALL';
+
+    #[Url(as: 'doc_type', except: 'ALL')]
+    public string $docType = 'ALL';
+
+    #[Url(except: 'expiry')]
+    public string $sort = 'expiry';
+
+    #[Url(except: 'asc')]
+    public string $dir = 'asc';
+
+    #[Url(except: 15)]
+    public int $perPage = 15;
+
+    #[Url(as: 'log_q', except: '')]
+    public string $logQ = '';
+
+    #[Url(as: 'log_read', except: 'all')]
+    public string $logRead = 'all';
+
+    #[Url(as: 'log_type', except: '')]
+    public string $logType = '';
+
+    #[Url(as: 'log_sort', except: 'sent_at')]
+    public string $logSort = 'sent_at';
+
+    #[Url(as: 'log_dir', except: 'desc')]
+    public string $logDir = 'desc';
+
+    #[Url(as: 'log_per_page', except: 15)]
+    public int $logPerPage = 15;
 
     public ?string $previewSubject = null;
 
@@ -58,119 +105,58 @@ class Index extends Component
         }
     }
 
-    public function addRecipient(?array $input = null): void
+    public function updated(string $property): void
     {
-        $user = $this->currentUser();
-        if (! $user) {
-            $this->redirectRoute('login');
-
-            return;
+        if (in_array($property, ['q', 'dept', 'company', 'docType', 'perPage'], true)) {
+            $this->resetPage('p');
         }
-
-        if (! $user->can('view-notifications')) {
-            $this->denyView();
-            return;
+        if (in_array($property, ['logQ', 'logRead', 'logType', 'logPerPage'], true)) {
+            $this->resetPage('logs');
         }
-
-        if (! $user->can('manage-notification-recipients')) {
-            Toast::error('You do not have permission to add recipients.');
-            $this->redirectRoute('notifications.index');
-
-            return;
-        }
-
-        $payload = [
-            'email' => $this->email,
-            'label' => $this->label,
-            'department' => $this->department,
-        ];
-        if (is_array($input)) {
-            $payload = array_merge($payload, $input);
-        }
-
-        try {
-            $res = app(AddRecipient::class)->execute($payload, $user);
-        } catch (ValidationException $e) {
-            Toast::error($e->validator->errors()->first());
-            $this->redirectRoute('notifications.index');
-
-            return;
-        } catch (\RuntimeException $e) {
-            Toast::error($e->getMessage());
-            $this->redirectRoute('notifications.index');
-
-            return;
-        }
-
-        $rec = $res['recipient'];
-        $email = $rec->email;
-        $dept = $rec->department;
-        $note = $res['gateway_ready'] ? '' : ' Note: System SMTP is not active yet — configure System SMTP Gateway to send emails directly.';
-        $msg = "Notification email {$email} ({$dept}) saved! "
-            .($res['dispatched'] > 0 ? "{$res['dispatched']} due deadline reminder(s) dispatched immediately." : 'Ready to receive automated deadline reminders.').$note;
-
-        $this->email = '';
-        $this->label = '';
-        $this->department = '';
-
-        Toast::success($msg);
-        $this->redirectRoute('notifications.index');
     }
 
-    public function toggleRecipient(string $recipientId): void
+    public function applyFilters(): void
     {
-        $user = $this->currentUser();
-        if (! $user) {
-            $this->redirectRoute('login');
-
-            return;
-        }
-
-        if (! $user->can('view-notifications')) {
-            $this->denyView();
-
-            return;
-        }
-
-        $rec = (new NotificationRecipient)->resolveRouteBinding($recipientId);
-        if ($rec && $user->can('toggleRecipient', $rec)) {
-            $new = app(ToggleRecipient::class)->execute($rec);
-            Toast::success("Recipient {$rec->email} is now ".($new ? 'Active' : 'Paused').'.');
-        } elseif ($rec) {
-            Toast::error('You do not have permission to update this recipient.');
-        } else {
-            Toast::error('Recipient record not found.');
-        }
-
-        $this->redirectRoute('notifications.index');
+        $this->resetPage('p');
     }
 
-    public function deleteRecipient(string $recipientId): void
+    public function resetFilters(): void
     {
-        $user = $this->currentUser();
-        if (! $user) {
-            $this->redirectRoute('login');
+        $this->reset('q', 'dept', 'company', 'docType');
+        $this->resetPage('p');
+    }
 
+    public function sortBy(string $column): void
+    {
+        if (! in_array($column, self::SORTS, true)) {
             return;
         }
 
-        if (! $user->can('view-notifications')) {
-            $this->denyView();
+        $this->dir = $this->sort === $column && $this->dir === 'asc' ? 'desc' : 'asc';
+        $this->sort = $column;
+        $this->resetPage('p');
+    }
 
+    public function applyLogFilters(): void
+    {
+        $this->resetPage('logs');
+    }
+
+    public function resetLogFilters(): void
+    {
+        $this->reset('logQ', 'logRead', 'logType');
+        $this->resetPage('logs');
+    }
+
+    public function sortLogs(string $column): void
+    {
+        if (! isset(self::LOG_SORTS[$column])) {
             return;
         }
 
-        $rec = (new NotificationRecipient)->resolveRouteBinding($recipientId);
-        if ($rec && $user->can('deleteRecipient', $rec)) {
-            app(DeleteRecipient::class)->execute($rec);
-            Toast::success("Recipient {$rec->email} removed.");
-        } elseif ($rec) {
-            Toast::error('You do not have permission to delete this recipient.');
-        } else {
-            Toast::error('Recipient record not found.');
-        }
-
-        $this->redirectRoute('notifications.index');
+        $this->logDir = $this->logSort === $column && $this->logDir === 'asc' ? 'desc' : 'asc';
+        $this->logSort = $column;
+        $this->resetPage('logs');
     }
 
     public function runNow(): void
@@ -190,14 +176,14 @@ class Index extends Component
 
         if (! $user->can('run-notification-scan')) {
             Toast::error('Access denied. Only Superadmin can run the reminder scan manually.');
-            $this->redirectRoute('notifications.index');
+            $this->backToPage();
 
             return;
         }
 
         $results = app(RunNotificationScan::class)->execute();
         Toast::success('Deadline reminder scan completed: '.count($results).' reminder email(s) dispatched.');
-        $this->redirectRoute('notifications.index');
+        $this->backToPage();
     }
 
     public function clearLogs(): void
@@ -217,7 +203,7 @@ class Index extends Component
 
         app(ClearLogs::class)->execute($user);
         Toast::success('Email log history cleared successfully.');
-        $this->redirectRoute('notifications.index');
+        $this->backToPage();
     }
 
     public function markAllAsRead(): void
@@ -245,7 +231,7 @@ class Index extends Component
         $query->update(['is_read' => true]);
 
         Toast::success('All notifications marked as read.');
-        $this->redirectRoute('notifications.index');
+        $this->backToPage();
     }
 
     public function markAsRead(int $logId): void
@@ -266,7 +252,7 @@ class Index extends Component
         $log = EmailNotification::find($logId);
         if (! $log || ! $this->canModifyLog($user, $log)) {
             Toast::error('You do not have permission to update this email log.');
-            $this->redirectRoute('notifications.index');
+            $this->backToPage();
 
             return;
         }
@@ -276,7 +262,7 @@ class Index extends Component
             $log->save();
         }
         Toast::success('Email log marked as read.');
-        $this->redirectRoute('notifications.index');
+        $this->backToPage();
     }
 
     public function clearLog(int $logId): void
@@ -297,14 +283,14 @@ class Index extends Component
         $log = EmailNotification::find($logId);
         if (! $log || ! $this->canModifyLog($user, $log)) {
             Toast::error('You do not have permission to clear this email log.');
-            $this->redirectRoute('notifications.index');
+            $this->backToPage();
 
             return;
         }
 
         $log->delete();
         Toast::success('Email log cleared.');
-        $this->redirectRoute('notifications.index');
+        $this->backToPage();
     }
 
     public function openPreview(int $logId): void
@@ -325,7 +311,7 @@ class Index extends Component
         $log = EmailNotification::find($logId);
         if (! $log || ! $user->can('viewLog', $log)) {
             Toast::error('You do not have permission to preview this email log.');
-            $this->redirectRoute('notifications.index');
+            $this->backToPage();
 
             return;
         }
@@ -346,76 +332,173 @@ class Index extends Component
         if (! $user || ! $user->can('view-notifications')) {
             return view('livewire.notifications.index', [
                 'upcomingH' => [],
+                'deadlinePaginator' => new LengthAwarePaginator([], 0, 15),
+                'departments' => [],
+                'companyOptions' => [],
+                'documentTypes' => [],
                 'emailLogs' => [],
-                'recipients' => [],
-                'recipientDepts' => [],
+                'logPaginator' => new LengthAwarePaginator([], 0, 15),
+                'logTypes' => [],
                 'smtpStatus' => [],
                 'canRunScan' => false,
-                'canManageSmtp' => false,
                 'canClearAllLogs' => false,
-                'canManageRecipients' => false,
             ]);
         }
 
-        $queries = app(AgreementQuery::class);
-        $uId = $user->id;
-        $allowedDepts = $user->allowedDepartments();
-        $privileged = $user->isPrivileged();
+        $deadlines = $this->deadlines($user);
+        $logs = $this->logs($user);
+        $allowedDocTypes = $user->allowedDocTypes();
 
-        $upcomingH = $queries->upcomingDeadlineItems($user);
+        return view('livewire.notifications.index', [
+            'upcomingH' => $deadlines['paginator']->items(),
+            'deadlinePaginator' => $deadlines['paginator'],
+            'departments' => Department::query()->orderBy('kode_dept')->get()->toArray(),
+            'companyOptions' => $deadlines['companies'],
+            'documentTypes' => DocumentType::active()->orderBy('id')->get()
+                ->filter(fn (DocumentType $type) => in_array($type->code, $allowedDocTypes, true))
+                ->values()->toArray(),
+            'emailLogs' => $logs['paginator']->items(),
+            'logPaginator' => $logs['paginator'],
+            'logTypes' => $logs['types'],
+            'smtpStatus' => app(NotificationDispatcher::class)->smtpStatus(),
+            'canRunScan' => $user->can('run-notification-scan'),
+            'canClearAllLogs' => $user->can('clear-all-notification-logs'),
+        ]);
+    }
 
-        $recipientsQuery = NotificationRecipient::query()->orderBy('department')->orderBy('email');
-        if (! $privileged) {
-            $recipientsQuery->where(function ($q) use ($uId, $user, $allowedDepts) {
-                $q->where('added_by_user_id', $uId);
-                if (! empty($user->email)) {
-                    $q->orWhere('email', $user->email);
+    private function deadlines(User $user): array
+    {
+        $this->perPage = $this->pageSize($this->perPage);
+        $all = collect(app(AgreementQuery::class)->upcomingDeadlineItems($user));
+        $companies = $all->pluck('company_name')->filter()->unique()->sort()->values()->all();
+
+        $needle = mb_strtolower(trim($this->q));
+        $rows = $all
+            ->when($this->dept !== 'ALL', fn ($rows) => $rows->where('department', $this->dept))
+            ->when($this->company !== 'ALL', fn ($rows) => $rows->where('company_name', $this->company))
+            ->when($this->docType !== 'ALL', fn ($rows) => $rows->filter(
+                fn ($row) => ($row['doc_type'] ?: DocumentType::COOPERATION) === $this->docType
+            ))
+            ->when($needle !== '', fn ($rows) => $rows->filter(function ($row) use ($needle) {
+                foreach (['document_number', 'customer', 'document_title', 'product_description', 'company_name', 'principal_name', 'issued_by'] as $column) {
+                    if (str_contains(mb_strtolower((string) ($row[$column] ?? '')), $needle)) {
+                        return true;
+                    }
                 }
-                if (in_array('ALL', $allowedDepts, true)) {
-                    $q->orWhere('department', 'ALL');
-                } elseif (! empty($allowedDepts)) {
-                    $q->orWhereIn('department', $allowedDepts);
+
+                return false;
+            }))
+            ->sortBy(fn ($row) => match ($this->sort) {
+                'document_number' => (string) $row['document_number'],
+                'detail' => (string) ($row['customer'] ?: $row['document_title']),
+                'department' => (string) $row['department'],
+                'status' => (string) $row['status_proses'],
+                'effective' => (string) $row['effective_date'],
+                default => $row['sisa_hari'],
+            }, SORT_REGULAR, $this->dir === 'desc')
+            ->values();
+
+        $page = $this->clampPage('p', $rows->count(), $this->perPage);
+        $pageRows = $rows->forPage($page, $this->perPage)->values()->all();
+
+        $meta = in_array(DocumentType::DRAFTING_REVIEW, $user->allowedDocTypes(), true)
+            ? app(DraftingCatalog::class)->docMapAndSuggestions($pageRows)
+            : ['doc_map' => [], 'suggestions' => []];
+        $presented = app(AgreementPresenter::class)->presentRows(
+            $pageRows,
+            $meta['doc_map'],
+            $meta['suggestions'],
+            (string) $user->kode_singkatan
+        );
+
+        return [
+            'paginator' => new LengthAwarePaginator($presented, $rows->count(), $this->perPage, $page, ['pageName' => 'p']),
+            'companies' => $companies,
+        ];
+    }
+
+    private function logs(User $user): array
+    {
+        $this->logPerPage = $this->pageSize($this->logPerPage);
+        $query = DB::table('email_notifications as e')
+            ->leftJoin('agreements as a', 'a.id', '=', 'e.agreement_id');
+        if (! $user->isPrivileged()) {
+            app(AgreementQuery::class)->visibleTo($query, $user, 'a');
+        }
+        $types = (clone $query)->whereNotNull('e.tipe_notif')->distinct()->orderBy('e.tipe_notif')->pluck('e.tipe_notif')->all();
+
+        $needle = trim($this->logQ);
+        if ($needle !== '') {
+            $query->where(function ($q) use ($needle) {
+                foreach (['e.subject', 'e.recipient_email', 'a.document_number', 'a.customer'] as $column) {
+                    $q->orWhere($column, 'LIKE', '%'.$needle.'%');
                 }
             });
         }
-        $recipients = $recipientsQuery->get()->toArray();
-
-        $allDepts = Department::query()->orderBy('kode_dept', 'asc')->get()->toArray();
-        $recipientDepts = ($privileged || in_array('ALL', $allowedDepts, true))
-            ? $allDepts
-            : array_values(array_filter(
-                $allDepts,
-                fn ($d) => in_array(strtoupper((string) $d['kode_dept']), $allowedDepts, true)
-            ));
-
-        $smtpStatus = app(NotificationDispatcher::class)->smtpStatus();
-
-        $logs = DB::table('email_notifications as e')
-            ->leftJoin('agreements as a', 'a.id', '=', 'e.agreement_id')
-            ->select('e.*', 'a.uuid as agreement_uuid', 'a.department', 'a.customer', 'a.document_title', 'a.document_number', 'a.expiry_date');
-        if (! $privileged) {
-            $queries->visibleTo($logs, $user, 'a');
+        if (in_array($this->logRead, ['read', 'unread'], true)) {
+            $query->where('e.is_read', $this->logRead === 'read');
         }
-        $emailLogs = $logs->orderByDesc('e.id')->limit(100)->get()->map(function ($r) use ($user) {
-            $row = (array) $r;
-            $row['is_read'] = (bool) ($row['is_read'] ?? false);
-            $row['can_modify'] = $this->logBelongsToUser($user, $row)
-                || $user->can('clear-all-notification-logs');
+        if ($this->logType !== '') {
+            $query->where('e.tipe_notif', $this->logType);
+        }
 
-            return $row;
-        })->all();
+        $total = (clone $query)->count();
+        $page = $this->clampPage('logs', $total, $this->logPerPage);
+        $rows = $query
+            ->select('e.*', 'a.uuid as agreement_uuid', 'a.department', 'a.customer', 'a.document_title', 'a.document_number', 'a.expiry_date')
+            ->orderBy(self::LOG_SORTS[$this->logSort] ?? 'e.sent_at', $this->logDir === 'asc' ? 'asc' : 'desc')
+            ->orderByDesc('e.id')
+            ->forPage($page, $this->logPerPage)
+            ->get()
+            ->map(function ($r) use ($user) {
+                $row = (array) $r;
+                $row['is_read'] = (bool) ($row['is_read'] ?? false);
+                $row['can_modify'] = $this->logBelongsToUser($user, $row)
+                    || $user->can('clear-all-notification-logs');
 
-        return view('livewire.notifications.index', [
-            'upcomingH' => $upcomingH,
-            'emailLogs' => $emailLogs,
-            'recipients' => $recipients,
-            'recipientDepts' => $recipientDepts,
-            'smtpStatus' => $smtpStatus,
-            'canRunScan' => $user->can('run-notification-scan'),
-            'canManageSmtp' => $user->can('manage-smtp-settings'),
-            'canClearAllLogs' => $user->can('clear-all-notification-logs'),
-            'canManageRecipients' => $user->can('manage-notification-recipients'),
-        ]);
+                return $row;
+            })->all();
+
+        return [
+            'paginator' => new LengthAwarePaginator($rows, $total, $this->logPerPage, $page, ['pageName' => 'logs']),
+            'types' => $types,
+        ];
+    }
+
+    private function pageSize(int $size): int
+    {
+        return in_array($size, [15, 25, 50, 100], true) ? $size : 15;
+    }
+
+    private function clampPage(string $name, int $total, int $perPage): int
+    {
+        $last = max(1, (int) ceil($total / $perPage));
+        if ($this->getPage($name) > $last) {
+            $this->setPage($last, $name);
+        }
+
+        return max(1, (int) $this->getPage($name));
+    }
+
+    private function backToPage(): void
+    {
+        $this->redirectRoute('notifications.index', array_filter([
+            'q' => $this->q,
+            'dept' => $this->dept === 'ALL' ? null : $this->dept,
+            'company' => $this->company === 'ALL' ? null : $this->company,
+            'doc_type' => $this->docType === 'ALL' ? null : $this->docType,
+            'sort' => $this->sort === 'expiry' ? null : $this->sort,
+            'dir' => $this->dir === 'asc' ? null : $this->dir,
+            'perPage' => $this->perPage === 15 ? null : $this->perPage,
+            'p' => $this->getPage('p') > 1 ? $this->getPage('p') : null,
+            'log_q' => $this->logQ,
+            'log_read' => $this->logRead === 'all' ? null : $this->logRead,
+            'log_type' => $this->logType,
+            'log_sort' => $this->logSort === 'sent_at' ? null : $this->logSort,
+            'log_dir' => $this->logDir === 'desc' ? null : $this->logDir,
+            'log_per_page' => $this->logPerPage === 15 ? null : $this->logPerPage,
+            'logs' => $this->getPage('logs') > 1 ? $this->getPage('logs') : null,
+        ], static fn ($value) => $value !== null && $value !== ''));
     }
 
     private function currentUser(): ?User

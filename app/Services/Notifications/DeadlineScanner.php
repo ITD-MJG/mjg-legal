@@ -31,7 +31,7 @@ class DeadlineScanner
                 ->whereNotNull('expiry_date')
                 ->where(function ($builder) {
                     $builder->whereNull('status_proses')
-                        ->orWhereNotIn('status_proses', ['SELESAI', 'CANCELED']);
+                        ->orWhere('status_proses', '!=', 'CANCELED');
                 });
 
             foreach ($query->get() as $agreement) {

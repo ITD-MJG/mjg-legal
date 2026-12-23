@@ -100,8 +100,9 @@ class NotificationBellTest extends TestCase
             ->test(Bell::class)
             ->assertViewHas('unreadCount', 2)
             ->assertSee('First notification')
-            ->assertSee('Mark as Read')
-            ->assertSee('Clear All');
+            ->assertSee('Mark all as read')
+            ->assertSee('Clear notifications')
+            ->assertSee(route('notifications.all'));
     }
 
     public function test_bell_marks_read_and_clears_individual_and_all_notifications(): void
@@ -225,5 +226,38 @@ class NotificationBellTest extends TestCase
             ->call('markAsRead', $other->id)
             ->call('clearLog', $other->id);
         $this->assertModelMissing($other);
+    }
+
+    public function test_all_notifications_page_lists_pages_and_clears_scoped_notifications(): void
+    {
+        $admin = $this->u('admin', 'ADM9');
+        $agreement = $this->makeAgreement($admin);
+        foreach (range(1, 16) as $i) {
+            $last = $this->makeNotification($admin, $agreement, 'Reminder '.$i);
+        }
+
+        $this->actingAs($admin)->get(route('notifications.all'))
+            ->assertOk()
+            ->assertSee('Showing 1 to 15 of 16 results');
+
+        Livewire::actingAs($admin)
+            ->test(\App\Livewire\Notifications\All::class)
+            ->call('nextPage', 'page')
+            ->assertSee('Showing 16 to 16 of 16 results')
+            ->call('clearLog', $last->id)
+            ->assertDispatched('notifications-updated')
+            ->assertSee('Showing 1 to 15 of 15 results')
+            ->call('clearAll')
+            ->assertSee('You are all caught up.');
+    }
+
+    public function test_all_notifications_page_requires_permission(): void
+    {
+        $user = $this->u('user', 'USR9');
+        $user->syncRoles([]);
+        $user->syncPermissions([]);
+        $user->forceFill(['role' => 'none'])->save();
+
+        $this->actingAs($user)->get(route('notifications.all'))->assertForbidden();
     }
 }

@@ -1,7 +1,7 @@
 <div class="space-y-8">
-    <div class="mx-auto max-w-3xl space-y-2 pt-4 text-center" data-testid="dashboard-welcome">
+    <div class="mx-auto max-w-6xl space-y-2 pt-4 text-center" data-testid="dashboard-welcome">
         <h1 class="!mb-4 text-3xl font-semibold tracking-tight sm:text-4xl">
-            Selamat Datang, {{ auth()->user()?->nama_lengkap ?: (auth()->user()?->kode_singkatan ?: 'User') }}! {{ $greetingEmoji }}
+            Selamat Datang di {{ config('app.name') }}! {{ $greetingEmoji }}
         </h1>
         <p class="sr-only">Selamat datang di Dashboard Monitoring Sistem Arsip Legal</p>
         <p class="text-lg text-muted-foreground sm:text-xl">{{ $encouragement }}</p>
@@ -15,8 +15,7 @@
         @endcan
     </div>
 
-    @include('livewire.documents.partials.overview')
+    @include('livewire.documents.partials.expiry-stats')
     @include('livewire.documents.partials.table')
-    @include('livewire.documents.partials.pagination')
     @include('livewire.documents.partials.modals')
 </div>

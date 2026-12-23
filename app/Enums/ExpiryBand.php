@@ -11,6 +11,8 @@ enum ExpiryBand: string
     case H7_3 = 'H7_3';
     case DEADLINE_ALL = 'DEADLINE_ALL';
     case ACTIVE = 'ACTIVE';
+    case SAFE = 'SAFE';
+    case URGENT = 'URGENT';
 
     public function matches(int $days, bool $isNa): bool
     {
@@ -22,6 +24,8 @@ enum ExpiryBand: string
             self::H7_3 => ! $isNa && $days >= 0 && $days <= 7,
             self::DEADLINE_ALL => ! $isNa && $days >= 0 && $days <= 90,
             self::ACTIVE => $isNa || $days > 90,
+            self::SAFE => $isNa || $days >= 0,
+            self::URGENT => ! $isNa && $days >= 0 && $days <= 14,
         };
     }
 }

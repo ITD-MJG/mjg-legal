@@ -28,7 +28,6 @@ use App\Livewire\SmtpSettings\Index as SmtpSettingsIndex;
 use App\Livewire\UserApprovals\Index as UserApprovalsIndex;
 use App\Models\Agreement;
 use App\Models\EmailNotification;
-use App\Models\NotificationRecipient;
 use App\Models\SmtpSetting;
 use App\Models\User;
 use App\Services\Agreements\DateFormatter;
@@ -37,6 +36,7 @@ use App\Services\Export\XlsxWriter;
 use App\Services\Import\RowMapper;
 use App\Services\Import\WorkbookReader;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use App\Services\Notifications\DeadlineScanner;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
@@ -199,7 +199,7 @@ class MedquestSystemTest extends TestCase
             ->assertSee('Edit Permission');
         Livewire::actingAs($superadmin)
             ->test(PermissionsIndex::class)
-            ->assertViewHas('permissions', fn ($permissions) => count($permissions) === 13);
+            ->assertViewHas('permissions', fn ($permissions) => count($permissions) === 12);
     }
 
     public function test_artisan_deadline_notification_command_runs(): void
@@ -322,14 +322,6 @@ class MedquestSystemTest extends TestCase
         $this->assertNotNull($targetAgr);
 
         Livewire::actingAs($superadmin)
-            ->test(DocumentDetail::class, ['document' => $targetAgr->uuid])
-            ->set('statusForm.status_proses', 'BERJALAN')
-            ->call('updateStatus')
-            ->assertRedirect(route('documents.show', ['document' => $targetAgr->uuid]));
-
-        $this->assertSame('BERJALAN', $targetAgr->fresh()->status_proses);
-
-        Livewire::actingAs($superadmin)
             ->test(DocumentEdit::class, ['document' => $targetAgr->uuid])
             ->set('department', $targetAgr->department)
             ->set('status_proses', 'BERJALAN')
@@ -345,12 +337,11 @@ class MedquestSystemTest extends TestCase
             ->assertRedirect();
 
         Livewire::actingAs($superadmin)
-            ->test(DocumentDetail::class, ['document' => $targetAgr->uuid])
-            ->set('statusForm.status_proses', 'SELESAI')
-            ->set('statusForm.tanggal_selesai', '2026-11-16')
-            ->set('statusForm.catatan_status', 'Dokumen selesai diparaf')
-            ->call('updateStatus')
-            ->assertRedirect(route('documents.show', ['document' => $targetAgr->uuid]));
+            ->test(DocumentEdit::class, ['document' => $targetAgr->uuid])
+            ->set('status_proses', 'SELESAI')
+            ->set('tanggal_selesai', '16/11/2026')
+            ->call('save')
+            ->assertHasNoErrors();
 
         $this->assertSame('SELESAI', $targetAgr->fresh()->status_proses);
         $this->assertSame('2026-11-16', $targetAgr->fresh()->tanggal_selesai);
@@ -360,7 +351,7 @@ class MedquestSystemTest extends TestCase
     {
         $this->assertSame('EXPIRED (9d ago)', app(ExpiryCalculator::class)->expiryInfo(date('Y-m-d', strtotime('-9 days')), false)['short_label']);
         $this->assertSame('13 Days Left', app(ExpiryCalculator::class)->expiryInfo(date('Y-m-d', strtotime('+13 days')), false)['short_label']);
-        $this->assertSame('Active (358 days)', app(ExpiryCalculator::class)->expiryInfo(date('Y-m-d', strtotime('+358 days')), false)['short_label']);
+        $this->assertSame('358 Days Left', app(ExpiryCalculator::class)->expiryInfo(date('Y-m-d', strtotime('+358 days')), false)['short_label']);
         $this->assertSame('Submission', ProcessStatus::PENGAJUAN->label());
         $this->assertSame('In Progress', ProcessStatus::BERJALAN->label());
         $this->assertSame('Completed', ProcessStatus::SELESAI->label());
@@ -779,7 +770,7 @@ class MedquestSystemTest extends TestCase
         $this->assertContains('row-active', $classes);
     }
 
-    public function test_notification_recipients_hari_h_and_smtp_gateway_work(): void
+    public function test_hari_h_reminders_and_smtp_gateway_work(): void
     {
         $this->assertSame([90, 60, 30, 14, 7, 3, 0], [90, 60, 30, 14, 7, 3, 0]);
         $this->assertSame('H-0', NotificationMilestone::resolveForDays(0)?->value);
@@ -789,6 +780,7 @@ class MedquestSystemTest extends TestCase
 
         $superadmin = User::where('kode_singkatan', 'ITD')->first();
         $this->assertNotNull($superadmin);
+        $superadmin->update(['email' => 'itd.creator@example.test']);
         $this->actingAs($superadmin);
 
         Agreement::where('expiry_date_na', 0)->update(['status_proses' => 'SELESAI']);
@@ -833,60 +825,13 @@ class MedquestSystemTest extends TestCase
             'created_by_log' => 'FJR, 24 NOV 2026',
         ]);
 
-        $addResp1 = Livewire::actingAs($superadmin)
-            ->test(NotificationsIndex::class)
-            ->set('email', 'legal.pic1@medquest.co.id')
-            ->set('label', 'Legal Officer 1')
-            ->set('department', 'LAC')
-            ->call('addRecipient');
-        $addResp1->assertRedirect();
-
-        $this->assertDatabaseHas('notification_recipients', [
-            'email' => 'legal.pic1@medquest.co.id',
-            'department' => 'LAC',
-            'is_active' => 1,
-        ]);
+        app(DeadlineScanner::class)->run(true);
 
         $this->assertNotNull($agrToday->fresh()->notif_h0_sent_at);
-        $this->assertNull($agrCompleted->fresh()->notif_h0_sent_at);
-
-        $this->assertSame(1, EmailNotification::where('agreement_id', $agrToday->id)
-            ->where('tipe_notif', 'H-0')
-            ->where('recipient_email', 'legal.pic1@medquest.co.id')
-            ->count());
-        $this->assertSame(0, EmailNotification::where('agreement_id', $agrCompleted->id)->count());
-
-        $addResp2 = Livewire::actingAs($superadmin)
-            ->test(NotificationsIndex::class)
-            ->set('email', 'legal.pic2@medquest.co.id')
-            ->set('label', 'Legal Officer 2')
-            ->set('department', 'ALL')
-            ->call('addRecipient');
-        $addResp2->assertRedirect();
-
-        $this->assertSame(1, EmailNotification::where('agreement_id', $agrToday->id)
-            ->where('tipe_notif', 'H-0')
-            ->where('recipient_email', 'legal.pic2@medquest.co.id')
-            ->count());
-        $this->assertSame(1, EmailNotification::where('agreement_id', $agrToday->id)
-            ->where('tipe_notif', 'H-0')
-            ->where('recipient_email', 'legal.pic1@medquest.co.id')
-            ->count());
-
-        Livewire::actingAs($superadmin)
-            ->test(NotificationsIndex::class)
-            ->assertViewHas('recipients', fn ($recipients) => collect($recipients)->contains('email', 'legal.pic1@medquest.co.id')
-                && collect($recipients)->contains('email', 'legal.pic2@medquest.co.id'))
-            ->assertViewHas('emailLogs', fn ($logs) => collect($logs)->contains(fn ($log) => $log['tipe_notif'] === 'H-0'
-                && $log['recipient_email'] === 'legal.pic1@medquest.co.id'));
-
-        $pic2 = NotificationRecipient::where('email', 'legal.pic2@medquest.co.id')->first();
-        $this->assertNotNull($pic2);
-        Livewire::actingAs($superadmin)
-            ->test(NotificationsIndex::class)
-            ->call('deleteRecipient', $pic2->uuid)
-            ->assertRedirect();
-        $this->assertDatabaseMissing('notification_recipients', ['id' => $pic2->id]);
+        $this->assertNotNull($agrCompleted->fresh()->notif_h0_sent_at);
+        $this->assertSame([$superadmin->email], EmailNotification::where('agreement_id', $agrToday->id)
+            ->where('tipe_notif', 'H-0')->pluck('recipient_email')->all());
+        $this->assertGreaterThan(0, EmailNotification::where('agreement_id', $agrCompleted->id)->count());
 
         Livewire::actingAs($superadmin)
             ->test(NotificationsIndex::class)
@@ -910,10 +855,6 @@ class MedquestSystemTest extends TestCase
             ->assertRedirect(route('user.approvals', ['tab' => 'approved']));
 
         $this->assertSame('approved', $pendingUser->fresh()->status);
-        $this->assertDatabaseHas('notification_recipients', [
-            'email' => 'staff.baru@medquest.co.id',
-            'department' => 'LAC',
-        ]);
 
         Livewire::actingAs($superadmin)
             ->test(SmtpSettingsIndex::class)

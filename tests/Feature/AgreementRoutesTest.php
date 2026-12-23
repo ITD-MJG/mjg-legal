@@ -100,20 +100,19 @@ class AgreementRoutesTest extends TestCase
         $this->actingAs($admin)->get('/dashboard')
             ->assertOk()
             ->assertSeeLivewire(DashboardIndex::class)
-            ->assertSee('Selamat Datang, '.$admin->nama_lengkap.'!')
+            ->assertSee('Selamat Datang di '.config('app.name').'!')
             ->assertSee('Selamat datang di Dashboard Monitoring Sistem Arsip Legal')
-            ->assertSee('All Submission')
-            ->assertSee('Submission')
-            ->assertSee('In Progress')
-            ->assertSee('Completed')
+            ->assertSee('Filter by expiry')
+            ->assertSee('Safe')
+            ->assertSee('Urgent')
+            ->assertSee('Expired')
             ->assertSee('Dashboard Customer')
             ->assertSee('Filter')
-            ->assertSee('Update Process Status')
+            ->assertDontSee('Update Process Status')
             ->assertSee('Add Note')
             ->assertSee('Update Drafting Dates')
             ->assertSee('Fill Document Number')
             ->assertSee('Add Department')
-            ->assertDontSee('Total documents')
             ->assertDontSee('+ Add New Document')
             ->assertDontSee('+ Add Department');
 
@@ -153,9 +152,9 @@ class AgreementRoutesTest extends TestCase
             ->assertSee('Urgent')
             ->assertSee('Expired')
             ->assertSee('Documents Customer')
-            ->assertSee('All Submission')
+            ->assertDontSee('All Submission')
             ->assertSee('Filter')
-            ->assertSee('Update Process Status')
+            ->assertDontSee('Update Process Status')
             ->assertSee('Add Note')
             ->assertSee('Update Drafting Dates')
             ->assertSee('Fill Document Number')
@@ -267,12 +266,11 @@ class AgreementRoutesTest extends TestCase
         $this->assertSame('Updated Customer', $agreement->fresh()->customer);
 
         Livewire::actingAs($admin)
-            ->test(DocumentDetail::class, ['document' => $agreement->uuid])
-            ->set('statusForm.status_proses', 'SELESAI')
-            ->set('statusForm.tanggal_selesai', '20/03/2026')
-            ->set('statusForm.catatan_status', 'Done')
-            ->call('updateStatus')
-            ->assertRedirect(route('documents.show', ['document' => $agreement->uuid]));
+            ->test(DocumentEdit::class, ['document' => $agreement->uuid])
+            ->set('status_proses', 'SELESAI')
+            ->set('tanggal_selesai', '20/03/2026')
+            ->call('save')
+            ->assertHasNoErrors();
         $fresh = $agreement->fresh();
         $this->assertSame('SELESAI', $fresh->status_proses);
         $this->assertSame('2026-03-20', $fresh->tanggal_selesai);
@@ -529,13 +527,12 @@ class AgreementRoutesTest extends TestCase
         Livewire::actingAs($admin)
             ->withQueryParams([])
             ->test(DocumentsIndex::class)
-            ->call('updateStatus', $agreement->uuid, [
-                'status_proses' => 'SELESAI',
-                'tanggal_selesai' => '20/03/2026',
+            ->call('storeNote', $agreement->uuid, [
+                'catatan_baru' => 'Listing note',
+                'tanggal_input' => '20/03/2026',
             ])
             ->assertRedirect($this->listingRedirectUrl('documents.index'));
-        $this->assertSame('SELESAI', $agreement->fresh()->status_proses);
-        $this->assertSame('2026-03-20', $agreement->fresh()->tanggal_selesai);
+        $this->assertStringContainsString('Listing note', $agreement->fresh()->note);
         $this->assertSame('success', ($this->lastToast()['category'] ?? null));
 
         Livewire::actingAs($admin)
@@ -673,13 +670,11 @@ class AgreementRoutesTest extends TestCase
             ->test(DocumentsIndex::class)
             ->assertSet('dept', 'MHO')
             ->assertSet('page', 3)
-            ->call('updateStatus', $agreement->uuid, [
-                'status_proses' => 'SELESAI',
-                'tanggal_selesai' => '20/03/2026',
+            ->call('storeNote', $agreement->uuid, [
+                'catatan_baru' => 'Listing note',
+                'tanggal_input' => '20/03/2026',
             ])
             ->assertRedirect(route('documents.index', $query));
-
-        $this->assertSame('SELESAI', $agreement->fresh()->status_proses);
 
         Livewire::actingAs($admin)
             ->withQueryParams($query)
@@ -695,8 +690,6 @@ class AgreementRoutesTest extends TestCase
         Livewire::actingAs($admin)
             ->withQueryParams(['p' => 3, 'dept' => 'MHO'])
             ->test(DocumentsIndex::class)
-            ->assertSet('page', 3)
-            ->set('statusForm.status_proses', 'SELESAI')
             ->assertSet('page', 3)
             ->set('noteForm.catatan_baru', 'A note')
             ->assertSet('page', 3)
@@ -798,7 +791,7 @@ class AgreementRoutesTest extends TestCase
 
         $agreement = Agreement::where('document_number', 'LIC-001')->firstOrFail();
         $this->assertSame('LICENSE', $agreement->doc_type);
-        $this->assertSame('PENGAJUAN', $agreement->status_proses);
+        $this->assertSame('BERJALAN', $agreement->status_proses);
 
         $this->actingAs($admin)->get('/documents/'.$agreement->uuid)
             ->assertOk()
@@ -895,10 +888,10 @@ class AgreementRoutesTest extends TestCase
         $this->assertSame('CANCELED', $drafting->status_proses);
 
         Livewire::actingAs($admin)
-            ->test(DocumentDetail::class, ['document' => $drafting->uuid])
-            ->set('statusForm.status_proses', 'BERJALAN')
-            ->call('updateStatus')
-            ->assertRedirect(route('documents.show', ['document' => $drafting->uuid]));
+            ->test(DocumentEdit::class, ['document' => $drafting->uuid])
+            ->set('status_proses', 'BERJALAN')
+            ->call('save')
+            ->assertHasNoErrors();
         $this->assertSame('BERJALAN', $drafting->fresh()->status_proses);
     }
 
@@ -919,8 +912,9 @@ class AgreementRoutesTest extends TestCase
             ->assertSet('page', 2);
 
         $this->assertStringContainsString('perPage=25', $component->instance()->pageUrl(3));
-        $component->call('updateStatus', $agreement->uuid, [
-            'status_proses' => 'BERJALAN',
+        $component->call('storeNote', $agreement->uuid, [
+            'catatan_baru' => 'Per page note',
+            'tanggal_input' => '20/03/2026',
         ])->assertRedirect(route('documents.index', [
             'dept' => 'MHO',
             'company' => 'ALL',

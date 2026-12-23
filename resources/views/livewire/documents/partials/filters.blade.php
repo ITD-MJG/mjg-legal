@@ -24,64 +24,33 @@
 @endphp
 
 <div class="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 md:px-5">
-    <div class="flex flex-wrap items-center gap-3">
-        <div>
-            <h2 class="text-sm font-semibold">Documents</h2>
-            <p class="text-xs text-muted-foreground">
-                {{ $pagination['total'] ?? count($agreements) }} document(s) &middot; Page {{ $pagination['currentPage'] ?? 1 }} of {{ $pagination['totalPages'] ?? 1 }}
-            </p>
-        </div>
+    <form class="relative w-full sm:w-64 md:w-80" role="search" wire:submit="applyFilters">
+        <svg class="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+        <input
+            id="filter-q"
+            type="search"
+            name="q"
+            wire:model="q"
+            class="input w-full pl-8"
+            placeholder="Document no, title, customer..."
+            aria-label="Search documents"
+        >
+    </form>
+
+    <div class="ml-auto flex flex-wrap items-center gap-2">
         @if (count($selectedIds))
             <button
                 type="button"
                 class="btn"
                 data-variant="destructive"
                 data-size="sm"
-                wire:click="bulkDeleteSelected"
-                wire:confirm="Delete {{ count($selectedIds) }} selected document(s)?"
+                x-on:click="$dispatch('confirm-delete', { message: 'Delete {{ count($selectedIds) }} selected document(s)? This cannot be undone.', action: () => $wire.bulkDeleteSelected() })"
             >
                 Delete Selected ({{ count($selectedIds) }})
             </button>
         @endif
-    </div>
 
-    <div class="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
-        <form class="relative w-full sm:w-64 md:w-80" role="search" wire:submit="applyFilters">
-            <svg class="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
-            <input
-                id="filter-q"
-                type="search"
-                name="q"
-                wire:model="q"
-                class="input w-full pl-8"
-                placeholder="Document no, title, customer..."
-                aria-label="Search documents"
-            >
-        </form>
-
-        <details class="relative">
-            <summary
-                id="filter-trigger"
-                class="btn"
-                data-variant="outline"
-                role="button"
-                aria-label="{{ $activeFilterCount ? 'Filter ('.$activeFilterCount.' active)' : 'Filter' }}"
-            >
-                <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" /></svg>
-                <span>Filter</span>
-                @if ($activeFilterCount)
-                    <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-muted px-1.5 text-xs font-medium tabular-nums">{{ $activeFilterCount }}</span>
-                @endif
-            </summary>
-
-            <div class="absolute right-0 z-40 mt-2 w-[min(40rem,calc(100vw-3.5rem))] overflow-hidden rounded-xl border bg-popover p-0 shadow-lg">
-                <form id="filter-popover" class="flex flex-col" wire:submit="applyFilters">
-                    <div class="border-b px-4 py-3">
-                        <h2 class="text-sm font-semibold">Filters</h2>
-                        <p class="text-xs text-muted-foreground">Narrow the dashboard by department, status, or date range.</p>
-                    </div>
-
-                    <div class="max-h-[min(65vh,32rem)] space-y-4 overflow-y-auto p-4">
+        <x-filter-popover name="documents" :count="$activeFilterCount" class="max-h-[70vh] w-[40rem] overflow-y-auto!">
                         <div class="grid gap-3 sm:grid-cols-2">
                             <div class="space-y-1">
                                 <label for="filter-dept" class="field-label text-xs">Filter Department:</label>
@@ -111,6 +80,8 @@
                                     <option value="H7_3" @selected($status === 'H7_3')>H-7 to H-3</option>
                                     <option value="DEADLINE_ALL" @selected($status === 'DEADLINE_ALL')>Deadline (H-90 to H-0)</option>
                                     <option value="ACTIVE" @selected($status === 'ACTIVE')>Active / No Expiry</option>
+                                    <option value="SAFE" @selected($status === 'SAFE')>Safe (not expired)</option>
+                                    <option value="URGENT" @selected($status === 'URGENT')>Urgent (H-14 to H-0)</option>
                                 </select>
                             </div>
                             <div class="space-y-1">
@@ -140,9 +111,6 @@
                                 <input id="filter-date-to" type="text" wire:model="date_to" class="input w-full" placeholder="dd/mm/yyyy">
                             </div>
                         </div>
-                    </div>
-
-                    <div class="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3">
                         <div class="flex items-center gap-2 text-sm">
                             <input
                                 id="filter-pending-docno"
@@ -153,13 +121,6 @@
                             >
                             <label for="filter-pending-docno" class="font-normal">Pending Doc No Only</label>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <button type="button" class="btn" data-variant="outline" wire:click="resetFilters">Reset</button>
-                            <button type="submit" class="btn">Apply Filters</button>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </details>
+        </x-filter-popover>
     </div>
 </div>

@@ -7,6 +7,7 @@ use App\Models\AgreementHistory;
 use App\Models\User;
 use App\Policies\AgreementPolicy;
 use App\Services\Agreements\DateFormatter;
+use App\Services\Agreements\StatusWorkflow;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -38,6 +39,7 @@ class FillDocumentNumber
                 ? $logLama
                 : ($logLama !== '' ? $logLama."\n".$stamp : $stamp);
 
+            $before = $agreement->getAttributes();
             $agreement->update([
                 'document_number' => $documentNumber,
                 'created_by_log' => $logFinal,
@@ -51,6 +53,8 @@ class FillDocumentNumber
                 'catatan' => "Document Number diisi oleh Bu Fajar ({$userCode}): {$documentNumber}",
                 'aksi' => 'FILL_DOC_NO',
             ]);
+
+            app(StatusWorkflow::class)->advance($agreement, $before, $user);
         });
     }
 }

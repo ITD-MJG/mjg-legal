@@ -8,7 +8,7 @@ use App\Actions\Agreements\DeleteAgreement;
 use App\Actions\Agreements\FillDocumentNumber;
 use App\Actions\Agreements\RecordAgreementNote;
 use App\Actions\Agreements\UpdateDraftingDates;
-use App\Actions\Agreements\UpdateProcessStatus;
+use App\Enums\ExpiryBand;
 use App\Enums\ProcessStatus;
 use App\Models\Agreement;
 use App\Models\DocumentType;
@@ -86,14 +86,6 @@ trait InteractsWithDocumentListing
     public ?string $activeModal = null;
 
     public ?string $modalUuid = null;
-
-    public array $statusForm = [
-        'status_proses' => 'BERJALAN',
-        'tanggal_selesai' => '',
-        'catatan_status' => '',
-    ];
-
-    public array $statusChoices = ['PENGAJUAN', 'BERJALAN', 'SELESAI'];
 
     public array $noteForm = [
         'catatan_baru' => '',
@@ -175,6 +167,13 @@ trait InteractsWithDocumentListing
         $this->page = 1;
     }
 
+    public function filterByExpiry(string $band): void
+    {
+        $band = ExpiryBand::tryFrom($band) ?? ExpiryBand::ALL;
+        $this->status = $this->status === $band->value ? ExpiryBand::ALL->value : $band->value;
+        $this->page = 1;
+    }
+
     public function sortBy(string $column): void
     {
         if (! in_array($column, ['document_number', 'detail', 'department', 'status', 'effective', 'expiry'], true)) {
@@ -217,6 +216,16 @@ trait InteractsWithDocumentListing
     public function gotoPage(int $page): void
     {
         $this->page = max(1, $page);
+    }
+
+    public function previousPage(): void
+    {
+        $this->page = max(1, $this->page - 1);
+    }
+
+    public function nextPage(): void
+    {
+        $this->page++;
     }
 
     public function toggleSelected(int $id): void
@@ -285,16 +294,7 @@ trait InteractsWithDocumentListing
             return;
         }
 
-        if ($modal === 'status') {
-            $this->statusForm = [
-                'status_proses' => (string) ($agreement->status_proses ?: 'BERJALAN'),
-                'tanggal_selesai' => (string) ($agreement->tanggal_selesai ?? ''),
-                'catatan_status' => '',
-            ];
-            $this->statusChoices = $agreement->doc_type === DocumentType::DRAFTING_REVIEW
-                ? ['PENGAJUAN', 'BERJALAN', 'SELESAI', 'CANCELED']
-                : ['PENGAJUAN', 'BERJALAN', 'SELESAI'];
-        } elseif ($modal === 'note') {
+        if ($modal === 'note') {
             $this->noteForm = ['catatan_baru' => '', 'tanggal_input' => '', 'new_expiry_date' => ''];
         } elseif ($modal === 'draft') {
             $dates = app(DateFormatter::class);
@@ -322,11 +322,6 @@ trait InteractsWithDocumentListing
     {
         $this->activeModal = null;
         $this->modalUuid = null;
-    }
-
-    public function saveStatusModal(): void
-    {
-        $this->updateStatus((string) $this->modalUuid, $this->statusForm);
     }
 
     public function saveNoteModal(): void
@@ -359,23 +354,6 @@ trait InteractsWithDocumentListing
     public function saveDepartmentModal(): void
     {
         $this->addDepartment($this->departmentForm);
-    }
-
-    public function updateStatus(string $uuid, array $data): void
-    {
-        $user = $this->listingUser();
-        $agreement = Agreement::where('uuid', $uuid)->first();
-        abort_unless($agreement && $user->can('update', $agreement), 403);
-
-        app(UpdateProcessStatus::class)->execute($agreement, $data, $user);
-        $agreement->refresh();
-
-        $status = ProcessStatus::tryFrom(strtoupper(trim((string) $agreement->status_proses)))
-            ?? ProcessStatus::PENGAJUAN;
-        $number = $agreement->no_urut_dokumen ?: $agreement->id;
-        Toast::success("Status for document #{$number} updated to: {$status->label()}.");
-
-        $this->finishListingAction();
     }
 
     public function storeNote(string $uuid, array $data): void

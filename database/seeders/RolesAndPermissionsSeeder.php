@@ -17,7 +17,6 @@ class RolesAndPermissionsSeeder extends Seeder
         'import-agreements',
         'export-agreements',
         'view-notifications',
-        'manage-notification-recipients',
         'use-drafting-review-doc-type',
         'fill-document-number',
         'manage-departments',
@@ -33,7 +32,6 @@ class RolesAndPermissionsSeeder extends Seeder
         'import-agreements',
         'export-agreements',
         'view-notifications',
-        'manage-notification-recipients',
     ];
 
     public function run(): void

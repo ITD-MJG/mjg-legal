@@ -4,7 +4,6 @@ namespace App\Actions\Users;
 
 use App\Models\Agreement;
 use App\Models\AgreementHistory;
-use App\Models\NotificationRecipient;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
@@ -27,7 +26,6 @@ class DeleteAccount
         DB::transaction(function () use ($target, $actor): void {
             Agreement::where('created_by_user_id', $target->id)->update(['created_by_user_id' => $actor->id]);
             AgreementHistory::where('user_id', $target->id)->update(['user_id' => $actor->id]);
-            NotificationRecipient::where('added_by_user_id', $target->id)->update(['added_by_user_id' => $actor->id]);
             $target->delete();
         });
     }

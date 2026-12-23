@@ -2,9 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Actions\Notifications\AddRecipient;
 use App\Livewire\Notifications\Index as NotificationsIndex;
-use App\Models\NotificationRecipient;
+use App\Models\Agreement;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -43,71 +42,49 @@ class NotificationsPageTest extends TestCase
         return $u;
     }
 
-    private function userWithOnlyPermissions(array $permissions): User
+    public function test_page_shows_both_tables_without_recipients_or_smtp_button(): void
     {
-        $user = $this->u('user');
-        $user->removeRole('user');
-        $user->syncPermissions($permissions);
-
-        return $user;
-    }
-
-    public function test_page_renders_livewire_and_recipient_flow(): void
-    {
-        $admin = $this->u('admin');
-        NotificationRecipient::create(['email' => 'old@example.test', 'label' => 'Old', 'department' => 'ALL', 'is_active' => true]);
-
-        $this->actingAs($admin)->get('/notifications')
+        $this->actingAs($this->u('admin'))->get('/notifications')
             ->assertOk()
             ->assertSeeLivewire(NotificationsIndex::class)
             ->assertSee('Deadline Monitoring')
             ->assertSee('Upcoming Deadlines (H-90 to H-0)')
-            ->assertSee('Notification Recipients')
-            ->assertSee('Email Logs');
-
-        Livewire::actingAs($admin)
-            ->test(NotificationsIndex::class)
-            ->assertViewHas('upcomingH')
-            ->assertViewHas('emailLogs')
-            ->assertViewHas('recipients', fn ($recipients) => count($recipients) === 1)
-            ->assertViewHas('recipientDepts')
-            ->assertViewHas('smtpStatus');
-
-        Livewire::actingAs($admin)
-            ->test(NotificationsIndex::class)
-            ->set('email', 'new@example.test')
-            ->set('label', 'New')
-            ->set('department', 'MHO')
-            ->call('addRecipient')
-            ->assertRedirect('/notifications')
-            ->assertSessionHas('toasts.0.category', 'success');
-
-        $r = NotificationRecipient::where('email', 'new@example.test')->firstOrFail();
-
-        Livewire::actingAs($admin)
-            ->test(NotificationsIndex::class)
-            ->call('toggleRecipient', $r->uuid)
-            ->assertRedirect('/notifications');
-        $this->assertFalse($r->fresh()->is_active);
-
-        Livewire::actingAs($admin)
-            ->test(NotificationsIndex::class)
-            ->call('deleteRecipient', $r->uuid)
-            ->assertRedirect('/notifications');
-        $this->assertModelMissing($r);
+            ->assertSee('Email Logs')
+            ->assertDontSee('Notification Recipients')
+            ->assertDontSee('>Email SMTP Settings</a>', false);
     }
 
-    public function test_add_recipient_validation_error_flashes_toast_and_redirects(): void
+    public function test_deadline_table_lists_only_documents_expiring_within_90_days_and_pages(): void
     {
         $admin = $this->u('admin');
+        $make = fn (string $number, int $days) => Agreement::create([
+            'doc_type' => 'COOPERATION', 'status_proses' => 'BERJALAN', 'department' => 'MHO',
+            'document_number' => $number, 'customer' => 'Sample', 'product_description' => 'Sample',
+            'serial_number' => 'N/A', 'effective_date_na' => 1, 'expiry_date_na' => 0,
+            'expiry_date' => today()->addDays($days)->toDateString(),
+            'created_by_user_id' => $admin->id, 'created_by_code' => $admin->kode_singkatan, 'created_by_log' => 'x',
+        ]);
+        $make('PAST', -1);
+        $make('FAR', 91);
+        foreach (range(1, 16) as $i) {
+            $make('DUE-'.str_pad((string) $i, 2, '0', STR_PAD_LEFT), $i * 5);
+        }
 
-        Livewire::actingAs($admin)
-            ->test(NotificationsIndex::class)
-            ->set('email', 'not-an-email')
-            ->call('addRecipient')
-            ->assertRedirect('/notifications')
-            ->assertSessionHas('toasts.0.category', 'error')
-            ->assertSessionHas('toasts.0.description', 'Please enter a valid email address.');
+        $numbers = fn ($component) => array_column($component->viewData('upcomingH'), 'document_number');
+
+        $component = Livewire::actingAs($admin)->test(NotificationsIndex::class)
+            ->assertSee('Showing 1 to 15 of 16 results')
+            ->call('nextPage', 'p');
+        $this->assertSame(['DUE-16'], $numbers($component));
+
+        $component->set('q', 'DUE-03');
+        $this->assertSame(['DUE-03'], $numbers($component));
+
+        $component->call('resetFilters')->call('sortBy', 'expiry');
+        $this->assertSame('DUE-16', $numbers($component)[0]);
+
+        $component->set('dept', 'LAC');
+        $this->assertSame([], $numbers($component));
     }
 
     private function lastToast(): array
@@ -146,43 +123,6 @@ class NotificationsPageTest extends TestCase
         $this->actingAs($noAccess)->get('/notifications')
             ->assertRedirect(route('documents.index'));
         $this->assertSame('error', $this->lastToast()['category'] ?? null);
-
-        $viewer = $this->userWithOnlyPermissions(['view-notifications']);
-        Livewire::actingAs($viewer)
-            ->test(NotificationsIndex::class)
-            ->set('email', 'denied@example.test')
-            ->call('addRecipient')
-            ->assertRedirect('/notifications');
-        $this->assertSame('error', $this->lastToast()['category'] ?? null);
-        $this->assertDatabaseMissing('notification_recipients', ['email' => 'denied@example.test']);
-
-        $recipient = NotificationRecipient::create([
-            'email' => 'someone.else@example.test',
-            'label' => 'Other',
-            'department' => 'ALL',
-            'is_active' => true,
-            'added_by_user_id' => $admin->id,
-        ]);
-
-        Livewire::actingAs($viewer)
-            ->test(NotificationsIndex::class)
-            ->call('toggleRecipient', $recipient->uuid)
-            ->assertRedirect('/notifications');
-        $this->assertSame('You do not have permission to update this recipient.', $this->lastToast()['description'] ?? null);
-        $this->assertTrue($recipient->fresh()->is_active);
-
-        Livewire::actingAs($viewer)
-            ->test(NotificationsIndex::class)
-            ->call('deleteRecipient', $recipient->uuid)
-            ->assertRedirect('/notifications');
-        $this->assertSame('You do not have permission to delete this recipient.', $this->lastToast()['description'] ?? null);
-        $this->assertDatabaseHas('notification_recipients', ['id' => $recipient->id]);
-
-        Livewire::actingAs($admin)
-            ->test(NotificationsIndex::class)
-            ->call('toggleRecipient', 'missing-recipient-id')
-            ->assertRedirect('/notifications');
-        $this->assertSame('Recipient record not found.', $this->lastToast()['description'] ?? null);
     }
 
     public function test_guest_is_redirected_to_login(): void
@@ -206,13 +146,5 @@ class NotificationsPageTest extends TestCase
         $this->actingAs($admin)->post('/notifications/recipients', ['email' => 'x@example.test'])->assertNotFound();
         $this->actingAs($admin)->post('/notifications/run-now')->assertNotFound();
         $this->actingAs($admin)->post('/notifications/clear-logs')->assertNotFound();
-    }
-
-    public function test_add_recipient_action_normalizes_email_and_enforces_scope(): void
-    {
-        $user = $this->u('user', ['departemen_default' => 'MHO', 'allowed_departments' => 'MHO']);
-        $res = app(AddRecipient::class)->execute(['email' => ' NEW@Example.Test ', 'label' => 'X', 'department' => 'GA'], $user);
-        $this->assertSame('new@example.test', $res['recipient']->email);
-        $this->assertSame('MHO', $res['recipient']->department);
     }
 }

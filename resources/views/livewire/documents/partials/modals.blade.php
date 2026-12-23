@@ -13,45 +13,13 @@
 @endphp
 
 <dialog
-    id="status-modal"
-    class="dialog"
-    aria-labelledby="status-modal-title"
-    @if ($activeModal === 'status') open @endif
->
-    <form class="sm:max-w-lg" wire:submit="saveStatusModal">
-        <header>
-            <h2 id="status-modal-title">Update Process Status</h2>
-        </header>
-        <section class="space-y-3">
-            <div class="space-y-1" role="group">
-                <label for="status_proses">Status</label>
-                <select id="status_proses" wire:model="statusForm.status_proses" class="select w-full" required>
-                    @foreach ($statusChoices as $choice)
-                        <option value="{{ $choice }}" @selected(($statusForm['status_proses'] ?? '') === $choice)>{{ $choice }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="space-y-1" role="group">
-                <label for="tanggal_selesai">Tanggal Selesai</label>
-                <input id="tanggal_selesai" type="text" wire:model="statusForm.tanggal_selesai" class="input w-full" placeholder="dd/mm/yyyy">
-            </div>
-            <div class="space-y-1" role="group">
-                <label for="catatan_status">Note</label>
-                <textarea id="catatan_status" wire:model="statusForm.catatan_status" class="textarea w-full" rows="2"></textarea>
-            </div>
-        </section>
-        <footer>
-            <button type="button" class="btn" data-variant="outline" wire:click="closeModal">Cancel</button>
-            <button type="submit" class="btn">Update Status</button>
-        </footer>
-    </form>
-</dialog>
-
-<dialog
     id="note-modal"
     class="dialog"
     aria-labelledby="note-modal-title"
-    @if ($activeModal === 'note') open @endif
+    x-data
+    x-effect="$wire.activeModal === 'note' ? $el.open || $el.showModal() : $el.close()"
+    x-on:close="$wire.activeModal === 'note' && $wire.closeModal()"
+    wire:ignore.self
 >
     <form class="sm:max-w-lg" wire:submit="saveNoteModal">
         <header>
@@ -60,7 +28,7 @@
         <section class="space-y-3">
             <div class="space-y-1" role="group">
                 <label for="catatan_baru">Note</label>
-                <textarea id="catatan_baru" wire:model="noteForm.catatan_baru" class="textarea w-full" rows="3" required></textarea>
+                <textarea id="catatan_baru" wire:model="noteForm.catatan_baru" autofocus class="textarea w-full" rows="3" required></textarea>
             </div>
             <div class="grid gap-3 md:grid-cols-2">
                 <div class="space-y-1" role="group">
@@ -84,7 +52,10 @@
     id="drafting-dates-modal"
     class="dialog"
     aria-labelledby="drafting-dates-modal-title"
-    @if ($activeModal === 'draft') open @endif
+    x-data
+    x-effect="$wire.activeModal === 'draft' ? $el.open || $el.showModal() : $el.close()"
+    x-on:close="$wire.activeModal === 'draft' && $wire.closeModal()"
+    wire:ignore.self
 >
     <form class="sm:max-w-2xl" wire:submit="saveDraftingModal">
         <header>
@@ -98,6 +69,7 @@
                         <input
                             id="{{ $field }}"
                             type="text"
+                            @if ($loop->first) autofocus @endif
                             wire:model="draftingForm.{{ $field }}"
                             class="input w-full"
                             placeholder="dd/mm/yyyy"
@@ -126,7 +98,10 @@
     id="document-number-modal"
     class="dialog"
     aria-labelledby="document-number-modal-title"
-    @if ($activeModal === 'docno') open @endif
+    x-data
+    x-effect="$wire.activeModal === 'docno' ? $el.open || $el.showModal() : $el.close()"
+    x-on:close="$wire.activeModal === 'docno' && $wire.closeModal()"
+    wire:ignore.self
 >
     <form class="sm:max-w-md" wire:submit="saveDocumentNumberModal">
         <header>
@@ -135,7 +110,7 @@
         <section class="space-y-3">
             <div class="space-y-1" role="group">
                 <label for="document_number">Document Number</label>
-                <input id="document_number" type="text" wire:model="documentNumberForm.document_number" class="input w-full" required>
+                <input id="document_number" type="text" wire:model="documentNumberForm.document_number" class="input w-full" required autofocus>
             </div>
         </section>
         <footer>

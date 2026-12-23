@@ -9,7 +9,6 @@ use App\Models\AgreementHistory;
 use App\Models\Company;
 use App\Models\Department;
 use App\Models\EmailNotification;
-use App\Models\NotificationRecipient;
 use App\Models\SmtpSetting;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -38,7 +37,6 @@ class UuidRouteKeyTest extends TestCase
             'agreements',
             'agreement_histories',
             'email_notifications',
-            'notification_recipients',
             'smtp_settings',
         ] as $table) {
             $this->assertTrue(Schema::hasColumn($table, 'uuid'), "{$table} is missing uuid");
@@ -93,7 +91,6 @@ class UuidRouteKeyTest extends TestCase
         foreach ([
             AgreementHistory::class,
             EmailNotification::class,
-            NotificationRecipient::class,
             SmtpSetting::class,
         ] as $class) {
             $this->assertSame('uuid', (new $class)->getRouteKeyName());

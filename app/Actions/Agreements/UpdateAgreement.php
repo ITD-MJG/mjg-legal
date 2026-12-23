@@ -9,6 +9,7 @@ use App\Models\AgreementHistory;
 use App\Models\DocumentType;
 use App\Models\EmailNotification;
 use App\Models\User;
+use App\Services\Agreements\StatusWorkflow;
 use App\Services\Agreements\DateFormatter;
 use App\Services\Agreements\ExpiryCalculator;
 use App\Services\DraftingReview\DraftingCatalog;
@@ -215,6 +216,7 @@ class UpdateAgreement
                 EmailNotification::where('agreement_id', $agreement->id)->delete();
             }
 
+            $before = $agreement->getAttributes();
             $agreement->update($updatePayload);
 
             if ($file !== null) {
@@ -261,12 +263,15 @@ class UpdateAgreement
                     'catatan' => $message,
                     'aksi' => 'STATUS_'.$statusProses,
                 ]);
+            } else {
+                // A status picked by hand wins over the automatic step.
+                app(StatusWorkflow::class)->advance($agreement, $before, $user, $file !== null);
             }
         });
 
         $agreement->refresh();
 
-        if (! $expiryDateNa && $expiryDate && ! in_array($statusProses, ['SELESAI', 'CANCELED'], true)) {
+        if (! $expiryDateNa && $expiryDate && $agreement->status_proses !== 'CANCELED') {
             try {
                 $days = $this->expiry->daysUntilExpiry($expiryDate);
                 $milestone = NotificationMilestone::resolveForDays($days);

@@ -45,7 +45,6 @@ class RolesAndPermissionsSeederTest extends TestCase
             'import-agreements',
             'export-agreements',
             'view-notifications',
-            'manage-notification-recipients',
             'use-drafting-review-doc-type',
             'fill-document-number',
             'manage-departments',
@@ -57,7 +56,7 @@ class RolesAndPermissionsSeederTest extends TestCase
         ];
 
         $this->assertSame(3, Role::count());
-        $this->assertSame(13, Permission::count());
+        $this->assertSame(12, Permission::count());
         $this->assertEqualsCanonicalizing($allPermissions, Permission::pluck('name')->all());
 
         $this->assertEqualsCanonicalizing($allPermissions, Role::findByName('superadmin')->permissions->pluck('name')->all());
@@ -70,7 +69,6 @@ class RolesAndPermissionsSeederTest extends TestCase
             'import-agreements',
             'export-agreements',
             'view-notifications',
-            'manage-notification-recipients',
         ], Role::findByName('user')->permissions->pluck('name')->all());
 
         $this->assertTrue($superadmin->fresh()->hasRole('superadmin'));

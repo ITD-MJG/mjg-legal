@@ -6,6 +6,7 @@ use App\Models\Agreement;
 use App\Models\AgreementHistory;
 use App\Models\User;
 use App\Policies\AgreementPolicy;
+use App\Services\Agreements\StatusWorkflow;
 use App\Services\DraftingReview\DraftingPayload;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
@@ -33,6 +34,7 @@ class UpdateDraftingDates
         $userCode = strtoupper((string) $user->kode_singkatan);
 
         DB::transaction(function () use ($agreement, $user, $userCode, $updateDates): void {
+            $before = $agreement->getAttributes();
             $agreement->update($updateDates);
 
             AgreementHistory::create([
@@ -43,6 +45,8 @@ class UpdateDraftingDates
                 'catatan' => 'Review / Approval / Archive dates updated by '.$userCode.'.',
                 'aksi' => 'UPDATE_DATES',
             ]);
+
+            app(StatusWorkflow::class)->advance($agreement, $before, $user);
         });
     }
 }

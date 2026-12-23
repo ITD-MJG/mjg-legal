@@ -3,6 +3,7 @@
 namespace App\Livewire\Departments;
 
 use App\Livewire\Concerns\InteractsWithDepartmentManagement;
+use App\Livewire\Concerns\PaginatesRows;
 use App\Models\Department;
 use App\Services\Departments\DepartmentQuery;
 use App\Support\Toast;
@@ -16,6 +17,7 @@ use Livewire\Component;
 class Index extends Component
 {
     use InteractsWithDepartmentManagement;
+    use PaginatesRows;
 
     #[Url(as: 'q', except: '')]
     public string $q = '';
@@ -45,6 +47,7 @@ class Index extends Component
     public function applyFilters(): void
     {
         $this->q = trim($this->q);
+        $this->resetPage();
     }
 
     public function resetFilters(): void
@@ -53,6 +56,7 @@ class Index extends Component
         $this->filter = 'all';
         $this->sort = 'code_asc';
         $this->dir = 'asc';
+        $this->resetPage();
         $this->company_id = '';
     }
 
@@ -66,6 +70,7 @@ class Index extends Component
 
         $this->sort = $column;
         $this->dir = $resolvedColumn === $column && $resolvedDirection === 'asc' ? 'desc' : 'asc';
+        $this->resetPage();
     }
 
     public function delete(string $uuid): void
@@ -100,8 +105,11 @@ class Index extends Component
             $this->company_id
         );
 
+        $paginator = $this->paginateRows($data['departments']);
+
         return view('livewire.departments.index', [
-            'departments' => $data['departments'],
+            'departments' => $paginator->items(),
+            'paginator' => $paginator,
             'companies' => $data['companies'],
             'summary' => $data['summary'],
             'filters' => $data['filters'],

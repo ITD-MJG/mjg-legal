@@ -7,12 +7,10 @@ use App\Actions\Agreements\AgreementFileStore;
 use App\Actions\Agreements\FillDocumentNumber;
 use App\Actions\Agreements\RecordAgreementNote;
 use App\Actions\Agreements\UpdateDraftingDates;
-use App\Actions\Agreements\UpdateProcessStatus;
 use App\Http\Requests\Agreements\FillDocumentNumberRequest;
 use App\Http\Requests\Agreements\StoreDepartmentRequest;
 use App\Http\Requests\Agreements\StoreNoteRequest;
 use App\Http\Requests\Agreements\UpdateDraftingDatesRequest;
-use App\Http\Requests\Agreements\UpdateStatusRequest;
 use App\Http\Requests\Agreements\UploadFileRequest;
 use App\Models\Agreement;
 use App\Models\AgreementHistory;
@@ -153,59 +151,6 @@ class AgreementMutationActionsTest extends TestCase
         app(RecordAgreementNote::class)->execute($agreement, ['catatan_baru' => 'x', 'tanggal_input' => '01/01/2026'], $user);
     }
 
-    public function test_update_process_status_sets_completion_date_and_logs_status_history(): void
-    {
-        $user = $this->user('admin', ['kode_singkatan' => 'XYZ']);
-        $agreement = $this->agreement();
-
-        app(UpdateProcessStatus::class)->execute($agreement, [
-            'status_proses' => 'SELESAI',
-            'tanggal_selesai' => '20/03/2026',
-            'catatan_status' => 'Signed by both parties',
-        ], $user);
-
-        $agreement->refresh();
-        $this->assertSame('SELESAI', $agreement->status_proses);
-        $this->assertSame('2026-03-20', $agreement->tanggal_selesai);
-
-        $history = AgreementHistory::where('agreement_id', $agreement->id)->firstOrFail();
-        $this->assertSame('STATUS_SELESAI', $history->aksi);
-        $this->assertSame("Status changed from [Submission] to [Completed]. (Completion Date: 20 MAR 2026)\nNote: Signed by both parties", $history->catatan);
-
-        app(UpdateProcessStatus::class)->execute($agreement, [
-            'status_proses' => 'BERJALAN',
-            'tanggal_selesai' => '20/03/2026',
-        ], $user);
-
-        $agreement->refresh();
-        $this->assertSame('BERJALAN', $agreement->status_proses);
-        $this->assertNull($agreement->tanggal_selesai);
-        $latest = AgreementHistory::where('agreement_id', $agreement->id)->orderByDesc('id')->firstOrFail();
-        $this->assertSame('STATUS_BERJALAN', $latest->aksi);
-        $this->assertSame('Status changed from [Completed] to [In Progress].', $latest->catatan);
-
-        app(UpdateProcessStatus::class)->execute($agreement, ['status_proses' => 'SELESAI'], $user);
-        $this->assertSame(now()->toDateString(), $agreement->fresh()->tanggal_selesai);
-    }
-
-    public function test_process_status_falls_back_for_disallowed_status_and_denies_out_of_scope(): void
-    {
-        $owner = $this->user('superadmin');
-        $agreement = $this->agreement(['creator' => $owner]);
-        $admin = $this->user('admin');
-
-        app(UpdateProcessStatus::class)->execute($agreement, ['status_proses' => 'CANCELED'], $admin);
-        $this->assertSame('PENGAJUAN', $agreement->fresh()->status_proses);
-
-        $drafting = $this->agreement(['creator' => $owner, 'doc_type' => 'DRAFTING_REVIEW', 'document_number' => '', 'expiry_date_na' => true, 'expiry_date' => null]);
-        app(UpdateProcessStatus::class)->execute($drafting, ['status_proses' => 'CANCELED'], $admin);
-        $this->assertSame('CANCELED', $drafting->fresh()->status_proses);
-
-        $legacy = $this->user('user', ['kode_singkatan' => 'LEGZ', 'departemen_default' => 'GA', 'allowed_departments' => 'GA']);
-        $this->expectException(AuthorizationException::class);
-        app(UpdateProcessStatus::class)->execute($agreement, ['status_proses' => 'BERJALAN'], $legacy);
-    }
-
     public function test_update_drafting_dates_handles_na_multiline_and_rejects_invalid_date(): void
     {
         $user = $this->user('admin', ['kode_singkatan' => 'DR1']);
@@ -269,7 +214,7 @@ class AgreementMutationActionsTest extends TestCase
         app(FillDocumentNumber::class)->execute($agreement, '051.2', $admin);
         $this->assertSame($stamp, trim($agreement->fresh()->created_by_log));
 
-        $histories = AgreementHistory::where('agreement_id', $agreement->id)->orderBy('id')->get();
+        $histories = AgreementHistory::where('agreement_id', $agreement->id)->where('aksi', 'FILL_DOC_NO')->orderBy('id')->get();
         $this->assertCount(2, $histories);
         $this->assertSame('FILL_DOC_NO', $histories[0]->aksi);
         $this->assertSame('Document Number diisi oleh Bu Fajar (ADM): 051.1', $histories[0]->catatan);
@@ -327,19 +272,6 @@ class AgreementMutationActionsTest extends TestCase
         });
         $note->setUserResolver(fn () => $admin);
         $this->assertTrue($note->authorize());
-
-        $status = UpdateStatusRequest::create('/documents/'.$agreement->id.'/status', 'POST', ['status_proses' => 'BERJALAN']);
-        $status->setRouteResolver(fn () => new class($agreement)
-        {
-            public function __construct(private $agreement) {}
-
-            public function parameter(string $key)
-            {
-                return $key === 'agreement' ? $this->agreement : null;
-            }
-        });
-        $status->setUserResolver(fn () => $legacy);
-        $this->assertFalse($status->authorize());
 
         $upload = UploadFileRequest::create('/documents/'.$agreement->id.'/file', 'POST', ['file_dokumen' => UploadedFile::fake()->create('bad.exe', 1)]);
         $upload->setRouteResolver(fn () => new class($agreement)

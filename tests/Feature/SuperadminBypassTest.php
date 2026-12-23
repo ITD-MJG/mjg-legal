@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\NotificationRecipient;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -57,6 +56,5 @@ class SuperadminBypassTest extends TestCase
         $this->assertFalse($admin->can('arbitrary-admin-ability'));
 
         $this->assertFalse($admin->can('manage-user-approvals'));
-        $this->assertTrue($superadmin->can('update', new NotificationRecipient));
     }
 }

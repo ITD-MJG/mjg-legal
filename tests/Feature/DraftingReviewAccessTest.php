@@ -430,12 +430,6 @@ class DraftingReviewAccessTest extends TestCase
         Livewire::actingAs($legacy)
             ->test(DocumentEdit::class, ['document' => $drafting->uuid])
             ->assertRedirect(route('documents.index'));
-        Livewire::actingAs($legacy)
-            ->withQueryParams([])
-            ->test(DocumentsIndex::class)
-            ->call('updateStatus', $drafting->uuid, ['status_proses' => 'BERJALAN'])
-            ->assertForbidden();
-        $this->assertSame('PENGAJUAN', $drafting->fresh()->status_proses);
     }
 
 }

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Concerns;
 
+use App\Models\Company;
 use App\Models\DocumentType;
 use App\Models\User;
 use App\Support\Toast;
@@ -139,13 +140,30 @@ trait InteractsWithAgreementForm
         }
     }
 
+    /** Hidden until a company with departments is chosen (unlisted legacy names count as having them). */
+    public function showsDepartment(): bool
+    {
+        return ! in_array($this->company_name, ['', 'OTHER'], true)
+            && ! Company::doesntHave('departments')->where('nama_company', $this->company_name)->exists();
+    }
+
+    // Only a user's company change clears it, so editing never drops a stored department.
+    public function updatedCompanyName(): void
+    {
+        if (! $this->showsDepartment()) {
+            $this->department = '';
+            $this->custom_dept = '';
+        }
+    }
+
     protected function companyOptionsList(): array
     {
-        return [
+        return array_values(array_unique([
             'Medquest Jaya Global',
             'Medquest Mitra Global',
             'Medquest Mitra Indonesia',
-        ];
+            ...Company::orderBy('id')->pluck('nama_company')->all(),
+        ]));
     }
 
     protected function loadDocumentTypeOptions(User $user): void

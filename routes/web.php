@@ -21,6 +21,7 @@ use App\Livewire\Documents\Index as DocumentsIndex;
 use App\Livewire\Documents\Types\Create as DocumentTypeCreate;
 use App\Livewire\Documents\Types\Edit as DocumentTypeEdit;
 use App\Livewire\Documents\Types\Index as DocumentTypeIndex;
+use App\Livewire\Notifications\All as NotificationsAll;
 use App\Livewire\Notifications\Index as NotificationsIndex;
 use App\Livewire\Settings\Permissions\Create as SettingsPermissionCreate;
 use App\Livewire\Settings\Permissions\Edit as SettingsPermissionEdit;
@@ -71,6 +72,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/export', [ExportController::class, 'index'])->name('export.index');
 
     Route::get('/notifications', NotificationsIndex::class)->name('notifications.index');
+    Route::get('/notifications/all', NotificationsAll::class)->name('notifications.all');
 
     Route::get('/smtp-settings', SmtpSettingsIndex::class)->name('smtp.settings');
 

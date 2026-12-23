@@ -116,7 +116,7 @@ class Create extends Component
         $this->flashCreated($agreement);
 
         $this->redirectRoute('documents.index', [
-            'dept' => $agreement->department,
+            'dept' => $agreement->department ?: 'ALL',
             'doc_type' => $agreement->doc_type,
         ]);
     }
@@ -134,15 +134,16 @@ class Create extends Component
     private function flashCreated(\App\Models\Agreement $agreement): void
     {
         $typeTitle = DocumentType::where('code', $agreement->doc_type)->value('title') ?? $agreement->doc_type;
+        $toDept = $agreement->department ? " to department {$agreement->department}" : '';
 
         if ($agreement->doc_type === DocumentType::DRAFTING_REVIEW && trim((string) $agreement->document_number) === '') {
-            Toast::success("Document {$typeTitle} saved to department {$agreement->department} and forwarded to Bu Fajar (Superadmin) to fill the Document Number.");
+            Toast::success("Document {$typeTitle} saved{$toDept} and forwarded to Bu Fajar (Superadmin) to fill the Document Number.");
 
             return;
         }
 
         $extraMsg = '';
-        if (! $agreement->expiry_date_na && $agreement->expiry_date && ! in_array($agreement->status_proses, ['SELESAI', 'CANCELED'], true)) {
+        if (! $agreement->expiry_date_na && $agreement->expiry_date && $agreement->status_proses !== 'CANCELED') {
             try {
                 if (EmailNotification::where('agreement_id', $agreement->id)->where('status_kirim', 'like', 'SENT%')->exists()) {
                     $days = app(ExpiryCalculator::class)->daysUntilExpiry($agreement->expiry_date);
@@ -156,6 +157,6 @@ class Create extends Component
             }
         }
 
-        Toast::success("Document {$typeTitle} was saved to department {$agreement->department} stamped Created By: {$agreement->created_by_log}.{$extraMsg}");
+        Toast::success("Document {$typeTitle} was saved{$toDept} stamped Created By: {$agreement->created_by_log}.{$extraMsg}");
     }
 }

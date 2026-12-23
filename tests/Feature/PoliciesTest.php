@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Agreement;
 use App\Models\EmailNotification;
-use App\Models\NotificationRecipient;
 use App\Models\User;
 use App\Policies\AgreementPolicy;
 use App\Policies\NotificationPolicy;
@@ -115,47 +114,12 @@ class PoliciesTest extends TestCase
         $this->assertFalse($policy->updateDepartments($user, $target));
     }
 
-    public function test_notification_policy_enforces_recipient_and_log_scope(): void
+    public function test_notification_policy_enforces_log_scope(): void
     {
         $policy = new NotificationPolicy;
         $admin = $this->makeUser('admin', 'ALL', null, 'ADM');
         $user = $this->makeUser('user', 'GA', 'GA', 'USR');
         $other = $this->makeUser('user', 'MHO', 'MHO', 'OTH');
-
-        $deptRecipient = new NotificationRecipient([
-            'email' => 'team@example.com',
-            'department' => 'GA',
-            'is_active' => true,
-            'added_by_user_id' => $other->id,
-        ]);
-        $otherRecipient = new NotificationRecipient([
-            'email' => 'other@example.com',
-            'department' => 'MHO',
-            'is_active' => true,
-            'added_by_user_id' => $other->id,
-        ]);
-        $mine = new NotificationRecipient([
-            'email' => 'me@example.com',
-            'department' => 'MHO',
-            'is_active' => true,
-            'added_by_user_id' => $user->id,
-        ]);
-        $ownEmail = new NotificationRecipient([
-            'email' => 'user@example.com',
-            'department' => 'MHO',
-            'is_active' => true,
-            'added_by_user_id' => $other->id,
-        ]);
-        $user->email = 'user@example.com';
-
-        $this->assertTrue($policy->manageRecipients($user));
-        $this->assertTrue($policy->toggleRecipient($admin, $otherRecipient));
-        $this->assertTrue($policy->toggleRecipient($user, $deptRecipient));
-        $this->assertFalse($policy->toggleRecipient($user, $otherRecipient));
-        $this->assertTrue($policy->toggleRecipient($user, $mine));
-        $this->assertTrue($policy->toggleRecipient($user, $ownEmail));
-        $this->assertTrue($policy->deleteRecipient($user, $deptRecipient));
-        $this->assertFalse($policy->deleteRecipient($user, $otherRecipient));
 
         $agreement = $this->makeAgreement(['department' => 'GA']);
         $otherAgreement = $this->makeAgreement(['department' => 'MHO']);

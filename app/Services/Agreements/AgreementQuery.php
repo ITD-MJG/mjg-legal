@@ -95,7 +95,7 @@ class AgreementQuery
         $matching = $filtered['allMatchingAgreements'];
 
         $stats = [
-            'statTotal' => count($matching),
+            'statTotal' => count($filtered['statRows']),
             'statSafe' => 0,
             'statDeadline' => 0,
             'statUrgent' => 0,
@@ -106,7 +106,7 @@ class AgreementQuery
             'pctExpired' => 0,
         ];
 
-        foreach ($matching as $row) {
+        foreach ($filtered['statRows'] as $row) {
             if (! empty($row['expiry_date_na']) || empty($row['expiry_date'])) {
                 $stats['statSafe']++;
 
@@ -127,10 +127,11 @@ class AgreementQuery
             }
         }
 
-        $total = $stats['statTotal'];
         foreach (['Safe', 'Deadline', 'Urgent', 'Expired'] as $name) {
-            $stats['pct'.$name] = $total > 0 ? (int) round($stats['stat'.$name] / $total * 100) : 0;
+            $stats['pct'.$name] = $stats['statTotal'] > 0 ? (int) round($stats['stat'.$name] / $stats['statTotal'] * 100) : 0;
         }
+
+        $total = count($matching);
 
         $totalPages = max(1, (int) ceil($total / max(1, $perPage)));
         $currentPage = max(1, (int) $request->query('p', 1));
@@ -351,7 +352,8 @@ class AgreementQuery
         }
 
         $band = ExpiryBand::tryFrom($selectedStatus) ?? ExpiryBand::ALL;
-        $matching = array_values(array_filter($rows, function ($row) use ($selectedProses, $band) {
+        // Expiry stats ignore the expiry filter so the cards keep their counts.
+        $statRows = array_values(array_filter($rows, function ($row) use ($selectedProses) {
             $status = strtoupper(trim((string) ($row['status_proses'] ?? '')));
             if ($status === '') {
                 $status = 'PENGAJUAN';
@@ -366,6 +368,10 @@ class AgreementQuery
                 }
             }
 
+            return true;
+        }));
+
+        $matching = array_values(array_filter($statRows, function ($row) use ($band) {
             $isNa = ! empty($row['expiry_date_na']) || empty($row['expiry_date']);
             $days = $isNa ? 9999 : $this->expiry->daysUntilExpiry($row['expiry_date']);
 
@@ -410,6 +416,7 @@ class AgreementQuery
             'countSelesai' => $counts['countSelesai'],
             'countCanceled' => $counts['countCanceled'],
             'allMatchingAgreements' => $matching,
+            'statRows' => $statRows,
         ];
     }
 

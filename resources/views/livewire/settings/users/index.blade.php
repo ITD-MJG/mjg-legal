@@ -125,8 +125,7 @@
                                             class="btn"
                                             data-variant="destructive"
                                             data-size="sm"
-                                            wire:click="delete('{{ $user['uuid'] }}')"
-                                            wire:confirm="Delete user {{ $user['nama_lengkap'] }}?"
+                                            x-on:click="$dispatch('confirm-delete', { message: @js('Delete user '.$user['nama_lengkap'].'? This cannot be undone.'), action: () => $wire.delete('{{ $user['uuid'] }}') })"
                                             @disabled($user['id'] === $currentUserId)
                                             @if ($user['id'] === $currentUserId) title="You cannot delete your own account" @endif
                                         >Delete</button>

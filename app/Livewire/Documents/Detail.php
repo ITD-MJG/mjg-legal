@@ -9,13 +9,11 @@ use App\Actions\Agreements\DeleteAgreement;
 use App\Actions\Agreements\FillDocumentNumber;
 use App\Actions\Agreements\RecordAgreementNote;
 use App\Actions\Agreements\UpdateDraftingDates;
-use App\Actions\Agreements\UpdateProcessStatus;
 use App\Enums\ProcessStatus;
 use App\Http\Requests\Agreements\FillDocumentNumberRequest;
 use App\Http\Requests\Agreements\StoreDepartmentRequest;
 use App\Http\Requests\Agreements\StoreNoteRequest;
 use App\Http\Requests\Agreements\UpdateDraftingDatesRequest;
-use App\Http\Requests\Agreements\UpdateStatusRequest;
 use App\Http\Requests\Agreements\UploadFileRequest;
 use App\Livewire\Concerns\InteractsWithAgreementAccess;
 use App\Livewire\Concerns\InteractsWithAgreementForm;
@@ -24,6 +22,7 @@ use App\Models\Agreement;
 use App\Models\AgreementHistory;
 use App\Models\DocumentType;
 use App\Models\EmailNotification;
+use App\Services\Agreements\StatusWorkflow;
 use App\Services\Agreements\DateFormatter;
 use App\Services\Agreements\ExpiryCalculator;
 use App\Services\DraftingReview\DraftingCatalog;
@@ -62,12 +61,6 @@ class Detail extends Component
 
     public ?Agreement $agreement = null;
 
-    public array $statusForm = [
-        'status_proses' => 'PENGAJUAN',
-        'tanggal_selesai' => '',
-        'catatan_status' => '',
-    ];
-
     public array $noteForm = [
         'catatan_baru' => '',
         'tanggal_input' => '',
@@ -104,33 +97,6 @@ class Detail extends Component
 
         $this->agreement = $agreement;
         $this->initializeActionState();
-    }
-
-    public function updateStatus(mixed $dataOrUuid = null, ?array $data = null): void
-    {
-        $user = $this->currentUser();
-        $agreement = $this->authorizedAgreement($user, 'update');
-
-        $payload = $this->actionPayload($dataOrUuid, $data, $this->statusForm);
-
-        try {
-            $this->validateAgreementRequest(UpdateStatusRequest::class, $payload, $user, $agreement);
-            app(UpdateProcessStatus::class)->execute($agreement, $payload, $user);
-        } catch (ValidationException $e) {
-            $this->handleValidationException($e);
-
-            return;
-        } catch (AuthorizationException) {
-            abort(403);
-        }
-
-        $agreement->refresh();
-        $status = ProcessStatus::tryFrom(strtoupper(trim((string) $agreement->status_proses)))
-            ?? ProcessStatus::PENGAJUAN;
-        $number = $agreement->no_urut_dokumen ?: $agreement->id;
-
-        Toast::success("Status for document #{$number} updated to: {$status->label()}.");
-        $this->redirectRoute('documents.show', ['document' => $agreement->uuid]);
     }
 
     public function storeNote(mixed $dataOrUuid = null, ?array $data = null): void
@@ -244,6 +210,7 @@ class Detail extends Component
         try {
             $this->validateAgreementRequest(UploadFileRequest::class, ['file_dokumen' => $file], $user, $agreement);
             app(AgreementFileStore::class)->store($agreement, $file);
+            app(StatusWorkflow::class)->advance($agreement, $agreement->getAttributes(), $user, true);
         } catch (ValidationException $e) {
             $this->handleValidationException($e);
 
@@ -400,9 +367,6 @@ class Detail extends Component
             'tanggalSelesaiInput' => $dates->formatInput($agr['tanggal_selesai'] ?? null),
             'createdByLog' => $agr['created_by_log'] ?? '',
             'note' => $agr['note'] ?? '',
-            'statusChoices' => $docType === DocumentType::DRAFTING_REVIEW
-                ? ['PENGAJUAN', 'BERJALAN', 'SELESAI', 'CANCELED']
-                : ['PENGAJUAN', 'BERJALAN', 'SELESAI'],
             'draftingFields' => self::DRAFTING_FIELDS,
             'permissions' => $permissions,
         ]);
@@ -479,11 +443,6 @@ class Detail extends Component
         $agreement = $this->agreement;
         $dates = app(DateFormatter::class);
 
-        $this->statusForm = [
-            'status_proses' => (string) ($agreement->status_proses ?: 'PENGAJUAN'),
-            'tanggal_selesai' => $dates->formatInput($agreement->tanggal_selesai),
-            'catatan_status' => '',
-        ];
         $this->noteForm = ['catatan_baru' => '', 'tanggal_input' => '', 'new_expiry_date' => ''];
 
         $suggested = null;

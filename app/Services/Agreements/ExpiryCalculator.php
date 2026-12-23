@@ -65,7 +65,7 @@ class ExpiryCalculator
             return $this->info('warning', 'row-warning-soft', 'badge-h90', "{$days} Days Left", "{$days} Days Left", '90 Days Left', $days);
         }
 
-        return $this->info('active', 'row-active', 'badge-active', "Active ({$days} Days Left)", "Active ({$days} days)", 'On Track', $days);
+        return $this->info('active', 'row-active', 'badge-active', "{$days} Days Left", "{$days} Days Left", 'On Track', $days);
     }
 
     public function deadlineSchedule(?string $expiry, array $row): array

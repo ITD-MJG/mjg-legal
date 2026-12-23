@@ -9,8 +9,7 @@
         </div>
     </div>
 
-    @include('livewire.documents.partials.overview')
+    @include('livewire.documents.partials.expiry-stats')
     @include('livewire.documents.partials.table')
-    @include('livewire.documents.partials.pagination')
     @include('livewire.documents.partials.modals')
 </div>

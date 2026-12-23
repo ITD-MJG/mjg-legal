@@ -104,8 +104,7 @@
                                             class="btn"
                                             data-variant="destructive"
                                             data-size="sm"
-                                            wire:click="delete({{ $role['id'] }})"
-                                            wire:confirm="Delete role {{ $role['name'] }}?"
+                                            x-on:click="$dispatch('confirm-delete', { message: @js('Delete role '.$role['name'].'? This cannot be undone.'), action: () => $wire.delete({{ $role['id'] }}) })"
                                             @disabled($role['is_protected'])
                                             @if ($role['is_protected']) title="Built-in roles cannot be deleted" @endif
                                         >Delete</button>

@@ -2,22 +2,7 @@
     <header class="border-b pb-4">
         <h2>Actions</h2>
     </header>
-    <section class="grid gap-4 md:grid-cols-2">
-        <form class="space-y-2" wire:submit="updateStatus">
-            <div class="text-sm font-medium">Update Process Status</div>
-            <select id="detail_status_proses" wire:model="statusForm.status_proses" class="select w-full" required>
-                @foreach ($statusChoices as $statusChoice)
-                    <option value="{{ $statusChoice }}" @selected(($statusForm['status_proses'] ?? '') === $statusChoice)>{{ $statusChoice }}</option>
-                @endforeach
-            </select>
-            @error('status_proses') <p role="alert" class="text-xs text-destructive">{{ $message }}</p> @enderror
-            <input id="detail_tanggal_selesai" type="text" wire:model="statusForm.tanggal_selesai" class="input w-full" placeholder="Tanggal selesai (dd/mm/yyyy)">
-            @error('tanggal_selesai') <p role="alert" class="text-xs text-destructive">{{ $message }}</p> @enderror
-            <textarea id="detail_catatan_status" wire:model="statusForm.catatan_status" class="textarea w-full" rows="2" placeholder="Status note"></textarea>
-            @error('catatan_status') <p role="alert" class="text-xs text-destructive">{{ $message }}</p> @enderror
-            <button type="submit" class="btn" wire:loading.attr="disabled" wire:target="updateStatus">Update Status</button>
-        </form>
-
+    <section>
         <div class="space-y-4">
             @if ($permissions['canFillDocumentNumber'] ?? false)
                 <form class="space-y-2" wire:submit="fillDocumentNumber">
@@ -50,8 +35,7 @@
                 type="button"
                 class="btn"
                 data-variant="destructive"
-                wire:click="delete"
-                wire:confirm="Delete this document?"
+                x-on:click="$dispatch('confirm-delete', { message: 'Delete this document? This cannot be undone.', action: () => $wire.delete() })"
             >Delete Document</button>
         </div>
 

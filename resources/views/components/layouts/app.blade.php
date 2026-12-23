@@ -263,5 +263,7 @@
                 </button>
             </form>
         </dialog>
+
+        <x-confirm-delete-modal />
     </div>
 </x-layouts.base>

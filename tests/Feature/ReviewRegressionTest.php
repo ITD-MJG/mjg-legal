@@ -443,19 +443,6 @@ class ReviewRegressionTest extends TestCase
             ->assertSee('data-category="error"', false);
 
         Livewire::actingAs($admin)
-            ->test(DocumentDetail::class, ['document' => $coop->uuid])
-            ->set('statusForm.status_proses', ['INVALID'])
-            ->call('updateStatus')
-            ->assertHasErrors('status_proses')
-            ->assertRedirect($coopUrl);
-        $this->assertSame('error', $lastToast()['category'] ?? null);
-        $this->assertStringContainsString('status proses', strtolower((string) ($lastToast()['description'] ?? '')));
-        $this->actingAs($admin)->get($coopUrl)
-            ->assertOk()
-            ->assertSee('data-category="error"', false)
-            ->assertSeeText('status proses');
-
-        Livewire::actingAs($admin)
             ->test(DocumentDetail::class, ['document' => $drafting->uuid])
             ->set('documentNumberForm.document_number', '')
             ->call('fillDocumentNumber')

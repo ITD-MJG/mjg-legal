@@ -231,7 +231,7 @@ class CreateAgreementTest extends TestCase
         @unlink(public_path('assets/uploads/'.$agreement->file_attachment));
     }
 
-    public function test_due_notification_not_sent_for_completed_or_cancelled(): void
+    public function test_due_notification_still_sent_for_completed(): void
     {
         Mail::fake();
         $user = $this->user();
@@ -249,8 +249,8 @@ class CreateAgreementTest extends TestCase
         ], $user);
 
         $this->assertSame('2026-02-20', $done->tanggal_selesai);
-        $this->assertSame(0, EmailNotification::where('agreement_id', $done->id)->count());
-        $this->assertNull($done->notif_h3_sent_at);
+        $this->assertSame(1, EmailNotification::where('agreement_id', $done->id)->count());
+        $this->assertNotNull($done->fresh()->notif_h3_sent_at);
     }
     public function test_custom_active_type_passes_validation_and_uses_standard_workflow(): void
     {
@@ -278,7 +278,7 @@ class CreateAgreementTest extends TestCase
         $this->assertSame('LICENSE', $agreement->doc_type);
         $this->assertSame('LIC-001', $agreement->document_number);
         $this->assertSame(1, $agreement->no_urut_dokumen);
-        $this->assertSame('PENGAJUAN', $agreement->status_proses);
+        $this->assertSame('BERJALAN', $agreement->status_proses);
 
         $second = app(CreateAgreement::class)->execute(array_merge($payload, [
             'document_number' => 'LIC-002',
@@ -291,7 +291,7 @@ class CreateAgreementTest extends TestCase
             'customer' => 'Canceled Attempt',
             'status_proses' => 'CANCELED',
         ]), $admin);
-        $this->assertSame('PENGAJUAN', $canceledAttempt->status_proses);
+        $this->assertSame('BERJALAN', $canceledAttempt->status_proses);
 
         foreach (['RETIRED', 'UNKNOWN_TYPE'] as $invalidType) {
             try {

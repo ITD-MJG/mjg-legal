@@ -50,8 +50,7 @@
                                                 class="btn"
                                                 data-variant="destructive"
                                                 data-size="sm"
-                                                wire:click="delete('{{ $documentType->uuid }}')"
-                                                wire:confirm="Delete document type {{ $documentType->code }}?"
+                                                x-on:click="$dispatch('confirm-delete', { message: @js('Delete document type '.$documentType->code.'? This cannot be undone.'), action: () => $wire.delete('{{ $documentType->uuid }}') })"
                                             >
                                                 Delete
                                             </button>

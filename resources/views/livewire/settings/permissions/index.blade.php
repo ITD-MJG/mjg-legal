@@ -99,8 +99,7 @@
                                             class="btn"
                                             data-variant="destructive"
                                             data-size="sm"
-                                            wire:click="delete({{ $permission['id'] }})"
-                                            wire:confirm="Delete permission {{ $permission['name'] }}?"
+                                            x-on:click="$dispatch('confirm-delete', { message: @js('Delete permission '.$permission['name'].'? This cannot be undone.'), action: () => $wire.delete({{ $permission['id'] }}) })"
                                             @disabled($permission['roles_count'] > 0)
                                             @if ($permission['roles_count'] > 0) title="Permission is still assigned to a role" @endif
                                         >Delete</button>

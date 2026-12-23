@@ -2,11 +2,11 @@
     <header class="border-b pb-4">
         <h2>Validity &amp; Notes</h2>
     </header>
-    <section class="grid gap-4 md:grid-cols-2">
+    <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-1">
         <div class="space-y-1" role="group">
             <label for="effective_date">Effective Date</label>
             <div class="flex items-center gap-2">
-                <input id="effective_date" type="text" wire:model="effective_date" class="input w-full" placeholder="dd/mm/yyyy" @disabled($effective_date_na)>
+                <x-date-input id="effective_date" model="effective_date" :disabled="$effective_date_na" />
                 <div class="flex shrink-0 items-center gap-1 text-xs">
                     <input id="effective_date_na" type="checkbox" wire:model.live="effective_date_na" @checked($effective_date_na)>
                     <label for="effective_date_na" class="text-xs font-normal">N/A</label>
@@ -16,7 +16,7 @@
         <div class="space-y-1" role="group">
             <label for="expiry_date">Expiry Date @if ($doc_type !== 'DRAFTING_REVIEW')<span class="text-destructive">*</span>@endif</label>
             <div class="flex items-center gap-2">
-                <input id="expiry_date" type="text" wire:model="expiry_date" class="input w-full" placeholder="dd/mm/yyyy" @disabled($expiry_date_na) @required($doc_type !== 'DRAFTING_REVIEW' && ! $expiry_date_na)>
+                <x-date-input id="expiry_date" model="expiry_date" :disabled="$expiry_date_na" :required="$doc_type !== 'DRAFTING_REVIEW' && ! $expiry_date_na" />
                 <div class="flex shrink-0 items-center gap-1 text-xs">
                     <input id="expiry_date_na" type="checkbox" wire:model.live="expiry_date_na" @checked($expiry_date_na)>
                     <label for="expiry_date_na" class="text-xs font-normal">N/A</label>
@@ -34,7 +34,7 @@
                 </div>
             </div>
         @endif
-        <div class="space-y-1 md:col-span-2" role="group">
+        <div class="space-y-1 md:col-span-2 xl:col-span-1" role="group">
             <label for="note">Note</label>
             <textarea id="note" wire:model="note" class="textarea w-full" rows="3"></textarea>
             <div class="mt-2 flex items-center gap-2 text-sm">

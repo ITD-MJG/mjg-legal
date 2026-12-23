@@ -21,9 +21,10 @@ class MigrationAndSeederTest extends TestCase
 
     public function test_schema_has_all_final_columns_and_spatie_tables(): void
     {
-        foreach (['departments', 'agreements', 'agreement_histories', 'email_notifications', 'notification_recipients', 'smtp_settings', 'permissions', 'roles', 'model_has_roles', 'role_has_permissions'] as $table) {
+        foreach (['departments', 'agreements', 'agreement_histories', 'email_notifications', 'smtp_settings', 'permissions', 'roles', 'model_has_roles', 'role_has_permissions'] as $table) {
             $this->assertTrue(Schema::hasTable($table), "Missing table {$table}");
         }
+        $this->assertFalse(Schema::hasTable('notification_recipients'));
 
         foreach (['parent_agreement_id', 'company_name', 'form_of_agreement', 'requested_date', 'review_sent_1', 'review_received_1', 'review_sent_2', 'review_received_2', 'approval_print_date', 'approval_signed_mjg_date', 'approval_sent_date', 'archived_lac_date', 'notif_h0_sent_at'] as $column) {
             $this->assertTrue(Schema::hasColumn('agreements', $column), "Missing agreements.{$column}");

@@ -1,94 +1,74 @@
-<div class="popover" id="notification-bell">
+<div class="dropdown-menu" id="notification-bell">
     <button
         type="button"
         id="notification-bell-trigger"
         class="btn relative"
         data-variant="ghost"
-        data-size="icon-sm"
-        data-tooltip="Notifications"
-        data-side="bottom"
-        data-align="end"
+        data-size="icon-lg"
         aria-label="Notifications"
-        title="Notifications"
-        aria-haspopup="true"
-        aria-controls="notification-bell-popover"
+        aria-haspopup="menu"
+        aria-controls="notification-bell-menu"
         aria-expanded="false"
         wire:ignore.self
     >
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.41 5.956-2.738 7.326" /></svg>
+        <x-heroicon name="bell" class="size-5" />
         @if ($unreadCount > 0)
-            <span class="pointer-events-none absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] leading-none font-medium text-white">{{ $unreadCount > 99 ? '99+' : $unreadCount }}</span>
+            <span class="pointer-events-none absolute right-0 top-0 flex size-4 items-center justify-center rounded-full bg-destructive text-[10px] font-semibold leading-none text-white" aria-hidden="true">
+                {{ $unreadCount > 9 ? '9+' : $unreadCount }}
+            </span>
         @endif
     </button>
-
     <div
         id="notification-bell-popover"
+        class="flex max-h-[min(32rem,calc(100vh-6rem))] w-96 max-w-[calc(100vw-2rem)] flex-col overflow-hidden! p-0!"
         data-popover
-        data-side="bottom"
         data-align="end"
         aria-hidden="true"
-        inert
         wire:ignore.self
-        class="w-80 max-w-[calc(100vw-2rem)] gap-0! p-0!"
     >
-        <header class="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2.5">
-            <h2 class="text-sm font-medium">Notifications</h2>
-            <div class="flex items-center gap-1">
-                <button
-                    type="button"
-                    class="btn"
-                    data-variant="outline"
-                    data-size="sm"
-                    wire:click="markAllAsRead"
-                    @disabled($unreadCount === 0)
-                >Mark as Read</button>
-                <button
-                    type="button"
-                    class="btn"
-                    data-variant="outline"
-                    data-size="sm"
-                    wire:click="clearAll"
-                    wire:confirm="Clear all notifications?"
-                    @disabled($notificationCount === 0)
-                >Clear All</button>
-            </div>
-        </header>
-
-        <div class="max-h-96 divide-y overflow-y-auto">
-            @forelse ($notifications as $log)
-                <div wire:key="bell-notification-{{ $log['id'] }}" class="flex items-start gap-2 px-3 py-2.5 {{ $log['is_read'] ? '' : 'bg-muted/40' }}">
-                    <span class="mt-1.5 size-2 shrink-0 rounded-full {{ $log['is_read'] ? 'bg-transparent' : 'bg-primary' }}" aria-hidden="true"></span>
-                    <div class="min-w-0 flex-1">
-                        <div class="truncate text-sm font-medium">{{ $log['subject'] ?: 'Notification' }}</div>
-                        <div class="truncate text-xs text-muted-foreground">{{ $log['recipient_email'] }}</div>
-                        <div class="mt-0.5 text-xs text-muted-foreground">{{ $log['sent_at'] }}</div>
-                        <div class="mt-2 flex flex-wrap gap-1">
-                            <button
-                                type="button"
-                                class="btn"
-                                data-variant="outline"
-                                data-size="sm"
-                                wire:click="markAsRead({{ $log['id'] }})"
-                                @disabled($log['is_read'])
-                            >Mark as Read</button>
-                            <button
-                                type="button"
-                                class="btn"
-                                data-variant="destructive"
-                                data-size="sm"
-                                wire:click="clearLog({{ $log['id'] }})"
-                                wire:confirm="Clear this notification?"
-                            >Clear</button>
-                        </div>
-                    </div>
+        <div role="menu" id="notification-bell-menu" class="flex min-h-0 flex-1 flex-col" aria-labelledby="notification-bell-trigger">
+            <div class="shrink-0 border-b border-border">
+                <div class="flex items-center justify-between gap-2 px-4 pb-1.5 pt-3">
+                    <span class="text-sm font-semibold">Notifications</span>
+                    @if ($unreadCount > 0)
+                        <span class="text-xs font-medium text-muted-foreground">{{ $unreadCount }} unread</span>
+                    @endif
                 </div>
-            @empty
-                <div class="p-6 text-center text-sm text-muted-foreground">No notifications.</div>
-            @endforelse
-        </div>
+                <div class="flex items-center gap-1 px-2 pb-2">
+                    <button type="button" class="btn flex-1 justify-center whitespace-nowrap" data-variant="ghost" data-size="sm"
+                        wire:click="markAllAsRead" @disabled($unreadCount === 0)>
+                        <x-heroicon name="check" class="size-4" />
+                        <span>Mark all as read</span>
+                    </button>
+                    <button type="button" class="btn flex-1 justify-center whitespace-nowrap" data-variant="ghost" data-size="sm"
+                        x-on:click="$dispatch('confirm-delete', { title: 'Confirm Clear', label: 'Clear', message: @js('Clear all notifications?'), action: () => $wire.clearAll() })" @disabled($notificationCount === 0)>
+                        <x-heroicon name="trash" class="size-4" />
+                        <span>Clear notifications</span>
+                    </button>
+                </div>
+            </div>
 
-        <footer class="border-t p-2">
-            <a href="{{ route('notifications.index') }}" class="btn w-full" data-variant="ghost" data-size="sm">View all notifications</a>
-        </footer>
+            @if (count($notifications) === 0)
+                <div class="flex flex-col items-center gap-2 px-4 py-10 text-center">
+                    <span class="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                        <x-heroicon name="bell" class="size-5" />
+                    </span>
+                    <p class="text-sm font-medium">No new notifications</p>
+                    <p class="text-xs text-muted-foreground">You're all caught up.</p>
+                </div>
+            @else
+                <div class="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
+                    @foreach ($notifications as $notification)
+                        <x-notification-item :notification="$notification" wire:key="bell-notification-{{ $notification['id'] }}" />
+                    @endforeach
+                </div>
+            @endif
+
+            <a href="{{ route('notifications.all') }}" role="menuitem"
+                class="flex shrink-0 items-center justify-center gap-2 border-t border-border bg-muted/30 px-4 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-muted">
+                <span>View all notifications</span>
+                <x-heroicon name="arrow-right" class="size-4" />
+            </a>
+        </div>
     </div>
 </div>

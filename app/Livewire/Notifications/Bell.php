@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Support\Toast;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 class Bell extends Component
@@ -21,6 +22,7 @@ class Bell extends Component
 
         $this->scopedQuery($user)->where('is_read', false)->update(['is_read' => true]);
         Toast::success('All notifications marked as read.');
+        $this->dispatch('notifications-updated');
     }
 
     public function markAsRead(int $logId): void
@@ -42,6 +44,7 @@ class Bell extends Component
             $log->save();
         }
         Toast::success('Notification marked as read.');
+        $this->dispatch('notifications-updated');
     }
 
     public function clearAll(): void
@@ -53,6 +56,7 @@ class Bell extends Component
 
         app(ClearLogs::class)->execute($user);
         Toast::success('All notifications cleared.');
+        $this->dispatch('notifications-updated');
     }
 
     public function clearLog(int $logId): void
@@ -71,6 +75,7 @@ class Bell extends Component
 
         $log->delete();
         Toast::success('Notification cleared.');
+        $this->dispatch('notifications-updated');
     }
 
     public function render()
@@ -87,14 +92,7 @@ class Bell extends Component
         $query = $this->scopedQuery($user);
         $unreadCount = (clone $query)->where('is_read', false)->count();
         $notificationCount = (clone $query)->count();
-        $notifications = $query->orderByDesc('id')->limit(10)->get()->map(fn (EmailNotification $log) => [
-            'id' => $log->id,
-            'subject' => $log->subject,
-            'recipient_email' => $log->recipient_email,
-            'recipient_code' => $log->recipient_code,
-            'is_read' => (bool) $log->is_read,
-            'sent_at' => $log->sent_at?->format('M j, Y H:i'),
-        ])->all();
+        $notifications = $query->orderByDesc('id')->limit(10)->get()->map(fn (EmailNotification $log) => $this->present($log))->all();
 
         return view('livewire.notifications.bell', [
             'unreadCount' => $unreadCount,
@@ -103,7 +101,23 @@ class Bell extends Component
         ]);
     }
 
-    private function scopedQuery(User $user): Builder
+    // Keeps the header bell in step with actions taken on the notifications page.
+    #[On('notifications-updated')]
+    public function refreshBell(): void {}
+
+    protected function present(EmailNotification $log): array
+    {
+        return [
+            'id' => $log->id,
+            'subject' => $log->subject,
+            'recipient_email' => $log->recipient_email,
+            'is_read' => (bool) $log->is_read,
+            'sent_at' => $log->sent_at?->format('M j, Y H:i'),
+            'sent_ago' => $log->sent_at?->diffForHumans(),
+        ];
+    }
+
+    protected function scopedQuery(User $user): Builder
     {
         $query = EmailNotification::query();
         if (! $user->can('clear-all-notification-logs')) {
@@ -116,7 +130,7 @@ class Bell extends Component
         return $query;
     }
 
-    private function currentUser(): ?User
+    protected function currentUser(): ?User
     {
         $user = Auth::user();
 

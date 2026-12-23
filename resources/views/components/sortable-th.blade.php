@@ -1,4 +1,4 @@
-@props(['label', 'column', 'sortColumn', 'sortDir'])
+@props(['label', 'column', 'sortColumn', 'sortDir', 'action' => 'sortBy'])
 
 @php
     $active = $sortColumn === $column;
@@ -8,7 +8,7 @@
 <th {{ $attributes }} aria-sort="{{ $ariaSort }}">
     <button
         type="button"
-        wire:click="sortBy('{{ $column }}')"
+        wire:click="{{ $action }}('{{ $column }}')"
         class="inline-flex items-center gap-1 rounded-sm text-left font-medium hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
         <span>{{ $label }}</span>

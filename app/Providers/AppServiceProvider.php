@@ -3,7 +3,6 @@
 namespace App\Providers;
 
 use App\Models\EmailNotification;
-use App\Models\NotificationRecipient;
 use App\Models\User;
 use App\Policies\NotificationPolicy;
 use App\Services\Layout\LayoutDataBuilder;
@@ -40,7 +39,6 @@ class AppServiceProvider extends ServiceProvider
             }
         });
 
-        Gate::policy(NotificationRecipient::class, NotificationPolicy::class);
         Gate::policy(EmailNotification::class, NotificationPolicy::class);
 
         Gate::before(function (User $user, string $ability) {

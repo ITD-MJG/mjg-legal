@@ -54,15 +54,15 @@ class ToastTest extends TestCase
         Toast::error('Boom.');
 
         $this->blade('<x-toaster />')
-            ->assertSee('<ol id="toaster" class="toaster" role="list" aria-label="Notifications">', false)
+            ->assertSee('<ol id="toaster" class="toaster" role="list" aria-label="Notifications" data-align="center">', false)
             ->assertSee('data-category="success"', false)
             ->assertSee('data-category="error"', false)
             ->assertSee('<h2>Done</h2>', false)
             ->assertSee('<p>Saved.</p>', false)
             ->assertSee('role="status"', false)
             ->assertSee('role="alert"', false)
-            ->assertSee('<footer>', false)
-            ->assertSee('aria-label="Close toast"', false)
+            ->assertSee('data-duration="5000"', false)
+            ->assertDontSee('<h2>Error</h2>', false)
             ->assertSeeInOrder(['Done', 'Saved.', 'Boom.']);
     }
 
@@ -88,7 +88,7 @@ class ToastTest extends TestCase
             ->assertSee('class="toast"', false)
             ->assertSee('data-category="info"', false)
             ->assertSee('role="status"', false)
-            ->assertSee('<h2>Information</h2>', false)
+            ->assertDontSee('<h2>Information</h2>', false)
             ->assertSee('<p>Heads up.</p>', false)
             ->assertSee('aria-hidden="true"', false);
     }

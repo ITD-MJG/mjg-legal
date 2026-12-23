@@ -147,11 +147,11 @@ class SettingsResourcesTest extends TestCase
 
         Livewire::actingAs($superadmin)->test(RolesIndex::class)
             ->assertViewHas('roles', fn ($roles) => count($roles) === 3)
-            ->assertViewHas('permissions', fn ($permissions) => count($permissions) === 13)
+            ->assertViewHas('permissions', fn ($permissions) => count($permissions) === 12)
             ->assertViewHas('summary', fn ($summary) => $summary['total_roles'] === 3
                 && $summary['protected_roles'] === 3
                 && $summary['custom_roles'] === 0
-                && $summary['total_permissions'] === 13)
+                && $summary['total_permissions'] === 12)
             ->assertViewHas('filters', fn ($filters) => $filters['q'] === '');
 
         Livewire::actingAs($superadmin)->withQueryParams(['q' => 'nomatch'])->test(RolesIndex::class)
@@ -185,7 +185,7 @@ class SettingsResourcesTest extends TestCase
             ->assertSee('Create Role');
 
         Livewire::actingAs($superadmin)->test(RolesCreate::class)
-            ->assertViewHas('permissionOptions', fn ($permissions) => count($permissions) === 13)
+            ->assertViewHas('permissionOptions', fn ($permissions) => count($permissions) === 12)
             ->set('name', 'auditor')
             ->set('permissions', ['view-notifications', 'export-agreements'])
             ->call('save')
@@ -354,10 +354,10 @@ class SettingsResourcesTest extends TestCase
             ->assertSee('view-notifications');
 
         Livewire::actingAs($superadmin)->test(PermissionsIndex::class)
-            ->assertViewHas('permissions', fn ($permissions) => count($permissions) === 13)
+            ->assertViewHas('permissions', fn ($permissions) => count($permissions) === 12)
             ->assertViewHas('roles', fn ($roles) => count($roles) === 3)
-            ->assertViewHas('summary', fn ($summary) => $summary['total_permissions'] === 13
-                && $summary['assigned_permissions'] === 13
+            ->assertViewHas('summary', fn ($summary) => $summary['total_permissions'] === 12
+                && $summary['assigned_permissions'] === 12
                 && $summary['unassigned_permissions'] === 0
                 && $summary['total_roles'] === 3)
             ->assertViewHas('filters', fn ($filters) => $filters['q'] === '');
@@ -377,7 +377,7 @@ class SettingsResourcesTest extends TestCase
             ->assertViewHas('permissions', fn ($permissions) => count($permissions) === 0)
             ->call('resetFilters')
             ->assertSet('q', '')
-            ->assertViewHas('permissions', fn ($permissions) => count($permissions) === 13);
+            ->assertViewHas('permissions', fn ($permissions) => count($permissions) === 12);
     }
 
     public function test_permission_can_be_created_updated_viewed_and_deleted(): void
@@ -471,7 +471,7 @@ class SettingsResourcesTest extends TestCase
             ->call('save')
             ->assertHasErrors(['name']);
 
-        $this->assertSame(13, Permission::count());
+        $this->assertSame(12, Permission::count());
 
         $permission = Permission::create(['name' => 'view-audit-logs', 'guard_name' => 'web']);
         Livewire::actingAs($superadmin)->test(PermissionsEdit::class, ['permission' => $permission])
