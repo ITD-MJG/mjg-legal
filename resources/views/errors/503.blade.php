@@ -24,8 +24,9 @@
         h1 { font-size: 1.75rem; line-height: 1.25; letter-spacing: -0.02em; margin-bottom: 0.75rem; }
         p { color: #565a75; }
         a {
-            display: inline-block;
-            margin-top: 1.75rem;
+            display: block;
+            width: fit-content;
+            margin: 1.75rem auto 0;
             padding: 0.75rem 1.5rem;
             border-radius: 0.5rem;
             background: #101399;
