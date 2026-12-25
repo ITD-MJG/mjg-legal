@@ -1,4 +1,4 @@
-<div class="dropdown-menu" id="notification-bell">
+<div class="dropdown-menu inline-flex" id="notification-bell">
     <button
         type="button"
         id="notification-bell-trigger"
@@ -6,6 +6,9 @@
         data-variant="ghost"
         data-size="icon-lg"
         aria-label="Notifications"
+        data-tooltip="Notifications"
+        data-side="bottom"
+        data-align="end"
         aria-haspopup="menu"
         aria-controls="notification-bell-menu"
         aria-expanded="false"

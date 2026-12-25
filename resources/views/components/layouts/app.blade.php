@@ -165,7 +165,7 @@
 
         <main class="min-h-svh min-w-0 bg-muted/20">
             <header class="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-                <div class="mx-auto flex h-14 w-full max-w-[1600px] items-center gap-2 px-4 lg:px-6">
+                <div class="mx-auto flex h-14 w-full max-w-[1600px] items-center gap-2 pl-4 pr-2 lg:pl-6 lg:pr-2">
                     <button type="button" class="btn md:hidden" data-variant="ghost" data-size="icon-sm" aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="true" onclick="document.getElementById('sidebar')?.toggle()">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /></svg>
                     </button>
@@ -179,13 +179,13 @@
                         </ol>
                     </nav>
                     <div class="flex items-center gap-1">
+                        <x-theme-switcher />
                         @if (! empty($user) && ($permissions['canViewNotifications'] ?? false))
                             <livewire:notifications.bell />
                         @endif
-                        <x-theme-switcher />
                         @if (! empty($user))
                             <div class="dropdown-menu inline-flex" id="user-menu">
-                                <button type="button" id="user-menu-trigger" aria-haspopup="menu" aria-controls="user-menu-menu" aria-expanded="false" class="btn h-auto gap-2 px-2 text-sm" data-variant="ghost" data-size="lg" aria-label="Account menu" title="{{ $user['nama_lengkap'] ?? 'Account' }}">
+                                <button type="button" id="user-menu-trigger" aria-haspopup="menu" aria-controls="user-menu-menu" aria-expanded="false" class="btn h-auto gap-2 px-2 py-2 text-sm" data-variant="ghost" data-size="lg" aria-label="Account menu" title="{{ $user['nama_lengkap'] ?? 'Account' }}">
                                     <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">{{ $initials }}</span>
                                     <span class="hidden max-w-40 truncate font-medium sm:inline">{{ $displayName }}</span>
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
