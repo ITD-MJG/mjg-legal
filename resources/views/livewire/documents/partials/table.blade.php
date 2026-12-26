@@ -83,8 +83,8 @@
                                     @checked(in_array($row['id'], $selectedIds))
                                 >
                             </td>
-                            <td class="whitespace-normal px-2 py-3 align-top">
-                                <a href="{{ route('documents.show', ['document' => $row['uuid']]) }}" class="block font-medium break-words underline-offset-2 hover:underline">{{ ($row['document_number'] ?? '') !== '' ? $row['document_number'] : '(Tanpa nomor dokumen)' }}</a>
+                            <td class="cursor-default whitespace-normal px-2 py-3 align-top" data-no-row-click>
+                                <div class="font-medium break-words">{{ ($row['document_number'] ?? '') !== '' ? $row['document_number'] : '(Tanpa nomor dokumen)' }}</div>
                                 <div class="text-xs text-muted-foreground sm:hidden">{{ ($row['customer'] ?? '') !== '' ? $row['customer'] : ($row['document_title'] ?? '') }}</div>
                                 @if (! empty($row['parent_doc']))
                                     <div class="text-xs text-muted-foreground">Induk: {{ $row['parent_doc']['document_number'] ?? '' }}</div>
