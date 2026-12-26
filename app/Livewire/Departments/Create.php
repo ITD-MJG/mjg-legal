@@ -15,7 +15,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('components.layouts.app')]
-#[Title('Add Department')]
+#[Title('Tambah departemen')]
 class Create extends Component
 {
     use InteractsWithDepartmentManagement;
@@ -41,7 +41,7 @@ class Create extends Component
 
     protected function managementDeniedMessage(): string
     {
-        return 'Access denied. You do not have permission to manage departments.';
+        return 'Akses ditolak. Anda tidak memiliki izin untuk mengelola departemen.';
     }
 
     public function save(): void
@@ -76,7 +76,7 @@ class Create extends Component
             'created_at' => now(),
         ]);
 
-        Toast::success("Department {$department->kode_dept} created successfully.");
+        Toast::success("Departemen {$department->kode_dept} berhasil ditambahkan.");
         $this->redirectRoute('departments.index');
     }
 

@@ -1,48 +1,43 @@
 <div class="space-y-5">
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div class="space-y-1">
-            <h1 class="text-2xl font-semibold tracking-tight">Document Types</h1>
-            <p class="text-sm text-muted-foreground">Manage document types used to classify legal documents.</p>
+            <h1 class="text-2xl font-semibold tracking-tight">Jenis Dokumen</h1>
         </div>
         <a href="{{ route('documents.types.create') }}" class="btn">
-            + Add Document Type
+            + Tambah jenis dokumen
         </a>
     </div>
 
-    <section class="card" aria-labelledby="document-types-list-heading">
-        <header class="border-b pb-4">
-            <h2 id="document-types-list-heading">Document type list</h2>
-            <p>{{ $documentTypes->count() }} document type(s)</p>
-        </header>
+    <section class="card" aria-label="Jenis dokumen">
         <section class="px-0">
             <div class="table-container">
                 <table class="table">
                     <thead>
                         <tr class="text-muted-foreground text-xs">
-                            <th class="px-4 py-3">Code</th>
-                            <th class="px-4 py-3">Title</th>
+                            <th class="px-4 py-3">Kode</th>
+                            <th class="px-4 py-3">Judul</th>
                             <th class="px-4 py-3">Status</th>
-                            <th class="px-4 py-3">Documents</th>
-                            <th class="px-4 py-3">Actions</th>
+                            <th class="px-4 py-3">Dokumen</th>
+                            <th class="px-4 py-3">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($documentTypes as $documentType)
-                            <tr wire:key="document-type-{{ $documentType->uuid }}">
-                                <td class="px-4 py-3 font-medium">{{ $documentType->code }}</td>
+                            <tr wire:key="document-type-{{ $documentType->uuid }}" data-href="{{ route('documents.types.edit', ['documentType' => $documentType]) }}" class="cursor-pointer ">
+                                <td class="px-4 py-3 font-medium"><a href="{{ route('documents.types.edit', ['documentType' => $documentType]) }}" class="underline-offset-2 hover:underline">{{ $documentType->code }}</a></td>
                                 <td class="px-4 py-3 whitespace-normal">{{ $documentType->title }}</td>
                                 <td class="px-4 py-3">
                                     @if ($documentType->is_active)
-                                        <span class="badge" data-variant="secondary">Active</span>
+                                        Aktif
                                     @else
-                                        <span class="badge" data-variant="outline">Inactive</span>
+                                        <span class="badge" data-variant="outline">Nonaktif</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 tabular-nums">{{ $documentType->agreements_count }}</td>
-                                <td class="px-4 py-3">
-                                    <div class="flex flex-wrap gap-1">
+                                <td class="cursor-default px-4 py-3" data-no-row-click>
+                                    <div class="flex items-center gap-1">
                                         <a href="{{ route('documents.types.edit', ['documentType' => $documentType]) }}" class="btn" data-variant="outline" data-size="sm">
-                                            Edit
+                                            Ubah
                                         </a>
                                         @if (! in_array($documentType->code, $systemCodes, true))
                                             <button
@@ -50,9 +45,9 @@
                                                 class="btn"
                                                 data-variant="destructive"
                                                 data-size="sm"
-                                                x-on:click="$dispatch('confirm-delete', { message: @js('Delete document type '.$documentType->code.'? This cannot be undone.'), action: () => $wire.delete('{{ $documentType->uuid }}') })"
+                                                x-on:click="$dispatch('confirm-delete', { message: @js('Hapus jenis dokumen '.$documentType->code.'? Tindakan ini tidak dapat dibatalkan.'), action: () => $wire.delete('{{ $documentType->uuid }}') })"
                                             >
-                                                Delete
+                                                Hapus
                                             </button>
                                         @endif
                                     </div>
@@ -60,7 +55,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="px-4 py-8 text-center text-muted-foreground">No document types found.</td>
+                                <td colspan="5" class="px-4 py-8 text-center text-muted-foreground">Jenis dokumen tidak ditemukan.</td>
                             </tr>
                         @endforelse
                     </tbody>

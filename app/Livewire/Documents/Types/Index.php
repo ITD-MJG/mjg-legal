@@ -11,7 +11,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('components.layouts.app')]
-#[Title('Document Types')]
+#[Title('Jenis Dokumen')]
 class Index extends Component
 {
     private const SYSTEM_CODES = [
@@ -35,14 +35,14 @@ class Index extends Component
         $documentType = DocumentType::where('uuid', $uuid)->firstOrFail();
 
         if (in_array($documentType->code, self::SYSTEM_CODES, true)) {
-            Toast::error("System document type {$documentType->code} cannot be deleted.");
+            Toast::error("Jenis dokumen sistem {$documentType->code} tidak dapat dihapus.");
             $this->redirectRoute('documents.types.index');
 
             return;
         }
 
         if ($documentType->agreements()->exists()) {
-            Toast::error("Cannot delete document type {$documentType->code} while documents are assigned to it.");
+            Toast::error("Jenis dokumen {$documentType->code} tidak dapat dihapus karena masih digunakan dokumen.");
             $this->redirectRoute('documents.types.index');
 
             return;
@@ -51,7 +51,7 @@ class Index extends Component
         $code = $documentType->code;
         $documentType->delete();
 
-        Toast::success("Document type {$code} deleted successfully.");
+        Toast::success("Jenis dokumen {$code} berhasil dihapus.");
         $this->redirectRoute('documents.types.index');
     }
 

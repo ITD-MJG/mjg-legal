@@ -88,7 +88,7 @@ class CompanyResourceTest extends TestCase
             $this->actingAs($user)->get($url)
                 ->assertRedirect(route('documents.index'));
             $this->assertSame('error', session('toasts.0.category'));
-            $this->assertStringContainsString('permission to manage companies', (string) session('toasts.0.description'));
+            $this->assertStringContainsString('izin untuk mengelola perusahaan', (string) session('toasts.0.description'));
         }
     }
 
@@ -266,7 +266,7 @@ class CompanyResourceTest extends TestCase
         $this->actingAs($admin)->get('/companies/create')
             ->assertOk()
             ->assertSeeLivewire(CompanyCreate::class)
-            ->assertSee('Add Company');
+            ->assertSee('Tambah perusahaan');
 
         Livewire::actingAs($admin)
             ->test(CompanyCreate::class)
@@ -354,7 +354,7 @@ class CompanyResourceTest extends TestCase
             ->call('delete', $company->uuid)
             ->assertRedirect('/companies');
         $this->assertSame('error', session('toasts.0.category'));
-        $this->assertStringContainsString('Cannot delete company MJG', (string) session('toasts.0.description'));
+        $this->assertStringContainsString('Perusahaan MJG tidak dapat dihapus', (string) session('toasts.0.description'));
         $this->assertDatabaseHas('companies', ['id' => $company->id]);
     }
 

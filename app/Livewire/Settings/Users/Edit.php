@@ -13,7 +13,7 @@ use Livewire\Component;
 use Spatie\Permission\PermissionRegistrar;
 
 #[Layout('components.layouts.app')]
-#[Title('Edit User')]
+#[Title('Ubah pengguna')]
 class Edit extends Component
 {
     use InteractsWithUserManagement;
@@ -85,7 +85,7 @@ class Edit extends Component
         $this->user->update($attributes);
         $this->user->syncRoles([$data['role']]);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
-        Toast::success('User updated successfully.');
+        Toast::success('Pengguna berhasil diperbarui.');
 
         $this->redirectRoute('settings.users.show', ['user' => $this->user->uuid]);
     }

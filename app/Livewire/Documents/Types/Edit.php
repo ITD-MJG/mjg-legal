@@ -12,7 +12,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('components.layouts.app')]
-#[Title('Edit Document Type')]
+#[Title('Ubah jenis dokumen')]
 class Edit extends Component
 {
     private const SYSTEM_CODES = [
@@ -55,14 +55,14 @@ class Edit extends Component
         $inUse = $this->documentType->agreements()->exists();
 
         if (! $validated['is_active'] && $isSystem) {
-            Toast::error("System document type {$this->documentType->code} cannot be deactivated.");
+            Toast::error("Jenis dokumen sistem {$this->documentType->code} tidak dapat dinonaktifkan.");
             $this->redirectRoute('documents.types.edit', ['documentType' => $this->documentType]);
 
             return;
         }
 
         if (! $validated['is_active'] && $inUse) {
-            Toast::error("Cannot deactivate document type {$this->documentType->code} while documents are assigned to it.");
+            Toast::error("Jenis dokumen {$this->documentType->code} tidak dapat dinonaktifkan karena masih digunakan dokumen.");
             $this->redirectRoute('documents.types.edit', ['documentType' => $this->documentType]);
 
             return;
@@ -73,7 +73,7 @@ class Edit extends Component
             'is_active' => (bool) $validated['is_active'],
         ]);
 
-        Toast::success("Document type {$this->documentType->code} updated successfully.");
+        Toast::success("Jenis dokumen {$this->documentType->code} berhasil diperbarui.");
         $this->redirectRoute('documents.types.index');
     }
 

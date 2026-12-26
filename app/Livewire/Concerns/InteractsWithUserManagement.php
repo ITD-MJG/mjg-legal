@@ -28,7 +28,7 @@ trait InteractsWithUserManagement
         }
 
         if (! $user->can('manage-user-approvals')) {
-            Toast::error('Access denied. Settings can only be accessed by a Superadmin.');
+            Toast::error('Akses ditolak. Pengaturan hanya dapat diakses oleh Superadmin.');
             $this->redirectRoute('documents.index');
 
             return null;

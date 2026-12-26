@@ -1,11 +1,10 @@
 <div class="space-y-5">
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div class="space-y-1">
-            <h1 class="text-2xl font-semibold tracking-tight">Departments</h1>
-            <p class="text-sm text-muted-foreground">Manage departments and monitor document coverage across the archive.</p>
+            <h1 class="text-2xl font-semibold tracking-tight">Departemen</h1>
         </div>
         <div class="flex flex-wrap gap-2">
-            <a href="{{ route('departments.create') }}" class="btn">+ Add Department</a>
+            <a href="{{ route('departments.create') }}" class="btn">+ Tambah departemen</a>
         </div>
     </div>
 
@@ -22,17 +21,17 @@
                     name="q"
                     wire:model="q"
                     class="input w-full pl-8"
-                    placeholder="Search code, name, description..."
-                    aria-label="Search departments"
+                    placeholder="Cari kode, nama, deskripsi..."
+                    aria-label="Cari departemen"
                 >
             </form>
 
             <div class="ml-auto flex flex-wrap items-center gap-2">
                 <x-filter-popover name="departments" :count="(int) ($filter !== 'all') + (int) ($company_id !== '')" class="w-72">
                     <div class="space-y-1">
-                        <label for="filter-company_id" class="field-label text-xs">Company</label>
+                        <label for="filter-company_id" class="field-label text-xs">Perusahaan</label>
                         <select id="filter-company_id" wire:model="company_id" class="select w-full">
-                            <option value="" @selected((string) $company_id === '')>All Companies</option>
+                            <option value="" @selected((string) $company_id === '')>Semua perusahaan</option>
                             @foreach ($companies as $company)
                                 <option value="{{ $company['id'] }}" @selected((string) $company_id === (string) $company['id'])>
                                     {{ $company['kode_company'] }} — {{ $company['nama_company'] }}
@@ -41,11 +40,11 @@
                         </select>
                     </div>
                     <div class="space-y-1">
-                        <label for="filter-filter" class="field-label text-xs">Show</label>
+                        <label for="filter-filter" class="field-label text-xs">Tampilkan</label>
                         <select id="filter-filter" wire:model="filter" class="select w-full">
-                            <option value="all" @selected($filter === 'all')>All Departments</option>
-                            <option value="with_docs" @selected($filter === 'with_docs')>With Documents</option>
-                            <option value="empty" @selected($filter === 'empty')>Empty</option>
+                            <option value="all" @selected($filter === 'all')>Semua departemen</option>
+                            <option value="with_docs" @selected($filter === 'with_docs')>Memiliki dokumen</option>
+                            <option value="empty" @selected($filter === 'empty')>Kosong</option>
                         </select>
                     </div>
                 </x-filter-popover>
@@ -57,19 +56,19 @@
                 <table class="table w-full min-w-[880px] text-sm">
                     <thead class="bg-muted/40 text-xs text-muted-foreground">
                         <tr class="border-b text-left hover:bg-transparent">
-                            <x-sortable-th label="Code" column="kode_dept" :sort-column="$sortColumn" :sort-dir="$sortDir" class="w-[140px] p-3 font-medium" />
-                            <x-sortable-th label="Department Name" column="nama_dept" :sort-column="$sortColumn" :sort-dir="$sortDir" class="w-[220px] p-3 font-medium" />
-                            <x-sortable-th label="Company" column="company" :sort-column="$sortColumn" :sort-dir="$sortDir" class="w-[190px] p-3 font-medium" />
-                            <x-sortable-th label="Description" column="deskripsi" :sort-column="$sortColumn" :sort-dir="$sortDir" class="p-3 font-medium" />
-                            <x-sortable-th label="Documents" column="agreements_count" :sort-column="$sortColumn" :sort-dir="$sortDir" class="w-[120px] p-3 font-medium" />
-                            <x-sortable-th label="Created" column="created_at" :sort-column="$sortColumn" :sort-dir="$sortDir" class="w-[130px] p-3 font-medium" />
-                            <th class="w-[170px] p-3 font-medium">Actions</th>
+                            <x-sortable-th label="Kode" column="kode_dept" :sort-column="$sortColumn" :sort-dir="$sortDir" class="w-[140px] p-3 font-medium" />
+                            <x-sortable-th label="Nama departemen" column="nama_dept" :sort-column="$sortColumn" :sort-dir="$sortDir" class="w-[220px] p-3 font-medium" />
+                            <x-sortable-th label="Perusahaan" column="company" :sort-column="$sortColumn" :sort-dir="$sortDir" class="w-[190px] p-3 font-medium" />
+                            <x-sortable-th label="Deskripsi" column="deskripsi" :sort-column="$sortColumn" :sort-dir="$sortDir" class="p-3 font-medium" />
+                            <x-sortable-th label="Dokumen" column="agreements_count" :sort-column="$sortColumn" :sort-dir="$sortDir" class="w-[120px] p-3 font-medium" />
+                            <x-sortable-th label="Dibuat" column="created_at" :sort-column="$sortColumn" :sort-dir="$sortDir" class="w-[130px] p-3 font-medium" />
+                            <th class="w-[170px] p-3 font-medium">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($departments as $department)
-                            <tr wire:key="department-{{ $department['uuid'] }}" class="border-b align-top transition-colors last:border-0 hover:bg-muted/30">
-                                <td class="whitespace-nowrap p-3 align-top font-medium">{{ $department['kode_dept'] }}</td>
+                            <tr wire:key="department-{{ $department['uuid'] }}" data-href="{{ route('departments.edit', ['department' => $department['uuid']]) }}" class="cursor-pointer border-b align-top transition-colors last:border-0 hover:bg-muted/30">
+                                <td class="whitespace-nowrap p-3 align-top font-medium"><a href="{{ route('departments.edit', ['department' => $department['uuid']]) }}" class="underline-offset-2 hover:underline">{{ $department['kode_dept'] }}</a></td>
                                 <td class="whitespace-normal p-3 align-top">{{ $department['nama_dept'] }}</td>
                                 <td class="whitespace-normal p-3 align-top">
                                     @if ($department['company'])
@@ -83,25 +82,25 @@
                                 </td>
                                 <td class="whitespace-normal p-3 align-top text-muted-foreground">{{ $department['deskripsi'] ?: '—' }}</td>
                                 <td class="whitespace-nowrap p-3 align-top">
-                                    <span class="badge" data-variant="outline">{{ $department['documents_count'] }}</span>
+                                    {{ $department['documents_count'] }}
                                 </td>
                                 <td class="whitespace-nowrap p-3 align-top text-muted-foreground">{{ $department['created_at'] ?: '—' }}</td>
-                                <td class="whitespace-nowrap p-3 align-top">
-                                    <div class="flex flex-wrap gap-1">
-                                        <a href="{{ route('departments.edit', ['department' => $department['uuid']]) }}" class="btn" data-variant="outline" data-size="sm">Edit</a>
+                                <td class="cursor-default whitespace-nowrap p-3 align-top" data-no-row-click>
+                                    <div class="flex items-center gap-1">
+                                        <a href="{{ route('departments.edit', ['department' => $department['uuid']]) }}" class="btn" data-variant="outline" data-size="sm">Ubah</a>
                                         <button
                                             type="button"
                                             class="btn"
                                             data-variant="destructive"
                                             data-size="sm"
-                                            x-on:click="$dispatch('confirm-delete', { message: @js('Delete department '.$department['kode_dept'].'? This cannot be undone.'), action: () => $wire.delete('{{ $department['uuid'] }}') })"
-                                        >Delete</button>
+                                            x-on:click="$dispatch('confirm-delete', { message: @js('Hapus departemen '.$department['kode_dept'].'? Tindakan ini tidak dapat dibatalkan.'), action: () => $wire.delete('{{ $department['uuid'] }}') })"
+                                        >Hapus</button>
                                     </div>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="whitespace-normal p-8 text-center text-muted-foreground">No departments found.</td>
+                                <td colspan="7" class="whitespace-normal p-8 text-center text-muted-foreground">Departemen tidak ditemukan.</td>
                             </tr>
                         @endforelse
                     </tbody>

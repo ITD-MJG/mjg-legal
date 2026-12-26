@@ -15,7 +15,7 @@ use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
 #[Layout('components.layouts.app')]
-#[Title('Permissions')]
+#[Title('Hak Akses')]
 class Index extends Component
 {
     use InteractsWithSettingsAccess;
@@ -53,7 +53,7 @@ class Index extends Component
         }
 
         if ($permission->roles()->count() > 0) {
-            Toast::error('Cannot delete a permission that is still assigned to a role.');
+            Toast::error('Hak akses yang masih dipakai peran tidak dapat dihapus.');
             $this->redirectRoute('settings.permissions.index');
 
             return;
@@ -61,7 +61,7 @@ class Index extends Component
 
         $permission->delete();
         app(PermissionRegistrar::class)->forgetCachedPermissions();
-        Toast::success('Permission deleted successfully.');
+        Toast::success('Hak akses berhasil dihapus.');
         $this->redirectRoute('settings.permissions.index');
     }
 
@@ -72,12 +72,6 @@ class Index extends Component
             return view('livewire.settings.permissions.index', [
                 'permissions' => [],
                 'roles' => [],
-                'summary' => [
-                    'total_permissions' => 0,
-                    'assigned_permissions' => 0,
-                    'unassigned_permissions' => 0,
-                    'total_roles' => 0,
-                ],
                 'filters' => ['q' => ''],
             ]);
         }
@@ -96,12 +90,6 @@ class Index extends Component
         return view('livewire.settings.permissions.index', [
             'permissions' => $permissions,
             'roles' => $this->settingsRoleOptions(),
-            'summary' => [
-                'total_permissions' => $allPermissions->count(),
-                'assigned_permissions' => $allPermissions->filter(fn (Permission $permission) => $permission->roles->isNotEmpty())->count(),
-                'unassigned_permissions' => $allPermissions->filter(fn (Permission $permission) => $permission->roles->isEmpty())->count(),
-                'total_roles' => Role::count(),
-            ],
             'filters' => ['q' => $q],
         ]);
     }

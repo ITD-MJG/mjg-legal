@@ -84,7 +84,7 @@ class ExportFlowTest extends TestCase
         $this->actingAs($admin)->get('/export')
             ->assertOk()
             ->assertSeeLivewire(ExportIndex::class)
-            ->assertSee('Export Documents');
+            ->assertSee('Ekspor dokumen');
 
         $component = $this->exportComponent($admin);
         $component->assertSet('datasetMode', 'agreements');

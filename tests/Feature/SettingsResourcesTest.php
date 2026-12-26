@@ -67,7 +67,7 @@ class SettingsResourcesTest extends TestCase
         $permission = Permission::findByName('view-notifications', 'web');
 
         $this->actingAs($admin)->get('/settings/roles')->assertRedirect(route('documents.index'));
-        $this->assertSame('Access denied. Settings can only be accessed by a Superadmin.', $this->lastToast()['description'] ?? null);
+        $this->assertSame('Akses ditolak. Pengaturan hanya dapat diakses oleh Superadmin.', $this->lastToast()['description'] ?? null);
         $this->assertSame('error', $this->lastToast()['category'] ?? null);
         $this->actingAs($admin)->get('/settings/users')->assertRedirect(route('documents.index'));
         $this->actingAs($admin)->get('/settings/permissions')->assertRedirect(route('documents.index'));
@@ -116,7 +116,7 @@ class SettingsResourcesTest extends TestCase
         $this->assertDatabaseHas('roles', ['id' => $customRole->id, 'name' => 'auditor']);
         $this->assertDatabaseMissing('permissions', ['name' => 'intruder-permission']);
         $this->assertDatabaseHas('permissions', ['id' => $customPermission->id, 'name' => 'view-audit-logs']);
-        $this->assertSame('Access denied. Settings can only be accessed by a Superadmin.', $this->lastToast()['description'] ?? null);
+        $this->assertSame('Akses ditolak. Pengaturan hanya dapat diakses oleh Superadmin.', $this->lastToast()['description'] ?? null);
     }
 
     public function test_settings_mutations_are_not_exposed_as_http_write_routes(): void
@@ -133,24 +133,19 @@ class SettingsResourcesTest extends TestCase
         $this->actingAs($superadmin)->delete('/settings/permissions/'.$permission->id)->assertStatus(405);
     }
 
-    public function test_roles_index_shows_roles_permissions_and_summary(): void
+    public function test_roles_index_shows_roles_permissions(): void
     {
         $superadmin = $this->user('superadmin');
 
         $this->actingAs($superadmin)->get('/settings/roles')
             ->assertOk()
             ->assertSeeLivewire(RolesIndex::class)
-            ->assertSee('Roles')
-            ->assertSee('Role List')
+            ->assertSee('Peran')
             ->assertSee('superadmin');
 
         Livewire::actingAs($superadmin)->test(RolesIndex::class)
             ->assertViewHas('roles', fn ($roles) => count($roles) === 3)
             ->assertViewHas('permissions', fn ($permissions) => count($permissions) === 12)
-            ->assertViewHas('summary', fn ($summary) => $summary['total_roles'] === 3
-                && $summary['protected_roles'] === 3
-                && $summary['custom_roles'] === 0
-                && $summary['total_permissions'] === 12)
             ->assertViewHas('filters', fn ($filters) => $filters['q'] === '');
 
         Livewire::actingAs($superadmin)->withQueryParams(['q' => 'nomatch'])->test(RolesIndex::class)
@@ -181,7 +176,7 @@ class SettingsResourcesTest extends TestCase
         $this->actingAs($superadmin)->get('/settings/roles/create')
             ->assertOk()
             ->assertSeeLivewire(RolesCreate::class)
-            ->assertSee('Create Role');
+            ->assertSee('Tambah peran');
 
         Livewire::actingAs($superadmin)->test(RolesCreate::class)
             ->assertViewHas('permissionOptions', fn ($permissions) => count($permissions) === 12)
@@ -194,7 +189,7 @@ class SettingsResourcesTest extends TestCase
         $this->assertSame('web', $role->guard_name);
         $this->assertTrue($role->hasPermissionTo('view-notifications'));
         $this->assertTrue($role->hasPermissionTo('export-agreements'));
-        $this->assertSame('Role created successfully.', $this->lastToast()['description'] ?? null);
+        $this->assertSame('Peran berhasil ditambahkan.', $this->lastToast()['description'] ?? null);
         $this->assertSame('success', $this->lastToast()['category'] ?? null);
 
         $this->actingAs($superadmin)->get('/settings/roles/'.$role->id)
@@ -213,7 +208,7 @@ class SettingsResourcesTest extends TestCase
         $this->actingAs($superadmin)->get('/settings/roles/'.$role->id.'/edit')
             ->assertOk()
             ->assertSeeLivewire(RolesEdit::class)
-            ->assertSee('Edit Role');
+            ->assertSee('Ubah peran');
 
         Livewire::actingAs($superadmin)->test(RolesEdit::class, ['role' => $role])
             ->assertSet('name', 'auditor')
@@ -228,7 +223,7 @@ class SettingsResourcesTest extends TestCase
         $this->assertSame('reviewer', $role->name);
         $this->assertTrue($role->hasPermissionTo('fill-document-number'));
         $this->assertFalse($role->hasPermissionTo('view-notifications'));
-        $this->assertSame('Role updated successfully.', $this->lastToast()['description'] ?? null);
+        $this->assertSame('Peran berhasil diperbarui.', $this->lastToast()['description'] ?? null);
     }
 
     public function test_role_show_lists_assigned_users(): void
@@ -286,7 +281,7 @@ class SettingsResourcesTest extends TestCase
             ->call('delete', $superRole->id)
             ->assertRedirect(route('settings.roles.index'));
         $this->assertDatabaseHas('roles', ['id' => $superRole->id]);
-        $this->assertSame('Built-in roles cannot be deleted.', $this->lastToast()['description'] ?? null);
+        $this->assertSame('Peran bawaan tidak dapat dihapus.', $this->lastToast()['description'] ?? null);
         $this->assertSame('error', $this->lastToast()['category'] ?? null);
 
         $custom = Role::create(['name' => 'assigned-role', 'guard_name' => 'web']);
@@ -297,7 +292,7 @@ class SettingsResourcesTest extends TestCase
             ->call('delete', $custom->id)
             ->assertRedirect(route('settings.roles.index'));
         $this->assertDatabaseHas('roles', ['id' => $custom->id]);
-        $this->assertSame('Cannot delete a role that is still assigned to users.', $this->lastToast()['description'] ?? null);
+        $this->assertSame('Peran yang masih dipakai pengguna tidak dapat dihapus.', $this->lastToast()['description'] ?? null);
         $this->assertSame('error', $this->lastToast()['category'] ?? null);
 
         $empty = Role::create(['name' => 'empty-role', 'guard_name' => 'web']);
@@ -305,7 +300,7 @@ class SettingsResourcesTest extends TestCase
             ->call('delete', $empty->id)
             ->assertRedirect(route('settings.roles.index'));
         $this->assertDatabaseMissing('roles', ['id' => $empty->id]);
-        $this->assertSame('Role deleted successfully.', $this->lastToast()['description'] ?? null);
+        $this->assertSame('Peran berhasil dihapus.', $this->lastToast()['description'] ?? null);
         $this->assertSame('success', $this->lastToast()['category'] ?? null);
     }
 
@@ -341,24 +336,19 @@ class SettingsResourcesTest extends TestCase
         );
     }
 
-    public function test_permissions_index_shows_roles_and_summary(): void
+    public function test_permissions_index_shows_roles(): void
     {
         $superadmin = $this->user('superadmin');
 
         $this->actingAs($superadmin)->get('/settings/permissions')
             ->assertOk()
             ->assertSeeLivewire(PermissionsIndex::class)
-            ->assertSee('Permissions')
-            ->assertSee('Permission List')
+            ->assertSee('Hak Akses')
             ->assertSee('view-notifications');
 
         Livewire::actingAs($superadmin)->test(PermissionsIndex::class)
             ->assertViewHas('permissions', fn ($permissions) => count($permissions) === 12)
             ->assertViewHas('roles', fn ($roles) => count($roles) === 3)
-            ->assertViewHas('summary', fn ($summary) => $summary['total_permissions'] === 12
-                && $summary['assigned_permissions'] === 12
-                && $summary['unassigned_permissions'] === 0
-                && $summary['total_roles'] === 3)
             ->assertViewHas('filters', fn ($filters) => $filters['q'] === '');
 
         Livewire::actingAs($superadmin)->withQueryParams(['q' => 'nomatch'])->test(PermissionsIndex::class)
@@ -386,7 +376,7 @@ class SettingsResourcesTest extends TestCase
         $this->actingAs($superadmin)->get('/settings/permissions/create')
             ->assertOk()
             ->assertSeeLivewire(PermissionsCreate::class)
-            ->assertSee('Create Permission');
+            ->assertSee('Tambah hak akses');
 
         Livewire::actingAs($superadmin)->test(PermissionsCreate::class)
             ->assertViewHas('roleOptions', fn ($roles) => count($roles) === 3)
@@ -399,7 +389,7 @@ class SettingsResourcesTest extends TestCase
         $this->assertSame('web', $permission->guard_name);
         $this->assertTrue(Role::findByName('admin', 'web')->hasPermissionTo('view-reports'));
         $this->assertTrue(Role::findByName('user', 'web')->hasPermissionTo('view-reports'));
-        $this->assertSame('Permission created successfully.', $this->lastToast()['description'] ?? null);
+        $this->assertSame('Hak akses berhasil ditambahkan.', $this->lastToast()['description'] ?? null);
         $this->assertSame('success', $this->lastToast()['category'] ?? null);
 
         $adminUser = $this->user('admin');
@@ -420,7 +410,7 @@ class SettingsResourcesTest extends TestCase
         $this->actingAs($superadmin)->get('/settings/permissions/'.$permission->id.'/edit')
             ->assertOk()
             ->assertSeeLivewire(PermissionsEdit::class)
-            ->assertSee('Edit Permission');
+            ->assertSee('Ubah hak akses');
 
         Livewire::actingAs($superadmin)->test(PermissionsEdit::class, ['permission' => $permission])
             ->assertSet('name', 'view-reports')
@@ -435,13 +425,13 @@ class SettingsResourcesTest extends TestCase
         $this->assertSame('view-audit-reports', $permission->name);
         $this->assertTrue(Role::findByName('admin', 'web')->hasPermissionTo('view-audit-reports'));
         $this->assertFalse(Role::findByName('user', 'web')->hasPermissionTo('view-audit-reports'));
-        $this->assertSame('Permission updated successfully.', $this->lastToast()['description'] ?? null);
+        $this->assertSame('Hak akses berhasil diperbarui.', $this->lastToast()['description'] ?? null);
 
         Livewire::actingAs($superadmin)->test(PermissionsIndex::class)
             ->call('delete', $permission->id)
             ->assertRedirect(route('settings.permissions.index'));
         $this->assertDatabaseHas('permissions', ['id' => $permission->id]);
-        $this->assertSame('Cannot delete a permission that is still assigned to a role.', $this->lastToast()['description'] ?? null);
+        $this->assertSame('Hak akses yang masih dipakai peran tidak dapat dihapus.', $this->lastToast()['description'] ?? null);
         $this->assertSame('error', $this->lastToast()['category'] ?? null);
 
         $permission->syncRoles([]);
@@ -451,7 +441,7 @@ class SettingsResourcesTest extends TestCase
             ->call('delete', $permission->id)
             ->assertRedirect(route('settings.permissions.index'));
         $this->assertDatabaseMissing('permissions', ['id' => $permission->id]);
-        $this->assertSame('Permission deleted successfully.', $this->lastToast()['description'] ?? null);
+        $this->assertSame('Hak akses berhasil dihapus.', $this->lastToast()['description'] ?? null);
         $this->assertSame('success', $this->lastToast()['category'] ?? null);
     }
 

@@ -24,7 +24,7 @@ class ImportController extends Controller
 
         $user = Auth::user();
         if (! $user->can('import-agreements')) {
-            Toast::error('Access denied. Excel Import is not available for Drafting / Review exclusive accounts.');
+            Toast::error('Akses ditolak. Impor Excel tidak tersedia untuk akun khusus Drafting / Review.');
 
             return redirect()->route('documents.index');
         }
@@ -38,7 +38,7 @@ class ImportController extends Controller
                 $tplType = 'ALL';
             }
             if ($tplType !== 'ALL' && ! in_array($tplType, $allowedDocTypes, true)) {
-                Toast::error('Access denied. You do not have permission to download this template.');
+                Toast::error('Akses ditolak. Anda tidak memiliki izin untuk mengunduh templat ini.');
 
                 return redirect()->route('import.index');
             }

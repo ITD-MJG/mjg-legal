@@ -15,7 +15,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('components.layouts.app')]
-#[Title('Edit Company')]
+#[Title('Ubah perusahaan')]
 class Edit extends Component
 {
     use InteractsWithDepartmentManagement;
@@ -39,7 +39,7 @@ class Edit extends Component
 
     protected function managementDeniedMessage(): string
     {
-        return 'Access denied. You do not have permission to manage companies.';
+        return 'Akses ditolak. Anda tidak memiliki izin untuk mengelola perusahaan.';
     }
 
     public function save(): void
@@ -67,7 +67,7 @@ class Edit extends Component
             'deskripsi' => $validated['deskripsi'],
         ]);
 
-        Toast::success("Company {$this->company->kode_company} updated successfully.");
+        Toast::success("Perusahaan {$this->company->kode_company} berhasil diperbarui.");
         $this->redirectRoute('companies.index');
     }
 

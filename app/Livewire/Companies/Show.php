@@ -10,7 +10,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('components.layouts.app')]
-#[Title('Company')]
+#[Title('Perusahaan')]
 class Show extends Component
 {
     use InteractsWithDepartmentManagement;
@@ -27,7 +27,7 @@ class Show extends Component
 
     protected function managementDeniedMessage(): string
     {
-        return 'Access denied. You do not have permission to manage companies.';
+        return 'Akses ditolak. Anda tidak memiliki izin untuk mengelola perusahaan.';
     }
 
     public function render()

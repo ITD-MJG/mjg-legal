@@ -1,23 +1,19 @@
 <div class="space-y-5">
     <div class="space-y-1">
         <div class="text-xs text-muted-foreground">
-            <a href="{{ route('settings.users.index') }}" class="underline-offset-2 hover:underline">Users</a>
+            <a href="{{ route('settings.users.index') }}" class="underline-offset-2 hover:underline">Pengguna</a>
             <span> / </span>
             <a href="{{ route('settings.users.show', ['user' => $user->uuid]) }}" class="underline-offset-2 hover:underline">{{ $user->nama_lengkap }}</a>
-            <span> / Edit</span>
+            <span> / Ubah</span>
         </div>
-        <h1 class="text-2xl font-semibold tracking-tight">Edit User</h1>
-        <p class="text-sm text-muted-foreground">Update user details and role assignment.</p>
+        <h1 class="text-2xl font-semibold tracking-tight">Ubah pengguna</h1>
     </div>
 
     <form wire:submit="save" class="max-w-2xl">
-        <section class="card gap-0 overflow-hidden py-0">
-            <header class="border-b px-4 py-3 md:px-5">
-                <h2 class="text-sm font-semibold">User Details</h2>
-            </header>
+        <section class="card overflow-hidden py-0">
             <section class="space-y-5 p-4 md:p-5">
                 <div class="space-y-1" role="group">
-                    <label for="user-name">Full Name</label>
+                    <label for="user-name">Nama lengkap</label>
                     <input id="user-name" type="text" wire:model="nama_lengkap" class="input w-full" required>
                     @error('nama_lengkap')
                         <p role="alert" class="text-xs text-destructive">{{ $message }}</p>
@@ -26,9 +22,8 @@
 
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div class="space-y-1" role="group">
-                        <label for="user-code">Initial Code</label>
+                        <label for="user-code">Kode inisial</label>
                         <input id="user-code" type="text" value="{{ $user->kode_singkatan }}" class="input w-full" disabled>
-                        <p class="text-xs text-muted-foreground">Initial code cannot be changed.</p>
                     </div>
                     <div class="space-y-1" role="group">
                         <label for="user-email">Email</label>
@@ -41,7 +36,7 @@
 
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div class="space-y-1" role="group">
-                        <label for="user-role">Role</label>
+                        <label for="user-role">Peran</label>
                         <select id="user-role" wire:model="role" class="select w-full" required>
                             @foreach ($roles as $roleOption)
                                 <option value="{{ $roleOption['name'] }}">{{ $roleOption['name'] }}</option>
@@ -52,7 +47,7 @@
                         @enderror
                     </div>
                     <div class="space-y-1" role="group">
-                        <label for="user-default-dept">Default Department</label>
+                        <label for="user-default-dept">Departemen bawaan</label>
                         <input id="user-default-dept" type="text" wire:model="departemen_default" class="input w-full" placeholder="ALL" required>
                         @error('departemen_default')
                             <p role="alert" class="text-xs text-destructive">{{ $message }}</p>
@@ -61,8 +56,8 @@
                 </div>
             </section>
             <footer class="justify-end gap-2 border-t bg-transparent px-4 py-3 md:px-5">
-                <a href="{{ route('settings.users.show', ['user' => $user->uuid]) }}" class="btn" data-variant="outline">Cancel</a>
-                <button type="submit" class="btn" wire:loading.attr="disabled" wire:target="save">Save Changes</button>
+                <a href="{{ route('settings.users.show', ['user' => $user->uuid]) }}" class="btn" data-variant="outline">Batal</a>
+                <button type="submit" class="btn" wire:loading.attr="disabled" wire:target="save">Simpan perubahan</button>
             </footer>
         </section>
     </form>

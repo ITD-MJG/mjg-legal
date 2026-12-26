@@ -11,7 +11,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('components.layouts.app')]
-#[Title('Add Document Type')]
+#[Title('Tambah jenis dokumen')]
 class Create extends Component
 {
     public string $code = '';
@@ -51,7 +51,7 @@ class Create extends Component
             'is_active' => (bool) $validated['is_active'],
         ]);
 
-        Toast::success("Document type {$validated['code']} created successfully.");
+        Toast::success("Jenis dokumen {$validated['code']} berhasil ditambahkan.");
         $this->redirectRoute('documents.types.index');
     }
 

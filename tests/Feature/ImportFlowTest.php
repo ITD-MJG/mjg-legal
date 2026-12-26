@@ -130,7 +130,7 @@ class ImportFlowTest extends TestCase
         $this->actingAs($admin)->get('/import')
             ->assertOk()
             ->assertSeeLivewire(ImportIndex::class)
-            ->assertSee('Import Excel');
+            ->assertSee('Impor Excel');
 
         $component = Livewire::actingAs($admin)->test(ImportIndex::class);
         $component->assertViewHas('importDepts', fn ($depts) => collect($depts)->contains('kode_dept', 'MHO'))

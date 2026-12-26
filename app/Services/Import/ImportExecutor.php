@@ -75,7 +75,7 @@ class ImportExecutor
                     $docType = 'COOPERATION';
                 }
                 if (! in_array($docType, $allowedDocTypes, true)) {
-                    throw new AuthorizationException('You do not have permission to import this document type.');
+                    throw new AuthorizationException('Anda tidak memiliki izin untuk mengimpor jenis dokumen ini.');
                 }
 
                 $department = strtoupper(preg_replace('/[^A-Za-z0-9_-]/', '', trim((string) ($overrideDepts[$idx] ?? $row['department'] ?? $defaultImportDept))) ?: '') ?: $defaultImportDept;

@@ -17,7 +17,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 
 #[Layout('components.layouts.app')]
-#[Title('Import Excel')]
+#[Title('Impor Excel')]
 class Index extends Component
 {
     use WithFileUploads;
@@ -87,7 +87,7 @@ class Index extends Component
                 function (string $attribute, mixed $value, \Closure $fail): void {
                     $ext = strtolower((string) $value?->getClientOriginalExtension());
                     if (! in_array($ext, ['xlsx', 'csv'], true)) {
-                        $fail('Please select a valid Excel (.xlsx) or CSV (.csv) file to upload.');
+                        $fail('Pilih berkas Excel (.xlsx) atau CSV (.csv) yang valid untuk diunggah.');
                     }
                 },
             ],
@@ -97,7 +97,7 @@ class Index extends Component
         ]);
 
         if ($validator->fails()) {
-            $message = $validator->errors()->first() ?: 'Please select a valid Excel (.xlsx) or CSV (.csv) file to upload.';
+            $message = $validator->errors()->first() ?: 'Pilih berkas Excel (.xlsx) atau CSV (.csv) yang valid untuk diunggah.';
             Toast::error($message);
             $this->redirectRoute('import.index');
 
@@ -119,7 +119,7 @@ class Index extends Component
         );
 
         if (empty($result['ok'])) {
-            Toast::error($result['error'] ?? 'Failed to read Excel file.');
+            Toast::error($result['error'] ?? 'Gagal membaca berkas Excel.');
             $this->redirectRoute('import.index');
 
             return;
@@ -135,7 +135,7 @@ class Index extends Component
         session()->put('medquest_import_preview', $payload);
 
         $count = count($payload['rows']);
-        Toast::success("Parsed {$count} document(s) from Excel. Review the auto-detected deadlines & statuses below, then click Confirm & Import.");
+        Toast::success("{$count} dokumen berhasil dibaca dari Excel. Periksa tenggat & status yang terdeteksi otomatis di bawah, lalu klik Konfirmasi & impor.");
         $this->redirectRoute('import.index');
     }
 
@@ -148,7 +148,7 @@ class Index extends Component
 
         $preview = $this->previewPayload();
         if (empty($preview) || empty($preview['rows'])) {
-            Toast::error('Import preview session expired or is empty. Please upload the Excel file again.');
+            Toast::error('Sesi pratinjau impor kedaluwarsa atau kosong. Unggah ulang berkas Excel.');
             $this->redirectRoute('import.index');
 
             return;
@@ -161,7 +161,7 @@ class Index extends Component
             }
         }
         if (empty($selectedIndices)) {
-            Toast::error('No rows selected for import. Please check at least one row.');
+            Toast::error('Belum ada baris yang dipilih untuk diimpor. Centang minimal satu baris.');
             $this->redirectRoute('import.index');
 
             return;
@@ -181,7 +181,7 @@ class Index extends Component
         try {
             $result = app(ImportExecutor::class)->confirm($preview, $selectedIndices, $overrides, $dupMode, $user);
         } catch (AuthorizationException) {
-            Toast::error('Access denied. You do not have permission to import this document type.');
+            Toast::error('Akses ditolak. Anda tidak memiliki izin untuk mengimpor jenis dokumen ini.');
             $this->redirectRoute('import.index');
 
             return;
@@ -192,9 +192,9 @@ class Index extends Component
         $updated = $result['updated'];
         $skipped = $result['skipped'];
         Toast::success(
-            "Excel import completed: {$imported} document(s) added"
-            .($updated > 0 ? ", {$updated} updated" : '')
-            .($skipped > 0 ? ", {$skipped} duplicate(s) skipped" : '')
+            "Impor Excel selesai: {$imported} dokumen ditambahkan"
+            .($updated > 0 ? ", {$updated} diperbarui" : '')
+            .($skipped > 0 ? ", {$skipped} duplikat dilewati" : '')
             .'.'
         );
 
@@ -284,7 +284,7 @@ class Index extends Component
         }
 
         if (! $user->can('import-agreements')) {
-            Toast::error('Access denied. Excel Import is not available for Drafting / Review exclusive accounts.');
+            Toast::error('Akses ditolak. Impor Excel tidak tersedia untuk akun khusus Drafting / Review.');
             $this->redirectRoute('documents.index');
 
             return null;

@@ -12,7 +12,7 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Layout('components.layouts.app')]
-#[Title('Export Documents')]
+#[Title('Ekspor dokumen')]
 class Index extends Component
 {
     #[Url(as: 'dataset', except: 'agreements')]

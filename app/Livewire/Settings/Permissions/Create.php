@@ -12,7 +12,7 @@ use Spatie\Permission\Models\Permission;
 use Spatie\Permission\PermissionRegistrar;
 
 #[Layout('components.layouts.app')]
-#[Title('Create Permission')]
+#[Title('Tambah hak akses')]
 class Create extends Component
 {
     use InteractsWithSettingsAccess;
@@ -44,7 +44,7 @@ class Create extends Component
         ]);
         $permission->syncRoles(array_values(array_unique($data['roles'] ?? [])));
         app(PermissionRegistrar::class)->forgetCachedPermissions();
-        Toast::success('Permission created successfully.');
+        Toast::success('Hak akses berhasil ditambahkan.');
 
         $this->redirectRoute('settings.permissions.show', ['permission' => $permission->id]);
     }

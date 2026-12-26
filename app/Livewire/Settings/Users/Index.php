@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Settings\Users;
 
+use App\Enums\AccountStatus;
 use App\Actions\Users\DeleteAccount;
 use App\Livewire\Concerns\InteractsWithUserManagement;
 use App\Models\User;
@@ -13,11 +14,10 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
-use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
 #[Layout('components.layouts.app')]
-#[Title('Users')]
+#[Title('Pengguna')]
 class Index extends Component
 {
     use InteractsWithUserManagement;
@@ -64,7 +64,7 @@ class Index extends Component
             $target->remember_token = Str::random(60);
         }
         $target->save();
-        Toast::success("User {$status}.");
+        Toast::success('Status pengguna diubah menjadi '.mb_strtolower(AccountStatus::from($status)->label()).'.');
     }
 
     public function resetPassword(string $uuid): void
@@ -80,7 +80,7 @@ class Index extends Component
             'password' => User::DEFAULT_PASSWORD,
             'remember_token' => Str::random(60),
         ])->save();
-        Toast::success('Password reset to '.User::DEFAULT_PASSWORD);
+        Toast::success('Kata sandi diatur ulang menjadi '.User::DEFAULT_PASSWORD);
     }
 
     public function delete(string $uuid): void
@@ -100,20 +100,20 @@ class Index extends Component
         try {
             app(DeleteAccount::class)->execute($target, $actor);
         } catch (ValidationException $e) {
-            $message = collect($e->errors())->flatten()->first() ?: 'Unable to delete this user.';
+            $message = collect($e->errors())->flatten()->first() ?: 'Pengguna ini tidak dapat dihapus.';
             Toast::error((string) $message);
             $this->redirectRoute('settings.users.index');
 
             return;
         } catch (AuthorizationException) {
-            Toast::error('Access denied. Settings can only be accessed by a Superadmin.');
+            Toast::error('Akses ditolak. Pengaturan hanya dapat diakses oleh Superadmin.');
             $this->redirectRoute('documents.index');
 
             return;
         }
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
-        Toast::success('User deleted successfully.');
+        Toast::success('Pengguna berhasil dihapus.');
         $this->redirectRoute('settings.users.index');
     }
 
@@ -125,13 +125,6 @@ class Index extends Component
                 'users' => [],
                 'roles' => [],
                 'statuses' => self::USER_STATUSES,
-                'summary' => [
-                    'total_users' => 0,
-                    'approved_users' => 0,
-                    'pending_users' => 0,
-                    'rejected_users' => 0,
-                    'total_roles' => 0,
-                ],
                 'filters' => ['q' => '', 'role' => '', 'status' => ''],
             ]);
         }
@@ -170,13 +163,6 @@ class Index extends Component
             'users' => $users,
             'roles' => $this->roleOptions(),
             'statuses' => self::USER_STATUSES,
-            'summary' => [
-                'total_users' => User::count(),
-                'approved_users' => User::where('status', 'approved')->count(),
-                'pending_users' => User::where('status', 'pending')->count(),
-                'rejected_users' => User::where('status', 'rejected')->count(),
-                'total_roles' => Role::count(),
-            ],
             'filters' => ['q' => $q, 'role' => $roleFilter, 'status' => $statusFilter],
         ]);
     }

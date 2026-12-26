@@ -1,21 +1,17 @@
 <div class="space-y-5">
     <div class="space-y-1">
         <div class="text-xs text-muted-foreground">
-            <a href="{{ route('settings.users.index') }}" class="underline-offset-2 hover:underline">Users</a>
-            <span> / Create</span>
+            <a href="{{ route('settings.users.index') }}" class="underline-offset-2 hover:underline">Pengguna</a>
+            <span> / Tambah</span>
         </div>
-        <h1 class="text-2xl font-semibold tracking-tight">Create User</h1>
-        <p class="text-sm text-muted-foreground">Add a user account and assign a role.</p>
+        <h1 class="text-2xl font-semibold tracking-tight">Tambah pengguna</h1>
     </div>
 
     <form wire:submit="save" class="max-w-2xl">
-        <section class="card gap-0 overflow-hidden py-0">
-            <header class="border-b px-4 py-3 md:px-5">
-                <h2 class="text-sm font-semibold">User Details</h2>
-            </header>
+        <section class="card overflow-hidden py-0">
             <section class="space-y-5 p-4 md:p-5">
                 <div class="space-y-1" role="group">
-                    <label for="user-name">Full Name</label>
+                    <label for="user-name">Nama lengkap</label>
                     <input id="user-name" type="text" wire:model="nama_lengkap" class="input w-full" required>
                     @error('nama_lengkap')
                         <p role="alert" class="text-xs text-destructive">{{ $message }}</p>
@@ -24,7 +20,7 @@
 
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div class="space-y-1" role="group">
-                        <label for="user-code">Initial Code</label>
+                        <label for="user-code">Kode inisial</label>
                         <input id="user-code" type="text" wire:model="kode_singkatan" class="input w-full" maxlength="10" required>
                         @error('kode_singkatan')
                             <p role="alert" class="text-xs text-destructive">{{ $message }}</p>
@@ -41,9 +37,9 @@
 
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div class="space-y-1" role="group">
-                        <label for="user-role">Role</label>
+                        <label for="user-role">Peran</label>
                         <select id="user-role" wire:model="role" class="select w-full" required>
-                            <option value="" disabled>Select a role</option>
+                            <option value="" disabled>Pilih peran</option>
                             @foreach ($roles as $roleOption)
                                 <option value="{{ $roleOption['name'] }}">{{ $roleOption['name'] }}</option>
                             @endforeach
@@ -53,7 +49,7 @@
                         @enderror
                     </div>
                     <div class="space-y-1" role="group">
-                        <label for="user-default-dept">Default Department</label>
+                        <label for="user-default-dept">Departemen bawaan</label>
                         <input id="user-default-dept" type="text" wire:model="departemen_default" class="input w-full" placeholder="ALL" required>
                         @error('departemen_default')
                             <p role="alert" class="text-xs text-destructive">{{ $message }}</p>
@@ -61,11 +57,11 @@
                     </div>
                 </div>
 
-                <p class="text-xs text-muted-foreground">New users sign in with the default password <span class="font-medium">{{ \App\Models\User::DEFAULT_PASSWORD }}</span> and can change it from their account menu.</p>
+                <p class="text-xs text-muted-foreground">Kata sandi bawaan: <span class="font-medium">{{ \App\Models\User::DEFAULT_PASSWORD }}</span></p>
             </section>
             <footer class="justify-end gap-2 border-t bg-transparent px-4 py-3 md:px-5">
-                <a href="{{ route('settings.users.index') }}" class="btn" data-variant="outline">Cancel</a>
-                <button type="submit" class="btn" wire:loading.attr="disabled" wire:target="save">Create User</button>
+                <a href="{{ route('settings.users.index') }}" class="btn" data-variant="outline">Batal</a>
+                <button type="submit" class="btn" wire:loading.attr="disabled" wire:target="save">Tambah pengguna</button>
             </footer>
         </section>
     </form>

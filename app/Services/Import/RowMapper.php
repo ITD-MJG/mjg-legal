@@ -64,7 +64,7 @@ class RowMapper
                     $sheetName
                 );
                 if ($rowData === null) {
-                    $skippedRows[] = ['sheet' => $sheetName, 'row' => $r + 1, 'reason' => 'No customer or document title found in row.'];
+                    $skippedRows[] = ['sheet' => $sheetName, 'row' => $r + 1, 'reason' => 'Tidak ada pelanggan atau judul dokumen pada baris ini.'];
 
                     continue;
                 }
@@ -606,8 +606,8 @@ class RowMapper
             'expiry_short_label' => trim((string) $cleanShortLabel),
             'row_class' => $rowClass,
             'date_warnings' => array_values(array_filter([
-                isset($effParsed['invalid_raw']) ? 'Effective Date unrecognized: '.$effParsed['invalid_raw'] : '',
-                isset($expParsed['invalid_raw']) ? 'Expiry Date unrecognized: '.$expParsed['invalid_raw'] : '',
+                isset($effParsed['invalid_raw']) ? 'Tanggal berlaku tidak dikenali: '.$effParsed['invalid_raw'] : '',
+                isset($expParsed['invalid_raw']) ? 'Tanggal kedaluwarsa tidak dikenali: '.$expParsed['invalid_raw'] : '',
             ])),
         ];
     }
@@ -731,16 +731,16 @@ class RowMapper
             }
             $sUpper = strtoupper($rawStatus);
             if (preg_match('/CANCEL|CANCELED|CANCELLED|BATAL/', $sUpper)) {
-                return ['CANCELED', null, 'Status column ('.trim($lines[0] ?? $rawStatus).')'];
+                return ['CANCELED', null, 'Kolom status ('.trim($lines[0] ?? $rawStatus).')'];
             }
             if (preg_match('/SELESAI|COMPLETE|COMPLETED|\bACC\b|\bDONE\b|FINAL|SIGNED|APPROVED/', $sUpper)) {
-                return ['SELESAI', $completedDate ?: date('Y-m-d'), 'Status column ('.trim($lines[0] ?? $rawStatus).')'];
+                return ['SELESAI', $completedDate ?: date('Y-m-d'), 'Kolom status ('.trim($lines[0] ?? $rawStatus).')'];
             }
             if (preg_match('/BERJALAN|ON\s*-?\s*PROCESS|IN\s*-?\s*PROGRESS|ONGOING|ON\s+GOING|\bPROSES\b|\bPROCESS\b|\bACTIVE\b|\bAKTIF\b|REVIEW/', $sUpper)) {
-                return ['BERJALAN', null, 'Status column ('.trim($lines[0] ?? $rawStatus).')'];
+                return ['BERJALAN', null, 'Kolom status ('.trim($lines[0] ?? $rawStatus).')'];
             }
             if (preg_match('/PENGAJUAN|SUBMISSION|SUBMIT|DRAFT|\bNEW\b|\bBARU\b|PENDING|USULAN|\bOPEN\b/', $sUpper)) {
-                return ['PENGAJUAN', null, 'Status column ('.trim($lines[0] ?? $rawStatus).')'];
+                return ['PENGAJUAN', null, 'Kolom status ('.trim($lines[0] ?? $rawStatus).')'];
             }
         }
 
@@ -748,20 +748,20 @@ class RowMapper
             return [
                 $statusMode,
                 $statusMode === 'SELESAI' ? ($completedDate ?: date('Y-m-d')) : null,
-                'Selected import rule',
+                'Aturan impor terpilih',
             ];
         }
 
         $noteUpper = strtoupper(trim($rawNote));
         if ($noteUpper !== '' && $noteUpper !== 'N/A') {
             if (preg_match('/\bSELESAI\b|\bCOMPLETED?\b|DI-?ACC|SUDAH ACC|TELAH ACC|TELAH SELESAI|FINISHED/', $noteUpper)) {
-                return ['SELESAI', $completedDate ?: date('Y-m-d'), 'Auto from note (Completed)'];
+                return ['SELESAI', $completedDate ?: date('Y-m-d'), 'Otomatis dari catatan (Selesai)'];
             }
             if (preg_match('/PENGAJUAN|MENUNGGU|USULAN|BELUM TERBIT|SUBMISSION|BELUM DITANDATANGANI|SUBMITTED|OSS-RBA|PERMOHONAN/', $noteUpper)) {
-                return ['PENGAJUAN', null, 'Auto from note (Submission)'];
+                return ['PENGAJUAN', null, 'Otomatis dari catatan (Pengajuan)'];
             }
             if (preg_match('/BERJALAN|ON\s*-?\s*PROCESS|IN\s*-?\s*PROGRESS|PROSES|REVIEW|VERIFIKASI|KONTRAK AKTIF|DRAFT PERPANJANGAN|TAHUN BERJALAN|DIARSIPKAN|DITANDATANGANI/', $noteUpper)) {
-                return ['BERJALAN', null, 'Auto from note (On Process)'];
+                return ['BERJALAN', null, 'Otomatis dari catatan (Berjalan)'];
             }
         }
 
@@ -769,14 +769,14 @@ class RowMapper
         $hasValidDocNo = trim($docNumber) !== '' && strtoupper(trim($docNumber)) !== 'N/A';
 
         if (! $hasValidDocNo || $effectiveDateNa === 1 || ($effectiveDate !== null && $effectiveDate > $todayYmd)) {
-            return ['PENGAJUAN', null, 'Auto from dates/number (Submission)'];
+            return ['PENGAJUAN', null, 'Otomatis dari tanggal/nomor (Pengajuan)'];
         }
 
         if ($expiryDateNa === 0 && $expiryDate !== null && $expiryDate < $todayYmd) {
-            return ['BERJALAN', null, 'Auto from expired contract needing renewal (On Process)'];
+            return ['BERJALAN', null, 'Otomatis dari kontrak kedaluwarsa yang perlu diperpanjang (Berjalan)'];
         }
 
-        return ['BERJALAN', null, 'Auto from active effective period (On Process)'];
+        return ['BERJALAN', null, 'Otomatis dari masa berlaku aktif (Berjalan)'];
     }
 
     protected static function resolveDeadlineTier(array $expInfo, int $expiryDateNa): string

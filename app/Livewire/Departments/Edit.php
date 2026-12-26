@@ -16,7 +16,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('components.layouts.app')]
-#[Title('Edit Department')]
+#[Title('Ubah departemen')]
 class Edit extends Component
 {
     use InteractsWithDepartmentManagement;
@@ -43,7 +43,7 @@ class Edit extends Component
 
     protected function managementDeniedMessage(): string
     {
-        return 'Access denied. You do not have permission to manage departments.';
+        return 'Akses ditolak. Anda tidak memiliki izin untuk mengelola departemen.';
     }
 
     public function save(): void
@@ -75,7 +75,7 @@ class Edit extends Component
             'deskripsi' => $validated['deskripsi'],
         ]);
 
-        Toast::success("Department {$this->department->kode_dept} updated successfully.");
+        Toast::success("Departemen {$this->department->kode_dept} berhasil diperbarui.");
         $this->redirectRoute('departments.index');
     }
 

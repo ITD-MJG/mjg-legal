@@ -1,3 +1,3 @@
-<x-layouts.app title="Import Excel">
+<x-layouts.app title="Impor Excel">
     @livewire(\App\Livewire\Import\Index::class)
 </x-layouts.app>

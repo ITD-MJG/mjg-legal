@@ -15,7 +15,7 @@ use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
 #[Layout('components.layouts.app')]
-#[Title('Roles')]
+#[Title('Peran')]
 class Index extends Component
 {
     use InteractsWithSettingsAccess;
@@ -53,14 +53,14 @@ class Index extends Component
         }
 
         if (in_array($role->name, self::PROTECTED_ROLES, true)) {
-            Toast::error('Built-in roles cannot be deleted.');
+            Toast::error('Peran bawaan tidak dapat dihapus.');
             $this->redirectRoute('settings.roles.index');
 
             return;
         }
 
         if ($role->users()->count() > 0) {
-            Toast::error('Cannot delete a role that is still assigned to users.');
+            Toast::error('Peran yang masih dipakai pengguna tidak dapat dihapus.');
             $this->redirectRoute('settings.roles.index');
 
             return;
@@ -68,7 +68,7 @@ class Index extends Component
 
         $role->delete();
         app(PermissionRegistrar::class)->forgetCachedPermissions();
-        Toast::success('Role deleted successfully.');
+        Toast::success('Peran berhasil dihapus.');
         $this->redirectRoute('settings.roles.index');
     }
 
@@ -79,12 +79,6 @@ class Index extends Component
             return view('livewire.settings.roles.index', [
                 'roles' => [],
                 'permissions' => [],
-                'summary' => [
-                    'total_roles' => 0,
-                    'protected_roles' => 0,
-                    'custom_roles' => 0,
-                    'total_permissions' => 0,
-                ],
                 'filters' => ['q' => ''],
             ]);
         }
@@ -110,12 +104,6 @@ class Index extends Component
         return view('livewire.settings.roles.index', [
             'roles' => $roles,
             'permissions' => $this->permissionOptions(),
-            'summary' => [
-                'total_roles' => $allRoles->count(),
-                'protected_roles' => $allRoles->whereIn('name', self::PROTECTED_ROLES)->count(),
-                'custom_roles' => $allRoles->whereNotIn('name', self::PROTECTED_ROLES)->count(),
-                'total_permissions' => Permission::count(),
-            ],
             'filters' => ['q' => $q],
         ]);
     }

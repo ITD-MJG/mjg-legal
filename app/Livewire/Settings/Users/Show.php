@@ -10,7 +10,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('components.layouts.app')]
-#[Title('User')]
+#[Title('Pengguna')]
 class Show extends Component
 {
     use InteractsWithUserManagement;

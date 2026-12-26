@@ -13,7 +13,7 @@ use Spatie\Permission\Models\Permission;
 use Spatie\Permission\PermissionRegistrar;
 
 #[Layout('components.layouts.app')]
-#[Title('Edit Permission')]
+#[Title('Ubah hak akses')]
 class Edit extends Component
 {
     use InteractsWithSettingsAccess;
@@ -52,7 +52,7 @@ class Edit extends Component
         $this->permissionModel->update(['name' => trim($data['name'])]);
         $this->permissionModel->syncRoles(array_values(array_unique($data['roles'] ?? [])));
         app(PermissionRegistrar::class)->forgetCachedPermissions();
-        Toast::success('Permission updated successfully.');
+        Toast::success('Hak akses berhasil diperbarui.');
 
         $this->redirectRoute('settings.permissions.show', ['permission' => $this->permissionModel->id]);
     }

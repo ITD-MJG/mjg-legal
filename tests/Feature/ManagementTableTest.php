@@ -38,15 +38,15 @@ class ManagementTableTest extends TestCase
             $total = $component->viewData('paginator')->total();
             $this->assertGreaterThan(15, $total);
 
-            $component->assertSee("Showing 1 to 15 of {$total} results")
-                ->assertSee('Rows per page')
-                ->assertSee('Apply Filter')
+            $component->assertSee("Menampilkan 1–15 dari {$total} data")
+                ->assertSee('Baris per halaman')
+                ->assertSee('Terapkan filter')
                 ->call('nextPage', 'page');
             $this->assertSame(2, $component->viewData('paginator')->currentPage());
             $this->assertCount($total - 15, $component->viewData($key));
 
-            $component->set('q', 'Zeta')->assertSee('Showing 1 to 15 of 16 results')
-                ->set('perPage', 25)->assertSee('Showing 1 to 16 of 16 results');
+            $component->set('q', 'Zeta')->assertSee('Menampilkan 1–15 dari 16 data')
+                ->set('perPage', 25)->assertSee('Menampilkan 1–16 dari 16 data');
         }
     }
 }

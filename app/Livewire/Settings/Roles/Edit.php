@@ -14,7 +14,7 @@ use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
 #[Layout('components.layouts.app')]
-#[Title('Edit Role')]
+#[Title('Ubah peran')]
 class Edit extends Component
 {
     use InteractsWithSettingsAccess;
@@ -61,7 +61,7 @@ class Edit extends Component
         }
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
-        Toast::success('Role updated successfully.');
+        Toast::success('Peran berhasil diperbarui.');
 
         $this->redirectRoute('settings.roles.show', ['role' => $this->roleModel->id]);
     }

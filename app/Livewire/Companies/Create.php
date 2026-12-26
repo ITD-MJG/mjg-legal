@@ -14,7 +14,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('components.layouts.app')]
-#[Title('Add Company')]
+#[Title('Tambah perusahaan')]
 class Create extends Component
 {
     use InteractsWithDepartmentManagement;
@@ -33,7 +33,7 @@ class Create extends Component
 
     protected function managementDeniedMessage(): string
     {
-        return 'Access denied. You do not have permission to manage companies.';
+        return 'Akses ditolak. Anda tidak memiliki izin untuk mengelola perusahaan.';
     }
 
     public function save(): void
@@ -64,7 +64,7 @@ class Create extends Component
             'created_at' => now(),
         ]);
 
-        Toast::success("Company {$company->kode_company} created successfully.");
+        Toast::success("Perusahaan {$company->kode_company} berhasil ditambahkan.");
         $this->redirectRoute('companies.index');
     }
 

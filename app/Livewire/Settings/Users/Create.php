@@ -12,7 +12,7 @@ use Livewire\Component;
 use Spatie\Permission\PermissionRegistrar;
 
 #[Layout('components.layouts.app')]
-#[Title('Create User')]
+#[Title('Tambah pengguna')]
 class Create extends Component
 {
     use InteractsWithUserManagement;
@@ -71,7 +71,7 @@ class Create extends Component
         ]);
         $user->syncRoles([$data['role']]);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
-        Toast::success('User created with the default password '.User::DEFAULT_PASSWORD);
+        Toast::success('Pengguna berhasil ditambahkan dengan kata sandi bawaan '.User::DEFAULT_PASSWORD);
 
         $this->redirectRoute('settings.users.show', ['user' => $user->uuid]);
     }

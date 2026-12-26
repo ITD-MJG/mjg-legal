@@ -19,7 +19,7 @@ class DeleteAccount
 
         if ($target->id === $actor->id) {
             throw ValidationException::withMessages([
-                'user' => ['You cannot delete your own currently active account.'],
+                'user' => ['Anda tidak dapat menghapus akun yang sedang Anda gunakan.'],
             ]);
         }
 

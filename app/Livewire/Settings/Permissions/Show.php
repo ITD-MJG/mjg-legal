@@ -11,7 +11,7 @@ use Livewire\Component;
 use Spatie\Permission\Models\Permission;
 
 #[Layout('components.layouts.app')]
-#[Title('Permission')]
+#[Title('Hak Akses')]
 class Show extends Component
 {
     use InteractsWithSettingsAccess;

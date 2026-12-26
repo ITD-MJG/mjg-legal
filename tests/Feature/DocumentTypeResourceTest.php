@@ -118,7 +118,7 @@ class DocumentTypeResourceTest extends TestCase
         $this->actingAs($admin)->get('/documents/types')
             ->assertOk()
             ->assertSeeLivewire(Index::class)
-            ->assertSee('Document Types')
+            ->assertSee('Jenis Dokumen')
             ->assertSee('COOPERATION')
             ->assertSee('LOG OF COOPERATION AGREEMENT')
             ->assertSee('CUSTOM_LICENSE')
@@ -127,12 +127,12 @@ class DocumentTypeResourceTest extends TestCase
         $this->actingAs($admin)->get('/documents/types/create')
             ->assertOk()
             ->assertSeeLivewire(Create::class)
-            ->assertSee('Add Document Type');
+            ->assertSee('Tambah jenis dokumen');
 
         $this->actingAs($admin)->get('/documents/types/'.$custom->uuid.'/edit')
             ->assertOk()
             ->assertSeeLivewire(Edit::class)
-            ->assertSee('Edit Document Type')
+            ->assertSee('Ubah jenis dokumen')
             ->assertSee('CUSTOM_LICENSE')
             ->assertSee('Custom License');
 
@@ -372,7 +372,7 @@ class DocumentTypeResourceTest extends TestCase
         $this->actingAs($admin);
         $adminHtml = view('components.layouts.app', ['slot' => 'Probe'])->render();
         $this->assertStringContainsString('href="'.route('documents.types.index').'"', $adminHtml);
-        $this->assertStringContainsString('Document Types', $adminHtml);
+        $this->assertStringContainsString('Jenis Dokumen', $adminHtml);
 
         $this->actingAs($user);
         $userHtml = view('components.layouts.app', ['slot' => 'Probe'])->render();

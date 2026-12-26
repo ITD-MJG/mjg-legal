@@ -92,7 +92,7 @@ class UserResourceTest extends TestCase
 
         $this->actingAs($admin)->get('/settings/users')
             ->assertRedirect(route('documents.index'));
-        $this->assertSame('Access denied. Settings can only be accessed by a Superadmin.', $this->lastToast()['description'] ?? null);
+        $this->assertSame('Akses ditolak. Pengaturan hanya dapat diakses oleh Superadmin.', $this->lastToast()['description'] ?? null);
 
         $this->actingAs($admin)->get('/settings/users/create')
             ->assertRedirect(route('documents.index'));
@@ -123,7 +123,7 @@ class UserResourceTest extends TestCase
         $this->actingAs($admin);
         $create->call('save')->assertRedirect(route('documents.index'));
         $this->assertDatabaseMissing('users', ['kode_singkatan' => 'NOPE']);
-        $this->assertSame('Access denied. Settings can only be accessed by a Superadmin.', $this->lastToast()['description'] ?? null);
+        $this->assertSame('Akses ditolak. Pengaturan hanya dapat diakses oleh Superadmin.', $this->lastToast()['description'] ?? null);
 
         $this->actingAs($superadmin);
         $edit = Livewire::test(UsersEdit::class, ['user' => $target]);
@@ -139,7 +139,7 @@ class UserResourceTest extends TestCase
         $this->assertDatabaseHas('users', ['id' => $target->id]);
     }
 
-    public function test_users_index_shows_summary_and_supports_search_and_filters(): void
+    public function test_users_index_supports_search_and_filters(): void
     {
         $superadmin = $this->user('superadmin', ['nama_lengkap' => 'Siti Super']);
         $admin = $this->user('admin', ['nama_lengkap' => 'Budi Admin', 'kode_singkatan' => 'BUDI']);
@@ -148,17 +148,12 @@ class UserResourceTest extends TestCase
         $this->actingAs($superadmin)->get('/settings/users')
             ->assertOk()
             ->assertSeeLivewire(UsersIndex::class)
-            ->assertSee('Users')
+            ->assertSee('Pengguna')
             ->assertSee('Siti Super');
 
         Livewire::actingAs($superadmin)->test(UsersIndex::class)
             ->assertViewHas('users', fn ($users) => count($users) === 3)
             ->assertViewHas('roles', fn ($roles) => count($roles) === 3)
-            ->assertViewHas('summary', fn ($summary) => $summary['total_users'] === 3
-                && $summary['approved_users'] === 2
-                && $summary['pending_users'] === 1
-                && $summary['rejected_users'] === 0
-                && $summary['total_roles'] === 3)
             ->assertViewHas('filters', fn ($filters) => $filters['q'] === ''
                 && $filters['role'] === ''
                 && $filters['status'] === '');
@@ -191,7 +186,7 @@ class UserResourceTest extends TestCase
         $this->actingAs($superadmin)->get('/settings/users/create')
             ->assertOk()
             ->assertSeeLivewire(UsersCreate::class)
-            ->assertSee('Create User');
+            ->assertSee('Tambah pengguna');
 
         Livewire::actingAs($superadmin)->test(UsersCreate::class)
             ->assertViewHas('roles', fn ($roles) => count($roles) === 4);
@@ -207,7 +202,7 @@ class UserResourceTest extends TestCase
         $this->assertSame('user', $created->role);
         $this->assertTrue($created->hasRole('auditor'));
         $this->assertTrue(Hash::check(User::DEFAULT_PASSWORD, $created->password));
-        $this->assertSame('User created with the default password Legal2026!', $this->lastToast()['description'] ?? null);
+        $this->assertSame('Pengguna berhasil ditambahkan dengan kata sandi bawaan Legal2026!', $this->lastToast()['description'] ?? null);
         $this->assertSame('success', $this->lastToast()['category'] ?? null);
 
         $this->actingAs($superadmin)->get('/settings/users/'.$created->id)
@@ -289,7 +284,7 @@ class UserResourceTest extends TestCase
         $this->assertSame('user', $target->role);
         $this->assertTrue($target->hasRole('auditor'));
         $this->assertTrue(Hash::check('secret123', $target->password));
-        $this->assertSame('User updated successfully.', $this->lastToast()['description'] ?? null);
+        $this->assertSame('Pengguna berhasil diperbarui.', $this->lastToast()['description'] ?? null);
 
         $edit = Livewire::actingAs($superadmin)->test(UsersEdit::class, ['user' => $target]);
         $edit->set('nama_lengkap', 'Target Updated')
@@ -308,14 +303,14 @@ class UserResourceTest extends TestCase
             ->call('delete', $superadmin->uuid)
             ->assertRedirect(route('settings.users.index'));
         $this->assertDatabaseHas('users', ['id' => $superadmin->id]);
-        $this->assertSame('You cannot delete your own currently active account.', $this->lastToast()['description'] ?? null);
+        $this->assertSame('Anda tidak dapat menghapus akun yang sedang Anda gunakan.', $this->lastToast()['description'] ?? null);
         $this->assertSame('error', $this->lastToast()['category'] ?? null);
 
         Livewire::actingAs($superadmin)->test(UsersIndex::class)
             ->call('delete', $target->uuid)
             ->assertRedirect(route('settings.users.index'));
         $this->assertDatabaseMissing('users', ['id' => $target->id]);
-        $this->assertSame('User deleted successfully.', $this->lastToast()['description'] ?? null);
+        $this->assertSame('Pengguna berhasil dihapus.', $this->lastToast()['description'] ?? null);
         $this->assertSame('success', $this->lastToast()['category'] ?? null);
     }
 
@@ -366,7 +361,7 @@ class UserResourceTest extends TestCase
         $target = $this->user('user');
 
         $index = Livewire::actingAs($superadmin)->test(UsersIndex::class)
-            ->assertSee('Reset Password')
+            ->assertSee('Atur ulang kata sandi')
             ->call('resetPassword', $target->uuid);
 
         $this->assertTrue(Hash::check(User::DEFAULT_PASSWORD, $target->fresh()->password));

@@ -197,7 +197,7 @@ class DepartmentResourceTest extends TestCase
             $this->actingAs($legacy)->get($url)
                 ->assertRedirect(route('documents.index'));
             $this->assertSame('error', session('toasts.0.category'));
-            $this->assertStringContainsString('permission to manage departments', (string) session('toasts.0.description'));
+            $this->assertStringContainsString('izin untuk mengelola departemen', (string) session('toasts.0.description'));
         }
     }
 
@@ -270,7 +270,7 @@ class DepartmentResourceTest extends TestCase
         $this->actingAs($admin)->get('/departments/create')
             ->assertOk()
             ->assertSeeLivewire(DepartmentCreate::class)
-            ->assertSee('Add Department');
+            ->assertSee('Tambah departemen');
 
         Livewire::actingAs($admin)
             ->withQueryParams([])
@@ -365,7 +365,7 @@ class DepartmentResourceTest extends TestCase
             ->assertRedirect(route('departments.index'));
 
         $this->assertSame('error', session('toasts.0.category'));
-        $this->assertStringContainsString('Cannot delete department MHO', (string) session('toasts.0.description'));
+        $this->assertStringContainsString('Departemen MHO tidak dapat dihapus', (string) session('toasts.0.description'));
         $this->assertDatabaseHas('departments', ['id' => $department->id]);
     }
 }

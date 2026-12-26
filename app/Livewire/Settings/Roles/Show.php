@@ -11,7 +11,7 @@ use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 #[Layout('components.layouts.app')]
-#[Title('Role')]
+#[Title('Peran')]
 class Show extends Component
 {
     use InteractsWithSettingsAccess;

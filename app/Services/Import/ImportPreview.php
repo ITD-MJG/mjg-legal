@@ -25,12 +25,12 @@ class ImportPreview
     ): array {
         $ext = strtolower(pathinfo($originalName, PATHINFO_EXTENSION)) ?: strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
         if (! in_array($ext, ['xlsx', 'csv'], true)) {
-            return ['ok' => false, 'error' => 'Unsupported file format. Please upload an Excel (.xlsx) or CSV (.csv) file.'];
+            return ['ok' => false, 'error' => 'Format berkas tidak didukung. Unggah berkas Excel (.xlsx) atau CSV (.csv).'];
         }
 
         $sheets = $this->reader->read($filePath, $originalName);
         if (empty($sheets)) {
-            return ['ok' => false, 'error' => 'Could not read any worksheet or table data from the uploaded file. Ensure it is a valid .xlsx or .csv file.'];
+            return ['ok' => false, 'error' => 'Data lembar kerja atau tabel tidak dapat dibaca dari berkas yang diunggah. Pastikan berkas .xlsx atau .csv valid.'];
         }
 
         $docTypeMode = strtoupper(trim($docTypeMode));
@@ -50,7 +50,7 @@ class ImportPreview
 
         $allowedDocTypes = $user->allowedDocTypes();
         if ($docTypeMode !== 'AUTO' && ! in_array($docTypeMode, $allowedDocTypes, true)) {
-            return ['ok' => false, 'error' => 'Access denied. You do not have permission to import this document type.'];
+            return ['ok' => false, 'error' => 'Akses ditolak. Anda tidak memiliki izin untuk mengimpor jenis dokumen ini.'];
         }
 
         $uCode = strtoupper((string) $user->kode_singkatan);
@@ -62,7 +62,7 @@ class ImportPreview
                 $skipped[] = [
                     'sheet' => $mappedRow['source_sheet'] ?? 'Sheet1',
                     'row' => $mappedRow['source_row'] ?? 0,
-                    'reason' => 'Document type not permitted for this account.',
+                    'reason' => 'Jenis dokumen tidak diizinkan untuk akun ini.',
                 ];
 
                 continue;
@@ -74,7 +74,7 @@ class ImportPreview
         if (empty($mapped['rows'])) {
             return [
                 'ok' => false,
-                'error' => 'No document rows were detected. Download a website template or export format and make sure header columns match.',
+                'error' => 'Tidak ada baris dokumen yang terdeteksi. Unduh templat atau format ekspor dari website dan pastikan kolom header sesuai.',
                 'skipped' => $mapped['skipped'] ?? [],
             ];
         }

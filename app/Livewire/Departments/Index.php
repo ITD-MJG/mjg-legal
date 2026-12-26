@@ -13,7 +13,7 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Layout('components.layouts.app')]
-#[Title('Departments')]
+#[Title('Departemen')]
 class Index extends Component
 {
     use InteractsWithDepartmentManagement;
@@ -41,7 +41,7 @@ class Index extends Component
 
     protected function managementDeniedMessage(): string
     {
-        return 'Access denied. You do not have permission to manage departments.';
+        return 'Akses ditolak. Anda tidak memiliki izin untuk mengelola departemen.';
     }
 
     public function applyFilters(): void
@@ -82,7 +82,7 @@ class Index extends Component
         $department = Department::where('uuid', $uuid)->firstOrFail();
 
         if ($department->agreements()->exists()) {
-            Toast::error("Cannot delete department {$department->kode_dept} while documents are assigned to it.");
+            Toast::error("Departemen {$department->kode_dept} tidak dapat dihapus karena masih memiliki dokumen.");
             $this->redirectRoute('departments.index');
 
             return;
@@ -91,7 +91,7 @@ class Index extends Component
         $code = $department->kode_dept;
         $department->delete();
 
-        Toast::success("Department {$code} deleted successfully.");
+        Toast::success("Departemen {$code} berhasil dihapus.");
         $this->redirectRoute('departments.index');
     }
 
