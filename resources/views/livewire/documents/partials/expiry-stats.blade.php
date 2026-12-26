@@ -2,8 +2,8 @@
     @foreach ([
         ['Total dokumen', 'ALL', 'statTotal', null],
         ['Aman', 'SAFE', 'statSafe', null],
-        ['Tenggat', 'DEADLINE_ALL', 'statDeadline', 'bg-amber-400'],
-        ['Mendesak', 'URGENT', 'statUrgent', 'bg-orange-600'],
+        ['Tenggat', 'DEADLINE_ALL', 'statDeadline', 'bg-yellow-400'],
+        ['Mendesak', 'URGENT', 'statUrgent', 'bg-orange-500'],
         ['Kedaluwarsa', 'EXPIRED', 'statExpired', 'bg-red-600'],
     ] as [$label, $band, $key, $dot])
         <button type="button" wire:click="filterByExpiry('{{ $band }}')" aria-pressed="{{ $status === $band ? 'true' : 'false' }}"

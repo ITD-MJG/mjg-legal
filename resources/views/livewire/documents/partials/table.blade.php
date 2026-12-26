@@ -63,9 +63,9 @@
                         @php
                             $daysLeft = $row['expiry_info']['days'] ?? 9999;
                             [$rowClass, $expiryLabelClass] = match (true) {
-                                $daysLeft < 0 => ['bg-[color-mix(in_oklab,var(--color-red-600)_9%,var(--card))] hover:bg-[color-mix(in_oklab,var(--color-red-600)_15%,var(--card))]', 'font-medium text-destructive'],
-                                $daysLeft <= 14 => ['bg-[color-mix(in_oklab,var(--color-orange-600)_9%,var(--card))] hover:bg-[color-mix(in_oklab,var(--color-orange-600)_15%,var(--card))]', 'font-medium text-orange-600 dark:text-orange-400'],
-                                $daysLeft <= 90 => ['bg-[color-mix(in_oklab,var(--color-amber-400)_9%,var(--card))] hover:bg-[color-mix(in_oklab,var(--color-amber-400)_15%,var(--card))]', 'font-medium text-yellow-700 dark:text-amber-300'],
+                                $daysLeft < 0 => ['bg-[color-mix(in_oklab,var(--color-rose-500)_32%,var(--card))] hover:bg-[color-mix(in_oklab,var(--color-rose-500)_38%,var(--card))] dark:bg-[color-mix(in_oklab,var(--color-rose-600)_48%,var(--card))] dark:hover:bg-[color-mix(in_oklab,var(--color-rose-600)_54%,var(--card))]', 'font-medium text-red-700 dark:text-red-300'],
+                                $daysLeft <= 14 => ['bg-[color-mix(in_oklab,var(--color-orange-400)_44%,var(--card))] hover:bg-[color-mix(in_oklab,var(--color-orange-400)_52%,var(--card))] dark:bg-[color-mix(in_oklab,var(--color-amber-600)_42%,var(--card))] dark:hover:bg-[color-mix(in_oklab,var(--color-amber-600)_48%,var(--card))]', 'font-medium text-orange-700 dark:text-orange-300'],
+                                $daysLeft <= 90 => ['bg-[color-mix(in_oklab,var(--color-yellow-300)_28%,var(--card))] hover:bg-[color-mix(in_oklab,var(--color-yellow-300)_36%,var(--card))] dark:bg-[color-mix(in_oklab,var(--color-yellow-500)_22%,var(--card))] dark:hover:bg-[color-mix(in_oklab,var(--color-yellow-500)_28%,var(--card))]', 'font-medium text-yellow-700 dark:text-yellow-300'],
                                 default => ['bg-card hover:bg-muted', 'text-muted-foreground'],
                             };
                         @endphp
