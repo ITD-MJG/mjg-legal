@@ -103,14 +103,10 @@ class ExpiryCalculatorTest extends TestCase
         $this->assertTrue(ExpiryBand::ALL->matches(-5, true));
         $this->assertTrue(ExpiryBand::EXPIRED->matches(-1, false));
         $this->assertFalse(ExpiryBand::EXPIRED->matches(0, false));
-        $this->assertTrue(ExpiryBand::H90_60->matches(90, false));
-        $this->assertFalse(ExpiryBand::H90_60->matches(91, false));
-        $this->assertTrue(ExpiryBand::H30_14->matches(8, false));
-        $this->assertTrue(ExpiryBand::H7_3->matches(0, false));
-        $this->assertTrue(ExpiryBand::DEADLINE_ALL->matches(90, false));
-        $this->assertFalse(ExpiryBand::DEADLINE_ALL->matches(-1, false));
-        $this->assertTrue(ExpiryBand::ACTIVE->matches(0, true));
-        $this->assertTrue(ExpiryBand::ACTIVE->matches(91, false));
-        $this->assertFalse(ExpiryBand::ACTIVE->matches(90, false));
+        $this->assertTrue(ExpiryBand::DEADLINE->matches(90, false));
+        $this->assertFalse(ExpiryBand::DEADLINE->matches(-1, false));
+        $this->assertTrue(ExpiryBand::SAFE->matches(0, true));
+        $this->assertTrue(ExpiryBand::SAFE->matches(91, false));
+        $this->assertFalse(ExpiryBand::SAFE->matches(90, false));
     }
 }

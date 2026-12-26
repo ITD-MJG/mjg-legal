@@ -500,7 +500,7 @@ class AgreementRoutesTest extends TestCase
             ->withQueryParams([
                 'dept' => 'MHO',
                 'company' => 'Medquest Jaya Global',
-                'status' => 'active',
+                'status' => 'safe',
                 'date_field' => 'expiry_date',
                 'date_from' => '01/01/2026',
                 'date_to' => '31/12/2026',
@@ -510,7 +510,7 @@ class AgreementRoutesTest extends TestCase
             ->test(DashboardIndex::class)
             ->assertSet('dept', 'MHO')
             ->assertSet('company', 'Medquest Jaya Global')
-            ->assertSet('status', 'active')
+            ->assertSet('status', 'safe')
             ->assertSet('date_field', 'expiry_date')
             ->assertSet('date_from', '01/01/2026')
             ->assertSet('date_to', '31/12/2026')
@@ -655,7 +655,7 @@ class AgreementRoutesTest extends TestCase
         $query = [
             'dept' => 'MHO',
             'company' => 'Medquest Jaya Global',
-            'status' => 'active',
+            'status' => 'safe',
             'doc_type' => 'COOPERATION',
             'proses' => 'PENGAJUAN',
             'date_field' => 'expiry_date',

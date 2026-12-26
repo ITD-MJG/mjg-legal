@@ -83,31 +83,15 @@ class EnumsTest extends TestCase
         $this->assertFalse(ExpiryBand::EXPIRED->matches(0, false));
         $this->assertFalse(ExpiryBand::EXPIRED->matches(-1, true));
 
-        $this->assertTrue(ExpiryBand::H90_60->matches(31, false));
-        $this->assertTrue(ExpiryBand::H90_60->matches(90, false));
-        $this->assertFalse(ExpiryBand::H90_60->matches(30, false));
-        $this->assertFalse(ExpiryBand::H90_60->matches(91, false));
-        $this->assertFalse(ExpiryBand::H90_60->matches(60, true));
+        $this->assertTrue(ExpiryBand::DEADLINE->matches(0, false));
+        $this->assertTrue(ExpiryBand::DEADLINE->matches(90, false));
+        $this->assertFalse(ExpiryBand::DEADLINE->matches(-1, false));
+        $this->assertFalse(ExpiryBand::DEADLINE->matches(91, false));
 
-        $this->assertTrue(ExpiryBand::H30_14->matches(8, false));
-        $this->assertTrue(ExpiryBand::H30_14->matches(30, false));
-        $this->assertFalse(ExpiryBand::H30_14->matches(7, false));
-        $this->assertFalse(ExpiryBand::H30_14->matches(31, false));
-
-        $this->assertTrue(ExpiryBand::H7_3->matches(0, false));
-        $this->assertTrue(ExpiryBand::H7_3->matches(7, false));
-        $this->assertFalse(ExpiryBand::H7_3->matches(-1, false));
-        $this->assertFalse(ExpiryBand::H7_3->matches(8, false));
-
-        $this->assertTrue(ExpiryBand::DEADLINE_ALL->matches(0, false));
-        $this->assertTrue(ExpiryBand::DEADLINE_ALL->matches(90, false));
-        $this->assertFalse(ExpiryBand::DEADLINE_ALL->matches(-1, false));
-        $this->assertFalse(ExpiryBand::DEADLINE_ALL->matches(91, false));
-
-        $this->assertTrue(ExpiryBand::ACTIVE->matches(0, true));
-        $this->assertTrue(ExpiryBand::ACTIVE->matches(91, false));
-        $this->assertFalse(ExpiryBand::ACTIVE->matches(90, false));
-        $this->assertFalse(ExpiryBand::ACTIVE->matches(0, false));
+        $this->assertTrue(ExpiryBand::SAFE->matches(0, true));
+        $this->assertTrue(ExpiryBand::SAFE->matches(91, false));
+        $this->assertFalse(ExpiryBand::SAFE->matches(90, false));
+        $this->assertFalse(ExpiryBand::SAFE->matches(-1, false));
     }
 
     public function test_notification_milestone_boundaries_and_columns(): void

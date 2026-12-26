@@ -2,7 +2,7 @@
     @foreach ([
         ['Total dokumen', 'all', 'statTotal', null],
         ['Aman', 'safe', 'statSafe', null],
-        ['Tenggat', 'deadline_all', 'statDeadline', 'bg-yellow-400'],
+        ['Tenggat', 'deadline', 'statDeadline', 'bg-yellow-400'],
         ['Mendesak', 'urgent', 'statUrgent', 'bg-orange-500'],
         ['Kedaluwarsa', 'expired', 'statExpired', 'bg-red-600'],
     ] as [$label, $band, $key, $dot])

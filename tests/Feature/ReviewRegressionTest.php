@@ -305,7 +305,7 @@ class ReviewRegressionTest extends TestCase
 
         $this->assertStringContainsString('pending_docno', $filters);
         $this->assertStringNotContainsString('pending_doc_no', $filters);
-        foreach (['expired', 'h90_60', 'h30_14', 'h7_3', 'deadline_all', 'active'] as $status) {
+        foreach (['safe', 'deadline', 'urgent', 'expired'] as $status) {
             $this->assertStringContainsString('value="'.$status.'"', $filters);
             $this->assertStringContainsString('value="'.$status.'"', $export);
         }

@@ -2,7 +2,6 @@
 
 namespace App\Services\Agreements;
 
-use App\Enums\ExpiryBand;
 use Carbon\CarbonImmutable;
 
 class ExpiryCalculator
@@ -96,20 +95,6 @@ class ExpiryCalculator
         }
 
         return $out;
-    }
-
-    public function bandFor(?string $date, bool $isNa): ExpiryBand
-    {
-        $isNa = $isNa || trim((string) $date) === '';
-        $days = $isNa ? 9999 : $this->daysUntilExpiry($date);
-
-        foreach (ExpiryBand::cases() as $band) {
-            if ($band->matches($days, $isNa)) {
-                return $band;
-            }
-        }
-
-        return ExpiryBand::ALL;
     }
 
     private function info(string $status, string $rowClass, string $badgeClass, string $label, string $shortLabel, string $nextStage, int $days): array

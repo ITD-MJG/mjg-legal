@@ -168,11 +168,11 @@ class AgreementQueryTest extends TestCase
 
         $props = $this->dashboard($admin);
         $this->assertSame(5, $props['stats']['statTotal']);
-        $this->assertSame(4, $props['stats']['statSafe']);
+        $this->assertSame(2, $props['stats']['statSafe']);
         $this->assertSame(2, $props['stats']['statDeadline']);
         $this->assertSame(0, $props['stats']['statUrgent']);
         $this->assertSame(1, $props['stats']['statExpired']);
-        $this->assertSame(80, $props['stats']['pctSafe']);
+        $this->assertSame(40, $props['stats']['pctSafe']);
         $this->assertSame(40, $props['stats']['pctDeadline']);
         $this->assertSame(0, $props['stats']['pctUrgent']);
         $this->assertSame(20, $props['stats']['pctExpired']);
@@ -205,16 +205,10 @@ class AgreementQueryTest extends TestCase
         $expired = $this->dashboard($admin, ['status' => 'expired']);
         $this->assertSame([$c->id], array_column($expired['agreements'], 'id'));
 
-        $band = $this->dashboard($admin, ['status' => 'h90_60']);
-        $this->assertSame([$b->id], array_column($band['agreements'], 'id'));
+        $safe = $this->dashboard($admin, ['status' => 'safe']);
+        $this->assertEqualsCanonicalizing([$d->id, $e->id], array_column($safe['agreements'], 'id'));
 
-        $h7 = $this->dashboard($admin, ['status' => 'h30_14', 'date_field' => 'expiry_date']);
-        $this->assertSame([$a->id], array_column($h7['agreements'], 'id'));
-
-        $active = $this->dashboard($admin, ['status' => 'active']);
-        $this->assertEqualsCanonicalizing([$d->id, $e->id], array_column($active['agreements'], 'id'));
-
-        $deadlines = $this->dashboard($admin, ['status' => 'deadline_all']);
+        $deadlines = $this->dashboard($admin, ['status' => 'deadline']);
         $this->assertEqualsCanonicalizing([$a->id, $b->id], array_column($deadlines['agreements'], 'id'));
 
         $selesai = $this->dashboard($admin, ['proses' => 'SELESAI']);
@@ -650,11 +644,11 @@ class AgreementQueryTest extends TestCase
 
         $component = Livewire::actingAs($admin)->test(Index::class);
 
-        foreach (['safe' => 3, 'deadline_all' => 2, 'urgent' => 1, 'expired' => 1] as $band => $count) {
+        foreach (['safe' => 1, 'deadline' => 2, 'urgent' => 1, 'expired' => 1] as $band => $count) {
             $component->call('filterByExpiry', $band)->assertSet('status', $band);
             $this->assertCount($count, $component->viewData('agreements'), $band);
             $this->assertSame(4, $component->viewData('stats')['statTotal']);
-            $this->assertSame(3, $component->viewData('stats')['statSafe']);
+            $this->assertSame(1, $component->viewData('stats')['statSafe']);
         }
 
         $component->call('filterByExpiry', 'expired')->assertSet('status', 'all');
