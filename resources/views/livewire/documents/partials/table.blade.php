@@ -83,7 +83,7 @@
                                     @checked(in_array($row['id'], $selectedIds))
                                 >
                             </td>
-                            <td class="cursor-default whitespace-normal px-2 py-3 align-top" data-no-row-click>
+                            <td class="whitespace-normal px-2 py-3 align-top">
                                 <div class="font-medium break-words">{{ ($row['document_number'] ?? '') !== '' ? $row['document_number'] : '(Tanpa nomor dokumen)' }}</div>
                                 <div class="text-xs text-muted-foreground sm:hidden">{{ ($row['customer'] ?? '') !== '' ? $row['customer'] : ($row['document_title'] ?? '') }}</div>
                                 @if (! empty($row['parent_doc']))
