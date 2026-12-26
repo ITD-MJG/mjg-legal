@@ -15,7 +15,7 @@ enum ExpiryBand: string
         return match ($this) {
             self::ALL => true,
             self::EXPIRED => ! $isNa && $days < 0,
-            self::DEADLINE => ! $isNa && $days >= 0 && $days <= 90,
+            self::DEADLINE => ! $isNa && $days >= 15 && $days <= 90,
             self::SAFE => $isNa || $days > 90,
             self::URGENT => ! $isNa && $days >= 0 && $days <= 14,
         };

@@ -101,13 +101,12 @@ class AgreementQuery
 
                 continue;
             }
-            if ($days <= 90) {
+            if ($days <= 14) {
+                $stats['statUrgent']++;
+            } elseif ($days <= 90) {
                 $stats['statDeadline']++;
             } else {
                 $stats['statSafe']++;
-            }
-            if ($days <= 14) {
-                $stats['statUrgent']++;
             }
         }
 

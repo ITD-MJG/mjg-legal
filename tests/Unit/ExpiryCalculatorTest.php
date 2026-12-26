@@ -104,6 +104,8 @@ class ExpiryCalculatorTest extends TestCase
         $this->assertTrue(ExpiryBand::EXPIRED->matches(-1, false));
         $this->assertFalse(ExpiryBand::EXPIRED->matches(0, false));
         $this->assertTrue(ExpiryBand::DEADLINE->matches(90, false));
+        $this->assertTrue(ExpiryBand::DEADLINE->matches(15, false));
+        $this->assertFalse(ExpiryBand::DEADLINE->matches(14, false));
         $this->assertFalse(ExpiryBand::DEADLINE->matches(-1, false));
         $this->assertTrue(ExpiryBand::SAFE->matches(0, true));
         $this->assertTrue(ExpiryBand::SAFE->matches(91, false));

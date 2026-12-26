@@ -644,7 +644,7 @@ class AgreementQueryTest extends TestCase
 
         $component = Livewire::actingAs($admin)->test(Index::class);
 
-        foreach (['safe' => 1, 'deadline' => 2, 'urgent' => 1, 'expired' => 1] as $band => $count) {
+        foreach (['safe' => 1, 'deadline' => 1, 'urgent' => 1, 'expired' => 1] as $band => $count) {
             $component->call('filterByExpiry', $band)->assertSet('status', $band);
             $this->assertCount($count, $component->viewData('agreements'), $band);
             $this->assertSame(4, $component->viewData('stats')['statTotal']);
