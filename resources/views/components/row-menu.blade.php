@@ -1,7 +1,7 @@
 @props(['id'])
 
 {{-- Native popover: renders in the top layer, so scrolling table wrappers cannot clip it. --}}
-<div x-data>
+<div x-data {{ $attributes }}>
     <button type="button" class="btn" data-variant="outline" data-size="icon-sm" popovertarget="{{ $id }}" aria-label="Aksi lainnya">⋯</button>
     <div
         id="{{ $id }}"

@@ -16,7 +16,7 @@
 
     <div class="overflow-x-auto px-0">
         <div class="table-container">
-            <table class="table w-full min-w-[960px] text-sm">
+            <table class="table w-full xl:min-w-[960px] text-sm">
                 <thead class="bg-muted/40 text-xs text-muted-foreground">
                     <tr class="border-b text-left hover:bg-transparent">
                         <th class="w-10 px-2 py-3 font-medium">
@@ -34,7 +34,7 @@
                                 $ariaSort = $activeSort ? ($dir === 'desc' ? 'descending' : 'ascending') : 'none';
                             @endphp
                             <th
-                                class="{{ $column === 'document_number' ? 'w-[140px]' : ($column === 'department' ? 'w-[100px]' : ($column === 'status' ? 'w-[90px]' : (in_array($column, ['created', 'effective'], true) ? 'w-[96px]' : ($column === 'expiry' ? 'w-[112px]' : '')))) }} px-2 py-3 font-medium {{ $column === 'created' ? 'text-center' : '' }}"
+                                class="{{ $column === 'document_number' ? 'w-[140px]' : ($column === 'department' ? 'w-[100px]' : ($column === 'status' ? 'w-[90px]' : (in_array($column, ['created', 'effective'], true) ? 'w-[96px]' : ($column === 'expiry' ? 'w-[112px]' : '')))) }} px-2 py-3 font-medium {{ ['detail' => 'hidden sm:table-cell', 'department' => 'hidden md:table-cell', 'status' => 'hidden md:table-cell', 'created' => 'hidden text-center xl:table-cell', 'effective' => 'hidden xl:table-cell'][$column] ?? '' }}"
                                 data-column="{{ $column }}"
                                 aria-sort="{{ $ariaSort }}"
                                 @if ($column === 'created') x-show="showCreated" @endif
@@ -55,7 +55,7 @@
                                 </button>
                             </th>
                         @endforeach
-                        <th class="sticky right-0 z-10 w-[220px] border-l bg-muted px-2 py-3 font-medium">Aksi</th>
+                        <th class="sticky right-0 z-10 w-12 border-l xl:w-[220px] bg-muted px-2 py-3 font-medium">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -76,6 +76,7 @@
                             </td>
                             <td class="whitespace-normal px-2 py-3 align-top">
                                 <a href="{{ route('documents.show', ['document' => $row['uuid']]) }}" class="block font-medium break-words underline-offset-2 hover:underline">{{ ($row['document_number'] ?? '') !== '' ? $row['document_number'] : '(Tanpa nomor dokumen)' }}</a>
+                                <div class="text-xs text-muted-foreground sm:hidden">{{ ($row['customer'] ?? '') !== '' ? $row['customer'] : ($row['document_title'] ?? '') }}</div>
                                 @if (! empty($row['parent_doc']))
                                     <div class="text-xs text-muted-foreground">Induk: {{ $row['parent_doc']['document_number'] ?? '' }}</div>
                                 @endif
@@ -83,15 +84,15 @@
                                     <span class="badge mt-1" data-variant="outline">Dibatalkan</span>
                                 @endif
                             </td>
-                            <td class="whitespace-normal px-2 py-3 align-top">
+                            <td class="hidden whitespace-normal px-2 py-3 align-top sm:table-cell">
                                 <div class="font-medium">{{ ($row['customer'] ?? '') !== '' ? $row['customer'] : ($row['document_title'] ?? '') }}</div>
                             </td>
-                            <td class="whitespace-nowrap px-2 py-3 align-top">{{ $row['org_code'] ?? '' }}</td>
-                            <td class="whitespace-nowrap px-2 py-3 align-top">
+                            <td class="hidden whitespace-nowrap px-2 py-3 align-top md:table-cell">{{ $row['org_code'] ?? '' }}</td>
+                            <td class="hidden whitespace-nowrap px-2 py-3 align-top md:table-cell">
                                 {{ $row['status_label'] ?? '' }}
                             </td>
-                            <td class="whitespace-nowrap px-2 py-3 text-center align-top" data-column="created" x-show="showCreated">{{ $row['created_date'] ?? '' }}</td>
-                            <td class="whitespace-nowrap px-2 py-3 align-top">{{ $row['effective_formatted'] ?? '' }}</td>
+                            <td class="whitespace-nowrap hidden px-2 py-3 text-center align-top xl:table-cell" data-column="created" x-show="showCreated">{{ $row['created_date'] ?? '' }}</td>
+                            <td class="hidden whitespace-nowrap px-2 py-3 align-top xl:table-cell">{{ $row['effective_formatted'] ?? '' }}</td>
                             <td class="whitespace-nowrap px-2 py-3 align-top">
                                 <div>{{ $row['expiry_formatted'] ?? '' }}</div>
                                 @php
@@ -108,42 +109,27 @@
                             </td>
                             <td class="sticky right-0 z-10 cursor-default border-l bg-card px-2 py-3 align-top whitespace-nowrap" data-no-row-click>
                                 <div class="flex items-center gap-1">
-                                    <a href="{{ route('documents.show', ['document' => $row['uuid']]) }}" class="btn" data-variant="outline" data-size="sm">Lihat</a>
-                                    <a
-                                        href="{{ route('documents.edit', ['document' => $row['uuid']]) }}"
-                                        class="btn"
-                                        data-variant="outline"
-                                        data-size="sm"
-                                    >Ubah</a>
-                                    <button
-                                        type="button"
-                                        class="btn !text-destructive"
-                                        data-variant="ghost"
-                                        data-size="sm"
-                                        x-on:click="$dispatch('confirm-delete', { message: 'Hapus dokumen ini? Tindakan ini tidak dapat dibatalkan.', action: () => $wire.deleteAgreement('{{ $row['uuid'] }}') })"
-                                    >Hapus</button>
-                                    @if (($row['doc_type'] ?? '') === 'DRAFTING_REVIEW' || ($permissions['canFillDocumentNumber'] ?? false))
-                                        <x-row-menu :id="'document-menu-'.$row['uuid']">
-                                            @if (($row['doc_type'] ?? '') === 'DRAFTING_REVIEW')
-                                                <button
-                                                    type="button"
-                                                    class="btn"
-                                                    data-variant="ghost"
-                                                    data-size="sm"
-                                                    wire:click="openModal('draft', '{{ $row['uuid'] }}')"
-                                                >Tanggal draf</button>
-                                            @endif
-                                            @if ($permissions['canFillDocumentNumber'] ?? false)
-                                                <button
-                                                    type="button"
-                                                    class="btn"
-                                                    data-variant="ghost"
-                                                    data-size="sm"
-                                                    wire:click="openModal('docno', '{{ $row['uuid'] }}')"
-                                                >Isi nomor dokumen</button>
-                                            @endif
-                                        </x-row-menu>
-                                    @endif
+                                    @php
+                                        $showUrl = route('documents.show', ['document' => $row['uuid']]);
+                                        $editUrl = route('documents.edit', ['document' => $row['uuid']]);
+                                        $isDraft = ($row['doc_type'] ?? '') === 'DRAFTING_REVIEW';
+                                        $canFill = $permissions['canFillDocumentNumber'] ?? false;
+                                        $deleteClick = "\$dispatch('confirm-delete', { message: 'Hapus dokumen ini? Tindakan ini tidak dapat dibatalkan.', action: () => \$wire.deleteAgreement('{$row['uuid']}') })";
+                                    @endphp
+                                    <a href="{{ $showUrl }}" class="btn hidden xl:inline-flex" data-variant="outline" data-size="sm">Lihat</a>
+                                    <a href="{{ $editUrl }}" class="btn hidden xl:inline-flex" data-variant="outline" data-size="sm">Ubah</a>
+                                    <button type="button" class="btn hidden !text-destructive xl:inline-flex" data-variant="ghost" data-size="sm" x-on:click="{{ $deleteClick }}">Hapus</button>
+                                    <x-row-menu :id="'document-menu-'.$row['uuid']" :class="$isDraft || $canFill ? '' : 'xl:hidden'">
+                                        <a href="{{ $showUrl }}" class="btn xl:hidden" data-variant="ghost" data-size="sm">Lihat</a>
+                                        <a href="{{ $editUrl }}" class="btn xl:hidden" data-variant="ghost" data-size="sm">Ubah</a>
+                                        @if ($isDraft)
+                                            <button type="button" class="btn" data-variant="ghost" data-size="sm" wire:click="openModal('draft', '{{ $row['uuid'] }}')">Tanggal draf</button>
+                                        @endif
+                                        @if ($canFill)
+                                            <button type="button" class="btn" data-variant="ghost" data-size="sm" wire:click="openModal('docno', '{{ $row['uuid'] }}')">Isi nomor dokumen</button>
+                                        @endif
+                                        <button type="button" class="btn !text-destructive xl:hidden" data-variant="ghost" data-size="sm" x-on:click="{{ $deleteClick }}">Hapus</button>
+                                    </x-row-menu>
                                 </div>
                             </td>
                         </tr>

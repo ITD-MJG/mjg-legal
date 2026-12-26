@@ -50,7 +50,7 @@
             </button>
         @endif
 
-        <label class="flex items-center gap-2 text-sm">
+        <label class="hidden items-center gap-2 text-sm xl:flex">
             <input type="checkbox" x-model="showCreated">
             <span>Kolom Dibuat</span>
         </label>
