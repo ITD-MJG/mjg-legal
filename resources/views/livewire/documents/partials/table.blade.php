@@ -60,12 +60,21 @@
                 </thead>
                 <tbody>
                     @forelse ($agreements as $row)
+                        @php
+                            $daysLeft = $row['expiry_info']['days'] ?? 9999;
+                            [$stripeClass, $expiryLabelClass] = match (true) {
+                                $daysLeft < 0 => ['shadow-[inset_3px_0_0_var(--color-red-600)]', 'font-medium text-destructive'],
+                                $daysLeft <= 14 => ['shadow-[inset_3px_0_0_var(--color-orange-600)]', 'font-medium text-orange-600 dark:text-orange-400'],
+                                $daysLeft <= 90 => ['shadow-[inset_3px_0_0_var(--color-amber-400)]', 'font-medium text-yellow-700 dark:text-amber-300'],
+                                default => ['', 'text-muted-foreground'],
+                            };
+                        @endphp
                         <tr
                             wire:key="document-row-{{ $row['id'] }}"
                             data-href="{{ route('documents.show', ['document' => $row['uuid']]) }}"
                             class="cursor-pointer border-b align-top transition-colors last:border-0"
                         >
-                            <td class="cursor-default px-2 py-3 align-top" data-no-row-click>
+                            <td class="cursor-default px-2 py-3 align-top {{ $stripeClass }}" data-no-row-click>
                                 <input
                                     type="checkbox"
                                     aria-label="Pilih dokumen {{ $row['id'] }}"
@@ -95,14 +104,6 @@
                             <td class="hidden whitespace-nowrap px-2 py-3 align-top xl:table-cell">{{ $row['effective_formatted'] ?? '' }}</td>
                             <td class="whitespace-nowrap px-2 py-3 align-top">
                                 <div>{{ $row['expiry_formatted'] ?? '' }}</div>
-                                @php
-                                    $daysLeft = $row['expiry_info']['days'] ?? 9999;
-                                    $expiryLabelClass = match (true) {
-                                        $daysLeft <= 14 => 'font-medium text-destructive',
-                                        $daysLeft <= 90 => 'font-medium text-amber-700 dark:text-amber-400',
-                                        default => 'text-muted-foreground',
-                                    };
-                                @endphp
                                 @if (! empty($row['expiry_info']['label']))
                                     <div class="text-xs {{ $expiryLabelClass }}">{{ $row['expiry_info']['label'] }}</div>
                                 @endif
