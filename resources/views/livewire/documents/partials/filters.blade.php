@@ -6,7 +6,7 @@
     if ($doc_type && $doc_type !== 'ALL') {
         $activeFilterCount++;
     }
-    if ($status && $status !== 'ALL') {
+    if ($status && $status !== 'all') {
         $activeFilterCount++;
     }
     if ($company && $company !== 'ALL') {
@@ -78,15 +78,15 @@
                             <div class="space-y-1">
                                 <label for="filter-status" class="field-label text-xs">Status</label>
                                 <select id="filter-status" wire:model="status" class="select w-full">
-                                    <option value="ALL" @selected($status === 'ALL')>Semua status</option>
-                                    <option value="EXPIRED" @selected($status === 'EXPIRED')>Kedaluwarsa</option>
-                                    <option value="H90_60" @selected($status === 'H90_60')>H-90 s.d. H-60</option>
-                                    <option value="H30_14" @selected($status === 'H30_14')>H-30 s.d. H-14</option>
-                                    <option value="H7_3" @selected($status === 'H7_3')>H-7 s.d. H-3</option>
-                                    <option value="DEADLINE_ALL" @selected($status === 'DEADLINE_ALL')>Tenggat (H-90 s.d. H-0)</option>
-                                    <option value="ACTIVE" @selected($status === 'ACTIVE')>Aktif / tanpa kedaluwarsa</option>
-                                    <option value="SAFE" @selected($status === 'SAFE')>Aman (belum kedaluwarsa)</option>
-                                    <option value="URGENT" @selected($status === 'URGENT')>Mendesak (H-14 s.d. H-0)</option>
+                                    <option value="all" @selected($status === 'all')>Semua status</option>
+                                    <option value="expired" @selected($status === 'expired')>Kedaluwarsa</option>
+                                    <option value="h90_60" @selected($status === 'h90_60')>H-90 s.d. H-60</option>
+                                    <option value="h30_14" @selected($status === 'h30_14')>H-30 s.d. H-14</option>
+                                    <option value="h7_3" @selected($status === 'h7_3')>H-7 s.d. H-3</option>
+                                    <option value="deadline_all" @selected($status === 'deadline_all')>Tenggat (H-90 s.d. H-0)</option>
+                                    <option value="active" @selected($status === 'active')>Aktif / tanpa kedaluwarsa</option>
+                                    <option value="safe" @selected($status === 'safe')>Aman (belum kedaluwarsa)</option>
+                                    <option value="urgent" @selected($status === 'urgent')>Mendesak (H-14 s.d. H-0)</option>
                                 </select>
                             </div>
                             <div class="space-y-1">

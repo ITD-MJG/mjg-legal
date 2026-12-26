@@ -39,19 +39,19 @@ trait InteractsWithDocumentListing
         'archived_lac_date',
     ];
 
-    #[Url(as: 'dept', except: 'ALL')]
+    #[Url(as: 'dept', except: 'all')]
     public string $dept = 'ALL';
 
-    #[Url(as: 'company', except: 'ALL')]
+    #[Url(as: 'company', except: 'all')]
     public string $company = 'ALL';
 
-    #[Url(as: 'status', except: 'ALL')]
-    public string $status = 'ALL';
+    #[Url(as: 'status', except: 'all')]
+    public string $status = 'all';
 
-    #[Url(as: 'doc_type', except: 'ALL')]
+    #[Url(as: 'doc_type', except: 'all')]
     public string $doc_type = 'ALL';
 
-    #[Url(as: 'proses', except: 'ALL')]
+    #[Url(as: 'proses', except: 'all')]
     public string $proses = 'ALL';
 
     #[Url(as: 'date_field', except: '')]
@@ -197,7 +197,7 @@ trait InteractsWithDocumentListing
     {
         $this->dept = 'ALL';
         $this->company = 'ALL';
-        $this->status = 'ALL';
+        $this->status = 'all';
         $this->doc_type = 'ALL';
         $this->proses = 'ALL';
         $this->date_field = '';
@@ -594,7 +594,7 @@ trait InteractsWithDocumentListing
                 'selectedDept' => 'ALL',
                 'selectedCompany' => 'ALL',
                 'companyOptions' => [],
-                'selectedStatus' => 'ALL',
+                'selectedStatus' => 'all',
                 'selectedDocType' => 'ALL',
                 'selectedProses' => 'ALL',
                 'pendingDocNoOnly' => false,

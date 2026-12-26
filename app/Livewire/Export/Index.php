@@ -18,20 +18,20 @@ class Index extends Component
     #[Url(as: 'dataset', except: 'agreements')]
     public string $datasetMode = 'agreements';
 
-    #[Url(as: 'dept', except: 'ALL')]
+    #[Url(as: 'dept', except: 'all')]
     public string $dept = 'ALL';
 
-    #[Url(as: 'company', except: 'ALL')]
+    #[Url(as: 'company', except: 'all')]
     public string $company = 'ALL';
 
-    #[Url(as: 'doc_type', except: 'ALL')]
+    #[Url(as: 'doc_type', except: 'all')]
     public string $doc_type = 'ALL';
 
-    #[Url(as: 'proses', except: 'ALL')]
+    #[Url(as: 'proses', except: 'all')]
     public string $proses = 'ALL';
 
-    #[Url(as: 'status', except: 'ALL')]
-    public string $status = 'ALL';
+    #[Url(as: 'status', except: 'all')]
+    public string $status = 'all';
 
     #[Url(as: 'date_field', except: 'expiry_date')]
     public string $date_field = 'expiry_date';
@@ -79,7 +79,7 @@ class Index extends Component
         $this->company = 'ALL';
         $this->doc_type = 'ALL';
         $this->proses = 'ALL';
-        $this->status = 'ALL';
+        $this->status = 'all';
         $this->date_field = 'expiry_date';
         $this->date_from = '';
         $this->date_to = '';
@@ -109,7 +109,7 @@ class Index extends Component
                     'selectedCompany' => 'ALL',
                     'selectedDocType' => 'ALL',
                     'selectedProses' => 'ALL',
-                    'selectedStatus' => 'ALL',
+                    'selectedStatus' => 'all',
                     'selectedDateField' => 'expiry_date',
                     'dateFrom' => '',
                     'dateTo' => '',

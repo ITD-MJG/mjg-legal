@@ -201,7 +201,7 @@ class ExportFlowTest extends TestCase
             ->assertSet('company', 'ALL')
             ->assertSet('doc_type', 'ALL')
             ->assertSet('proses', 'ALL')
-            ->assertSet('status', 'ALL')
+            ->assertSet('status', 'all')
             ->assertSet('date_field', 'expiry_date')
             ->assertSet('date_from', '')
             ->assertSet('date_to', '')

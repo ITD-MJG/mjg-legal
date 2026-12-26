@@ -29,7 +29,7 @@ class ExportPageBuilder
         $selectedCompany = (string) ($flatFilters['selectedCompany'] ?? $filtered['selectedCompany'] ?? 'ALL');
         $selectedDocType = (string) ($flatFilters['selectedDocType'] ?? $filtered['selectedDocType'] ?? 'ALL');
         $selectedProses = (string) ($flatFilters['selectedProses'] ?? $filtered['selectedProses'] ?? 'ALL');
-        $selectedStatus = (string) ($flatFilters['selectedStatus'] ?? $filtered['selectedStatus'] ?? 'ALL');
+        $selectedStatus = (string) ($flatFilters['selectedStatus'] ?? $filtered['selectedStatus'] ?? 'all');
         $selectedDateField = (string) ($flatFilters['selectedDateField'] ?? $filtered['selectedDateField'] ?? 'expiry_date');
         $dateFrom = (string) ($flatFilters['dateFrom'] ?? $filtered['dateFrom'] ?? '');
         $dateTo = (string) ($flatFilters['dateTo'] ?? $filtered['dateTo'] ?? '');

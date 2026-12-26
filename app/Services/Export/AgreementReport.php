@@ -26,7 +26,7 @@ class AgreementReport
         $selectedCompany = (string) ($filters['selectedCompany'] ?? 'ALL');
         $selectedDocType = (string) ($filters['selectedDocType'] ?? 'ALL');
         $selectedProses = (string) ($filters['selectedProses'] ?? 'ALL');
-        $selectedStatus = (string) ($filters['selectedStatus'] ?? 'ALL');
+        $selectedStatus = (string) ($filters['selectedStatus'] ?? 'all');
         $selectedDateField = (string) ($filters['selectedDateField'] ?? 'expiry_date');
         $dateFrom = (string) ($filters['dateFrom'] ?? '');
         $dateTo = (string) ($filters['dateTo'] ?? '');
@@ -313,7 +313,7 @@ class AgreementReport
             'Company: '.($selectedCompany === 'ALL' ? 'All' : $selectedCompany),
             'Type: '.$selectedDocType,
             'Status: '.($selectedProses === 'ALL' ? 'All' : $selectedProses),
-            'Deadline: '.($selectedStatus === 'ALL' ? 'All' : $selectedStatus),
+            'Deadline: '.($selectedStatus === 'all' ? 'All' : strtoupper($selectedStatus)),
         ];
         if ($dateRangeText !== '') {
             $filterParts[] = $dateRangeText;

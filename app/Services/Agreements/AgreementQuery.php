@@ -222,9 +222,9 @@ class AgreementQuery
         if ($selectedCompany === '') {
             $selectedCompany = 'ALL';
         }
-        $selectedStatus = strtoupper(trim((string) $request->query('status', 'ALL')));
+        $selectedStatus = strtolower(trim((string) $request->query('status', 'all')));
         if ($selectedStatus === '') {
-            $selectedStatus = 'ALL';
+            $selectedStatus = 'all';
         }
         $selectedDocType = strtoupper(trim((string) $request->query('doc_type', 'ALL')));
         if ($selectedDocType !== 'ALL' && ! in_array($selectedDocType, $allowedDocTypes, true)) {

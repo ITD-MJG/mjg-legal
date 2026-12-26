@@ -4,15 +4,15 @@ namespace App\Enums;
 
 enum ExpiryBand: string
 {
-    case ALL = 'ALL';
-    case EXPIRED = 'EXPIRED';
-    case H90_60 = 'H90_60';
-    case H30_14 = 'H30_14';
-    case H7_3 = 'H7_3';
-    case DEADLINE_ALL = 'DEADLINE_ALL';
-    case ACTIVE = 'ACTIVE';
-    case SAFE = 'SAFE';
-    case URGENT = 'URGENT';
+    case ALL = 'all';
+    case EXPIRED = 'expired';
+    case H90_60 = 'h90_60';
+    case H30_14 = 'h30_14';
+    case H7_3 = 'h7_3';
+    case DEADLINE_ALL = 'deadline_all';
+    case ACTIVE = 'active';
+    case SAFE = 'safe';
+    case URGENT = 'urgent';
 
     public function matches(int $days, bool $isNa): bool
     {

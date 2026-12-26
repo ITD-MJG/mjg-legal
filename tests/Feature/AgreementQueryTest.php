@@ -202,19 +202,19 @@ class AgreementQueryTest extends TestCase
         $this->assertEqualsCanonicalizing([$a->id, $b->id], array_column($coop['agreements'], 'id'));
         $this->assertSame('COOPERATION', $coop['filters']['selectedDocType']);
 
-        $expired = $this->dashboard($admin, ['status' => 'EXPIRED']);
+        $expired = $this->dashboard($admin, ['status' => 'expired']);
         $this->assertSame([$c->id], array_column($expired['agreements'], 'id'));
 
-        $band = $this->dashboard($admin, ['status' => 'H90_60']);
+        $band = $this->dashboard($admin, ['status' => 'h90_60']);
         $this->assertSame([$b->id], array_column($band['agreements'], 'id'));
 
-        $h7 = $this->dashboard($admin, ['status' => 'H30_14', 'date_field' => 'expiry_date']);
+        $h7 = $this->dashboard($admin, ['status' => 'h30_14', 'date_field' => 'expiry_date']);
         $this->assertSame([$a->id], array_column($h7['agreements'], 'id'));
 
-        $active = $this->dashboard($admin, ['status' => 'ACTIVE']);
+        $active = $this->dashboard($admin, ['status' => 'active']);
         $this->assertEqualsCanonicalizing([$d->id, $e->id], array_column($active['agreements'], 'id'));
 
-        $deadlines = $this->dashboard($admin, ['status' => 'DEADLINE_ALL']);
+        $deadlines = $this->dashboard($admin, ['status' => 'deadline_all']);
         $this->assertEqualsCanonicalizing([$a->id, $b->id], array_column($deadlines['agreements'], 'id'));
 
         $selesai = $this->dashboard($admin, ['proses' => 'SELESAI']);
@@ -650,14 +650,14 @@ class AgreementQueryTest extends TestCase
 
         $component = Livewire::actingAs($admin)->test(Index::class);
 
-        foreach (['SAFE' => 3, 'DEADLINE_ALL' => 2, 'URGENT' => 1, 'EXPIRED' => 1] as $band => $count) {
+        foreach (['safe' => 3, 'deadline_all' => 2, 'urgent' => 1, 'expired' => 1] as $band => $count) {
             $component->call('filterByExpiry', $band)->assertSet('status', $band);
             $this->assertCount($count, $component->viewData('agreements'), $band);
             $this->assertSame(4, $component->viewData('stats')['statTotal']);
             $this->assertSame(3, $component->viewData('stats')['statSafe']);
         }
 
-        $component->call('filterByExpiry', 'EXPIRED')->assertSet('status', 'ALL');
+        $component->call('filterByExpiry', 'expired')->assertSet('status', 'all');
         $this->assertCount(4, $component->viewData('agreements'));
     }
 

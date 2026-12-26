@@ -80,7 +80,7 @@ class AgreementRoutesTest extends TestCase
         return route($routeName, array_merge([
             'dept' => 'ALL',
             'company' => 'ALL',
-            'status' => 'ALL',
+            'status' => 'all',
             'doc_type' => 'ALL',
             'proses' => 'ALL',
             'sort' => 'default',
@@ -120,7 +120,7 @@ class AgreementRoutesTest extends TestCase
             ->test(DashboardIndex::class)
             ->assertSet('dept', 'ALL')
             ->assertSet('company', 'ALL')
-            ->assertSet('status', 'ALL')
+            ->assertSet('status', 'all')
             ->assertSet('doc_type', 'ALL')
             ->assertSet('proses', 'ALL')
             ->assertSet('date_field', '')
@@ -429,7 +429,7 @@ class AgreementRoutesTest extends TestCase
             ->call('resetFilters')
             ->assertSet('dept', 'ALL')
             ->assertSet('company', 'ALL')
-            ->assertSet('status', 'ALL')
+            ->assertSet('status', 'all')
             ->assertSet('doc_type', 'ALL')
             ->assertSet('proses', 'ALL')
             ->assertSet('date_field', '')
@@ -500,7 +500,7 @@ class AgreementRoutesTest extends TestCase
             ->withQueryParams([
                 'dept' => 'MHO',
                 'company' => 'Medquest Jaya Global',
-                'status' => 'ACTIVE',
+                'status' => 'active',
                 'date_field' => 'expiry_date',
                 'date_from' => '01/01/2026',
                 'date_to' => '31/12/2026',
@@ -510,7 +510,7 @@ class AgreementRoutesTest extends TestCase
             ->test(DashboardIndex::class)
             ->assertSet('dept', 'MHO')
             ->assertSet('company', 'Medquest Jaya Global')
-            ->assertSet('status', 'ACTIVE')
+            ->assertSet('status', 'active')
             ->assertSet('date_field', 'expiry_date')
             ->assertSet('date_from', '01/01/2026')
             ->assertSet('date_to', '31/12/2026')
@@ -655,7 +655,7 @@ class AgreementRoutesTest extends TestCase
         $query = [
             'dept' => 'MHO',
             'company' => 'Medquest Jaya Global',
-            'status' => 'ACTIVE',
+            'status' => 'active',
             'doc_type' => 'COOPERATION',
             'proses' => 'PENGAJUAN',
             'date_field' => 'expiry_date',
@@ -922,7 +922,7 @@ class AgreementRoutesTest extends TestCase
         ])->assertRedirect(route('documents.index', [
             'dept' => 'MHO',
             'company' => 'ALL',
-            'status' => 'ALL',
+            'status' => 'all',
             'doc_type' => 'ALL',
             'proses' => 'ALL',
             'sort' => 'default',
