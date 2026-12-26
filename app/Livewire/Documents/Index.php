@@ -8,7 +8,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('components.layouts.app')]
-#[Title('Documents')]
+#[Title('Dokumen')]
 class Index extends Component
 {
     use InteractsWithDocumentListing;

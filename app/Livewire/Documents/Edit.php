@@ -24,7 +24,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 
 #[Layout('components.layouts.app')]
-#[Title('Edit Document')]
+#[Title('Ubah Dokumen')]
 class Edit extends Component
 {
     use InteractsWithAgreementAccess;
@@ -49,7 +49,7 @@ class Edit extends Component
 
         $agreement = $this->findVisibleAgreement($user, $document);
         if (! $agreement) {
-            Toast::error('Document record not found.');
+            Toast::error('Data dokumen tidak ditemukan.');
             $this->redirectRoute('documents.index');
 
             return;
@@ -59,7 +59,7 @@ class Edit extends Component
         $this->loadDocumentTypeOptions($user);
 
         if (! in_array($docType, $this->allowedDocTypes, true)) {
-            Toast::error('Access denied. You do not have permission to edit this document type.');
+            Toast::error('Akses ditolak. Anda tidak berhak mengubah jenis dokumen ini.');
             $this->redirectRoute('documents.index');
 
             return;
@@ -93,7 +93,7 @@ class Edit extends Component
         }
 
         if (! $this->agreement) {
-            Toast::error('Document record not found.');
+            Toast::error('Data dokumen tidak ditemukan.');
             $this->redirectRoute('documents.index');
 
             return;
@@ -129,7 +129,7 @@ class Edit extends Component
             abort(403);
         }
 
-        Toast::success('Document details updated successfully.');
+        Toast::success('Rincian dokumen berhasil diperbarui.');
 
         $this->redirectRoute('documents.index', [
             'dept' => $agreement->department,
@@ -147,14 +147,14 @@ class Edit extends Component
         }
 
         if (! $this->agreement || ! $user->can('delete', $this->agreement)) {
-            Toast::error('Document record not found.');
+            Toast::error('Data dokumen tidak ditemukan.');
             $this->redirectRoute('documents.index');
 
             return;
         }
 
         app(DeleteAgreement::class)->execute($this->agreement);
-        Toast::success('Document deleted successfully.');
+        Toast::success('Dokumen berhasil dihapus.');
         $this->redirectRoute('documents.index');
     }
 

@@ -12,10 +12,10 @@ enum ProcessStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::PENGAJUAN => 'Submission',
-            self::BERJALAN => 'In Progress',
-            self::SELESAI => 'Completed',
-            self::CANCELED => 'Canceled',
+            self::PENGAJUAN => 'Pengajuan',
+            self::BERJALAN => 'Berjalan',
+            self::SELESAI => 'Selesai',
+            self::CANCELED => 'Dibatalkan',
         };
     }
 
@@ -34,7 +34,7 @@ enum ProcessStatus: string
         return match ($this) {
             self::PENGAJUAN => [
                 'code' => 'PENGAJUAN',
-                'label' => 'Submission',
+                'label' => 'Pengajuan',
                 'badge_class' => 'badge-pengajuan',
                 'badge_bg' => '#fffbeb',
                 'badge_color' => '#b45309',
@@ -46,7 +46,7 @@ enum ProcessStatus: string
             ],
             self::BERJALAN => [
                 'code' => 'BERJALAN',
-                'label' => 'In Progress',
+                'label' => 'Berjalan',
                 'badge_class' => 'badge-berjalan',
                 'badge_bg' => '#eff6ff',
                 'badge_color' => '#1d4ed8',
@@ -58,7 +58,7 @@ enum ProcessStatus: string
             ],
             self::SELESAI => [
                 'code' => 'SELESAI',
-                'label' => 'Completed',
+                'label' => 'Selesai',
                 'badge_class' => 'badge-selesai',
                 'badge_bg' => '#f0fdf4',
                 'badge_color' => '#15803d',
@@ -70,7 +70,7 @@ enum ProcessStatus: string
             ],
             self::CANCELED => [
                 'code' => 'CANCELED',
-                'label' => 'Canceled',
+                'label' => 'Dibatalkan',
                 'badge_class' => 'badge-canceled',
                 'badge_bg' => '#f5f3ff',
                 'badge_color' => '#6d28d9',

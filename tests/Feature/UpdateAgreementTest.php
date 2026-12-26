@@ -92,19 +92,19 @@ class UpdateAgreementTest extends TestCase
         foreach ([
             [
                 ['doc_type' => 'DRAFTING_REVIEW', 'customer' => 'C', 'product_description' => 'P', 'requested_date' => '31/02/2026'],
-                'Invalid date format in Review / Approval / Archive dates. Please use dd/mm/yyyy.',
+                'Format tanggal Review / Persetujuan / Arsip tidak valid. Gunakan dd/mm/yyyy.',
             ],
             [
                 ['doc_type' => 'COOPERATION', 'effective_date' => 'not-a-date'],
-                'Invalid Effective Date format. Please use dd/mm/yyyy.',
+                'Format tanggal berlaku tidak valid. Gunakan dd/mm/yyyy.',
             ],
             [
                 ['doc_type' => 'COOPERATION', 'expiry_date' => 'not-a-date'],
-                'Invalid Expiry Date format. Please use dd/mm/yyyy.',
+                'Format tanggal kedaluwarsa tidak valid. Gunakan dd/mm/yyyy.',
             ],
             [
                 ['doc_type' => 'DRAFTING_REVIEW', 'customer' => '', 'product_description' => 'P'],
-                'For Log of Requested Drafting or Review, please complete For (Customer Name) and Product.',
+                'Untuk Log Permintaan Penyusunan atau Review, lengkapi Nama pelanggan dan Produk.',
             ],
         ] as [$payload, $message]) {
             try {
@@ -216,7 +216,7 @@ class UpdateAgreementTest extends TestCase
         $this->assertDatabaseHas('agreement_histories', [
             'agreement_id' => $drafting->id,
             'aksi' => 'FILL_DOC_NO',
-            'catatan' => 'Document Number diisi/diperbarui oleh Bu Fajar ('.strtoupper($admin->kode_singkatan).'): 051.1',
+            'catatan' => 'Nomor dokumen diisi/diperbarui oleh Bu Fajar ('.strtoupper($admin->kode_singkatan).'): 051.1',
         ]);
 
         // Non-privileged legacy user (ALL departments, sees non-drafting only) cannot view/update drafting.
@@ -240,7 +240,7 @@ class UpdateAgreementTest extends TestCase
         $this->assertDatabaseHas('agreement_histories', [
             'agreement_id' => $agreement->id,
             'aksi' => 'STATUS_SELESAI',
-            'catatan' => 'Status changed from [Submission] to [Completed]. (Completion Date: 15 MAR 2026)',
+            'catatan' => 'Status diubah dari [Pengajuan] menjadi [Selesai]. (Tanggal selesai: 15 Mar 2026)',
         ]);
 
         $reopened = app(UpdateAgreement::class)->execute($completed, [
@@ -252,7 +252,7 @@ class UpdateAgreementTest extends TestCase
         $this->assertDatabaseHas('agreement_histories', [
             'agreement_id' => $agreement->id,
             'aksi' => 'STATUS_BERJALAN',
-            'catatan' => 'Status changed from [Completed] to [In Progress].',
+            'catatan' => 'Status diubah dari [Selesai] menjadi [Berjalan].',
         ]);
     }
 
@@ -321,7 +321,7 @@ class UpdateAgreementTest extends TestCase
             ], $user);
             $this->fail('Expected ValidationException');
         } catch (ValidationException $e) {
-            $this->assertContains('Invalid date format in Review / Approval / Archive dates. Please use dd/mm/yyyy.', $e->validator->errors()->all());
+            $this->assertContains('Format tanggal Review / Persetujuan / Arsip tidak valid. Gunakan dd/mm/yyyy.', $e->validator->errors()->all());
         }
 
         try {
@@ -331,7 +331,7 @@ class UpdateAgreementTest extends TestCase
             ], $user);
             $this->fail('Expected ValidationException');
         } catch (ValidationException $e) {
-            $this->assertContains('For Log of Requested Drafting or Review, please complete For (Customer Name) and Product.', $e->validator->errors()->all());
+            $this->assertContains('Untuk Log Permintaan Penyusunan atau Review, lengkapi Nama pelanggan dan Produk.', $e->validator->errors()->all());
         }
     }
 

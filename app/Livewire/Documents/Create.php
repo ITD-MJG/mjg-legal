@@ -24,7 +24,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 
 #[Layout('components.layouts.app')]
-#[Title('Add New Document')]
+#[Title('Tambah Dokumen')]
 class Create extends Component
 {
     use InteractsWithAgreementAccess;
@@ -134,10 +134,10 @@ class Create extends Component
     private function flashCreated(\App\Models\Agreement $agreement): void
     {
         $typeTitle = DocumentType::where('code', $agreement->doc_type)->value('title') ?? $agreement->doc_type;
-        $toDept = $agreement->department ? " to department {$agreement->department}" : '';
+        $toDept = $agreement->department ? " ke departemen {$agreement->department}" : '';
 
         if ($agreement->doc_type === DocumentType::DRAFTING_REVIEW && trim((string) $agreement->document_number) === '') {
-            Toast::success("Document {$typeTitle} saved{$toDept} and forwarded to Bu Fajar (Superadmin) to fill the Document Number.");
+            Toast::success("Dokumen {$typeTitle} disimpan{$toDept} dan diteruskan ke Bu Fajar (Superadmin) untuk pengisian nomor dokumen.");
 
             return;
         }
@@ -150,13 +150,13 @@ class Create extends Component
                     $stage = NotificationMilestone::resolveForDays($days);
                     if ($stage !== null) {
                         $stageLabel = $stage === NotificationMilestone::H0 ? 'Hari H (H-0)' : $stage->value;
-                        $extraMsg = " Because the expiry date enters milestone {$stageLabel}, reminder email(s) were automatically dispatched to registered recipients.";
+                        $extraMsg = " Karena tanggal kedaluwarsa memasuki tahap {$stageLabel}, email pengingat otomatis dikirim ke penerima terdaftar.";
                     }
                 }
             } catch (\Throwable) {
             }
         }
 
-        Toast::success("Document {$typeTitle} was saved{$toDept} stamped Created By: {$agreement->created_by_log}.{$extraMsg}");
+        Toast::success("Dokumen {$typeTitle} disimpan{$toDept} dengan cap Dibuat oleh: {$agreement->created_by_log}.{$extraMsg}");
     }
 }

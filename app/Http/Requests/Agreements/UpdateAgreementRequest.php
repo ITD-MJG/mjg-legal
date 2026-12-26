@@ -65,7 +65,7 @@ class UpdateAgreementRequest extends FormRequest
                     }
                     $ext = strtolower($value->getClientOriginalExtension());
                     if (! in_array($ext, self::ALLOWED_EXTENSIONS, true)) {
-                        $fail('File format must be PDF, JPG, PNG, Word, or Excel.');
+                        $fail('Format berkas harus PDF, JPG, PNG, Word, atau Excel.');
                     }
                 },
             ],
@@ -100,12 +100,12 @@ class UpdateAgreementRequest extends FormRequest
                 $customer = trim((string) ($input['customer'] ?? ''));
                 $product = trim((string) ($input['product_description'] ?? ''));
                 if ($customer === '' || $product === '') {
-                    $validator->errors()->add('drafting', 'For Log of Requested Drafting or Review, please complete For (Customer Name) and Product.');
+                    $validator->errors()->add('drafting', 'Untuk Log Permintaan Penyusunan atau Review, lengkapi Nama pelanggan dan Produk.');
 
                     return;
                 }
                 if ((new DraftingPayload($dates))->extract($input)['invalid']) {
-                    $validator->errors()->add('doc_type', 'Invalid date format in Review / Approval / Archive dates. Please use dd/mm/yyyy.');
+                    $validator->errors()->add('doc_type', 'Format tanggal Review / Persetujuan / Arsip tidak valid. Gunakan dd/mm/yyyy.');
 
                     return;
                 }
@@ -113,14 +113,14 @@ class UpdateAgreementRequest extends FormRequest
                 $effNa = $this->hasNa($input, 'effective_date_na');
                 $rawEff = trim((string) ($input['effective_date'] ?? ''));
                 if (! $effNa && $rawEff !== '' && $dates->parse($rawEff) === null) {
-                    $validator->errors()->add('effective_date', 'Invalid Effective Date format. Please use dd/mm/yyyy.');
+                    $validator->errors()->add('effective_date', 'Format tanggal berlaku tidak valid. Gunakan dd/mm/yyyy.');
 
                     return;
                 }
                 $expNa = $this->hasNa($input, 'expiry_date_na');
                 $rawExp = trim((string) ($input['expiry_date'] ?? ''));
                 if (! $expNa && $rawExp !== '' && $dates->parse($rawExp) === null) {
-                    $validator->errors()->add('expiry_date', 'Invalid Expiry Date format. Please use dd/mm/yyyy.');
+                    $validator->errors()->add('expiry_date', 'Format tanggal kedaluwarsa tidak valid. Gunakan dd/mm/yyyy.');
 
                     return;
                 }
@@ -132,7 +132,7 @@ class UpdateAgreementRequest extends FormRequest
                     ->where('doc_type', DocumentType::DRAFTING_REVIEW)
                     ->exists();
                 if (! $exists) {
-                    $validator->errors()->add('parent_agreement_id', 'Invalid parent document selected.');
+                    $validator->errors()->add('parent_agreement_id', 'Dokumen induk yang dipilih tidak valid.');
                 }
             }
         });

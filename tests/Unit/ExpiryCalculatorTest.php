@@ -40,17 +40,17 @@ class ExpiryCalculatorTest extends TestCase
         $this->assertSame('active', $na['status']);
         $this->assertSame('row-active', $na['row_class']);
         $this->assertSame('badge-active', $na['badge_class']);
-        $this->assertSame('Permanent / No Expiry (N/A)', $na['label']);
-        $this->assertSame('N/A (Active)', $na['short_label']);
+        $this->assertSame('Permanen / tanpa kedaluwarsa (N/A)', $na['label']);
+        $this->assertSame('N/A (Aktif)', $na['short_label']);
         $this->assertSame('N/A', $na['next_stage']);
         $this->assertSame(9999, $na['days']);
 
         $expired = $c->expiryInfo('2026-05-31', false);
         $this->assertSame('expired', $expired['status']);
         $this->assertSame('row-expired', $expired['row_class']);
-        $this->assertSame('Expired (1 days ago)', $expired['label']);
-        $this->assertSame('EXPIRED (1d ago)', $expired['short_label']);
-        $this->assertSame('Expired', $expired['next_stage']);
+        $this->assertSame('Kedaluwarsa (1 hari lalu)', $expired['label']);
+        $this->assertSame('Kedaluwarsa (1 hari lalu)', $expired['short_label']);
+        $this->assertSame('Kedaluwarsa', $expired['next_stage']);
         $this->assertSame(-1, $expired['days']);
     }
 
@@ -58,25 +58,25 @@ class ExpiryCalculatorTest extends TestCase
     {
         $c = new ExpiryCalculator;
 
-        $this->assertSame('Expires Today! ⚠️', $c->expiryInfo('2026-06-01', false)['label']);
+        $this->assertSame('Kedaluwarsa hari ini! ⚠️', $c->expiryInfo('2026-06-01', false)['label']);
         $this->assertSame('row-urgent', $c->expiryInfo('2026-06-01', false)['row_class']);
-        $this->assertSame('Urgent: 3 Days Left ⚠️', $c->expiryInfo('2026-06-04', false)['label']);
+        $this->assertSame('Mendesak: sisa 3 hari ⚠️', $c->expiryInfo('2026-06-04', false)['label']);
         $this->assertSame('row-urgent', $c->expiryInfo('2026-06-04', false)['row_class']);
-        $this->assertSame('7 Days Left', $c->expiryInfo('2026-06-05', false)['next_stage']);
-        $this->assertSame('Expiring Soon (4 Days Left)', $c->expiryInfo('2026-06-05', false)['label']);
+        $this->assertSame('Sisa 7 hari', $c->expiryInfo('2026-06-05', false)['next_stage']);
+        $this->assertSame('Segera kedaluwarsa (sisa 4 hari)', $c->expiryInfo('2026-06-05', false)['label']);
         $this->assertSame('row-urgent', $c->expiryInfo('2026-06-05', false)['row_class']);
-        $this->assertSame('14 Days Left', $c->expiryInfo('2026-06-15', false)['next_stage']);
+        $this->assertSame('Sisa 14 hari', $c->expiryInfo('2026-06-15', false)['next_stage']);
         $this->assertSame('row-urgent', $c->expiryInfo('2026-06-15', false)['row_class']);
-        $this->assertSame('30 Days Left', $c->expiryInfo('2026-06-29', false)['next_stage']);
-        $this->assertSame('60 Days Left', $c->expiryInfo('2026-07-30', false)['next_stage']);
-        $this->assertSame('90 Days Left', $c->expiryInfo('2026-08-30', false)['next_stage']);
+        $this->assertSame('Sisa 30 hari', $c->expiryInfo('2026-06-29', false)['next_stage']);
+        $this->assertSame('Sisa 60 hari', $c->expiryInfo('2026-07-30', false)['next_stage']);
+        $this->assertSame('Sisa 90 hari', $c->expiryInfo('2026-08-30', false)['next_stage']);
         $this->assertSame('row-warning-soft', $c->expiryInfo('2026-06-29', false)['row_class']);
         $this->assertSame('row-warning-soft', $c->expiryInfo('2026-08-30', false)['row_class']);
         $this->assertSame('active', $c->expiryInfo('2026-09-01', false)['status']);
         $this->assertSame('row-active', $c->expiryInfo('2026-09-01', false)['row_class']);
-        $this->assertSame('92 Days Left', $c->expiryInfo('2026-09-01', false)['label']);
-        $this->assertSame('92 Days Left', $c->expiryInfo('2026-09-01', false)['short_label']);
-        $this->assertSame('On Track', $c->expiryInfo('2026-09-01', false)['next_stage']);
+        $this->assertSame('Sisa 92 hari', $c->expiryInfo('2026-09-01', false)['label']);
+        $this->assertSame('Sisa 92 hari', $c->expiryInfo('2026-09-01', false)['short_label']);
+        $this->assertSame('Aman', $c->expiryInfo('2026-09-01', false)['next_stage']);
     }
 
     public function test_deadline_schedule_states_and_sent_flags(): void
@@ -90,7 +90,7 @@ class ExpiryCalculatorTest extends TestCase
         $this->assertCount(7, $schedule);
         $this->assertSame('H-90', $schedule['H-90']['code']);
         $this->assertSame('2026-06-01', $schedule['H-90']['date_ymd']);
-        $this->assertSame('01 JUN 2026', $schedule['H-90']['date_text']);
+        $this->assertSame('01 Jun 2026', $schedule['H-90']['date_text']);
         $this->assertSame('today', $schedule['H-90']['state']);
         $this->assertTrue($schedule['H-90']['is_sent']);
         $this->assertSame('2026-06-01 10:00:00', $schedule['H-90']['sent_at']);

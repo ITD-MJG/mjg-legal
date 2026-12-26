@@ -32,8 +32,8 @@
             name="q"
             wire:model="q"
             class="input w-full pl-8"
-            placeholder="Document no, title, customer..."
-            aria-label="Search documents"
+            placeholder="No. dokumen, judul, pelanggan..."
+            aria-label="Cari dokumen"
         >
     </form>
 
@@ -44,27 +44,32 @@
                 class="btn"
                 data-variant="destructive"
                 data-size="sm"
-                x-on:click="$dispatch('confirm-delete', { message: 'Delete {{ count($selectedIds) }} selected document(s)? This cannot be undone.', action: () => $wire.bulkDeleteSelected() })"
+                x-on:click="$dispatch('confirm-delete', { message: 'Hapus {{ count($selectedIds) }} dokumen terpilih? Tindakan ini tidak dapat dibatalkan.', action: () => $wire.bulkDeleteSelected() })"
             >
-                Delete Selected ({{ count($selectedIds) }})
+                Hapus terpilih ({{ count($selectedIds) }})
             </button>
         @endif
+
+        <label class="flex items-center gap-2 text-sm">
+            <input type="checkbox" x-model="showCreated">
+            <span>Kolom Dibuat</span>
+        </label>
 
         <x-filter-popover name="documents" :count="$activeFilterCount" class="max-h-[70vh] w-[40rem] overflow-y-auto!">
                         <div class="grid gap-3 sm:grid-cols-2">
                             <div class="space-y-1">
-                                <label for="filter-dept" class="field-label text-xs">Filter Department:</label>
+                                <label for="filter-dept" class="field-label text-xs">Departemen</label>
                                 <select id="filter-dept" wire:model="dept" class="select w-full">
-                                    <option value="ALL" @selected($dept === 'ALL')>All Departments</option>
+                                    <option value="ALL" @selected($dept === 'ALL')>Semua departemen</option>
                                     @foreach ($departments as $department)
                                         <option value="{{ $department['kode_dept'] }}" @selected($dept === $department['kode_dept'])>{{ $department['kode_dept'] }}</option>
                                     @endforeach
                                 </select>
                             </div>
                             <div class="space-y-1">
-                                <label for="filter-doc-type" class="field-label text-xs">Document Type</label>
+                                <label for="filter-doc-type" class="field-label text-xs">Jenis dokumen</label>
                                 <select id="filter-doc-type" wire:model="doc_type" class="select w-full">
-                                    <option value="ALL" @selected($doc_type === 'ALL')>All Types</option>
+                                    <option value="ALL" @selected($doc_type === 'ALL')>Semua jenis</option>
                                     @foreach ($documentTypes as $type)
                                         <option value="{{ $type['code'] }}" @selected($doc_type === $type['code'])>{{ $type['title'] }}</option>
                                     @endforeach
@@ -73,41 +78,41 @@
                             <div class="space-y-1">
                                 <label for="filter-status" class="field-label text-xs">Status</label>
                                 <select id="filter-status" wire:model="status" class="select w-full">
-                                    <option value="ALL" @selected($status === 'ALL')>All Status</option>
-                                    <option value="EXPIRED" @selected($status === 'EXPIRED')>Expired</option>
-                                    <option value="H90_60" @selected($status === 'H90_60')>H-90 to H-60</option>
-                                    <option value="H30_14" @selected($status === 'H30_14')>H-30 to H-14</option>
-                                    <option value="H7_3" @selected($status === 'H7_3')>H-7 to H-3</option>
-                                    <option value="DEADLINE_ALL" @selected($status === 'DEADLINE_ALL')>Deadline (H-90 to H-0)</option>
-                                    <option value="ACTIVE" @selected($status === 'ACTIVE')>Active / No Expiry</option>
-                                    <option value="SAFE" @selected($status === 'SAFE')>Safe (not expired)</option>
-                                    <option value="URGENT" @selected($status === 'URGENT')>Urgent (H-14 to H-0)</option>
+                                    <option value="ALL" @selected($status === 'ALL')>Semua status</option>
+                                    <option value="EXPIRED" @selected($status === 'EXPIRED')>Kedaluwarsa</option>
+                                    <option value="H90_60" @selected($status === 'H90_60')>H-90 s.d. H-60</option>
+                                    <option value="H30_14" @selected($status === 'H30_14')>H-30 s.d. H-14</option>
+                                    <option value="H7_3" @selected($status === 'H7_3')>H-7 s.d. H-3</option>
+                                    <option value="DEADLINE_ALL" @selected($status === 'DEADLINE_ALL')>Tenggat (H-90 s.d. H-0)</option>
+                                    <option value="ACTIVE" @selected($status === 'ACTIVE')>Aktif / tanpa kedaluwarsa</option>
+                                    <option value="SAFE" @selected($status === 'SAFE')>Aman (belum kedaluwarsa)</option>
+                                    <option value="URGENT" @selected($status === 'URGENT')>Mendesak (H-14 s.d. H-0)</option>
                                 </select>
                             </div>
                             <div class="space-y-1">
-                                <label for="filter-company" class="field-label text-xs">Company</label>
+                                <label for="filter-company" class="field-label text-xs">Perusahaan</label>
                                 <select id="filter-company" wire:model="company" class="select w-full">
-                                    <option value="ALL" @selected($company === 'ALL')>All Companies</option>
+                                    <option value="ALL" @selected($company === 'ALL')>Semua perusahaan</option>
                                     @foreach (($filters['companyOptions'] ?? []) as $option)
                                         <option value="{{ $option }}" @selected($company === $option)>{{ $option }}</option>
                                     @endforeach
                                 </select>
                             </div>
                             <div class="space-y-1">
-                                <label for="filter-date-field" class="field-label text-xs">Date Field</label>
+                                <label for="filter-date-field" class="field-label text-xs">Kolom tanggal</label>
                                 <select id="filter-date-field" wire:model="date_field" class="select w-full">
-                                    <option value="" @selected($date_field === '')>Any</option>
-                                    <option value="effective_date" @selected($date_field === 'effective_date')>Effective Date</option>
-                                    <option value="expiry_date" @selected($date_field === 'expiry_date')>Expiry Date</option>
-                                    <option value="tanggal_selesai" @selected($date_field === 'tanggal_selesai')>Tanggal Selesai</option>
+                                    <option value="" @selected($date_field === '')>Semua</option>
+                                    <option value="effective_date" @selected($date_field === 'effective_date')>Tanggal berlaku</option>
+                                    <option value="expiry_date" @selected($date_field === 'expiry_date')>Tanggal kedaluwarsa</option>
+                                    <option value="tanggal_selesai" @selected($date_field === 'tanggal_selesai')>Tanggal selesai</option>
                                 </select>
                             </div>
                             <div class="space-y-1">
-                                <label for="filter-date-from" class="field-label text-xs">Date From</label>
+                                <label for="filter-date-from" class="field-label text-xs">Dari tanggal</label>
                                 <input id="filter-date-from" type="text" wire:model="date_from" class="input w-full" placeholder="dd/mm/yyyy">
                             </div>
                             <div class="space-y-1">
-                                <label for="filter-date-to" class="field-label text-xs">Date To</label>
+                                <label for="filter-date-to" class="field-label text-xs">Sampai tanggal</label>
                                 <input id="filter-date-to" type="text" wire:model="date_to" class="input w-full" placeholder="dd/mm/yyyy">
                             </div>
                         </div>
@@ -119,7 +124,7 @@
                                 wire:click="togglePendingDocNo"
                                 @checked($pending_docno === '1')
                             >
-                            <label for="filter-pending-docno" class="font-normal">Pending Doc No Only</label>
+                            <label for="filter-pending-docno" class="font-normal">Nomor dokumen belum diisi</label>
                         </div>
         </x-filter-popover>
     </div>

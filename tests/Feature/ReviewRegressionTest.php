@@ -333,28 +333,28 @@ class ReviewRegressionTest extends TestCase
             ->call('updateDraftingDates', ['requested_date' => '31/02/2026'])
             ->assertHasErrors('requested_date');
         $this->assertSame('error', $lastToast()['category'] ?? null);
-        $this->assertStringContainsString('Invalid date format', (string) ($lastToast()['description'] ?? ''));
+        $this->assertStringContainsString('Format tanggal Review / Persetujuan / Arsip tidak valid', (string) ($lastToast()['description'] ?? ''));
 
         Livewire::actingAs($admin)
             ->test(DocumentDetail::class, ['document' => $coop->uuid])
             ->call('storeNote', ['catatan_baru' => 'Test', 'new_expiry_date' => '31/02/2026'])
             ->assertHasErrors();
         $this->assertSame('error', $lastToast()['category'] ?? null);
-        $this->assertStringContainsString('Invalid New Expiry Date', (string) ($lastToast()['description'] ?? ''));
+        $this->assertStringContainsString('Format tanggal kedaluwarsa baru tidak valid', (string) ($lastToast()['description'] ?? ''));
 
         Livewire::actingAs($admin)
             ->test(DocumentDetail::class, ['document' => $drafting->uuid])
             ->call('fillDocumentNumber', '')
             ->assertHasErrors();
         $this->assertSame('error', $lastToast()['category'] ?? null);
-        $this->assertStringContainsString('Please enter a valid Document Number.', (string) ($lastToast()['description'] ?? ''));
+        $this->assertStringContainsString('Masukkan nomor dokumen yang valid.', (string) ($lastToast()['description'] ?? ''));
 
         Livewire::actingAs($admin)
             ->test(DocumentDetail::class, ['document' => $coop->uuid])
             ->call('storeFile', UploadedFile::fake()->createWithContent('bad.exe', 'x'))
             ->assertHasErrors();
         $this->assertSame('error', $lastToast()['category'] ?? null);
-        $this->assertStringContainsString('File format must be PDF', (string) ($lastToast()['description'] ?? ''));
+        $this->assertStringContainsString('Format berkas harus PDF', (string) ($lastToast()['description'] ?? ''));
 
         Livewire::actingAs($admin)
             ->test(DocumentDetail::class, ['document' => $coop->uuid])
@@ -393,10 +393,10 @@ class ReviewRegressionTest extends TestCase
             ->assertHasErrors('requested_date')
             ->assertRedirect($draftingUrl);
         $this->assertSame('error', $lastToast()['category'] ?? null);
-        $this->assertStringContainsString('Invalid date format', (string) ($lastToast()['description'] ?? ''));
+        $this->assertStringContainsString('Format tanggal Review / Persetujuan / Arsip tidak valid', (string) ($lastToast()['description'] ?? ''));
         $this->actingAs($admin)->get($draftingUrl)
             ->assertOk()
-            ->assertSee('Invalid date format in Review / Approval / Archive dates. Please use dd/mm/yyyy (one per line).')
+            ->assertSee('Format tanggal Review / Persetujuan / Arsip tidak valid. Gunakan dd/mm/yyyy (satu per baris).')
             ->assertSee('data-category="error"', false);
 
         $coopUrl = route('documents.show', ['document' => $coop->uuid]);
@@ -408,11 +408,11 @@ class ReviewRegressionTest extends TestCase
             ->assertHasErrors('new_expiry_date')
             ->assertRedirect($coopUrl);
         $this->assertSame('error', $lastToast()['category'] ?? null);
-        $this->assertStringContainsString('Invalid New Expiry Date', (string) ($lastToast()['description'] ?? ''));
+        $this->assertStringContainsString('Format tanggal kedaluwarsa baru tidak valid', (string) ($lastToast()['description'] ?? ''));
         $this->assertSame('2027-12-31', $coop->fresh()->expiry_date);
         $this->actingAs($admin)->get($coopUrl)
             ->assertOk()
-            ->assertSee('Invalid New Expiry Date format. Please use dd/mm/yyyy.')
+            ->assertSee('Format tanggal kedaluwarsa baru tidak valid. Gunakan dd/mm/yyyy.')
             ->assertSee('data-category="error"', false);
 
         Livewire::actingAs($admin)
@@ -422,11 +422,11 @@ class ReviewRegressionTest extends TestCase
             ->assertHasErrors('document_number')
             ->assertRedirect($draftingUrl);
         $this->assertSame('error', $lastToast()['category'] ?? null);
-        $this->assertStringContainsString('Please enter a valid Document Number.', (string) ($lastToast()['description'] ?? ''));
+        $this->assertStringContainsString('Masukkan nomor dokumen yang valid.', (string) ($lastToast()['description'] ?? ''));
         $this->assertSame('051', $drafting->fresh()->document_number);
         $this->actingAs($admin)->get($draftingUrl)
             ->assertOk()
-            ->assertSee('Please enter a valid Document Number.')
+            ->assertSee('Masukkan nomor dokumen yang valid.')
             ->assertSee('data-category="error"', false);
     }
 

@@ -25,7 +25,7 @@ class FillDocumentNumber
         $documentNumber = trim($documentNumber);
         if ($documentNumber === '') {
             throw ValidationException::withMessages([
-                'document_number' => ['Please enter a valid Document Number.'],
+                'document_number' => ['Masukkan nomor dokumen yang valid.'],
             ]);
         }
 
@@ -50,7 +50,7 @@ class FillDocumentNumber
                 'user_id' => $user->id,
                 'kode_singkatan' => $userCode,
                 'tanggal_input' => date('Y-m-d'),
-                'catatan' => "Document Number diisi oleh Bu Fajar ({$userCode}): {$documentNumber}",
+                'catatan' => "Nomor dokumen diisi oleh Bu Fajar ({$userCode}): {$documentNumber}",
                 'aksi' => 'FILL_DOC_NO',
             ]);
 

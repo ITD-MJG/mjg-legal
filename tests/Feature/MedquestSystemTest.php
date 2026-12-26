@@ -77,7 +77,7 @@ class MedquestSystemTest extends TestCase
             ->assertOk()
             ->assertSee('#101399')
             ->assertSee('/assets/img/logo_medquest.png')
-            ->assertDontSee('Create New Account')
+            ->assertDontSee('Buat akun baru')
             ->assertDontSee('e.g. FJR');
 
         $this->get('/register')->assertRedirect();
@@ -128,21 +128,21 @@ class MedquestSystemTest extends TestCase
         $this->get('/notifications')
             ->assertOk()
             ->assertSeeLivewire(NotificationsIndex::class)
-            ->assertSee('Deadline Monitoring');
+            ->assertSee('Pemantauan tenggat');
 
         $this->get('/smtp-settings')
             ->assertOk()
             ->assertSeeLivewire(SmtpSettingsIndex::class)
-            ->assertSee('Email SMTP Settings');
+            ->assertSee('Pengaturan SMTP email');
 
         $this->get('/settings/users')
             ->assertOk()
             ->assertSeeLivewire(UsersIndex::class)
-            ->assertSee('Users');
+            ->assertSee('Pengguna');
         $this->get('/settings/users/create')
             ->assertOk()
             ->assertSeeLivewire(UsersCreate::class)
-            ->assertSee('Create User');
+            ->assertSee('Tambah pengguna');
         $this->get('/settings/users/'.$superadmin->uuid)
             ->assertOk()
             ->assertSeeLivewire(UsersShow::class)
@@ -150,7 +150,7 @@ class MedquestSystemTest extends TestCase
         $this->get('/settings/users/'.$superadmin->uuid.'/edit')
             ->assertOk()
             ->assertSeeLivewire(UsersEdit::class)
-            ->assertSee('Edit User');
+            ->assertSee('Ubah pengguna');
 
         $superRole = Role::findByName('superadmin', 'web');
         $viewNotifications = Permission::findByName('view-notifications', 'web');
@@ -158,11 +158,11 @@ class MedquestSystemTest extends TestCase
         $this->get('/settings/roles')
             ->assertOk()
             ->assertSeeLivewire(RolesIndex::class)
-            ->assertSee('Roles');
+            ->assertSee('Peran');
         $this->get('/settings/roles/create')
             ->assertOk()
             ->assertSeeLivewire(RolesCreate::class)
-            ->assertSee('Create Role');
+            ->assertSee('Tambah peran');
         $this->get('/settings/roles/'.$superRole->id)
             ->assertOk()
             ->assertSeeLivewire(RolesShow::class)
@@ -170,7 +170,7 @@ class MedquestSystemTest extends TestCase
         $this->get('/settings/roles/'.$superRole->id.'/edit')
             ->assertOk()
             ->assertSeeLivewire(RolesEdit::class)
-            ->assertSee('Edit Role');
+            ->assertSee('Ubah peran');
         Livewire::actingAs($superadmin)
             ->test(RolesIndex::class)
             ->assertViewHas('roles', fn ($roles) => count($roles) === 3);
@@ -178,11 +178,11 @@ class MedquestSystemTest extends TestCase
         $this->get('/settings/permissions')
             ->assertOk()
             ->assertSeeLivewire(PermissionsIndex::class)
-            ->assertSee('Permissions');
+            ->assertSee('Hak Akses');
         $this->get('/settings/permissions/create')
             ->assertOk()
             ->assertSeeLivewire(PermissionsCreate::class)
-            ->assertSee('Create Permission');
+            ->assertSee('Tambah hak akses');
         $this->get('/settings/permissions/'.$viewNotifications->id)
             ->assertOk()
             ->assertSeeLivewire(PermissionsShow::class)
@@ -190,7 +190,7 @@ class MedquestSystemTest extends TestCase
         $this->get('/settings/permissions/'.$viewNotifications->id.'/edit')
             ->assertOk()
             ->assertSeeLivewire(PermissionsEdit::class)
-            ->assertSee('Edit Permission');
+            ->assertSee('Ubah hak akses');
         Livewire::actingAs($superadmin)
             ->test(PermissionsIndex::class)
             ->assertViewHas('permissions', fn ($permissions) => count($permissions) === 12);
@@ -329,14 +329,14 @@ class MedquestSystemTest extends TestCase
         $this->assertSame('2026-11-16', $targetAgr->fresh()->tanggal_selesai);
     }
 
-    public function test_expiry_and_process_status_labels_are_fully_english(): void
+    public function test_expiry_and_process_status_labels_are_indonesian(): void
     {
-        $this->assertSame('EXPIRED (9d ago)', app(ExpiryCalculator::class)->expiryInfo(date('Y-m-d', strtotime('-9 days')), false)['short_label']);
-        $this->assertSame('13 Days Left', app(ExpiryCalculator::class)->expiryInfo(date('Y-m-d', strtotime('+13 days')), false)['short_label']);
-        $this->assertSame('358 Days Left', app(ExpiryCalculator::class)->expiryInfo(date('Y-m-d', strtotime('+358 days')), false)['short_label']);
-        $this->assertSame('Submission', ProcessStatus::PENGAJUAN->label());
-        $this->assertSame('In Progress', ProcessStatus::BERJALAN->label());
-        $this->assertSame('Completed', ProcessStatus::SELESAI->label());
+        $this->assertSame('Kedaluwarsa (9 hari lalu)', app(ExpiryCalculator::class)->expiryInfo(date('Y-m-d', strtotime('-9 days')), false)['short_label']);
+        $this->assertSame('Sisa 13 hari', app(ExpiryCalculator::class)->expiryInfo(date('Y-m-d', strtotime('+13 days')), false)['short_label']);
+        $this->assertSame('Sisa 358 hari', app(ExpiryCalculator::class)->expiryInfo(date('Y-m-d', strtotime('+358 days')), false)['short_label']);
+        $this->assertSame('Pengajuan', ProcessStatus::PENGAJUAN->label());
+        $this->assertSame('Berjalan', ProcessStatus::BERJALAN->label());
+        $this->assertSame('Selesai', ProcessStatus::SELESAI->label());
 
         $superadmin = User::where('kode_singkatan', 'ITD')->first();
         $this->assertNotNull($superadmin);
@@ -386,14 +386,13 @@ class MedquestSystemTest extends TestCase
         $soon = collect($rows)->firstWhere('document_number', 'DOC-EN-902');
         $this->assertNotNull($expired);
         $this->assertNotNull($soon);
-        $this->assertSame('EXPIRED (9d ago)', $expired['expiry_info']['short_label']);
-        $this->assertSame('In Progress', $expired['status_label']);
-        $this->assertSame('13 Days Left', $soon['expiry_info']['short_label']);
-        $this->assertSame('Completed', $soon['status_label']);
+        $this->assertSame('Kedaluwarsa (9 hari lalu)', $expired['expiry_info']['short_label']);
+        $this->assertSame('Berjalan', $expired['status_label']);
+        $this->assertSame('Sisa 13 hari', $soon['expiry_info']['short_label']);
+        $this->assertSame('Selesai', $soon['status_label']);
         $json = json_encode($rows);
-        $this->assertStringNotContainsString('hr lalu', $json);
-        $this->assertStringNotContainsString('Sedang Berjalan', $json);
-        $this->assertStringNotContainsString('Sudah Selesai', $json);
+        $this->assertStringNotContainsString('d ago', $json);
+        $this->assertStringNotContainsString('Days Left', $json);
     }
 
     public function test_dd_mm_yyyy_dates_are_parsed_and_rendered_properly(): void

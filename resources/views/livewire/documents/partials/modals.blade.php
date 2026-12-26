@@ -23,27 +23,27 @@
 >
     <form class="sm:max-w-lg" wire:submit="saveNoteModal">
         <header>
-            <h2 id="note-modal-title">Add Note</h2>
+            <h2 id="note-modal-title">Tambah catatan</h2>
         </header>
         <section class="space-y-3">
             <div class="space-y-1" role="group">
-                <label for="catatan_baru">Note</label>
+                <label for="catatan_baru">Catatan</label>
                 <textarea id="catatan_baru" wire:model="noteForm.catatan_baru" autofocus class="textarea w-full" rows="3" required></textarea>
             </div>
             <div class="grid gap-3 md:grid-cols-2">
                 <div class="space-y-1" role="group">
-                    <label for="tanggal_input">Note Date</label>
+                    <label for="tanggal_input">Tanggal catatan</label>
                     <x-date-input id="tanggal_input" model="noteForm.tanggal_input" />
                 </div>
                 <div class="space-y-1" role="group">
-                    <label for="new_expiry_date">New Expiry Date (optional)</label>
+                    <label for="new_expiry_date">Tanggal kedaluwarsa baru (opsional)</label>
                     <x-date-input id="new_expiry_date" model="noteForm.new_expiry_date" />
                 </div>
             </div>
         </section>
         <footer>
-            <button type="button" class="btn" data-variant="outline" wire:click="closeModal">Cancel</button>
-            <button type="submit" class="btn">Save Note</button>
+            <button type="button" class="btn" data-variant="outline" wire:click="closeModal">Batal</button>
+            <button type="submit" class="btn">Simpan catatan</button>
         </footer>
     </form>
 </dialog>
@@ -59,12 +59,12 @@
 >
     <form class="sm:max-w-2xl" wire:submit="saveDraftingModal">
         <header>
-            <h2 id="drafting-dates-modal-title">Update Drafting Dates</h2>
+            <h2 id="drafting-dates-modal-title">Perbarui tanggal draf</h2>
         </header>
         <section class="grid gap-3 md:grid-cols-2">
             @foreach ($draftingFields as $field)
                 <div class="space-y-1" role="group" wire:key="draft-{{ $modalUuid }}-{{ $field }}">
-                    <label for="{{ $field }}" class="text-xs">{{ str_replace('_', ' ', $field) }}</label>
+                    <label for="{{ $field }}" class="text-xs">{{ \App\Enums\DraftingField::from($field)->label() }}</label>
                     <div class="flex items-center gap-2">
                         @if (in_array($field, $draftingFreeText, true))
                             <textarea id="{{ $field }}" wire:model="draftingForm.{{ $field }}" class="textarea w-full" rows="2"
@@ -81,8 +81,8 @@
             @endforeach
         </section>
         <footer>
-            <button type="button" class="btn" data-variant="outline" wire:click="closeModal">Cancel</button>
-            <button type="submit" class="btn">Save Drafting Dates</button>
+            <button type="button" class="btn" data-variant="outline" wire:click="closeModal">Batal</button>
+            <button type="submit" class="btn">Simpan tanggal draf</button>
         </footer>
     </form>
 </dialog>
@@ -98,17 +98,17 @@
 >
     <form class="sm:max-w-md" wire:submit="saveDocumentNumberModal">
         <header>
-            <h2 id="document-number-modal-title">Fill Document Number</h2>
+            <h2 id="document-number-modal-title">Isi nomor dokumen</h2>
         </header>
         <section class="space-y-3">
             <div class="space-y-1" role="group">
-                <label for="document_number">Document Number</label>
+                <label for="document_number">Nomor dokumen</label>
                 <input id="document_number" type="text" wire:model="documentNumberForm.document_number" class="input w-full" required autofocus>
             </div>
         </section>
         <footer>
-            <button type="button" class="btn" data-variant="outline" wire:click="closeModal">Cancel</button>
-            <button type="submit" class="btn">Save Document Number</button>
+            <button type="button" class="btn" data-variant="outline" wire:click="closeModal">Batal</button>
+            <button type="submit" class="btn">Simpan nomor dokumen</button>
         </footer>
     </form>
 </dialog>
@@ -121,21 +121,21 @@
 >
     <form class="sm:max-w-md" wire:submit="saveDepartmentModal">
         <header>
-            <h2 id="department-modal-title">Add Department</h2>
+            <h2 id="department-modal-title">Tambah departemen</h2>
         </header>
         <section class="space-y-3">
             <div class="space-y-1" role="group">
-                <label for="kode_dept">Department Code</label>
+                <label for="kode_dept">Kode departemen</label>
                 <input id="kode_dept" type="text" wire:model="departmentForm.kode_dept" class="input w-full" required>
             </div>
             <div class="space-y-1" role="group">
-                <label for="nama_dept">Department Name</label>
+                <label for="nama_dept">Nama departemen</label>
                 <input id="nama_dept" type="text" wire:model="departmentForm.nama_dept" class="input w-full" required>
             </div>
         </section>
         <footer>
-            <button type="button" class="btn" data-variant="outline" wire:click="closeModal">Cancel</button>
-            <button type="submit" class="btn">Save Department</button>
+            <button type="button" class="btn" data-variant="outline" wire:click="closeModal">Batal</button>
+            <button type="submit" class="btn">Simpan departemen</button>
         </footer>
     </form>
 </dialog>

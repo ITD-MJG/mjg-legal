@@ -35,7 +35,7 @@ class CreateAgreement
         $docType = strtoupper(trim((string) ($input['doc_type'] ?? DocumentType::COOPERATION)));
 
         if (! $user->can('create', [Agreement::class, $docType])) {
-            throw new AuthorizationException('This action is unauthorized.');
+            throw new AuthorizationException('Anda tidak berwenang melakukan tindakan ini.');
         }
 
         $userCode = strtoupper((string) $user->kode_singkatan);
@@ -94,7 +94,7 @@ class CreateAgreement
             $extracted = $this->draftingPayload->extract($input);
             if ($extracted['invalid']) {
                 throw ValidationException::withMessages([
-                    'doc_type' => ['Invalid date format. Please use dd/mm/yyyy.'],
+                    'doc_type' => ['Format tanggal tidak valid. Gunakan dd/mm/yyyy.'],
                 ]);
             }
             $draftingPayload = $extracted['data'];
@@ -170,7 +170,7 @@ class CreateAgreement
             $historyNote = $rawNote !== '' ? $rawNote : 'N/A';
             if ($docType === DocumentType::DRAFTING_REVIEW && $documentNumber === '') {
                 $historyNote = ($rawNote !== '' ? $rawNote."\n" : '')
-                    .'[Submitted by '.$userCode.' — Menunggu pengisian Document Number oleh Bu Fajar (Superadmin)]';
+                    .'[Diajukan oleh '.$userCode.' — Menunggu pengisian nomor dokumen oleh Bu Fajar (Superadmin)]';
             }
 
             AgreementHistory::create([
@@ -213,7 +213,7 @@ class CreateAgreement
         $parsed = $this->dates->parse($raw);
         if ($raw !== '' && $parsed === null) {
             throw ValidationException::withMessages([
-                'doc_type' => ['Invalid date format. Please use dd/mm/yyyy.'],
+                'doc_type' => ['Format tanggal tidak valid. Gunakan dd/mm/yyyy.'],
             ]);
         }
 

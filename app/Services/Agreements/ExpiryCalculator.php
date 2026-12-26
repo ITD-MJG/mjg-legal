@@ -29,8 +29,8 @@ class ExpiryCalculator
                 'status' => 'active',
                 'row_class' => 'row-active',
                 'badge_class' => 'badge-active',
-                'label' => 'Permanent / No Expiry (N/A)',
-                'short_label' => 'N/A (Active)',
+                'label' => 'Permanen / tanpa kedaluwarsa (N/A)',
+                'short_label' => 'N/A (Aktif)',
                 'next_stage' => 'N/A',
                 'days' => 9999,
             ];
@@ -41,31 +41,31 @@ class ExpiryCalculator
         if ($days < 0) {
             $ago = abs($days);
 
-            return $this->info('expired', 'row-expired', 'badge-expired', "Expired ({$ago} days ago)", "EXPIRED ({$ago}d ago)", 'Expired', $days);
+            return $this->info('expired', 'row-expired', 'badge-expired', "Kedaluwarsa ({$ago} hari lalu)", "Kedaluwarsa ({$ago} hari lalu)", 'Kedaluwarsa', $days);
         }
         if ($days === 0) {
-            return $this->info('warning', 'row-urgent', 'badge-h3', 'Expires Today! ⚠️', 'Expires Today ⚠️', 'Today', $days);
+            return $this->info('warning', 'row-urgent', 'badge-h3', 'Kedaluwarsa hari ini! ⚠️', 'Kedaluwarsa hari ini ⚠️', 'Hari ini', $days);
         }
         if ($days <= 3) {
-            return $this->info('warning', 'row-urgent', 'badge-h3', "Urgent: {$days} Days Left ⚠️", "{$days} Days Left ⚠️", '3 Days Left', $days);
+            return $this->info('warning', 'row-urgent', 'badge-h3', "Mendesak: sisa {$days} hari ⚠️", "Sisa {$days} hari ⚠️", 'Sisa 3 hari', $days);
         }
         if ($days <= 7) {
-            return $this->info('warning', 'row-urgent', 'badge-h7', "Expiring Soon ({$days} Days Left)", "{$days} Days Left", '7 Days Left', $days);
+            return $this->info('warning', 'row-urgent', 'badge-h7', "Segera kedaluwarsa (sisa {$days} hari)", "Sisa {$days} hari", 'Sisa 7 hari', $days);
         }
         if ($days <= 14) {
-            return $this->info('warning', 'row-urgent', 'badge-h14', "{$days} Days Left", "{$days} Days Left", '14 Days Left', $days);
+            return $this->info('warning', 'row-urgent', 'badge-h14', "Sisa {$days} hari", "Sisa {$days} hari", 'Sisa 14 hari', $days);
         }
         if ($days <= 30) {
-            return $this->info('warning', 'row-warning-soft', 'badge-h30', "{$days} Days Left", "{$days} Days Left", '30 Days Left', $days);
+            return $this->info('warning', 'row-warning-soft', 'badge-h30', "Sisa {$days} hari", "Sisa {$days} hari", 'Sisa 30 hari', $days);
         }
         if ($days <= 60) {
-            return $this->info('warning', 'row-warning-soft', 'badge-h60', "{$days} Days Left", "{$days} Days Left", '60 Days Left', $days);
+            return $this->info('warning', 'row-warning-soft', 'badge-h60', "Sisa {$days} hari", "Sisa {$days} hari", 'Sisa 60 hari', $days);
         }
         if ($days <= 90) {
-            return $this->info('warning', 'row-warning-soft', 'badge-h90', "{$days} Days Left", "{$days} Days Left", '90 Days Left', $days);
+            return $this->info('warning', 'row-warning-soft', 'badge-h90', "Sisa {$days} hari", "Sisa {$days} hari", 'Sisa 90 hari', $days);
         }
 
-        return $this->info('active', 'row-active', 'badge-active', "{$days} Days Left", "{$days} Days Left", 'On Track', $days);
+        return $this->info('active', 'row-active', 'badge-active', "Sisa {$days} hari", "Sisa {$days} hari", 'Aman', $days);
     }
 
     public function deadlineSchedule(?string $expiry, array $row): array
@@ -88,7 +88,7 @@ class ExpiryCalculator
                 'milestone' => $milestone,
                 'code' => "H-{$milestone}",
                 'date_ymd' => $ymd,
-                'date_text' => strtoupper($target->format('d M Y')),
+                'date_text' => DateFormatter::human($target->getTimestamp()),
                 'state' => $state,
                 'is_sent' => ! empty($row[$column]),
                 'sent_at' => $row[$column] ?? null,

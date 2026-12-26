@@ -138,7 +138,7 @@ class UuidRouteKeyTest extends TestCase
 
         $this->actingAs($user)->get('/documents/not-a-valid-uuid')
             ->assertRedirect(route('documents.index'));
-        $this->assertSame('Document record not found.', session('toasts.0.description'));
+        $this->assertSame('Data dokumen tidak ditemukan.', session('toasts.0.description'));
 
         $this->actingAs($user)->get('/settings/users/'.$user->uuid.'/edit')
             ->assertOk()

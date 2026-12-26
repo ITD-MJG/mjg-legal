@@ -101,20 +101,20 @@ class AgreementRoutesTest extends TestCase
             ->assertOk()
             ->assertSeeLivewire(DashboardIndex::class)
             ->assertSee('Selamat Datang di '.config('app.name').'!')
-            ->assertSee('Selamat datang di Dashboard Monitoring Sistem Arsip Legal')
-            ->assertSee('Filter by expiry')
-            ->assertSee('Safe')
-            ->assertSee('Urgent')
-            ->assertSee('Expired')
+            ->assertSee('Selamat datang di Dasbor Monitoring Sistem Arsip Legal')
+            ->assertSee('Filter berdasarkan kedaluwarsa')
+            ->assertSee('Aman')
+            ->assertSee('Mendesak')
+            ->assertSee('Kedaluwarsa')
             ->assertSee('Dashboard Customer')
             ->assertSee('Filter')
-            ->assertDontSee('Update Process Status')
-            ->assertSee('Add Note')
-            ->assertSee('Update Drafting Dates')
-            ->assertSee('Fill Document Number')
-            ->assertSee('Add Department')
-            ->assertDontSee('+ Add New Document')
-            ->assertDontSee('+ Add Department');
+            ->assertDontSee('Perbarui status proses')
+            ->assertSee('Tambah catatan')
+            ->assertSee('Perbarui tanggal draf')
+            ->assertSee('Isi nomor dokumen')
+            ->assertSee('Tambah departemen')
+            ->assertDontSee('+ Tambah Dokumen')
+            ->assertDontSee('+ Tambah departemen');
 
         Livewire::actingAs($admin)
             ->test(DashboardIndex::class)
@@ -142,30 +142,29 @@ class AgreementRoutesTest extends TestCase
         $this->actingAs($admin)->get('/documents')
             ->assertOk()
             ->assertSeeLivewire(DocumentsIndex::class)
-            ->assertSee('Documents')
-            ->assertSee('Manage legal documents, monitor statuses, and track expiry dates.')
-            ->assertSee('+ Add New Document')
-            ->assertDontSee('+ Add Department')
-            ->assertSee('Total documents')
-            ->assertSee('Safe')
-            ->assertSee('Deadline')
-            ->assertSee('Urgent')
-            ->assertSee('Expired')
+            ->assertSee('Dokumen')
+            ->assertSee('+ Tambah Dokumen')
+            ->assertDontSee('+ Tambah departemen')
+            ->assertSee('Total dokumen')
+            ->assertSee('Aman')
+            ->assertSee('Tenggat')
+            ->assertSee('Mendesak')
+            ->assertSee('Kedaluwarsa')
             ->assertSee('Documents Customer')
-            ->assertDontSee('All Submission')
+            ->assertDontSee('Semua Pengajuan')
             ->assertSee('Filter')
-            ->assertDontSee('Update Process Status')
-            ->assertSee('Add Note')
-            ->assertSee('Update Drafting Dates')
-            ->assertSee('Fill Document Number')
-            ->assertSee('Add Department');
+            ->assertDontSee('Perbarui status proses')
+            ->assertSee('Tambah catatan')
+            ->assertSee('Perbarui tanggal draf')
+            ->assertSee('Isi nomor dokumen')
+            ->assertSee('Tambah departemen');
 
         $legacy = $this->user('user');
         $this->actingAs($legacy)->get('/documents')
             ->assertOk()
             ->assertSeeLivewire(DocumentsIndex::class)
-            ->assertSee('+ Add New Document')
-            ->assertDontSee('+ Add Department');
+            ->assertSee('+ Tambah Dokumen')
+            ->assertDontSee('+ Tambah departemen');
     }
 
     public function test_documents_resource_routes_render_crud_pages(): void
@@ -176,7 +175,7 @@ class AgreementRoutesTest extends TestCase
         $this->actingAs($admin)->get('/documents/create')
             ->assertOk()
             ->assertSeeLivewire(DocumentCreate::class)
-            ->assertSee('Add New Document');
+            ->assertSee('Tambah Dokumen');
 
         Livewire::actingAs($admin)
             ->test(DocumentCreate::class)
@@ -185,15 +184,15 @@ class AgreementRoutesTest extends TestCase
             ->assertSet('tanggal_input', now()->format('d/m/Y'))
             ->assertSet('serial_number', 'N/A')
             ->assertSet('effective_date', now()->format('d/m/Y'))
-            ->assertSee('Document Information');
+            ->assertSee('Informasi dokumen');
 
         $this->actingAs($admin)->get('/documents/'.$agreement->uuid)
             ->assertOk()
             ->assertSeeLivewire(DocumentDetail::class)
             ->assertSee($agreement->document_number)
-            ->assertSee('Document Information')
-            ->assertSee('Validity & Notes')
-            ->assertSee('History');
+            ->assertSee('Informasi dokumen')
+            ->assertSee('Masa berlaku & catatan')
+            ->assertSee('Riwayat');
 
         $detail = Livewire::actingAs($admin)->test(DocumentDetail::class, ['document' => $agreement->uuid]);
         $this->assertSame($agreement->id, $detail->viewData('id'));
@@ -203,14 +202,14 @@ class AgreementRoutesTest extends TestCase
         $this->actingAs($admin)->get('/documents/'.$agreement->uuid.'/edit')
             ->assertOk()
             ->assertSeeLivewire(DocumentEdit::class)
-            ->assertSee('Edit Document');
+            ->assertSee('Ubah Dokumen');
 
         Livewire::actingAs($admin)
             ->test(DocumentEdit::class, ['document' => $agreement->uuid])
             ->assertSet('doc_type', 'COOPERATION')
             ->assertSet('department', 'MHO')
             ->assertSet('document_number', $agreement->document_number)
-            ->assertSee('Update Document');
+            ->assertSee('Simpan perubahan');
     }
 
     public function test_static_document_type_routes_still_resolve_before_dynamic_document_routes(): void
@@ -560,7 +559,7 @@ class AgreementRoutesTest extends TestCase
             ])
             ->assertRedirect($this->listingRedirectUrl('documents.index'));
         $this->assertSame('error', ($this->lastToast()['category'] ?? null));
-        $this->assertStringContainsString('Invalid New Expiry Date', (string) ($this->lastToast()['description'] ?? ''));
+        $this->assertStringContainsString('Format tanggal kedaluwarsa baru tidak valid', (string) ($this->lastToast()['description'] ?? ''));
 
         Livewire::actingAs($admin)
             ->withQueryParams([])
@@ -597,7 +596,7 @@ class AgreementRoutesTest extends TestCase
             ->call('updateDraftingDates', $drafting->uuid, ['requested_date' => '31/02/2026'])
             ->assertRedirect($this->listingRedirectUrl('documents.index'));
         $this->assertSame('error', ($this->lastToast()['category'] ?? null));
-        $this->assertStringContainsString('Invalid date format', (string) ($this->lastToast()['description'] ?? ''));
+        $this->assertStringContainsString('Format tanggal Review / Persetujuan / Arsip tidak valid', (string) ($this->lastToast()['description'] ?? ''));
 
         Livewire::actingAs($admin)
             ->withQueryParams([])
@@ -613,7 +612,7 @@ class AgreementRoutesTest extends TestCase
             ->call('fillDocumentNumber', $drafting->uuid, '')
             ->assertRedirect($this->listingRedirectUrl('documents.index'));
         $this->assertSame('error', ($this->lastToast()['category'] ?? null));
-        $this->assertStringContainsString('Please enter a valid Document Number.', (string) ($this->lastToast()['description'] ?? ''));
+        $this->assertStringContainsString('Masukkan nomor dokumen yang valid.', (string) ($this->lastToast()['description'] ?? ''));
 
         Livewire::actingAs($admin)
             ->withQueryParams([])
@@ -723,7 +722,7 @@ class AgreementRoutesTest extends TestCase
         $this->actingAs($legacy)
             ->get('/documents/'.$agreement->uuid)
             ->assertRedirect(route('documents.index'));
-        $this->assertSame('Document record not found.', $this->lastToast()['description'] ?? null);
+        $this->assertSame('Data dokumen tidak ditemukan.', $this->lastToast()['description'] ?? null);
 
         Livewire::actingAs($legacy)
             ->test(DocumentDetail::class, ['document' => $agreement->uuid])
@@ -806,7 +805,7 @@ class AgreementRoutesTest extends TestCase
         Livewire::actingAs($admin)
             ->test(DocumentEdit::class, ['document' => $agreement->uuid])
             ->assertSet('typeLabel', 'License Agreement')
-            ->assertSeeHtml('data-variant="secondary"');
+            ->assertSee('License Agreement');
     }
 
     public function test_company_principal_and_drafting_workflows_remain_enforced_via_livewire_forms(): void

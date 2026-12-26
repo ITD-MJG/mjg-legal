@@ -105,7 +105,7 @@ class AgreementReportTest extends TestCase
         $this->assertSame('expired', $report['rows'][1]['row_state']);
         $this->assertSame('MHO', $report['rows'][0]['cells'][0]['text']);
         $this->assertSame('015/PKS/2026', $report['rows'][0]['cells'][2]['text']);
-        $this->assertSame('15 JAN 2026', $report['rows'][0]['cells'][6]['text']);
+        $this->assertSame('15 Jan 2026', $report['rows'][0]['cells'][6]['text']);
     }
 
     public function test_principal_company_and_drafting_reports_and_xlsx_output(): void
@@ -153,8 +153,8 @@ class AgreementReportTest extends TestCase
         $this->assertCount(8, $drafting['header_groups']);
         $this->assertSame('canceled', $drafting['rows'][0]['row_state']);
         $this->assertSame('Pending (Bu Fajar)', $drafting['rows'][0]['cells'][6]['text']);
-        $this->assertSame('15 JAN 2026', $drafting['rows'][0]['cells'][0]['text']);
-        $this->assertStringContainsString('28 JAN 2026', $drafting['rows'][0]['cells'][9]['text']);
+        $this->assertSame('15 Jan 2026', $drafting['rows'][0]['cells'][0]['text']);
+        $this->assertStringContainsString('28 Jan 2026', $drafting['rows'][0]['cells'][9]['text']);
 
         $xlsx = XlsxWriter::generate(
             $principal['sheet_title'],

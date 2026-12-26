@@ -1,12 +1,7 @@
 <div class="space-y-5">
     <div class="space-y-3">
-        <a href="{{ route('documents.index') }}" class="btn w-fit" data-variant="outline">
-            <x-heroicon name="arrow-left" class="size-4" />
-            <span>Back</span>
-        </a>
         <div class="space-y-1">
-            <h1 class="text-2xl font-semibold tracking-tight">Edit Document</h1>
-            <p class="text-sm text-muted-foreground">Update document information and validity.</p>
+            <h1 class="text-2xl font-semibold tracking-tight">Ubah Dokumen</h1>
         </div>
     </div>
     <form wire:submit="save" class="space-y-6">
@@ -16,8 +11,8 @@
         </div>
         @include('livewire.documents.partials.drafting-form')
         <div class="flex items-center justify-start gap-3">
-            <a href="{{ route('documents.index') }}" class="btn" data-variant="outline">Cancel</a>
-            <button type="submit" class="btn" wire:loading.attr="disabled" wire:target="save">Update Document</button>
+            <a href="{{ route('documents.index') }}" class="btn" data-variant="outline">Batal</a>
+            <button type="submit" class="btn" wire:loading.attr="disabled" wire:target="save">Simpan perubahan</button>
         </div>
     </form>
 </div>

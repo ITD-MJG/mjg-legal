@@ -40,7 +40,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 
 #[Layout('components.layouts.app')]
-#[Title('Document Detail')]
+#[Title('Rincian Dokumen')]
 class Detail extends Component
 {
     private const DRAFTING_FIELDS = [
@@ -89,7 +89,7 @@ class Detail extends Component
         $lookup = $document !== '' ? $document : (string) request()->query('id', '');
         $agreement = $this->findVisibleAgreement($user, $lookup);
         if (! $agreement) {
-            Toast::error('Document record not found.');
+            Toast::error('Data dokumen tidak ditemukan.');
             $this->redirectRoute('documents.index');
 
             return;
@@ -121,7 +121,7 @@ class Detail extends Component
             $dates = app(DateFormatter::class);
             $tanggalInput = $dates->parse((string) ($payload['tanggal_input'] ?? '')) ?? date('Y-m-d');
             $stamp = $dates->createdByStamp((string) $user->kode_singkatan, $tanggalInput);
-            Toast::success("New note saved and stamped with {$stamp}.");
+            Toast::success("Catatan baru disimpan dengan cap {$stamp}.");
         }
 
         $agreement->refresh();
@@ -155,7 +155,7 @@ class Detail extends Component
 
         $agreement->refresh();
         $this->loadDraftingForm($agreement);
-        Toast::success('Review / Approval / Archive dates updated successfully.');
+        Toast::success('Tanggal review / persetujuan / arsip berhasil diperbarui.');
         $this->redirectRoute('documents.show', ['document' => $agreement->uuid]);
     }
 
@@ -192,7 +192,7 @@ class Detail extends Component
         $agreement->refresh();
         $uCode = strtoupper((string) $user->kode_singkatan);
         $number = $agreement->no_urut_dokumen ?: $agreement->id;
-        Toast::success("Document Number for #{$number} saved by Bu Fajar ({$uCode}): {$documentNumber}.");
+        Toast::success("Nomor dokumen untuk #{$number} disimpan oleh Bu Fajar ({$uCode}): {$documentNumber}.");
         $this->documentNumberForm = ['document_number' => $agreement->document_number ?: $documentNumber];
         $this->redirectRoute('documents.show', ['document' => $agreement->uuid]);
     }
@@ -221,7 +221,7 @@ class Detail extends Component
 
         $agreement->refresh();
         $this->file_dokumen = null;
-        Toast::success('Document file attached successfully.');
+        Toast::success('Berkas dokumen berhasil dilampirkan.');
         $this->redirectRoute('documents.show', ['document' => $agreement->uuid]);
     }
 
@@ -235,14 +235,14 @@ class Detail extends Component
         }
 
         if (! $this->agreement || ! $user->can('delete', $this->agreement)) {
-            Toast::error('Document record not found.');
+            Toast::error('Data dokumen tidak ditemukan.');
             $this->redirectRoute('documents.index');
 
             return;
         }
 
         app(DeleteAgreement::class)->execute($this->agreement);
-        Toast::success('Document deleted successfully.');
+        Toast::success('Dokumen berhasil dihapus.');
         $this->redirectRoute('documents.index');
     }
 
@@ -256,7 +256,7 @@ class Detail extends Component
         }
 
         if ($ids === []) {
-            Toast::error('Please select at least 1 document to delete.');
+            Toast::error('Pilih minimal 1 dokumen untuk dihapus.');
             $this->redirectRoute('documents.index');
 
             return;
@@ -264,9 +264,9 @@ class Detail extends Component
 
         $deleted = app(BulkDeleteAgreements::class)->execute($ids, $user);
         if ($deleted > 0) {
-            Toast::success("Successfully deleted {$deleted} selected document(s).");
+            Toast::success("{$deleted} dokumen terpilih berhasil dihapus.");
         } else {
-            Toast::error('No documents could be deleted.');
+            Toast::error('Tidak ada dokumen yang dapat dihapus.');
         }
 
         $this->redirectRoute('documents.index');
@@ -289,7 +289,7 @@ class Detail extends Component
             return;
         }
 
-        Toast::success("Department {$department->kode_dept} added successfully.");
+        Toast::success("Departemen {$department->kode_dept} berhasil ditambahkan.");
         $this->redirectRoute('documents.index', ['dept' => $department->kode_dept ?: 'ALL']);
     }
 
@@ -397,7 +397,7 @@ class Detail extends Component
         }
 
         if (! $this->agreement) {
-            Toast::error('Document record not found.');
+            Toast::error('Data dokumen tidak ditemukan.');
             $this->redirectRoute('documents.index');
             abort(404);
         }

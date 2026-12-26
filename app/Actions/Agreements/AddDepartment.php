@@ -14,7 +14,7 @@ class AddDepartment
 
         if ($kode === '' || $nama === '') {
             throw ValidationException::withMessages([
-                'kode_dept' => ['Please enter a valid Department Code and Name.'],
+                'kode_dept' => ['Masukkan kode dan nama departemen yang valid.'],
             ]);
         }
 

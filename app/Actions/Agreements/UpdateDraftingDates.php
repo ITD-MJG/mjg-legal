@@ -25,7 +25,7 @@ class UpdateDraftingDates
         $extracted = $this->draftingPayload->extract($input);
         if ($extracted['invalid']) {
             throw ValidationException::withMessages([
-                'requested_date' => ['Invalid date format in Review / Approval / Archive dates. Please use dd/mm/yyyy (one per line).'],
+                'requested_date' => ['Format tanggal Review / Persetujuan / Arsip tidak valid. Gunakan dd/mm/yyyy (satu per baris).'],
             ]);
         }
 
@@ -42,7 +42,7 @@ class UpdateDraftingDates
                 'user_id' => $user->id,
                 'kode_singkatan' => $userCode,
                 'tanggal_input' => date('Y-m-d'),
-                'catatan' => 'Review / Approval / Archive dates updated by '.$userCode.'.',
+                'catatan' => 'Tanggal review / persetujuan / arsip diperbarui oleh '.$userCode.'.',
                 'aksi' => 'UPDATE_DATES',
             ]);
 

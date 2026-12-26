@@ -103,12 +103,12 @@ class AgreementMutationActionsTest extends TestCase
         ], $user);
 
         $agreement->refresh();
-        $this->assertSame("15 JAN 2026 :\nFollow up contract", $agreement->note);
+        $this->assertSame("15 Jan 2026 :\nFollow up contract", $agreement->note);
         $this->assertSame('2027-02-20', $agreement->expiry_date);
         $this->assertFalse($agreement->expiry_date_na);
         $this->assertNull($agreement->notif_h90_sent_at);
         $this->assertNull($agreement->notif_h0_sent_at);
-        $this->assertStringContainsString('ABC, 15 JAN 2026', $agreement->created_by_log);
+        $this->assertStringContainsString('ABC, 15 Jan 2026', $agreement->created_by_log);
 
         $history = AgreementHistory::where('agreement_id', $agreement->id)->firstOrFail();
         $this->assertSame('ADD_NOTE', $history->aksi);
@@ -126,7 +126,7 @@ class AgreementMutationActionsTest extends TestCase
             'tanggal_input' => '02/01/2026',
         ], $user);
 
-        $this->assertSame("01 JAN 2026 :\nOld note\n02 JAN 2026 :\nNew note", $agreement->fresh()->note);
+        $this->assertSame("01 JAN 2026 :\nOld note\n02 Jan 2026 :\nNew note", $agreement->fresh()->note);
 
         try {
             app(RecordAgreementNote::class)->execute($agreement, [
@@ -136,7 +136,7 @@ class AgreementMutationActionsTest extends TestCase
             ], $user);
             $this->fail('Expected validation exception');
         } catch (ValidationException $e) {
-            $this->assertSame('Invalid New Expiry Date format. Please use dd/mm/yyyy.', $e->validator->errors()->first('new_expiry_date'));
+            $this->assertSame('Format tanggal kedaluwarsa baru tidak valid. Gunakan dd/mm/yyyy.', $e->validator->errors()->first('new_expiry_date'));
         }
     }
 
@@ -177,13 +177,13 @@ class AgreementMutationActionsTest extends TestCase
 
         $history = AgreementHistory::where('agreement_id', $agreement->id)->firstOrFail();
         $this->assertSame('UPDATE_DATES', $history->aksi);
-        $this->assertSame('Review / Approval / Archive dates updated by DR1.', $history->catatan);
+        $this->assertSame('Tanggal review / persetujuan / arsip diperbarui oleh DR1.', $history->catatan);
 
         try {
             app(UpdateDraftingDates::class)->execute($agreement, ['requested_date' => '99/99/2026'], $user);
             $this->fail('Expected validation exception');
         } catch (ValidationException $e) {
-            $this->assertSame('Invalid date format in Review / Approval / Archive dates. Please use dd/mm/yyyy (one per line).', $e->validator->errors()->first('requested_date'));
+            $this->assertSame('Format tanggal Review / Persetujuan / Arsip tidak valid. Gunakan dd/mm/yyyy (satu per baris).', $e->validator->errors()->first('requested_date'));
         }
 
         $nonDrafting = $this->agreement(['creator' => $user]);
@@ -216,8 +216,8 @@ class AgreementMutationActionsTest extends TestCase
         $histories = AgreementHistory::where('agreement_id', $agreement->id)->where('aksi', 'FILL_DOC_NO')->orderBy('id')->get();
         $this->assertCount(2, $histories);
         $this->assertSame('FILL_DOC_NO', $histories[0]->aksi);
-        $this->assertSame('Document Number diisi oleh Bu Fajar (ADM): 051.1', $histories[0]->catatan);
-        $this->assertSame('Document Number diisi oleh Bu Fajar (ADM): 051.2', $histories[1]->catatan);
+        $this->assertSame('Nomor dokumen diisi oleh Bu Fajar (ADM): 051.1', $histories[0]->catatan);
+        $this->assertSame('Nomor dokumen diisi oleh Bu Fajar (ADM): 051.2', $histories[1]->catatan);
 
         $superadmin = $this->user('superadmin');
         app(FillDocumentNumber::class)->execute($agreement, '051.3', $superadmin);
@@ -237,7 +237,7 @@ class AgreementMutationActionsTest extends TestCase
             app(FillDocumentNumber::class)->execute($agreement, '  ', $admin);
             $this->fail('Expected validation exception');
         } catch (ValidationException $e) {
-            $this->assertSame('Please enter a valid Document Number.', $e->validator->errors()->first('document_number'));
+            $this->assertSame('Masukkan nomor dokumen yang valid.', $e->validator->errors()->first('document_number'));
         }
     }
 
@@ -286,7 +286,7 @@ class AgreementMutationActionsTest extends TestCase
         $this->assertTrue($upload->authorize());
         $validator = Validator::make($upload->all(), $upload->rules(), $upload->messages());
         $this->assertTrue($validator->fails());
-        $this->assertSame('File format must be PDF, JPG, PNG, Word, or Excel.', $validator->errors()->first('file_dokumen'));
+        $this->assertSame('Format berkas harus PDF, JPG, PNG, Word, atau Excel.', $validator->errors()->first('file_dokumen'));
 
         $file = UploadedFile::fake()->create('ok.pdf', 1);
         app(AgreementFileStore::class)->store($agreement, $file);

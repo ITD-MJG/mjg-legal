@@ -29,7 +29,7 @@ class RecordAgreementNote
 
         if ($newExpiryRaw !== '' && $newExpiry === null) {
             throw ValidationException::withMessages([
-                'new_expiry_date' => ['Invalid New Expiry Date format. Please use dd/mm/yyyy.'],
+                'new_expiry_date' => ['Format tanggal kedaluwarsa baru tidak valid. Gunakan dd/mm/yyyy.'],
             ]);
         }
 

@@ -65,7 +65,7 @@ class StoreAgreementRequest extends FormRequest
                     }
                     $ext = strtolower($value->getClientOriginalExtension());
                     if (! in_array($ext, self::ALLOWED_EXTENSIONS, true)) {
-                        $fail('File format must be PDF, JPG, PNG, Word, or Excel.');
+                        $fail('Format berkas harus PDF, JPG, PNG, Word, atau Excel.');
                     }
                 },
             ],
@@ -99,7 +99,7 @@ class StoreAgreementRequest extends FormRequest
             }
 
             if ($invalidDate) {
-                $validator->errors()->add('doc_type', 'Invalid date format. Please use dd/mm/yyyy.');
+                $validator->errors()->add('doc_type', 'Format tanggal tidak valid. Gunakan dd/mm/yyyy.');
 
                 return;
             }
@@ -111,14 +111,14 @@ class StoreAgreementRequest extends FormRequest
                 if ($customer === '' || $product === '') {
                     $validator->errors()->add(
                         'cooperation',
-                        'For Log of Cooperation Agreement, please complete Document Number, Customer, Product Description, and Expiry Date.'
+                        'Untuk Log Perjanjian Kerja Sama, lengkapi Nomor dokumen, Pelanggan, Deskripsi produk, dan Tanggal kedaluwarsa.'
                     );
                 }
             } elseif ($docType === DocumentType::COMPANY) {
                 if (trim((string) ($input['document_title'] ?? '')) === '' || trim((string) ($input['issued_by'] ?? '')) === '') {
                     $validator->errors()->add(
                         'company',
-                        'For Original Company Document, please complete Document Title and Issued By.'
+                        'Untuk Dokumen Asli Perusahaan, lengkapi Judul dokumen dan Diterbitkan oleh.'
                     );
                 }
             } elseif ($docType === DocumentType::PRINCIPAL) {
@@ -127,21 +127,21 @@ class StoreAgreementRequest extends FormRequest
                     || trim((string) ($input['principal_name'] ?? '')) === '') {
                     $validator->errors()->add(
                         'principal',
-                        'For Log of Principal Document, please complete Document Title, Issued By, and Principal.'
+                        'Untuk Log Dokumen Principal, lengkapi Judul dokumen, Diterbitkan oleh, dan Principal.'
                     );
                 }
             } elseif ($docType === DocumentType::DRAFTING_REVIEW) {
                 if (trim((string) ($input['customer'] ?? '')) === '' || trim((string) ($input['product_description'] ?? '')) === '') {
                     $validator->errors()->add(
                         'drafting',
-                        'For Log of Requested Drafting or Review, please complete For (Customer Name) and Product.'
+                        'Untuk Log Permintaan Penyusunan atau Review, lengkapi Nama pelanggan dan Produk.'
                     );
                 }
             }
 
             $parentId = (int) ($input['parent_agreement_id'] ?? 0);
             if ($parentId > 0 && ! Agreement::whereKey($parentId)->where('doc_type', DocumentType::DRAFTING_REVIEW)->exists()) {
-                $validator->errors()->add('parent_agreement_id', 'Invalid parent document selected.');
+                $validator->errors()->add('parent_agreement_id', 'Dokumen induk yang dipilih tidak valid.');
             }
         });
     }

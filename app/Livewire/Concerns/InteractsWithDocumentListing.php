@@ -231,15 +231,6 @@ trait InteractsWithDocumentListing
         $this->page++;
     }
 
-    public function toggleSelected(int $id): void
-    {
-        if (in_array($id, $this->selectedIds, true)) {
-            $this->selectedIds = array_values(array_diff($this->selectedIds, [$id]));
-        } else {
-            $this->selectedIds[] = $id;
-        }
-    }
-
     public function toggleSelectAll(): void
     {
         $result = app(AgreementQuery::class)->dashboard(
@@ -258,7 +249,7 @@ trait InteractsWithDocumentListing
 
     public function bulkDeleteSelected(): void
     {
-        $this->bulkDelete($this->selectedIds);
+        $this->bulkDelete(array_map('intval', $this->selectedIds));
     }
 
     public function openModal(string $modal, ?string $uuid = null): void
@@ -384,7 +375,7 @@ trait InteractsWithDocumentListing
             $dates = app(DateFormatter::class);
             $tanggalInput = $dates->parse((string) ($data['tanggal_input'] ?? '')) ?? date('Y-m-d');
             $stamp = $dates->createdByStamp((string) $user->kode_singkatan, $tanggalInput);
-            Toast::success("New note saved and stamped with {$stamp}.");
+            Toast::success("Catatan baru disimpan dengan cap {$stamp}.");
         }
 
         $this->finishListingAction();
@@ -405,7 +396,7 @@ trait InteractsWithDocumentListing
             return;
         }
 
-        Toast::success('Review / Approval / Archive dates updated successfully.');
+        Toast::success('Tanggal review / persetujuan / arsip berhasil diperbarui.');
         $this->finishListingAction();
     }
 
@@ -430,7 +421,7 @@ trait InteractsWithDocumentListing
         $agreement->refresh();
         $uCode = strtoupper((string) $user->kode_singkatan);
         $number = $agreement->no_urut_dokumen ?: $agreement->id;
-        Toast::success("Document Number for #{$number} saved by Bu Fajar ({$uCode}): {$documentNumber}.");
+        Toast::success("Nomor dokumen untuk #{$number} disimpan oleh Bu Fajar ({$uCode}): {$documentNumber}.");
 
         $this->finishListingAction();
     }
@@ -441,14 +432,14 @@ trait InteractsWithDocumentListing
         $agreement = Agreement::where('uuid', $uuid)->first();
 
         if (! $agreement || ! $user->can('delete', $agreement)) {
-            Toast::error('Document record not found.');
+            Toast::error('Data dokumen tidak ditemukan.');
             $this->finishListingAction();
 
             return;
         }
 
         app(DeleteAgreement::class)->execute($agreement);
-        Toast::success('Document deleted successfully.');
+        Toast::success('Dokumen berhasil dihapus.');
 
         $this->finishListingAction();
     }
@@ -458,7 +449,7 @@ trait InteractsWithDocumentListing
         $user = $this->listingUser();
 
         if ($ids === []) {
-            Toast::error('Please select at least 1 document to delete.');
+            Toast::error('Pilih minimal 1 dokumen untuk dihapus.');
             $this->finishListingAction();
 
             return;
@@ -466,9 +457,9 @@ trait InteractsWithDocumentListing
 
         $deleted = app(BulkDeleteAgreements::class)->execute($ids, $user);
         if ($deleted > 0) {
-            Toast::success("Successfully deleted {$deleted} selected document(s).");
+            Toast::success("{$deleted} dokumen terpilih berhasil dihapus.");
         } else {
-            Toast::error('No documents could be deleted.');
+            Toast::error('Tidak ada dokumen yang dapat dihapus.');
         }
 
         $this->selectedIds = [];
@@ -492,7 +483,7 @@ trait InteractsWithDocumentListing
             return;
         }
 
-        Toast::success("Department {$department->kode_dept} added successfully.");
+        Toast::success("Departemen {$department->kode_dept} berhasil ditambahkan.");
         $this->redirectRoute('documents.index', ['dept' => $department->kode_dept ?: 'ALL']);
     }
 

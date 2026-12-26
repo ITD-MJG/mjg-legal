@@ -26,12 +26,12 @@ class DateFormatterTest extends TestCase
 
         $this->assertSame('15/01/2026', $f->formatInput('2026-01-15'));
         $this->assertSame('fallback', $f->formatInput(null, 'fallback'));
-        $this->assertSame('15 JAN 2026', $f->format('2026-01-15'));
+        $this->assertSame('15 Jan 2026', $f->format('2026-01-15'));
         $this->assertSame('N/A', $f->format('2026-01-15', true));
         $this->assertSame('N/A', $f->format(null));
         $this->assertTrue($f->isNa('n/a'));
         $this->assertFalse($f->isNa(''));
-        $this->assertSame('FJR, 15 JAN 2026', $f->createdByStamp('fjr', '2026-01-15'));
+        $this->assertSame('FJR, 15 Jan 2026', $f->createdByStamp('fjr', '2026-01-15'));
     }
 
     public function test_it_formats_multiline_optional_dates_and_preserves_na(): void
@@ -40,7 +40,7 @@ class DateFormatterTest extends TestCase
 
         $this->assertSame("15/01/2026\n02/02/2026\nN/A", $f->formatOptionalInput("2026-01-15\n2026-02-02\nN/A"));
         $this->assertSame('', $f->formatOptionalInput('N/A'));
-        $this->assertSame("15 JAN 2026\nN/A", $f->formatOptional("2026-01-15\nN/A"));
+        $this->assertSame("15 Jan 2026\nN/A", $f->formatOptional("2026-01-15\nN/A"));
         $this->assertSame('-', $f->formatOptional(''));
         $this->assertSame('N/A', $f->formatOptional('N/A'));
     }

@@ -17,7 +17,7 @@ class AgreementFileStore
 
         if (! in_array($ext, self::ALLOWED, true)) {
             throw ValidationException::withMessages([
-                'file_dokumen' => ['File format must be PDF, JPG, PNG, Word, or Excel.'],
+                'file_dokumen' => ['Format berkas harus PDF, JPG, PNG, Word, atau Excel.'],
             ]);
         }
 
@@ -33,7 +33,7 @@ class AgreementFileStore
             $source = $file->getRealPath();
             if (! is_file($source) || ! @copy($source, $target)) {
                 throw ValidationException::withMessages([
-                    'file_dokumen' => ['Unable to store the uploaded document file.'],
+                    'file_dokumen' => ['Berkas dokumen yang diunggah tidak dapat disimpan.'],
                 ]);
             }
             @unlink($source);

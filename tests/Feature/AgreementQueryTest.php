@@ -470,7 +470,7 @@ class AgreementQueryTest extends TestCase
         $this->assertTrue($props['agreements'][3]['is_canceled']);
         $this->assertSame($parent->id, $props['agreements'][2]['parent_doc']['id']);
         $this->assertSame('051.3', $props['agreements'][1]['suggested_child_doc_no']);
-        $this->assertSame('Submission', $pendingRow['status_label']);
+        $this->assertSame('Pengajuan', $pendingRow['status_label']);
         $this->assertSame('badge-pengajuan', $pendingRow['status_badge_class']);
         $this->assertSame('LOG OF REQUESTED DRAFTING OR REVIEW AGREEMENT AND COMPANY DOCUMENTS', $pendingRow['type_label']);
 
@@ -626,14 +626,14 @@ class AgreementQueryTest extends TestCase
         }
 
         Livewire::actingAs($admin)->test(Index::class)
-            ->assertSee('Showing 1 to 15 of 16 results')
-            ->assertSee('Rows per page')
+            ->assertSee('Menampilkan 1–15 dari 16 data')
+            ->assertSee('Baris per halaman')
             ->call('nextPage', 'p')
-            ->assertSee('Showing 16 to 16 of 16 results')
+            ->assertSee('Menampilkan 16–16 dari 16 data')
             ->call('previousPage', 'p')
             ->assertSet('page', 1)
             ->set('perPage', 25)
-            ->assertSee('Showing 1 to 16 of 16 results');
+            ->assertSee('Menampilkan 1–16 dari 16 data');
     }
 
     public function test_expiry_cards_filter_documents_and_keep_their_counts(): void
@@ -673,8 +673,8 @@ class AgreementQueryTest extends TestCase
         $this->assertSame([$older->id, $newer->id], array_column($rows, 'id'));
 
         Livewire::actingAs($admin)->test(\App\Livewire\Documents\Index::class)
-            ->assertSeeInOrder(['Created At', 'Effective'])
-            ->assertSee('05 MAR 2026')
-            ->assertSee('14:07:09');
+            ->assertSeeInOrder(['Dibuat', 'Berlaku'])
+            ->assertSee('05 Mar 2026')
+            ->assertDontSee('14:07:09');
     }
 }

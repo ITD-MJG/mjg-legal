@@ -64,7 +64,7 @@ class CreateAgreementTest extends TestCase
             $this->fail('Expected ValidationException');
         } catch (ValidationException $e) {
             $this->assertStringContainsString(
-                'For Log of Cooperation Agreement, please complete Document Number, Customer, Product Description, and Expiry Date.',
+                'Untuk Log Perjanjian Kerja Sama, lengkapi Nomor dokumen, Pelanggan, Deskripsi produk, dan Tanggal kedaluwarsa.',
                 implode(' ', $e->errors()['cooperation'] ?? $e->validator->errors()->all())
             );
         }
@@ -77,7 +77,7 @@ class CreateAgreementTest extends TestCase
                 $this->validatePayload($payload);
                 $this->fail('Expected ValidationException');
             } catch (ValidationException $e) {
-                $this->assertContains('Invalid date format. Please use dd/mm/yyyy.', $e->validator->errors()->all());
+                $this->assertContains('Format tanggal tidak valid. Gunakan dd/mm/yyyy.', $e->validator->errors()->all());
             }
         }
     }
@@ -105,7 +105,7 @@ class CreateAgreementTest extends TestCase
             $this->validatePayload(['doc_type' => 'COMPANY', 'department' => 'LAC', 'document_title' => '', 'issued_by' => '']);
             $this->fail('Expected ValidationException');
         } catch (ValidationException $e) {
-            $this->assertContains('For Original Company Document, please complete Document Title and Issued By.', $e->validator->errors()->all());
+            $this->assertContains('Untuk Dokumen Asli Perusahaan, lengkapi Judul dokumen dan Diterbitkan oleh.', $e->validator->errors()->all());
         }
 
         $principal = $action->execute([
@@ -124,15 +124,15 @@ class CreateAgreementTest extends TestCase
         $this->assertSame('Principal Deal', $principal->product_description);
         $this->assertSame('SELESAI', $principal->status_proses);
         $this->assertNotEmpty($principal->tanggal_selesai);
-        $this->assertSame("15 JAN 2026 :\nFollow up", $principal->note);
-        $this->assertStringContainsString(', 15 JAN 2026', $principal->created_by_log);
+        $this->assertSame("15 Jan 2026 :\nFollow up", $principal->note);
+        $this->assertStringContainsString(', 15 Jan 2026', $principal->created_by_log);
         $this->assertSame('2026-01-15', AgreementHistory::where('agreement_id', $principal->id)->first()->tanggal_input);
 
         try {
             $this->validatePayload(['doc_type' => 'PRINCIPAL', 'department' => 'RA', 'document_title' => 'T', 'issued_by' => 'I']);
             $this->fail('Expected ValidationException');
         } catch (ValidationException $e) {
-            $this->assertContains('For Log of Principal Document, please complete Document Title, Issued By, and Principal.', $e->validator->errors()->all());
+            $this->assertContains('Untuk Log Dokumen Principal, lengkapi Judul dokumen, Diterbitkan oleh, dan Principal.', $e->validator->errors()->all());
         }
     }
 
@@ -178,7 +178,7 @@ class CreateAgreementTest extends TestCase
         $this->assertSame('2026-01-15', $child->requested_date);
         $this->assertSame('N/A', $child->review_sent_1);
         $history = AgreementHistory::where('agreement_id', $child->id)->first();
-        $this->assertStringContainsString('[Submitted by '.strtoupper($user->kode_singkatan).' — Menunggu pengisian Document Number oleh Bu Fajar (Superadmin)]', $history->catatan);
+        $this->assertStringContainsString('[Diajukan oleh '.strtoupper($user->kode_singkatan).' — Menunggu pengisian nomor dokumen oleh Bu Fajar (Superadmin)]', $history->catatan);
         $this->assertSame('CANCELED', $child->status_proses);
 
         $legacy = $this->user('user');
@@ -189,7 +189,7 @@ class CreateAgreementTest extends TestCase
             $this->validatePayload(['doc_type' => 'DRAFTING_REVIEW', 'department' => 'MBB', 'customer' => '', 'product_description' => '']);
             $this->fail('Expected ValidationException');
         } catch (ValidationException $e) {
-            $this->assertContains('For Log of Requested Drafting or Review, please complete For (Customer Name) and Product.', $e->validator->errors()->all());
+            $this->assertContains('Untuk Log Permintaan Penyusunan atau Review, lengkapi Nama pelanggan dan Produk.', $e->validator->errors()->all());
         }
 
         $this->expectException(AuthorizationException::class);

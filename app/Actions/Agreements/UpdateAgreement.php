@@ -45,7 +45,7 @@ class UpdateAgreement
     public function execute(Agreement $agreement, array $input, User $user, ?UploadedFile $file = null): Agreement
     {
         if (! $user->can('update', $agreement)) {
-            throw new AuthorizationException('This action is unauthorized.');
+            throw new AuthorizationException('Anda tidak berwenang melakukan tindakan ini.');
         }
 
         $data = $agreement->toArray();
@@ -85,13 +85,13 @@ class UpdateAgreement
         } elseif ($docType === DocumentType::DRAFTING_REVIEW) {
             if ($customer === '' || $productDescription === '') {
                 throw ValidationException::withMessages([
-                    'drafting' => ['For Log of Requested Drafting or Review, please complete For (Customer Name) and Product.'],
+                    'drafting' => ['Untuk Log Permintaan Penyusunan atau Review, lengkapi Nama pelanggan dan Produk.'],
                 ]);
             }
             $extracted = $this->draftingPayload->extract($input);
             if ($extracted['invalid']) {
                 throw ValidationException::withMessages([
-                    'doc_type' => ['Invalid date format in Review / Approval / Archive dates. Please use dd/mm/yyyy.'],
+                    'doc_type' => ['Format tanggal Review / Persetujuan / Arsip tidak valid. Gunakan dd/mm/yyyy.'],
                 ]);
             }
             $draftingPayload = $extracted['data'];
@@ -117,7 +117,7 @@ class UpdateAgreement
                     $effectiveDate = $this->dates->parse($rawEffective);
                     if ($rawEffective !== '' && $effectiveDate === null) {
                         throw ValidationException::withMessages([
-                            'effective_date' => ['Invalid Effective Date format. Please use dd/mm/yyyy.'],
+                            'effective_date' => ['Format tanggal berlaku tidak valid. Gunakan dd/mm/yyyy.'],
                         ]);
                     }
                     if ($effectiveDate === null) {
@@ -139,7 +139,7 @@ class UpdateAgreement
                     $expiryDate = $this->dates->parse($rawExpiry);
                     if ($rawExpiry !== '' && $expiryDate === null) {
                         throw ValidationException::withMessages([
-                            'expiry_date' => ['Invalid Expiry Date format. Please use dd/mm/yyyy.'],
+                            'expiry_date' => ['Format tanggal kedaluwarsa tidak valid. Gunakan dd/mm/yyyy.'],
                         ]);
                     }
                     if ($expiryDate === null) {
@@ -230,7 +230,7 @@ class UpdateAgreement
                 'user_id' => $user->id,
                 'kode_singkatan' => $userCode,
                 'tanggal_input' => $today,
-                'catatan' => 'Document details updated.',
+                'catatan' => 'Rincian dokumen diperbarui.',
                 'aksi' => 'EDIT',
             ]);
 
@@ -243,7 +243,7 @@ class UpdateAgreement
                     'user_id' => $user->id,
                     'kode_singkatan' => $userCode,
                     'tanggal_input' => $today,
-                    'catatan' => "Document Number diisi/diperbarui oleh Bu Fajar ({$userCode}): {$documentNumber}",
+                    'catatan' => "Nomor dokumen diisi/diperbarui oleh Bu Fajar ({$userCode}): {$documentNumber}",
                     'aksi' => 'FILL_DOC_NO',
                 ]);
             }
@@ -251,9 +251,9 @@ class UpdateAgreement
             if ($statusProses !== $oldStatus) {
                 $oldLabel = ProcessStatus::tryFrom($oldStatus)?->label() ?? $oldStatus;
                 $newLabel = ProcessStatus::tryFrom($statusProses)?->label() ?? $statusProses;
-                $message = "Status changed from [{$oldLabel}] to [{$newLabel}].";
+                $message = "Status diubah dari [{$oldLabel}] menjadi [{$newLabel}].";
                 if ($statusProses === 'SELESAI' && $tanggalSelesai) {
-                    $message .= ' (Completion Date: '.$this->dates->format($tanggalSelesai).')';
+                    $message .= ' (Tanggal selesai: '.$this->dates->format($tanggalSelesai).')';
                 }
                 AgreementHistory::create([
                     'agreement_id' => $agreement->id,

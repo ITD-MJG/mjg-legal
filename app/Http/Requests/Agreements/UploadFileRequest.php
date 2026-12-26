@@ -32,14 +32,14 @@ class UploadFileRequest extends FormRequest
                 'nullable',
                 function (string $attribute, mixed $value, Closure $fail): void {
                     if (! $value instanceof UploadedFile) {
-                        $fail('File format must be PDF, JPG, PNG, Word, or Excel.');
+                        $fail('Format berkas harus PDF, JPG, PNG, Word, atau Excel.');
 
                         return;
                     }
 
                     $ext = strtolower($value->getClientOriginalExtension());
                     if (! in_array($ext, self::ALLOWED_EXTENSIONS, true)) {
-                        $fail('File format must be PDF, JPG, PNG, Word, or Excel.');
+                        $fail('Format berkas harus PDF, JPG, PNG, Word, atau Excel.');
                     }
                 },
             ],

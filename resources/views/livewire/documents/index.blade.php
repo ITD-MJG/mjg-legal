@@ -1,11 +1,10 @@
 <div class="space-y-5">
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div class="space-y-1">
-            <h1 class="text-2xl font-semibold tracking-tight">Documents</h1>
-            <p class="text-sm text-muted-foreground">Manage legal documents, monitor statuses, and track expiry dates.</p>
+            <h1 class="text-2xl font-semibold tracking-tight">Dokumen</h1>
         </div>
         <div class="flex flex-wrap gap-2">
-            <a href="{{ route('documents.create') }}" class="btn">+ Add New Document</a>
+            <a href="{{ route('documents.create') }}" class="btn">+ Tambah Dokumen</a>
         </div>
     </div>
 

@@ -42,9 +42,9 @@ class StatusWorkflow
             'tanggal_selesai' => $new === 'SELESAI' ? $today : null,
         ]);
 
-        $message = 'Status changed from ['.ProcessStatus::from($old)->label().'] to ['.ProcessStatus::from($new)->label().'].';
+        $message = 'Status diubah dari ['.ProcessStatus::from($old)->label().'] menjadi ['.ProcessStatus::from($new)->label().'].';
         if ($new === 'SELESAI') {
-            $message .= ' (Completion Date: '.$this->dates->format($today).')';
+            $message .= ' (Tanggal selesai: '.$this->dates->format($today).')';
         }
 
         AgreementHistory::create([

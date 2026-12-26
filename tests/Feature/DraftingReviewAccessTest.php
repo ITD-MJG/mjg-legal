@@ -374,7 +374,7 @@ class DraftingReviewAccessTest extends TestCase
             ->assertRedirect(route('documents.index'))
             ->assertDontSee('PT Drafting Viewer');
         $this->assertSame('error', session('toasts.0.category'));
-        $this->assertStringContainsString('not found', (string) session('toasts.0.description'));
+        $this->assertStringContainsString('tidak ditemukan', (string) session('toasts.0.description'));
         $this->actingAs($legacy)->get('/documents/'.$drafting->uuid.'/edit')
             ->assertRedirect(route('documents.index'));
         Livewire::actingAs($legacy)

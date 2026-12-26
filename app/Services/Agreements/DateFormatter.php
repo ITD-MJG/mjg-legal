@@ -4,6 +4,16 @@ namespace App\Services\Agreements;
 
 class DateFormatter
 {
+    private const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+    private const INDONESIAN_MONTHS = ['mei' => 'May', 'agu' => 'Aug', 'okt' => 'Oct', 'des' => 'Dec'];
+
+    /** Display form with Indonesian month names, e.g. "21 Des 2026". */
+    public static function human(int $timestamp): string
+    {
+        return date('d ', $timestamp).self::MONTHS[(int) date('n', $timestamp) - 1].date(' Y', $timestamp);
+    }
+
     public function parse(?string $value): ?string
     {
         $value = trim((string) $value);
@@ -20,7 +30,11 @@ class DateFormatter
             return $value;
         }
 
-        $timestamp = strtotime($value);
+        $timestamp = strtotime((string) preg_replace_callback(
+            '/\b(mei|agu|okt|des)\b/i',
+            fn (array $m): string => self::INDONESIAN_MONTHS[strtolower($m[1])],
+            $value
+        ));
 
         return $timestamp === false ? null : date('Y-m-d', $timestamp);
     }
@@ -41,7 +55,7 @@ class DateFormatter
         $normalized = $this->parse($date) ?? $date;
         $timestamp = strtotime($normalized);
 
-        return $timestamp === false ? 'N/A' : strtoupper(date('d M Y', $timestamp));
+        return $timestamp === false ? 'N/A' : self::human($timestamp);
     }
 
     public function isNa(?string $value): bool
@@ -116,6 +130,6 @@ class DateFormatter
         $normalized = $date ? ($this->parse($date) ?? $date) : null;
         $timestamp = $normalized ? (strtotime($normalized) ?: time()) : time();
 
-        return $code.', '.strtoupper(date('d M Y', $timestamp));
+        return $code.', '.self::human($timestamp);
     }
 }

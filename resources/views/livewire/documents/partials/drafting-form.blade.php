@@ -1,21 +1,21 @@
 @if ($doc_type === 'DRAFTING_REVIEW')
     <section class="card">
         <header class="border-b pb-4">
-            <h2>Drafting / Review Log</h2>
+            <h2>Log penyusunan / review</h2>
         </header>
         <section class="grid gap-4 md:grid-cols-2">
             <div class="space-y-1" role="group">
-                <label for="parent_agreement_id">Parent Agreement</label>
+                <label for="parent_agreement_id">Perjanjian induk</label>
                 <select id="parent_agreement_id" wire:model="parent_agreement_id" class="select w-full">
-                    <option value="">-- No Parent --</option>
+                    <option value="">-- Tanpa induk --</option>
                     @foreach ($draftingParents as $parent)
-                        <option value="{{ $parent['id'] ?? '' }}" @selected((string) $parent_agreement_id === (string) ($parent['id'] ?? ''))>{{ ($parent['document_number'] ?? '') !== '' ? $parent['document_number'] : '(no number)' }} - {{ ($parent['customer'] ?? '') !== '' ? $parent['customer'] : ($parent['product_description'] ?? '') }}</option>
+                        <option value="{{ $parent['id'] ?? '' }}" @selected((string) $parent_agreement_id === (string) ($parent['id'] ?? ''))>{{ ($parent['document_number'] ?? '') !== '' ? $parent['document_number'] : '(tanpa nomor)' }} - {{ ($parent['customer'] ?? '') !== '' ? $parent['customer'] : ($parent['product_description'] ?? '') }}</option>
                     @endforeach
                 </select>
                 @error('parent_agreement_id') <p role="alert" class="text-xs text-destructive">{{ $message }}</p> @enderror
             </div>
             <div class="space-y-1" role="group">
-                <label for="form_of_agreement">Form of Agreement</label>
+                <label for="form_of_agreement">Bentuk perjanjian</label>
                 <input id="form_of_agreement" type="text" wire:model="form_of_agreement" class="input w-full" list="formOfAgreementList">
                 <datalist id="formOfAgreementList">
                     <option value="Perjanjian Kerjasama"></option>
@@ -29,7 +29,7 @@
             @foreach ($draftingFields as $field)
                 @php $naValue = ! empty($this->{$field.'_na'}); @endphp
                 <div class="space-y-1" role="group">
-                    <label for="{{ $field }}">{{ ucwords(str_replace('_', ' ', $field)) }}</label>
+                    <label for="{{ $field }}">{{ \App\Enums\DraftingField::from($field)->label() }}</label>
                     <div class="flex items-center gap-2">
                         @if (in_array($field, ['requested_date', 'archived_lac_date'], true))
                             <textarea id="{{ $field }}" wire:model="{{ $field }}" class="textarea w-full" rows="2" placeholder="dd/mm/yyyy" @disabled($naValue)></textarea>
