@@ -328,7 +328,6 @@ class Detail extends Component
         $statusMeta = ProcessStatus::tryFrom(strtoupper(trim((string) ($agr['status_proses'] ?? ProcessStatus::PENGAJUAN->value))))
             ?->meta() ?? ProcessStatus::PENGAJUAN->meta();
         $histories = AgreementHistory::where('agreement_id', $id)->orderBy('id', 'asc')->get()->map->toArray()->all();
-        $backUrl = route('documents.index', ['dept' => $agr['department'] ?? 'ALL', 'doc_type' => $docType]);
 
         $parentAgreement = null;
         $suggestedChildDocNo = null;
@@ -357,7 +356,6 @@ class Detail extends Component
             'expFormatted' => $expFormatted,
             'statusMeta' => $statusMeta,
             'histories' => $histories,
-            'backUrl' => $backUrl,
             'uCode' => $uCode,
             'parentAgreement' => $parentAgreement,
             'suggestedChildDocNo' => $suggestedChildDocNo,

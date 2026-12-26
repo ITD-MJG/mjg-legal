@@ -1,4 +1,4 @@
-<div class="space-y-5">
+<div class="space-y-5" x-data x-on:pagehide.window="sessionStorage.setItem('documents.listUrl', location.href)">
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div class="space-y-1">
             <h1 class="text-2xl font-semibold tracking-tight">Dokumen</h1>

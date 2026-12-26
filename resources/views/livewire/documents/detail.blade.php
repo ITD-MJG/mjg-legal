@@ -1,6 +1,8 @@
 <div class="space-y-5">
     <div class="space-y-3">
-        <a href="{{ $backUrl ?: route('documents.index') }}" class="btn w-fit print:hidden" data-variant="outline">
+        {{-- Returns to the list with the user's own filters, sort and page. --}}
+        <a href="{{ route('documents.index') }}" class="btn w-fit print:hidden" data-variant="outline" wire:ignore
+            x-data x-init="$el.href = sessionStorage.getItem('documents.listUrl') || $el.href">
             <x-heroicon name="arrow-left" class="size-4" />
             <span>Kembali</span>
         </a>
