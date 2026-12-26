@@ -13,7 +13,7 @@ class ToastTest extends TestCase
 
         $this->assertSame([[
             'category' => 'success',
-            'title' => 'Success',
+            'title' => 'Berhasil',
             'description' => 'Saved.',
         ]], session(Toast::SESSION_KEY));
 
@@ -29,10 +29,10 @@ class ToastTest extends TestCase
         Toast::success('Account approved.', 'Approved');
 
         $this->assertSame([
-            ['category' => 'success', 'title' => 'Success', 'description' => 'Result saved.'],
-            ['category' => 'error', 'title' => 'Error', 'description' => 'Something broke.'],
-            ['category' => 'warning', 'title' => 'Warning', 'description' => 'Be careful.'],
-            ['category' => 'info', 'title' => 'Information', 'description' => 'Heads up.'],
+            ['category' => 'success', 'title' => 'Berhasil', 'description' => 'Result saved.'],
+            ['category' => 'error', 'title' => 'Gagal', 'description' => 'Something broke.'],
+            ['category' => 'warning', 'title' => 'Peringatan', 'description' => 'Be careful.'],
+            ['category' => 'info', 'title' => 'Informasi', 'description' => 'Heads up.'],
             ['category' => 'success', 'title' => 'Approved', 'description' => 'Account approved.'],
         ], session(Toast::SESSION_KEY));
     }
@@ -54,7 +54,7 @@ class ToastTest extends TestCase
         Toast::error('Boom.');
 
         $this->blade('<x-toaster />')
-            ->assertSee('<ol id="toaster" class="toaster" role="list" aria-label="Notifications" data-align="center">', false)
+            ->assertSee('<ol id="toaster" class="toaster" role="list" aria-label="Notifikasi" data-align="center">', false)
             ->assertSee('data-category="success"', false)
             ->assertSee('data-category="error"', false)
             ->assertSee('<h2>Done</h2>', false)
@@ -62,7 +62,7 @@ class ToastTest extends TestCase
             ->assertSee('role="status"', false)
             ->assertSee('role="alert"', false)
             ->assertSee('data-duration="5000"', false)
-            ->assertDontSee('<h2>Error</h2>', false)
+            ->assertDontSee('<h2>Gagal</h2>', false)
             ->assertSeeInOrder(['Done', 'Saved.', 'Boom.']);
     }
 
@@ -83,12 +83,12 @@ class ToastTest extends TestCase
     public function test_toast_component_renders_status_role_and_content(): void
     {
         $this->blade('<x-toast :toast="$toast" />', [
-            'toast' => ['category' => 'info', 'title' => 'Information', 'description' => 'Heads up.'],
+            'toast' => ['category' => 'info', 'title' => 'Informasi', 'description' => 'Heads up.'],
         ])
             ->assertSee('class="toast"', false)
             ->assertSee('data-category="info"', false)
             ->assertSee('role="status"', false)
-            ->assertDontSee('<h2>Information</h2>', false)
+            ->assertDontSee('<h2>Informasi</h2>', false)
             ->assertSee('<p>Heads up.</p>', false)
             ->assertSee('aria-hidden="true"', false);
     }

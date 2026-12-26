@@ -588,7 +588,7 @@ class MedquestSystemTest extends TestCase
         $dataset = $deadline->viewData('dataset');
         $texts = $rowTexts($dataset);
         $this->assertSame('MJG-EXP-DL-LAC-'.$todayDocCode, $dataset['form_meta']['doc_no']);
-        $this->assertSame('DEADLINE MONITORING (H-90 TO H-0)', $dataset['title']);
+        $this->assertSame('JATUH TEMPO DALAM 90 HARI', $dataset['title']);
         $this->assertStringContainsString('RS Medquest Export Test', $texts);
         $this->assertStringNotContainsString('ITD Secret Customer', $texts);
 

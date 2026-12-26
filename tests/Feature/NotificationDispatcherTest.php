@@ -152,7 +152,7 @@ class NotificationDispatcherTest extends TestCase
         $result = app(NotificationDispatcher::class)->dispatchAgreementNotification($agreement, 'H-30');
 
         $this->assertFalse($result['success']);
-        $this->assertSame('No valid recipient email addresses found.', $result['message']);
+        $this->assertSame('Tidak ada alamat email penerima yang valid.', $result['message']);
         $this->assertSame([], $result['results']);
         $this->assertSame(0, EmailNotification::count());
     }

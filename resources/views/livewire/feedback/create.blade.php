@@ -1,7 +1,7 @@
 <div class="space-y-5">
     <div class="space-y-1">
-        <h1 class="text-2xl font-semibold tracking-tight">Feedback</h1>
-        <p class="text-sm text-muted-foreground">Kirim satu feedback untuk setiap temuan.</p>
+        <h1 class="text-2xl font-semibold tracking-tight">Masukan</h1>
+        <p class="text-sm text-muted-foreground">Kirim satu masukan untuk setiap temuan.</p>
     </div>
 
     <form wire:submit="send" class="max-w-2xl">
@@ -51,7 +51,7 @@
                     @enderror
                 </div>
                 <div class="space-y-1" role="group">
-                    <label for="screenshot">Screenshot (opsional, maks. 5 MB)</label>
+                    <label for="screenshot">Tangkapan layar (opsional, maks. 5 MB)</label>
                     <input id="screenshot" type="file" wire:model="screenshot" class="input w-full" accept="image/*">
                     <p wire:loading wire:target="screenshot" class="text-xs text-muted-foreground">Mengunggah…</p>
                     @error('screenshot')
@@ -63,7 +63,7 @@
                 @enderror
             </section>
             <footer class="justify-end">
-                <button type="submit" class="btn" wire:loading.attr="disabled" wire:target="send,screenshot">Kirim Feedback</button>
+                <button type="submit" class="btn" wire:loading.attr="disabled" wire:target="send,screenshot">Kirim masukan</button>
             </footer>
         </section>
     </form>

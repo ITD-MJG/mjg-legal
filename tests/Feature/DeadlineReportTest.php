@@ -33,7 +33,7 @@ class DeadlineReportTest extends TestCase
             'dateRangeText' => '',
         ]);
 
-        $this->assertSame('DEADLINE MONITORING (H-90 TO H-0)', $report['title']);
+        $this->assertSame('JATUH TEMPO DALAM 90 HARI', $report['title']);
         $this->assertSame('Deadline Monitoring', $report['sheet_title']);
         $this->assertStringStartsWith('Medquest_Deadlines_MHO_', $report['filename']);
         $this->assertCount(9, $report['columns']);
@@ -41,7 +41,7 @@ class DeadlineReportTest extends TestCase
         $this->assertCount(1, $report['rows']);
         $this->assertSame('MHO', $report['rows'][0]['cells'][1]['text']);
         $this->assertSame('RSUPN Cipto'."\n".'Analyzer', $report['rows'][0]['cells'][3]['text']);
-        $this->assertSame('5 Days Left', $report['rows'][0]['cells'][6]['text']);
+        $this->assertSame('Sisa 5 hari', $report['rows'][0]['cells'][6]['text']);
         $this->assertNotSame('', $report['form_meta']['doc_no']);
         $this->assertStringContainsString('DL', $report['form_meta']['doc_no']);
     }
@@ -50,7 +50,7 @@ class DeadlineReportTest extends TestCase
     {
         $report = app(DeadlineReport::class)->build([]);
 
-        $this->assertSame('DEADLINE MONITORING (H-90 TO H-0)', $report['title']);
+        $this->assertSame('JATUH TEMPO DALAM 90 HARI', $report['title']);
         $this->assertSame([], $report['rows']);
         $this->assertStringStartsWith('Medquest_Deadlines_ALL_', $report['filename']);
     }

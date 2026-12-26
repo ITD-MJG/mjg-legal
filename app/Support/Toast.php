@@ -9,10 +9,10 @@ class Toast
     private static ?array $pendingToasts = null;
 
     private const DEFAULT_TITLES = [
-        'success' => 'Success',
-        'error' => 'Error',
-        'warning' => 'Warning',
-        'info' => 'Information',
+        'success' => 'Berhasil',
+        'error' => 'Gagal',
+        'warning' => 'Peringatan',
+        'info' => 'Informasi',
     ];
 
     public static function success(string $description, ?string $title = null): void

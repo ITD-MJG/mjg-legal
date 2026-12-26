@@ -8,7 +8,7 @@ use Livewire\Attributes\Title;
 use Livewire\WithPagination;
 
 #[Layout('components.layouts.app')]
-#[Title('Notifications')]
+#[Title('Notifikasi')]
 class All extends Bell
 {
     use WithPagination;

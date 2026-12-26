@@ -27,7 +27,7 @@ class MailSender
         ?string &$error = null,
     ): bool {
         if (! filter_var($to, FILTER_VALIDATE_EMAIL)) {
-            $error = 'Invalid recipient email address.';
+            $error = 'Alamat email penerima tidak valid.';
 
             return false;
         }

@@ -16,7 +16,7 @@ class AuthController extends Controller
             return redirect()->route($request->user()->can('manage-user-approvals') ? 'settings.users.index' : 'dashboard.index');
         }
 
-        $this->flash('error', 'Account creation is restricted to Superadmin only.');
+        $this->flash('error', 'Pembuatan akun hanya dapat dilakukan oleh Superadmin.');
 
         return redirect()->route('login');
     }
@@ -34,7 +34,7 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        $this->flash('success', 'You have been signed out.');
+        $this->flash('success', 'Anda sudah keluar.');
 
         return redirect()->route('login');
     }
@@ -51,7 +51,7 @@ class AuthController extends Controller
             (string) $request->input('new_password', '')
         );
 
-        $this->flash('success', 'Password updated successfully.');
+        $this->flash('success', 'Kata sandi berhasil diperbarui.');
 
         return redirect()->back();
     }

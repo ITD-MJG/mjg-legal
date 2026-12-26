@@ -1,9 +1,9 @@
-<x-layouts.guest title="Registration Pending">
+<x-layouts.guest title="Menunggu persetujuan">
     <div class="card mx-auto w-full max-w-md">
         <header>
-            <h1 class="text-xl font-semibold">Account Registration Received</h1>
+            <h1 class="text-xl font-semibold">Pendaftaran akun diterima</h1>
             <p class="text-sm text-muted-foreground">
-                Your account is waiting for Superadmin approval. You will be able to sign in once approved.
+                Akun Anda menunggu persetujuan Superadmin. Anda dapat masuk setelah disetujui.
             </p>
         </header>
         <section class="space-y-4">
@@ -11,15 +11,15 @@
                 @php $pending = (array) $pendingInfo; @endphp
                 <dl class="space-y-2 rounded-md border p-3 text-sm">
                     <div class="flex justify-between gap-4">
-                        <dt class="text-muted-foreground">Name</dt>
+                        <dt class="text-muted-foreground">Nama</dt>
                         <dd class="font-medium">{{ $pending['nama_lengkap'] ?? '' }}</dd>
                     </div>
                     <div class="flex justify-between gap-4">
-                        <dt class="text-muted-foreground">User Code</dt>
+                        <dt class="text-muted-foreground">Kode pengguna</dt>
                         <dd class="font-medium">{{ $pending['kode_singkatan'] ?? '' }}</dd>
                     </div>
                     <div class="flex justify-between gap-4">
-                        <dt class="text-muted-foreground">Department</dt>
+                        <dt class="text-muted-foreground">Departemen</dt>
                         <dd class="font-medium">{{ $pending['departemen'] ?? '' }}</dd>
                     </div>
                     <div class="flex justify-between gap-4">
@@ -29,7 +29,7 @@
                 </dl>
             @endif
 
-            <a href="{{ route('login') }}" class="btn w-full" data-variant="outline">Back to Sign In</a>
+            <a href="{{ route('login') }}" class="btn w-full" data-variant="outline">Kembali ke halaman masuk</a>
         </section>
     </div>
 </x-layouts.guest>

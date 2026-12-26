@@ -27,7 +27,7 @@ class NotificationMessageTest extends TestCase
             'expiry_date' => '2026-06-15',
             'expiry_date_na' => 0,
             'note' => 'Renewal note',
-            'created_by_log' => 'FJR, 01 JAN 2026',
+            'created_by_log' => 'FJR, 01 Jan 2026',
             'notif_h90_sent_at' => null,
             'notif_h60_sent_at' => null,
             'notif_h30_sent_at' => null,
@@ -42,18 +42,18 @@ class NotificationMessageTest extends TestCase
     {
         $withTitle = $this->agreement();
         $this->assertSame(
-            '[MEDQUEST H-7] Deadline Reminder (15 JUN 2026) - Dept MHO - Supply Agreement',
+            '[MEDQUEST H-7] Pengingat tenggat (15 Jun 2026) - Dept MHO - Supply Agreement',
             MessageBuilder::expirySubject($withTitle, 'H-7', 7)
         );
 
         $this->assertSame(
-            '[MEDQUEST HARI H (H-0)] Deadline Reminder (15 JUN 2026) - Dept MHO - Supply Agreement',
+            '[MEDQUEST HARI H (H-0)] Pengingat tenggat (15 Jun 2026) - Dept MHO - Supply Agreement',
             MessageBuilder::expirySubject($withTitle, 'H-0', 0)
         );
 
         $withoutTitle = $this->agreement(['document_title' => null, 'customer' => 'PT Customer Only']);
         $this->assertSame(
-            '[MEDQUEST H-30] Deadline Reminder (15 JUN 2026) - Dept MHO - PT Customer Only',
+            '[MEDQUEST H-30] Pengingat tenggat (15 Jun 2026) - Dept MHO - PT Customer Only',
             MessageBuilder::expirySubject($withoutTitle, 'H-30', 25)
         );
     }
@@ -69,14 +69,14 @@ class NotificationMessageTest extends TestCase
 
         $h0 = MessageBuilder::expiryHtml($agreement, $recipient, 'H-0', 0);
         $this->assertStringContainsString('#b91c1c', $h0);
-        $this->assertStringContainsString('TODAY IS THE EXPIRY DEADLINE (HARI H / H-0) - IMMEDIATE ACTION REQUIRED!', $h0);
-        $this->assertStringContainsString('DOCUMENT DEADLINE REMINDER: HARI H (H-0)', $h0);
+        $this->assertStringContainsString('HARI INI TENGGAT KEDALUWARSA (HARI H / H-0) - PERLU TINDAKAN SEGERA!', $h0);
+        $this->assertStringContainsString('PENGINGAT TENGGAT DOKUMEN: HARI H (H-0)', $h0);
         $this->assertStringContainsString('LOG OF COOPERATION AGREEMENT', $h0);
         $this->assertStringContainsString('Fajar &lt;Admin&gt; (FJR)', $h0);
         $this->assertStringContainsString('PT &lt;script&gt;alert(1)&lt;/script&gt;', $h0);
         $this->assertStringNotContainsString('<script>alert(1)</script>', $h0);
         $this->assertStringContainsString('Line 1<br />', $h0);
-        $this->assertStringContainsString('15 JUN 2026 (HARI H (H-0))', $h0);
+        $this->assertStringContainsString('15 Jun 2026 (HARI H (H-0))', $h0);
         $this->assertStringContainsString('background:#fef08a', $h0);
         $this->assertStringContainsString('HARI H', $h0);
         $this->assertStringContainsString(route('documents.index', ['dept' => 'MHO']), $h0);
@@ -89,19 +89,19 @@ class NotificationMessageTest extends TestCase
         $recipient = ['nama_lengkap' => 'FJR', 'kode_singkatan' => 'FJR', 'email' => 'fjr@example.com'];
 
         $cases = [
-            'H-3' => [2, '#dc2626', 'URGENT ACTION REQUIRED!'],
-            'H-7' => [5, '#ea580c', 'Immediate Follow-up Needed'],
-            'H-14' => [10, '#d97706', 'Final Renewal Preparation'],
-            'H-30' => [20, '#ca8a04', '1-Month Pre-Expiry Review'],
-            'H-60' => [45, '#0284c7', '2-Month Expiry Reminder'],
-            'H-90' => [80, '#4f46e5', '3-Month Early Expiry Notice'],
+            'H-3' => [2, '#dc2626', 'PERLU TINDAKAN MENDESAK!'],
+            'H-7' => [5, '#ea580c', 'Perlu tindak lanjut segera'],
+            'H-14' => [10, '#d97706', 'Persiapan akhir perpanjangan'],
+            'H-30' => [20, '#ca8a04', 'Tinjauan 1 bulan sebelum kedaluwarsa'],
+            'H-60' => [45, '#0284c7', 'Pengingat kedaluwarsa 2 bulan'],
+            'H-90' => [80, '#4f46e5', 'Pemberitahuan awal 3 bulan sebelum kedaluwarsa'],
         ];
 
         foreach ($cases as $milestone => [$days, $color, $copy]) {
             $html = MessageBuilder::expiryHtml($agreement, $recipient, $milestone, $days);
             $this->assertStringContainsString($color, $html, $milestone);
             $this->assertStringContainsString($copy, $html, $milestone);
-            $this->assertStringContainsString($days.' Days Left ('.$milestone.')', $html, $milestone);
+            $this->assertStringContainsString('Sisa '.$days.' hari ('.$milestone.')', $html, $milestone);
         }
     }
 

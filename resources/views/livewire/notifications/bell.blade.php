@@ -2,11 +2,11 @@
     <button
         type="button"
         id="notification-bell-trigger"
-        class="btn relative"
+        class="btn relative aria-expanded:before:hidden"
         data-variant="ghost"
         data-size="icon-lg"
-        aria-label="Notifications"
-        data-tooltip="Notifications"
+        aria-label="Notifikasi"
+        data-tooltip="Notifikasi"
         data-side="bottom"
         data-align="end"
         aria-haspopup="menu"
@@ -32,23 +32,25 @@
         <div role="menu" id="notification-bell-menu" class="flex min-h-0 flex-1 flex-col" aria-labelledby="notification-bell-trigger">
             <div class="shrink-0 border-b border-border">
                 <div class="flex items-center justify-between gap-2 px-4 pb-1.5 pt-3">
-                    <span class="text-sm font-semibold">Notifications</span>
+                    <span class="text-sm font-semibold">Notifikasi</span>
                     @if ($unreadCount > 0)
-                        <span class="text-xs font-medium text-muted-foreground">{{ $unreadCount }} unread</span>
+                        <span class="text-xs font-medium text-muted-foreground">{{ $unreadCount }} belum dibaca</span>
                     @endif
                 </div>
+                @if ($notificationCount > 0)
                 <div class="flex items-center gap-1 px-2 pb-2">
                     <button type="button" class="btn flex-1 justify-center whitespace-nowrap" data-variant="ghost" data-size="sm"
                         wire:click="markAllAsRead" @disabled($unreadCount === 0)>
                         <x-heroicon name="check" class="size-4" />
-                        <span>Mark all as read</span>
+                        <span>Tandai semua dibaca</span>
                     </button>
                     <button type="button" class="btn flex-1 justify-center whitespace-nowrap" data-variant="ghost" data-size="sm"
-                        x-on:click="$dispatch('confirm-delete', { title: 'Confirm Clear', label: 'Clear', message: @js('Clear all notifications?'), action: () => $wire.clearAll() })" @disabled($notificationCount === 0)>
+                        x-on:click="$dispatch('confirm-delete', { title: 'Konfirmasi hapus', label: 'Hapus', message: @js('Hapus semua notifikasi?'), action: () => $wire.clearAll() })">
                         <x-heroicon name="trash" class="size-4" />
-                        <span>Clear notifications</span>
+                        <span>Hapus notifikasi</span>
                     </button>
                 </div>
+                @endif
             </div>
 
             @if (count($notifications) === 0)
@@ -56,8 +58,7 @@
                     <span class="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
                         <x-heroicon name="bell" class="size-5" />
                     </span>
-                    <p class="text-sm font-medium">No new notifications</p>
-                    <p class="text-xs text-muted-foreground">You're all caught up.</p>
+                    <p class="text-sm font-medium">Tidak ada notifikasi</p>
                 </div>
             @else
                 <div class="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
@@ -69,7 +70,7 @@
 
             <a href="{{ route('notifications.all') }}" role="menuitem"
                 class="flex shrink-0 items-center justify-center gap-2 border-t border-border bg-muted/30 px-4 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-muted">
-                <span>View all notifications</span>
+                <span>Lihat semua notifikasi</span>
                 <x-heroicon name="arrow-right" class="size-4" />
             </a>
         </div>

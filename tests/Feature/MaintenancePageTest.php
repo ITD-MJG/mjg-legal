@@ -13,7 +13,7 @@ class MaintenancePageTest extends TestCase
 
         $this->get('/_maintenance-check')
             ->assertStatus(503)
-            ->assertSee("We're under maintenance", false)
+            ->assertSee("Sedang dalam pemeliharaan", false)
             ->assertSee('data:image/png;base64,', false);
     }
 }

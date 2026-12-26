@@ -15,8 +15,8 @@ class SendTestEmail
 
         $ok = $this->mail->send(
             $to,
-            '[MEDQUEST TEST] Email Gateway Verification',
-            '<p>Hello,</p><p>Your Medquest Legal Document Monitoring email gateway is active and ready to send automated H-90 to Hari H reminders.</p>',
+            '[MEDQUEST UJI] Verifikasi gateway email',
+            '<p>Halo,</p><p>Gateway email Medquest Legal Document Monitoring Anda aktif dan siap mengirim pengingat otomatis H-90 sampai Hari H.</p>',
             [],
             $channel,
             $error,

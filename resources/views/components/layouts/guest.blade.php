@@ -15,7 +15,7 @@
                 <div class="relative max-w-md space-y-0 sm:space-y-3 lg:space-y-4">
                     <p class="hidden text-sm font-medium uppercase tracking-[0.2em] text-white/75 sm:block">Medquest</p>
                     <h1 class="text-xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">Medquest Legal</h1>
-                    <p class="hidden text-sm leading-relaxed text-white/80 sm:block sm:text-base">Legal Document System Monitoring</p>
+                    <p class="hidden text-sm leading-relaxed text-white/80 sm:block sm:text-base">Sistem Pemantauan Dokumen Legal</p>
                 </div>
 
                 <p class="relative hidden text-xs text-white/70 lg:block">Medquest Legal</p>

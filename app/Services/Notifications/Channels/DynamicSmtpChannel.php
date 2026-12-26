@@ -12,7 +12,7 @@ class DynamicSmtpChannel
     public function send(?SmtpSetting $smtp, string $to, string $subject, string $html, ?string &$error = null): bool
     {
         if (! $smtp || ! $smtp->smtp_enabled || trim((string) $smtp->smtp_username) === '' || trim((string) $smtp->smtp_password) === '') {
-            $error = 'SMTP configuration is not enabled.';
+            $error = 'Konfigurasi SMTP belum diaktifkan.';
 
             return false;
         }

@@ -20,16 +20,16 @@ class DeadlineReport
         $selectedCompany = (string) ($filters['selectedCompany'] ?? 'ALL');
         $dateRangeText = (string) ($filters['dateRangeText'] ?? '');
         if ($dateRangeText === '' && (($filters['dateFromYmd'] ?? null) !== null || ($filters['dateToYmd'] ?? null) !== null)) {
-            $dateRangeText = 'Expiry Date: '.($filters['dateFrom'] ?? 'Start').' - '.($filters['dateTo'] ?? 'End');
+            $dateRangeText = 'Tanggal kedaluwarsa: '.($filters['dateFrom'] ?? 'Awal').' - '.($filters['dateTo'] ?? 'Akhir');
         }
         $dateStamp = date('Y-m-d');
 
         $deptTagCode = preg_replace('/[^A-Z0-9_-]/', '', strtoupper($selectedDept)) ?: 'ALL';
         $formMeta = [
             'doc_no' => 'MJG-EXP-DL-'.$deptTagCode.'-'.date('dmy'),
-            'effective_date' => strtoupper(date('d M Y')),
+            'effective_date' => $this->dates->format($dateStamp),
             'revision_no' => '01',
-            'page_no' => '1 of 1',
+            'page_no' => '1 dari 1',
             'show_form_meta' => ($selectedCompany === 'Medquest Jaya Global'),
         ];
 
@@ -50,7 +50,7 @@ class DeadlineReport
             $expInfo = $this->expiry->expiryInfo($item['expiry_date'] ?? null, false);
             $rowState = $this->resolveRowState($item, $expInfo);
             $status = ProcessStatus::tryFrom(strtoupper(trim((string) ($item['status_proses'] ?? 'PENGAJUAN')))) ?? ProcessStatus::PENGAJUAN;
-            $displayTitle = ! empty($item['customer']) ? $item['customer'] : (($item['document_title'] ?? null) ?: 'Document #'.($item['id'] ?? ''));
+            $displayTitle = ! empty($item['customer']) ? $item['customer'] : (($item['document_title'] ?? null) ?: 'Dokumen #'.($item['id'] ?? ''));
             $displaySub = ! empty($item['product_description']) ? $item['product_description'] : (($item['issued_by'] ?? null) ?: '-');
             $createdText = (string) (($item['created_by_log'] ?? null) ?: ($item['created_by_code'] ?? '-'));
 
@@ -71,18 +71,18 @@ class DeadlineReport
         }
 
         $subParts = [
-            'Department: '.($selectedDept === 'ALL' ? 'All Departments' : $selectedDept),
-            'Company: '.($selectedCompany === 'ALL' ? 'All Companies' : $selectedCompany),
+            'Departemen: '.($selectedDept === 'ALL' ? 'Semua departemen' : $selectedDept),
+            'Perusahaan: '.($selectedCompany === 'ALL' ? 'Semua perusahaan' : $selectedCompany),
         ];
         if ($dateRangeText !== '') {
             $subParts[] = $dateRangeText;
         }
-        $subParts[] = 'Exported: '.strtoupper(date('d M Y H:i'));
-        $subParts[] = 'Total: '.count($rows).' document(s)';
+        $subParts[] = 'Diekspor: '.$this->dates->format($dateStamp).' '.date('H:i');
+        $subParts[] = 'Total: '.count($rows).' dokumen';
 
         return [
             'sheet_title' => 'Deadline Monitoring',
-            'title' => 'DEADLINE MONITORING (H-90 TO H-0)',
+            'title' => 'JATUH TEMPO DALAM 90 HARI',
             'subtitle' => implode(' | ', $subParts),
             'filename' => 'Medquest_Deadlines_'.preg_replace('/[^A-Za-z0-9_-]/', '_', strtoupper($selectedDept)).'_'.$dateStamp,
             'form_meta' => $formMeta,

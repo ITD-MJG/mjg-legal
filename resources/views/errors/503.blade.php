@@ -1,11 +1,11 @@
 {{-- Self-contained: must render while assets are rebuilding or the app is down. --}}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <title>Under Maintenance · Medquest Legal</title>
+    <title>Sedang pemeliharaan · Medquest Legal</title>
     <style>
         * { box-sizing: border-box; margin: 0; }
         body {
@@ -41,9 +41,9 @@
 <body>
     <main>
         <img src="data:image/png;base64,{{ base64_encode(file_get_contents(public_path('assets/img/logo_medquest.png'))) }}" alt="Medquest">
-        <h1>We're under maintenance</h1>
-        <p>Medquest Legal is being updated and is temporarily unavailable. Please try again in a few minutes.</p>
-        <a href="">Try again</a>
+        <h1>Sedang dalam pemeliharaan</h1>
+        <p>Medquest Legal sedang diperbarui dan sementara tidak tersedia. Silakan coba lagi beberapa menit lagi.</p>
+        <a href="">Coba lagi</a>
     </main>
 </body>
 </html>

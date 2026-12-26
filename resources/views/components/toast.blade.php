@@ -8,7 +8,7 @@
     $description = $toast['description'] ?? '';
     $icon = ['success' => 'check', 'error' => 'exclamation-circle', 'warning' => 'exclamation-triangle', 'info' => 'information-circle'][$category];
     // Generic titles repeat what the icon and color already say.
-    $showTitle = filled($title) && ! in_array($title, ['Success', 'Error', 'Warning', 'Information'], true);
+    $showTitle = filled($title) && ! in_array($title, ['Berhasil', 'Gagal', 'Peringatan', 'Informasi'], true);
 @endphp
 
 <li class="toast" data-category="{{ $category }}" data-duration="5000">

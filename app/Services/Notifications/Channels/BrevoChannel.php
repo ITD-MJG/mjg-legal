@@ -11,7 +11,7 @@ class BrevoChannel
     {
         $apiKey = trim((string) env('BREVO_API_KEY', ''));
         if ($apiKey === '') {
-            $error = 'BREVO_API_KEY not configured in .env';
+            $error = 'BREVO_API_KEY belum diatur di .env';
 
             return false;
         }
@@ -38,11 +38,11 @@ class BrevoChannel
 
             $error = is_array($decoded) && ! empty($decoded['message'])
                 ? (string) $decoded['message']
-                : 'Brevo API error';
+                : 'Galat API Brevo';
 
             return false;
         } catch (Throwable) {
-            $error = 'Failed to connect to Brevo API.';
+            $error = 'Gagal terhubung ke API Brevo.';
 
             return false;
         }

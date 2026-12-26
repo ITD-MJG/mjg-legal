@@ -19,11 +19,11 @@
     @endphp
     <div class="mt-3 grid items-center gap-3 lg:grid-cols-[1fr_auto_1fr]">
         <p class="text-sm text-muted-foreground">
-            Showing {{ $paginator->firstItem() }} to {{ $paginator->lastItem() }} of {{ $paginator->total() }} results
+            Menampilkan {{ $paginator->firstItem() }}–{{ $paginator->lastItem() }} dari {{ $paginator->total() }} data
         </p>
 
         <div class="flex items-center gap-2 text-sm">
-            <label for="per-page-{{ $paginator->getPageName() }}">Rows per page</label>
+            <label for="per-page-{{ $paginator->getPageName() }}">Baris per halaman</label>
             <select id="per-page-{{ $paginator->getPageName() }}" class="input h-8 w-auto py-1 text-sm" wire:model.live="{{ $model }}">
                 @foreach ($perPageOptions as $option)
                     <option value="{{ $option }}" @selected($perPage === $option)>{{ $option }}</option>
@@ -31,9 +31,10 @@
             </select>
         </div>
 
-        <nav class="flex flex-wrap items-center gap-1 lg:justify-end" aria-label="Pagination">
+        @if ($last > 1)
+        <nav class="flex flex-wrap items-center gap-1 lg:justify-end" aria-label="Navigasi halaman">
             <button type="button" class="btn" data-variant="outline" data-size="sm"
-                wire:click="previousPage('{{ $page }}')" @disabled($paginator->onFirstPage())>Previous</button>
+                wire:click="previousPage('{{ $page }}')" @disabled($paginator->onFirstPage())>Sebelumnya</button>
             @foreach ($numbers as $number)
                 @if ($number === null)
                     <span class="px-1 text-muted-foreground">…</span>
@@ -44,7 +45,8 @@
                 @endif
             @endforeach
             <button type="button" class="btn" data-variant="outline" data-size="sm"
-                wire:click="nextPage('{{ $page }}')" @disabled(! $paginator->hasMorePages())>Next</button>
+                wire:click="nextPage('{{ $page }}')" @disabled(! $paginator->hasMorePages())>Berikutnya</button>
         </nav>
+        @endif
     </div>
 @endif

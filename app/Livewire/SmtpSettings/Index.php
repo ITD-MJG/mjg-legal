@@ -17,7 +17,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('components.layouts.app')]
-#[Title('Email SMTP Settings')]
+#[Title('Pengaturan SMTP email')]
 class Index extends Component
 {
     public $smtp_enabled = false;
@@ -113,7 +113,7 @@ class Index extends Component
         }
 
         app(SaveSmtpSettings::class)->execute($validator->validated());
-        Toast::success('System SMTP configuration saved successfully.');
+        Toast::success('Konfigurasi SMTP sistem berhasil disimpan.');
         $this->redirectRoute('smtp.settings');
     }
 
@@ -138,7 +138,7 @@ class Index extends Component
             (new TestSmtpEmailRequest)->rules()
         );
         if ($validator->fails()) {
-            Toast::error('Please provide a valid test recipient email address.');
+            Toast::error('Masukkan alamat email penerima uji yang valid.');
             $this->redirectRoute('smtp.settings');
 
             return;
@@ -147,9 +147,9 @@ class Index extends Component
         $to = trim((string) $this->test_to_email);
         $result = app(SendTestEmail::class)->execute($to);
         if ($result['ok']) {
-            Toast::success("Test email successfully sent to {$to} via {$result['channel']}.");
+            Toast::success("Email uji berhasil dikirim ke {$to} melalui {$result['channel']}.");
         } else {
-            Toast::error('Test email failed: '.($result['error'] ?: 'SMTP is not enabled or credentials are invalid.'));
+            Toast::error('Email uji gagal: '.($result['error'] ?: 'SMTP belum aktif atau kredensial tidak valid.'));
         }
 
         $this->redirectRoute('smtp.settings');
@@ -202,7 +202,7 @@ class Index extends Component
 
     private function deny(): void
     {
-        Toast::error('Access denied. System SMTP configuration is restricted to Superadmin.');
+        Toast::error('Akses ditolak. Konfigurasi SMTP sistem hanya untuk Superadmin.');
         $this->redirectRoute('notifications.index');
     }
 }

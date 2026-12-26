@@ -47,9 +47,9 @@ class SmtpSettingsTest extends TestCase
         $this->actingAs($admin)->get('/smtp-settings')
             ->assertOk()
             ->assertSeeLivewire(SmtpSettingsIndex::class)
-            ->assertSee('Email SMTP Settings')
-            ->assertSee('SMTP Configuration')
-            ->assertSee('Send Test Email');
+            ->assertSee('Pengaturan SMTP email')
+            ->assertSee('Konfigurasi SMTP')
+            ->assertSee('Kirim email uji');
 
         Livewire::actingAs($admin)
             ->test(SmtpSettingsIndex::class)
@@ -89,7 +89,7 @@ class SmtpSettingsTest extends TestCase
             ->set('sender_email', '')
             ->call('save')
             ->assertRedirect(route('smtp.settings'))
-            ->assertSessionHas('toasts.0.description', 'System SMTP configuration saved successfully.');
+            ->assertSessionHas('toasts.0.description', 'Konfigurasi SMTP sistem berhasil disimpan.');
 
         $smtp = SmtpSetting::find(1);
         $this->assertTrue((bool) $smtp->smtp_enabled);
@@ -217,7 +217,7 @@ class SmtpSettingsTest extends TestCase
             ->call('test')
             ->assertRedirect(route('smtp.settings'))
             ->assertSessionHas('toasts.0.category', 'error')
-            ->assertSessionHas('toasts.0.description', 'Please provide a valid test recipient email address.');
+            ->assertSessionHas('toasts.0.description', 'Masukkan alamat email penerima uji yang valid.');
 
         Livewire::actingAs($admin)
             ->test(SmtpSettingsIndex::class)
@@ -225,7 +225,7 @@ class SmtpSettingsTest extends TestCase
             ->call('test')
             ->assertRedirect(route('smtp.settings'))
             ->assertSessionHas('toasts.0.category', 'success')
-            ->assertSessionHas('toasts.0.description', fn ($message) => str_contains((string) $message, 'Test email successfully sent to recipient@example.test via SENT_LARAVEL_MAIL.'));
+            ->assertSessionHas('toasts.0.description', fn ($message) => str_contains((string) $message, 'Email uji berhasil dikirim ke recipient@example.test melalui SENT_LARAVEL_MAIL.'));
 
         SmtpSetting::updateOrCreate(['id' => 1], [
             'smtp_enabled' => true,
@@ -245,7 +245,7 @@ class SmtpSettingsTest extends TestCase
             ->call('test')
             ->assertRedirect(route('smtp.settings'))
             ->assertSessionHas('toasts.0.category', 'error')
-            ->assertSessionHas('toasts.0.description', fn ($message) => str_starts_with((string) $message, 'Test email failed: '));
+            ->assertSessionHas('toasts.0.description', fn ($message) => str_starts_with((string) $message, 'Email uji gagal: '));
     }
 
     public function test_legacy_user_is_denied_and_admin_is_allowed(): void
@@ -255,13 +255,13 @@ class SmtpSettingsTest extends TestCase
 
         $this->actingAs($legacy)->get('/smtp-settings')
             ->assertRedirect(route('notifications.index'))
-            ->assertSessionHas('toasts.0.description', 'Access denied. System SMTP configuration is restricted to Superadmin.');
+            ->assertSessionHas('toasts.0.description', 'Akses ditolak. Konfigurasi SMTP sistem hanya untuk Superadmin.');
 
         $component = Livewire::actingAs($admin)->test(SmtpSettingsIndex::class);
         Livewire::actingAs($legacy);
         $component->call('save')
             ->assertRedirect(route('notifications.index'))
-            ->assertSessionHas('toasts.0.description', fn ($message) => str_contains((string) $message, 'restricted to Superadmin'));
+            ->assertSessionHas('toasts.0.description', fn ($message) => str_contains((string) $message, 'hanya untuk Superadmin'));
 
         $component->call('test')
             ->assertRedirect(route('notifications.index'));
@@ -299,7 +299,7 @@ class SmtpSettingsTest extends TestCase
         $this->assertSame('pass', $smtp->smtp_password);
         $this->assertSame(2525, $smtp->smtp_port);
         $invalid = app(SendTestEmail::class)->execute('not-an-email');
-        $this->assertSame(['ok' => false, 'channel' => null, 'error' => 'Invalid recipient email address.'], $invalid);
+        $this->assertSame(['ok' => false, 'channel' => null, 'error' => 'Alamat email penerima tidak valid.'], $invalid);
         $ok = app(SendTestEmail::class)->execute('recipient@example.test');
         $this->assertTrue($ok['ok']);
         $this->assertSame('SENT_LARAVEL_MAIL', $ok['channel']);

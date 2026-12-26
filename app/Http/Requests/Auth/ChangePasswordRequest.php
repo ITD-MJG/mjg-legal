@@ -36,13 +36,13 @@ class ChangePasswordRequest extends FormRequest
             $user = $this->user();
 
             if ($current === '' || $new === '' || $confirm === '') {
-                $validator->errors()->add('current_password', 'Please fill in Current Password, New Password, and Confirm New Password.');
+                $validator->errors()->add('current_password', 'Isi kata sandi saat ini, kata sandi baru, dan konfirmasi kata sandi baru.');
             } elseif ($user === null || ! Hash::check($current, (string) $user->password)) {
-                $validator->errors()->add('current_password', 'Current password is incorrect.');
+                $validator->errors()->add('current_password', 'Kata sandi saat ini salah.');
             } elseif (strlen($new) < 6) {
-                $validator->errors()->add('new_password', 'New password must be at least 6 characters.');
+                $validator->errors()->add('new_password', 'Kata sandi baru minimal 6 karakter.');
             } elseif ($new !== $confirm) {
-                $validator->errors()->add('confirm_password', 'New password confirmation does not match.');
+                $validator->errors()->add('confirm_password', 'Konfirmasi kata sandi baru tidak cocok.');
             }
         });
     }

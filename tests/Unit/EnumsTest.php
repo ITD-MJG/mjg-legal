@@ -17,7 +17,7 @@ class EnumsTest extends TestCase
         $expected = [
             'PENGAJUAN' => [
                 'code' => 'PENGAJUAN',
-                'label' => 'Submission',
+                'label' => 'Pengajuan',
                 'badge_class' => 'badge-pengajuan',
                 'badge_bg' => '#fffbeb',
                 'badge_color' => '#b45309',
@@ -29,7 +29,7 @@ class EnumsTest extends TestCase
             ],
             'BERJALAN' => [
                 'code' => 'BERJALAN',
-                'label' => 'In Progress',
+                'label' => 'Berjalan',
                 'badge_class' => 'badge-berjalan',
                 'badge_bg' => '#eff6ff',
                 'badge_color' => '#1d4ed8',
@@ -41,7 +41,7 @@ class EnumsTest extends TestCase
             ],
             'SELESAI' => [
                 'code' => 'SELESAI',
-                'label' => 'Completed',
+                'label' => 'Selesai',
                 'badge_class' => 'badge-selesai',
                 'badge_bg' => '#f0fdf4',
                 'badge_color' => '#15803d',
@@ -53,7 +53,7 @@ class EnumsTest extends TestCase
             ],
             'CANCELED' => [
                 'code' => 'CANCELED',
-                'label' => 'Canceled',
+                'label' => 'Dibatalkan',
                 'badge_class' => 'badge-canceled',
                 'badge_bg' => '#f5f3ff',
                 'badge_color' => '#6d28d9',

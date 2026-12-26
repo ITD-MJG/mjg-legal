@@ -11,7 +11,7 @@ class ResendChannel
     {
         $apiKey = trim((string) env('RESEND_API_KEY', ''));
         if ($apiKey === '') {
-            $error = 'RESEND_API_KEY not configured in .env';
+            $error = 'RESEND_API_KEY belum diatur di .env';
 
             return false;
         }
@@ -38,11 +38,11 @@ class ResendChannel
 
             $error = is_array($decoded) && ! empty($decoded['message'])
                 ? (string) $decoded['message']
-                : 'Resend API error';
+                : 'Galat API Resend';
 
             return false;
         } catch (Throwable) {
-            $error = 'Failed to connect to Resend API.';
+            $error = 'Gagal terhubung ke API Resend.';
 
             return false;
         }

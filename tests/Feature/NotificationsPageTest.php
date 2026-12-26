@@ -47,11 +47,11 @@ class NotificationsPageTest extends TestCase
         $this->actingAs($this->u('admin'))->get('/notifications')
             ->assertOk()
             ->assertSeeLivewire(NotificationsIndex::class)
-            ->assertSee('Deadline Monitoring')
-            ->assertSee('Upcoming Deadlines (H-90 to H-0)')
-            ->assertSee('Email Logs')
-            ->assertDontSee('Notification Recipients')
-            ->assertDontSee('>Email SMTP Settings</a>', false);
+            ->assertSee('Pemantauan tenggat')
+            ->assertSee('Jatuh tempo dalam 90 hari')
+            ->assertSee('Log email')
+            ->assertDontSee('Penerima notifikasi')
+            ->assertDontSee('>Pengaturan SMTP email</a>', false);
     }
 
     public function test_deadline_table_lists_only_documents_expiring_within_90_days_and_pages(): void
@@ -73,7 +73,7 @@ class NotificationsPageTest extends TestCase
         $numbers = fn ($component) => array_column($component->viewData('upcomingH'), 'document_number');
 
         $component = Livewire::actingAs($admin)->test(NotificationsIndex::class)
-            ->assertSee('Showing 1 to 15 of 16 results')
+            ->assertSee('Menampilkan 1–15 dari 16 data')
             ->call('nextPage', 'p');
         $this->assertSame(['DUE-16'], $numbers($component));
 
@@ -102,14 +102,14 @@ class NotificationsPageTest extends TestCase
             ->test(NotificationsIndex::class)
             ->call('runNow')
             ->assertRedirect('/notifications');
-        $this->assertSame('Access denied. Only Superadmin can run the reminder scan manually.', $this->lastToast()['description'] ?? null);
+        $this->assertSame('Akses ditolak. Hanya Superadmin yang dapat menjalankan pemindaian pengingat secara manual.', $this->lastToast()['description'] ?? null);
 
         Livewire::actingAs($user)
             ->test(NotificationsIndex::class)
             ->call('clearLogs')
             ->assertRedirect('/notifications');
         $this->assertSame('success', $this->lastToast()['category'] ?? null);
-        $this->assertSame('Email log history cleared successfully.', $this->lastToast()['description'] ?? null);
+        $this->assertSame('Riwayat log email berhasil dihapus.', $this->lastToast()['description'] ?? null);
 
         $admin = $this->u('admin');
         Livewire::actingAs($admin)
@@ -117,7 +117,7 @@ class NotificationsPageTest extends TestCase
             ->call('runNow')
             ->assertRedirect('/notifications');
         $this->assertSame('success', $this->lastToast()['category'] ?? null);
-        $this->assertStringStartsWith('Deadline reminder scan completed: ', (string) ($this->lastToast()['description'] ?? ''));
+        $this->assertStringStartsWith('Pemindaian pengingat tenggat selesai: ', (string) ($this->lastToast()['description'] ?? ''));
 
         $noAccess = $this->u('user', ['kode_singkatan' => 'NOACC'], false);
         $this->actingAs($noAccess)->get('/notifications')

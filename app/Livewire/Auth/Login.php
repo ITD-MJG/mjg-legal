@@ -11,7 +11,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('components.layouts.guest', ['split' => true])]
-#[Title('Sign In')]
+#[Title('Masuk')]
 class Login extends Component
 {
     public string $identitas = '';
@@ -39,7 +39,7 @@ class Login extends Component
         $password = $this->password;
 
         if ($identitas === '' || $password === '') {
-            Toast::error('Please enter your Email / User Code and Password.');
+            Toast::error('Masukkan email / kode pengguna dan kata sandi Anda.');
             $this->redirectRoute('login');
 
             return;
@@ -50,7 +50,7 @@ class Login extends Component
             ->first();
 
         if (! $user || ! Hash::check($password, $user->password)) {
-            Toast::error('Invalid Email / User Code or Password.');
+            Toast::error('Email / kode pengguna atau kata sandi salah.');
             $this->redirectRoute('login');
 
             return;
@@ -59,8 +59,8 @@ class Login extends Component
         $status = $user->status ?? 'approved';
         if ($status === 'pending') {
             Toast::error(
-                "Your account with code {$user->kode_singkatan} has been registered and is currently under review by the Medquest Team. Please wait for Superadmin approval and check back periodically.",
-                'Account Under Review'
+                "Akun Anda dengan kode {$user->kode_singkatan} sudah terdaftar dan sedang ditinjau oleh tim Medquest. Tunggu persetujuan Superadmin dan periksa kembali secara berkala.",
+                'Akun sedang ditinjau'
             );
             $this->redirectRoute('login');
 
@@ -68,8 +68,8 @@ class Login extends Component
         }
         if ($status === 'rejected') {
             Toast::error(
-                "Registration for account code {$user->kode_singkatan} was rejected by the Superadmin. Please contact the Medquest administrator.",
-                'Account Registration Rejected'
+                "Pendaftaran akun dengan kode {$user->kode_singkatan} ditolak oleh Superadmin. Hubungi administrator Medquest.",
+                'Pendaftaran akun ditolak'
             );
             $this->redirectRoute('login');
 

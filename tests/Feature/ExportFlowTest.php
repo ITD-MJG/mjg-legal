@@ -146,7 +146,7 @@ class ExportFlowTest extends TestCase
         $deadline->assertSet('datasetMode', 'deadlines');
         $this->assertSame('deadlines', $deadline->viewData('datasetMode'));
         $dataset = $deadline->viewData('dataset');
-        $this->assertSame('DEADLINE MONITORING (H-90 TO H-0)', $dataset['title']);
+        $this->assertSame('JATUH TEMPO DALAM 90 HARI', $dataset['title']);
         $this->assertCount(2, $dataset['rows']);
         $this->assertStringContainsString($mine->customer, $dataset['rows'][0]['cells'][3]['text']);
 
@@ -193,7 +193,7 @@ class ExportFlowTest extends TestCase
 
         $component->call('switchDataset', 'deadlines')
             ->assertSet('datasetMode', 'deadlines');
-        $this->assertSame('DEADLINE MONITORING (H-90 TO H-0)', $component->viewData('dataset')['title']);
+        $this->assertSame('JATUH TEMPO DALAM 90 HARI', $component->viewData('dataset')['title']);
 
         $component->call('resetFilters')
             ->assertSet('datasetMode', 'agreements')

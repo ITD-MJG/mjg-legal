@@ -25,8 +25,8 @@ class FeedbackTest extends TestCase
     private function form()
     {
         return Livewire::actingAs(User::create(['nama_lengkap' => 'Tester LAC', 'kode_singkatan' => 'TST', 'email' => 'tester@example.test', 'password' => 'secret123', 'role' => 'user', 'status' => 'approved']))->test(Create::class)
-            ->set('fitur', 'Dashboard')
-            ->set('jenis', 'Error')
+            ->set('fitur', 'Dasbor')
+            ->set('jenis', 'Galat')
             ->set('penjelasan', 'Grafik tidak muncul.')
             ->set('gangguan', 'Ringan');
     }

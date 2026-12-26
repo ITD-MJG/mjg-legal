@@ -12,13 +12,13 @@ class ChangePassword
     {
         if (! Hash::check($current, (string) $user->password)) {
             throw ValidationException::withMessages([
-                'current_password' => ['Current password is incorrect.'],
+                'current_password' => ['Kata sandi saat ini salah.'],
             ]);
         }
 
         if (strlen($new) < 6) {
             throw ValidationException::withMessages([
-                'new_password' => ['New password must be at least 6 characters.'],
+                'new_password' => ['Kata sandi baru minimal 6 karakter.'],
             ]);
         }
 

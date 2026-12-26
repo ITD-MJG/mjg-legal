@@ -50,7 +50,7 @@ class AuthTest extends TestCase
         Livewire::test(Login::class)
             ->call('login')
             ->assertRedirect(route('login'));
-        $this->assertSame('Please enter your Email / User Code and Password.', session('toasts.0.description'));
+        $this->assertSame('Masukkan email / kode pengguna dan kata sandi Anda.', session('toasts.0.description'));
 
         $admin = $this->user('admin', [
             'kode_singkatan' => 'adm',
@@ -64,7 +64,7 @@ class AuthTest extends TestCase
             ->set('password', 'wrong')
             ->call('login')
             ->assertRedirect(route('login'));
-        $this->assertSame('Invalid Email / User Code or Password.', session('toasts.0.description'));
+        $this->assertSame('Email / kode pengguna atau kata sandi salah.', session('toasts.0.description'));
 
         $pending = $this->user('user', ['kode_singkatan' => 'PND', 'email' => null, 'status' => 'pending']);
         Livewire::test(Login::class)
@@ -72,8 +72,8 @@ class AuthTest extends TestCase
             ->set('password', 'secret123')
             ->call('login')
             ->assertRedirect(route('login'));
-        $this->assertSame('Account Under Review', session('toasts.0.title'));
-        $this->assertSame('Your account with code PND has been registered and is currently under review by the Medquest Team. Please wait for Superadmin approval and check back periodically.', session('toasts.0.description'));
+        $this->assertSame('Akun sedang ditinjau', session('toasts.0.title'));
+        $this->assertSame('Akun Anda dengan kode PND sudah terdaftar dan sedang ditinjau oleh tim Medquest. Tunggu persetujuan Superadmin dan periksa kembali secara berkala.', session('toasts.0.description'));
 
         $rejected = $this->user('user', ['kode_singkatan' => 'REJ', 'email' => null, 'status' => 'rejected']);
         Livewire::test(Login::class)
@@ -81,8 +81,8 @@ class AuthTest extends TestCase
             ->set('password', 'secret123')
             ->call('login')
             ->assertRedirect(route('login'));
-        $this->assertSame('Account Registration Rejected', session('toasts.0.title'));
-        $this->assertSame('Registration for account code REJ was rejected by the Superadmin. Please contact the Medquest administrator.', session('toasts.0.description'));
+        $this->assertSame('Pendaftaran akun ditolak', session('toasts.0.title'));
+        $this->assertSame('Pendaftaran akun dengan kode REJ ditolak oleh Superadmin. Hubungi administrator Medquest.', session('toasts.0.description'));
 
         Livewire::test(Login::class)
             ->set('identitas', 'adm')
@@ -94,7 +94,7 @@ class AuthTest extends TestCase
 
         $this->actingAs($admin)->get('/logout')->assertRedirect(route('login'));
         $this->assertGuest();
-        $this->assertSame('You have been signed out.', session('toasts.0.description'));
+        $this->assertSame('Anda sudah keluar.', session('toasts.0.description'));
     }
 
     public function test_remember_me_sets_the_remember_cookie(): void
@@ -146,7 +146,7 @@ class AuthTest extends TestCase
             ->assertSee('/assets/img/logo_medquest.png')
             ->assertSee('id="toaster"', false)
             ->assertSee('class="toaster"', false)
-            ->assertSee('Sign In')
+            ->assertSee('Masuk')
             ->assertSee('wire:submit="login"', false);
     }
 
@@ -166,7 +166,7 @@ class AuthTest extends TestCase
         $admin = $this->user('admin');
 
         $this->get('/register')->assertRedirect(route('login'));
-        $this->assertSame('Account creation is restricted to Superadmin only.', session('toasts.0.description'));
+        $this->assertSame('Pembuatan akun hanya dapat dilakukan oleh Superadmin.', session('toasts.0.description'));
 
         $superadmin = $this->user('superadmin');
         $this->actingAs($superadmin)->get('/register')->assertRedirect(route('settings.users.index'));
@@ -179,9 +179,9 @@ class AuthTest extends TestCase
             'email' => 'pending@example.test',
         ]])->get('/register-pending')
             ->assertOk()
-            ->assertSee('Account Registration Received')
+            ->assertSee('Pendaftaran akun diterima')
             ->assertSee('Pending Person')
-            ->assertSee('Back to Sign In');
+            ->assertSee('Kembali ke halaman masuk');
     }
 
     public function test_change_password_validation_messages_and_success(): void
@@ -190,35 +190,35 @@ class AuthTest extends TestCase
         $this->actingAs($user);
 
         $this->post('/change-password', [])->assertRedirect();
-        $this->assertSame('Please fill in Current Password, New Password, and Confirm New Password.', session('toasts.0.description'));
+        $this->assertSame('Isi kata sandi saat ini, kata sandi baru, dan konfirmasi kata sandi baru.', session('toasts.0.description'));
 
         $this->post('/change-password', [
             'current_password' => 'wrong',
             'new_password' => 'newsecret',
             'confirm_password' => 'newsecret',
         ])->assertRedirect();
-        $this->assertSame('Current password is incorrect.', session('toasts.0.description'));
+        $this->assertSame('Kata sandi saat ini salah.', session('toasts.0.description'));
 
         $this->post('/change-password', [
             'current_password' => 'secret123',
             'new_password' => '123',
             'confirm_password' => '123',
         ])->assertRedirect();
-        $this->assertSame('New password must be at least 6 characters.', session('toasts.0.description'));
+        $this->assertSame('Kata sandi baru minimal 6 karakter.', session('toasts.0.description'));
 
         $this->post('/change-password', [
             'current_password' => 'secret123',
             'new_password' => 'newsecret',
             'confirm_password' => 'different',
         ])->assertRedirect();
-        $this->assertSame('New password confirmation does not match.', session('toasts.0.description'));
+        $this->assertSame('Konfirmasi kata sandi baru tidak cocok.', session('toasts.0.description'));
 
         $this->post('/change-password', [
             'current_password' => 'secret123',
             'new_password' => 'newsecret',
             'confirm_password' => 'newsecret',
         ])->assertRedirect();
-        $this->assertSame('Password updated successfully.', session('toasts.0.description'));
+        $this->assertSame('Kata sandi berhasil diperbarui.', session('toasts.0.description'));
         $this->assertTrue(Hash::check('newsecret', $user->fresh()->password));
     }
 
@@ -230,7 +230,7 @@ class AuthTest extends TestCase
             app(ChangePassword::class)->execute($user, 'wrong', 'newsecret');
             $this->fail('Expected ValidationException');
         } catch (ValidationException $e) {
-            $this->assertContains('Current password is incorrect.', $e->errors()['current_password'] ?? []);
+            $this->assertContains('Kata sandi saat ini salah.', $e->errors()['current_password'] ?? []);
         }
 
         app(ChangePassword::class)->execute($user, 'secret123', 'newsecret');

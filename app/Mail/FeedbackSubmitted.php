@@ -22,7 +22,7 @@ class FeedbackSubmitted extends Mailable
     {
         return new Envelope(
             replyTo: $this->sender->email ? [new Address($this->sender->email, $this->sender->nama_lengkap)] : [],
-            subject: "[Feedback Trial Legal] {$this->feedback['jenis']}: {$this->feedback['fitur']}",
+            subject: "[Masukan Uji Coba Legal] {$this->feedback['jenis']}: {$this->feedback['fitur']}",
         );
     }
 

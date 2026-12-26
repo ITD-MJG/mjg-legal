@@ -5,6 +5,7 @@ namespace App\Livewire\Notifications;
 use App\Actions\Notifications\ClearLogs;
 use App\Models\EmailNotification;
 use App\Models\User;
+use App\Services\Agreements\DateFormatter;
 use App\Support\Toast;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
@@ -22,7 +23,7 @@ class Bell extends Component
 
         $log = $this->scopedQuery($user)->whereKey($logId)->first();
         if (! $log) {
-            Toast::error('Notification not found.');
+            Toast::error('Notifikasi tidak ditemukan.');
 
             return;
         }
@@ -46,7 +47,7 @@ class Bell extends Component
         }
 
         $this->scopedQuery($user)->where('is_read', false)->update(['is_read' => true]);
-        Toast::success('All notifications marked as read.');
+        Toast::success('Semua notifikasi ditandai dibaca.');
         $this->dispatch('notifications-updated');
     }
 
@@ -59,7 +60,7 @@ class Bell extends Component
 
         $log = $this->scopedQuery($user)->whereKey($logId)->first();
         if (! $log) {
-            Toast::error('Notification not found.');
+            Toast::error('Notifikasi tidak ditemukan.');
 
             return;
         }
@@ -68,7 +69,7 @@ class Bell extends Component
             $log->is_read = true;
             $log->save();
         }
-        Toast::success('Notification marked as read.');
+        Toast::success('Notifikasi ditandai dibaca.');
         $this->dispatch('notifications-updated');
     }
 
@@ -80,7 +81,7 @@ class Bell extends Component
         }
 
         app(ClearLogs::class)->execute($user);
-        Toast::success('All notifications cleared.');
+        Toast::success('Semua notifikasi dihapus.');
         $this->dispatch('notifications-updated');
     }
 
@@ -93,13 +94,13 @@ class Bell extends Component
 
         $log = $this->scopedQuery($user)->whereKey($logId)->first();
         if (! $log) {
-            Toast::error('Notification not found.');
+            Toast::error('Notifikasi tidak ditemukan.');
 
             return;
         }
 
         $log->delete();
-        Toast::success('Notification cleared.');
+        Toast::success('Notifikasi dihapus.');
         $this->dispatch('notifications-updated');
     }
 
@@ -137,8 +138,8 @@ class Bell extends Component
             'subject' => $log->subject,
             'recipient_email' => $log->recipient_email,
             'is_read' => (bool) $log->is_read,
-            'sent_at' => $log->sent_at?->format('M j, Y H:i'),
-            'sent_ago' => $log->sent_at?->diffForHumans(),
+            'sent_at' => $log->sent_at ? DateFormatter::human($log->sent_at->getTimestamp()).$log->sent_at->format(' H:i') : null,
+            'sent_ago' => $log->sent_at?->locale('id')->diffForHumans(),
         ];
     }
 

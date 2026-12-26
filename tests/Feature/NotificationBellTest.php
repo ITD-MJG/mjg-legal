@@ -100,8 +100,8 @@ class NotificationBellTest extends TestCase
             ->test(Bell::class)
             ->assertViewHas('unreadCount', 2)
             ->assertSee('First notification')
-            ->assertSee('Mark all as read')
-            ->assertSee('Clear notifications')
+            ->assertSee('Tandai semua dibaca')
+            ->assertSee('Hapus notifikasi')
             ->assertSee(route('notifications.all'));
     }
 
@@ -118,14 +118,14 @@ class NotificationBellTest extends TestCase
             ->assertViewHas('unreadCount', 1);
         $this->assertTrue($first->fresh()->is_read);
         $this->assertFalse($second->fresh()->is_read);
-        $this->assertSame('Notification marked as read.', $this->lastToast()['description'] ?? null);
+        $this->assertSame('Notifikasi ditandai dibaca.', $this->lastToast()['description'] ?? null);
 
         Livewire::actingAs($admin)
             ->test(Bell::class)
             ->call('markAllAsRead')
             ->assertViewHas('unreadCount', 0);
         $this->assertTrue($second->fresh()->is_read);
-        $this->assertSame('All notifications marked as read.', $this->lastToast()['description'] ?? null);
+        $this->assertSame('Semua notifikasi ditandai dibaca.', $this->lastToast()['description'] ?? null);
 
         Livewire::actingAs($admin)
             ->test(Bell::class)
@@ -136,7 +136,7 @@ class NotificationBellTest extends TestCase
             ->test(Bell::class)
             ->call('clearAll');
         $this->assertSame(0, EmailNotification::count());
-        $this->assertSame('All notifications cleared.', $this->lastToast()['description'] ?? null);
+        $this->assertSame('Semua notifikasi dihapus.', $this->lastToast()['description'] ?? null);
     }
 
     public function test_bell_scopes_regular_users_to_their_own_notifications(): void
@@ -198,10 +198,10 @@ class NotificationBellTest extends TestCase
 
         Livewire::actingAs($user)
             ->test(NotificationsIndex::class)
-            ->assertSee('Mark as Read')
-            ->assertSee('Clear')
+            ->assertSee('Tandai dibaca')
+            ->assertSee('Hapus')
             ->call('markAsRead', $other->id);
-        $this->assertSame('You do not have permission to update this email log.', $this->lastToast()['description'] ?? null);
+        $this->assertSame('Anda tidak memiliki izin untuk mengubah log email ini.', $this->lastToast()['description'] ?? null);
         $this->assertFalse($other->fresh()->is_read);
 
         Livewire::actingAs($user)
@@ -238,17 +238,17 @@ class NotificationBellTest extends TestCase
 
         $this->actingAs($admin)->get(route('notifications.all'))
             ->assertOk()
-            ->assertSee('Showing 1 to 15 of 16 results');
+            ->assertSee('Menampilkan 1–15 dari 16 data');
 
         Livewire::actingAs($admin)
             ->test(\App\Livewire\Notifications\All::class)
             ->call('nextPage', 'page')
-            ->assertSee('Showing 16 to 16 of 16 results')
+            ->assertSee('Menampilkan 16–16 dari 16 data')
             ->call('clearLog', $last->id)
             ->assertDispatched('notifications-updated')
-            ->assertSee('Showing 1 to 15 of 15 results')
+            ->assertSee('Menampilkan 1–15 dari 15 data')
             ->call('clearAll')
-            ->assertSee('You are all caught up.');
+            ->assertSee('Tidak ada notifikasi');
     }
 
     public function test_all_notifications_page_requires_permission(): void

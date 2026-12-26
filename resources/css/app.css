@@ -151,18 +151,12 @@
 .row-expired:hover {
     @apply bg-red-100 dark:bg-red-500/15;
 }
-.row-expired > :first-child {
-    @apply border-l-[3px] border-red-500 dark:border-red-400;
-}
 
 .row-urgent {
     @apply bg-orange-50 dark:bg-orange-500/10;
 }
 .row-urgent:hover {
     @apply bg-orange-100 dark:bg-orange-500/15;
-}
-.row-urgent > :first-child {
-    @apply border-l-[3px] border-orange-500 dark:border-orange-400;
 }
 
 .row-warning,
@@ -173,19 +167,11 @@
 .row-warning-soft:hover {
     @apply bg-amber-100 dark:bg-amber-500/15;
 }
-.row-warning > :first-child,
-.row-warning-soft > :first-child {
-    @apply border-l-[3px] border-amber-500 dark:border-amber-400;
-}
-
 .row-active {
     @apply bg-emerald-50 dark:bg-emerald-500/10;
 }
 .row-active:hover {
     @apply bg-emerald-100 dark:bg-emerald-500/15;
-}
-.row-active > :first-child {
-    @apply border-l-[3px] border-emerald-500 dark:border-emerald-400;
 }
 
 .row-completed {
@@ -194,18 +180,12 @@
 .row-completed:hover {
     @apply bg-emerald-100 dark:bg-emerald-500/15;
 }
-.row-completed > :first-child {
-    @apply border-l-[3px] border-emerald-500 dark:border-emerald-400;
-}
 
 .row-canceled {
     @apply bg-violet-50 dark:bg-violet-500/10;
 }
 .row-canceled:hover {
     @apply bg-violet-100 dark:bg-violet-500/15;
-}
-.row-canceled > :first-child {
-    @apply border-l-[3px] border-violet-500 dark:border-violet-400;
 }
 
 /* Toasts, top center */
@@ -279,4 +259,24 @@
 .toast[data-category] > .toast-content > section > p {
     color: var(--popover-foreground);
     font-weight: 500;
+}
+
+/* Sidebar is a drawer below 1024px (basecoat only styles it that way below 768px). Keep in sync with data-breakpoint. */
+@media (width >= 48rem) and (width < 64rem) {
+    .sidebar:not([data-sidebar-initialized]) {
+        display: none;
+    }
+    .sidebar:not([aria-hidden]),
+    .sidebar[aria-hidden='false'] {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        background-color: color-mix(in oklab, var(--color-black) 50%, transparent);
+    }
+    .sidebar > nav {
+        width: var(--sidebar-mobile-width);
+    }
+    .sidebar + * {
+        margin-left: 0;
+    }
 }

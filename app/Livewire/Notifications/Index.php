@@ -24,7 +24,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 
 #[Layout('components.layouts.app')]
-#[Title('Deadline Monitoring')]
+#[Title('Pemantauan tenggat')]
 class Index extends Component
 {
     use WithPagination;
@@ -93,7 +93,7 @@ class Index extends Component
         }
 
         if (! $user->can('view-notifications')) {
-            Toast::error('Access denied. You do not have permission to view notifications.');
+            Toast::error('Akses ditolak. Anda tidak memiliki izin untuk melihat notifikasi.');
             $this->redirectRoute('documents.index');
 
             return;
@@ -175,14 +175,14 @@ class Index extends Component
         }
 
         if (! $user->can('run-notification-scan')) {
-            Toast::error('Access denied. Only Superadmin can run the reminder scan manually.');
+            Toast::error('Akses ditolak. Hanya Superadmin yang dapat menjalankan pemindaian pengingat secara manual.');
             $this->backToPage();
 
             return;
         }
 
         $results = app(RunNotificationScan::class)->execute();
-        Toast::success('Deadline reminder scan completed: '.count($results).' reminder email(s) dispatched.');
+        Toast::success('Pemindaian pengingat tenggat selesai: '.count($results).' email pengingat dikirim.');
         $this->backToPage();
     }
 
@@ -202,7 +202,7 @@ class Index extends Component
         }
 
         app(ClearLogs::class)->execute($user);
-        Toast::success('Email log history cleared successfully.');
+        Toast::success('Riwayat log email berhasil dihapus.');
         $this->backToPage();
     }
 
@@ -230,7 +230,7 @@ class Index extends Component
         }
         $query->update(['is_read' => true]);
 
-        Toast::success('All notifications marked as read.');
+        Toast::success('Semua notifikasi ditandai dibaca.');
         $this->backToPage();
     }
 
@@ -251,7 +251,7 @@ class Index extends Component
 
         $log = EmailNotification::find($logId);
         if (! $log || ! $this->canModifyLog($user, $log)) {
-            Toast::error('You do not have permission to update this email log.');
+            Toast::error('Anda tidak memiliki izin untuk mengubah log email ini.');
             $this->backToPage();
 
             return;
@@ -261,7 +261,7 @@ class Index extends Component
             $log->is_read = true;
             $log->save();
         }
-        Toast::success('Email log marked as read.');
+        Toast::success('Log email ditandai dibaca.');
         $this->backToPage();
     }
 
@@ -282,14 +282,14 @@ class Index extends Component
 
         $log = EmailNotification::find($logId);
         if (! $log || ! $this->canModifyLog($user, $log)) {
-            Toast::error('You do not have permission to clear this email log.');
+            Toast::error('Anda tidak memiliki izin untuk menghapus log email ini.');
             $this->backToPage();
 
             return;
         }
 
         $log->delete();
-        Toast::success('Email log cleared.');
+        Toast::success('Log email dihapus.');
         $this->backToPage();
     }
 
@@ -310,7 +310,7 @@ class Index extends Component
 
         $log = EmailNotification::find($logId);
         if (! $log || ! $user->can('viewLog', $log)) {
-            Toast::error('You do not have permission to preview this email log.');
+            Toast::error('Anda tidak memiliki izin untuk melihat pratinjau log email ini.');
             $this->backToPage();
 
             return;
@@ -538,7 +538,7 @@ class Index extends Component
 
     private function denyView(): void
     {
-        Toast::error('Access denied. You do not have permission to view notifications.');
+        Toast::error('Akses ditolak. Anda tidak memiliki izin untuk melihat notifikasi.');
         $this->redirectRoute('documents.index');
     }
 }

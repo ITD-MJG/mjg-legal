@@ -12,14 +12,14 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 
 #[Layout('components.layouts.app')]
-#[Title('Feedback')]
+#[Title('Masukan')]
 class Create extends Component
 {
     use WithFileUploads;
 
-    public const FITUR = ['Dashboard', 'Dokumen', 'Status proses', 'Masa berlaku & notifikasi', 'Import/Export', 'Lainnya'];
+    public const FITUR = ['Dasbor', 'Dokumen', 'Status proses', 'Masa berlaku & notifikasi', 'Impor/Ekspor', 'Lainnya'];
 
-    public const JENIS = ['Error', 'Saran perbaikan', 'Permintaan fitur'];
+    public const JENIS = ['Galat', 'Saran perbaikan', 'Permintaan fitur'];
 
     public const GANGGUAN = ['Tidak bisa lanjut', 'Mengganggu', 'Ringan'];
 
@@ -46,12 +46,12 @@ class Create extends Component
 
         // No redirect on failure, so the typed input survives.
         if (! $action->execute(new FeedbackSubmitted(auth()->user(), $data, $this->screenshot))) {
-            $this->addError('send', 'Feedback gagal dikirim. Silakan coba lagi atau hubungi tim IT.');
+            $this->addError('send', 'Masukan gagal dikirim. Silakan coba lagi atau hubungi tim IT.');
 
             return;
         }
 
-        Toast::success('Feedback berhasil dikirim. Terima kasih.');
+        Toast::success('Masukan berhasil dikirim. Terima kasih.');
         $this->reset();
         $this->redirectRoute('feedback.create');
     }

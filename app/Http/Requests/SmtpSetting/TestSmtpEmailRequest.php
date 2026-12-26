@@ -23,7 +23,7 @@ class TestSmtpEmailRequest extends FormRequest
 
     protected function failedValidation(Validator $validator): void
     {
-        Toast::error('Please provide a valid test recipient email address.');
+        Toast::error('Masukkan alamat email penerima uji yang valid.');
 
         throw new HttpResponseException(redirect()->route('smtp.settings'));
     }

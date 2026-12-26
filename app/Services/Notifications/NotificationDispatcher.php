@@ -25,7 +25,7 @@ class NotificationDispatcher
         $agreement = $agreementModel->toArray();
         $targets = RecipientResolver::resolve($agreement);
         if (empty($targets)) {
-            return ['success' => false, 'results' => [], 'message' => 'No valid recipient email addresses found.'];
+            return ['success' => false, 'results' => [], 'message' => 'Tidak ada alamat email penerima yang valid.'];
         }
 
         $days = $this->expiry->daysUntilExpiry($agreement['expiry_date'] ?? null);
@@ -96,10 +96,10 @@ class NotificationDispatcher
             if ($sentOk) {
                 $anySuccess = true;
                 $statusKirim = $channel ?: 'SENT_GMAIL_SMTP';
-                $keterangan = 'Automatically sent to '.$target['email'];
+                $keterangan = 'Dikirim otomatis ke '.$target['email'];
             } else {
                 $statusKirim = $sendErr ? 'SMTP_FAILED' : 'AWAITING ACTIVATE CLICK IN GMAIL';
-                $keterangan = $sendErr ?: ('Check Inbox/Spam '.$target['email'].' or configure System SMTP.');
+                $keterangan = $sendErr ?: ('Periksa Kotak Masuk/Spam '.$target['email'].' atau atur SMTP sistem.');
             }
 
             EmailNotification::create([
@@ -136,7 +136,7 @@ class NotificationDispatcher
         }
 
         if (empty($dispatchedList)) {
-            return ['success' => false, 'skipped' => true, 'results' => [], 'message' => 'All recipients already notified for this stage.'];
+            return ['success' => false, 'skipped' => true, 'results' => [], 'message' => 'Semua penerima sudah diberi tahu untuk tahap ini.'];
         }
 
         $first = $dispatchedList[0];

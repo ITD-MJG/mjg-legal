@@ -23,13 +23,13 @@
             <button type="submit" class="btn w-full" data-variant="primary"
                 onclick="this.closest('.popover')?.querySelector(':scope > button')?.click()">
                 <x-heroicon name="funnel" class="size-4" />
-                <span>Apply Filter</span>
+                <span>Terapkan filter</span>
             </button>
 
             @if ($count > 0)
                 <button type="button" class="btn w-full" data-variant="ghost" wire:click="{{ $reset }}">
                     <x-heroicon name="arrow-path" class="size-4" />
-                    <span>Reset filters</span>
+                    <span>Atur ulang filter</span>
                 </button>
             @endif
         </form>
