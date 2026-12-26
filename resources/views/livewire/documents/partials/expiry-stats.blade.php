@@ -9,12 +9,12 @@
         <button type="button" wire:click="filterByExpiry('{{ $band }}')" aria-pressed="{{ $status === $band ? 'true' : 'false' }}"
             class="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-border px-4 py-3 text-left text-foreground transition-colors focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none {{ $fill ?? 'bg-card hover:bg-muted' }} {{ $status === $band ? 'ring-2 ring-primary' : '' }}">
             <span class="min-w-0">
-                <span class="block text-sm font-medium {{ $fill ? 'text-foreground' : 'text-muted-foreground' }}">
+                <span class="block text-sm font-medium text-foreground">
                     {{ $label }}
                 </span>
                 <span class="mt-1 block text-2xl font-semibold tracking-tight tabular-nums">{{ $stats[$key] ?? 0 }}</span>
             </span>
-            <span class="flex size-10 shrink-0 items-center justify-center rounded-lg border {{ $fill ? 'border-foreground/40 text-foreground' : 'border-border text-muted-foreground' }}">
+            <span class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-foreground/40 text-foreground">
                 <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icon }}" /></svg>
             </span>
         </button>
