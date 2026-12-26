@@ -62,19 +62,19 @@
                     @forelse ($agreements as $row)
                         @php
                             $daysLeft = $row['expiry_info']['days'] ?? 9999;
-                            [$stripeClass, $expiryLabelClass] = match (true) {
-                                $daysLeft < 0 => ['shadow-[inset_3px_0_0_var(--color-red-600)]', 'font-medium text-destructive'],
-                                $daysLeft <= 14 => ['shadow-[inset_3px_0_0_var(--color-orange-600)]', 'font-medium text-orange-600 dark:text-orange-400'],
-                                $daysLeft <= 90 => ['shadow-[inset_3px_0_0_var(--color-amber-400)]', 'font-medium text-yellow-700 dark:text-amber-300'],
-                                default => ['', 'text-muted-foreground'],
+                            [$rowClass, $expiryLabelClass] = match (true) {
+                                $daysLeft < 0 => ['bg-[color-mix(in_oklab,var(--color-red-600)_9%,var(--card))] hover:bg-[color-mix(in_oklab,var(--color-red-600)_15%,var(--card))]', 'font-medium text-destructive'],
+                                $daysLeft <= 14 => ['bg-[color-mix(in_oklab,var(--color-orange-600)_9%,var(--card))] hover:bg-[color-mix(in_oklab,var(--color-orange-600)_15%,var(--card))]', 'font-medium text-orange-600 dark:text-orange-400'],
+                                $daysLeft <= 90 => ['bg-[color-mix(in_oklab,var(--color-amber-400)_9%,var(--card))] hover:bg-[color-mix(in_oklab,var(--color-amber-400)_15%,var(--card))]', 'font-medium text-yellow-700 dark:text-amber-300'],
+                                default => ['bg-card hover:bg-muted', 'text-muted-foreground'],
                             };
                         @endphp
                         <tr
                             wire:key="document-row-{{ $row['id'] }}"
                             data-href="{{ route('documents.show', ['document' => $row['uuid']]) }}"
-                            class="cursor-pointer border-b align-top transition-colors last:border-0"
+                            class="cursor-pointer border-b align-top transition-colors last:border-0 {{ $rowClass }}"
                         >
-                            <td class="cursor-default px-2 py-3 align-top {{ $stripeClass }}" data-no-row-click>
+                            <td class="cursor-default px-2 py-3 align-top" data-no-row-click>
                                 <input
                                     type="checkbox"
                                     aria-label="Pilih dokumen {{ $row['id'] }}"
@@ -108,7 +108,7 @@
                                     <div class="text-xs {{ $expiryLabelClass }}">{{ $row['expiry_info']['label'] }}</div>
                                 @endif
                             </td>
-                            <td class="sticky right-0 z-10 cursor-default border-l bg-card px-2 py-3 align-top whitespace-nowrap" data-no-row-click>
+                            <td class="sticky right-0 z-10 cursor-default border-l bg-inherit px-2 py-3 align-top whitespace-nowrap" data-no-row-click>
                                 <div class="flex items-center gap-1">
                                     @php
                                         $showUrl = route('documents.show', ['document' => $row['uuid']]);
