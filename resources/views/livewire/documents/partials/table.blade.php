@@ -108,7 +108,7 @@
                                     <div class="text-xs {{ $expiryLabelClass }}">{{ $row['expiry_info']['label'] }}</div>
                                 @endif
                             </td>
-                            <td class="sticky right-0 z-10 cursor-default border-l bg-inherit px-2 py-3 align-top whitespace-nowrap" data-no-row-click>
+                            <td class="sticky right-0 z-10 cursor-default border-l bg-card px-2 py-3 align-top whitespace-nowrap" data-no-row-click>
                                 <div class="flex items-center gap-1">
                                     @php
                                         $showUrl = route('documents.show', ['document' => $row['uuid']]);
@@ -118,8 +118,8 @@
                                         $deleteClick = "\$dispatch('confirm-delete', { message: 'Hapus dokumen ini? Tindakan ini tidak dapat dibatalkan.', action: () => \$wire.deleteAgreement('{$row['uuid']}') })";
                                     @endphp
                                     <a href="{{ $showUrl }}" class="btn hidden xl:inline-flex" data-variant="outline" data-size="sm">Lihat</a>
-                                    <a href="{{ $editUrl }}" class="btn hidden xl:inline-flex" data-variant="outline" data-size="sm">Ubah</a>
-                                    <button type="button" class="btn hidden !text-destructive xl:inline-flex {{ $daysLeft <= 90 ? 'dark:!text-white' : '' }}" data-variant="ghost" data-size="sm" x-on:click="{{ $deleteClick }}">Hapus</button>
+                                    <a href="{{ $editUrl }}" class="btn hidden xl:inline-flex" data-variant="primary" data-size="sm">Ubah</a>
+                                    <button type="button" class="btn hidden xl:inline-flex" data-variant="destructive" data-size="sm" x-on:click="{{ $deleteClick }}">Hapus</button>
                                     <x-row-menu :id="'document-menu-'.$row['uuid']" :class="$isDraft || $canFill ? '' : 'xl:hidden'">
                                         <a href="{{ $showUrl }}" class="btn xl:hidden" data-variant="ghost" data-size="sm">Lihat</a>
                                         <a href="{{ $editUrl }}" class="btn xl:hidden" data-variant="ghost" data-size="sm">Ubah</a>
