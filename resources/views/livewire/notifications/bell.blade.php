@@ -23,7 +23,7 @@
     </button>
     <div
         id="notification-bell-popover"
-        class="flex max-h-[min(32rem,calc(100vh-6rem))] w-96 max-w-[calc(100vw-2rem)] flex-col overflow-hidden! p-0!"
+        class="flex max-h-[min(32rem,calc(100vh-6rem))] w-96 max-w-[calc(100vw-2rem)] flex-col overflow-hidden! p-0! max-sm:fixed! max-sm:inset-x-4! max-sm:top-14! max-sm:w-auto!"
         data-popover
         data-align="end"
         aria-hidden="true"
