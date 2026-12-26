@@ -63,9 +63,9 @@
                         @php
                             $daysLeft = $row['expiry_info']['days'] ?? 9999;
                             [$rowClass, $expiryLabelClass] = match (true) {
-                                $daysLeft < 0 => ['bg-[color-mix(in_oklab,var(--color-rose-500)_32%,var(--card))] hover:bg-[color-mix(in_oklab,var(--color-rose-500)_38%,var(--card))] dark:bg-[color-mix(in_oklab,var(--color-rose-600)_48%,var(--card))] dark:hover:bg-[color-mix(in_oklab,var(--color-rose-600)_54%,var(--card))]', 'font-medium text-red-700 dark:text-red-300'],
-                                $daysLeft <= 14 => ['bg-[color-mix(in_oklab,var(--color-orange-400)_44%,var(--card))] hover:bg-[color-mix(in_oklab,var(--color-orange-400)_52%,var(--card))] dark:bg-[color-mix(in_oklab,var(--color-amber-600)_42%,var(--card))] dark:hover:bg-[color-mix(in_oklab,var(--color-amber-600)_48%,var(--card))]', 'font-medium text-orange-700 dark:text-orange-300'],
-                                $daysLeft <= 90 => ['bg-[color-mix(in_oklab,var(--color-yellow-300)_28%,var(--card))] hover:bg-[color-mix(in_oklab,var(--color-yellow-300)_36%,var(--card))] dark:bg-[color-mix(in_oklab,var(--color-yellow-500)_22%,var(--card))] dark:hover:bg-[color-mix(in_oklab,var(--color-yellow-500)_28%,var(--card))]', 'font-medium text-yellow-700 dark:text-yellow-300'],
+                                $daysLeft < 0 => ['bg-[color-mix(in_oklab,var(--color-rose-500)_32%,var(--card))] hover:bg-[color-mix(in_oklab,var(--color-rose-500)_38%,var(--card))] dark:bg-rose-800 dark:hover:brightness-110 dark:[&_.text-muted-foreground]:text-white/85', 'font-medium text-red-700 dark:text-rose-100'],
+                                $daysLeft <= 14 => ['bg-[color-mix(in_oklab,var(--color-orange-400)_44%,var(--card))] hover:bg-[color-mix(in_oklab,var(--color-orange-400)_52%,var(--card))] dark:bg-orange-700 dark:hover:brightness-110 dark:[&_.text-muted-foreground]:text-white/85', 'font-medium text-orange-700 dark:text-orange-100'],
+                                $daysLeft <= 90 => ['bg-[color-mix(in_oklab,var(--color-yellow-300)_28%,var(--card))] hover:bg-[color-mix(in_oklab,var(--color-yellow-300)_36%,var(--card))] dark:bg-yellow-700 dark:hover:brightness-110 dark:[&_.text-muted-foreground]:text-white/85', 'font-medium text-yellow-700 dark:text-yellow-100'],
                                 default => ['bg-card hover:bg-muted', 'text-muted-foreground'],
                             };
                         @endphp
@@ -119,7 +119,7 @@
                                     @endphp
                                     <a href="{{ $showUrl }}" class="btn hidden xl:inline-flex" data-variant="outline" data-size="sm">Lihat</a>
                                     <a href="{{ $editUrl }}" class="btn hidden xl:inline-flex" data-variant="outline" data-size="sm">Ubah</a>
-                                    <button type="button" class="btn hidden !text-destructive xl:inline-flex" data-variant="ghost" data-size="sm" x-on:click="{{ $deleteClick }}">Hapus</button>
+                                    <button type="button" class="btn hidden !text-destructive xl:inline-flex {{ $daysLeft <= 90 ? 'dark:!text-white' : '' }}" data-variant="ghost" data-size="sm" x-on:click="{{ $deleteClick }}">Hapus</button>
                                     <x-row-menu :id="'document-menu-'.$row['uuid']" :class="$isDraft || $canFill ? '' : 'xl:hidden'">
                                         <a href="{{ $showUrl }}" class="btn xl:hidden" data-variant="ghost" data-size="sm">Lihat</a>
                                         <a href="{{ $editUrl }}" class="btn xl:hidden" data-variant="ghost" data-size="sm">Ubah</a>
