@@ -80,8 +80,8 @@
                                 <select id="filter-status" wire:model="status" class="select w-full">
                                     <option value="all" @selected($status === 'all')>Semua status</option>
                                     <option value="safe" @selected($status === 'safe')>Aman (> H-90)</option>
-                                    <option value="deadline" @selected($status === 'deadline')>Tenggat (H-90 s.d. H-15)</option>
-                                    <option value="urgent" @selected($status === 'urgent')>Mendesak (H-14 s.d. H-0)</option>
+                                    <option value="deadline" @selected($status === 'deadline')>Tenggat (H-90 s.d. H-31)</option>
+                                    <option value="urgent" @selected($status === 'urgent')>Mendesak (H-30 s.d. H-0)</option>
                                     <option value="expired" @selected($status === 'expired')>Kedaluwarsa</option>
                                 </select>
                             </div>

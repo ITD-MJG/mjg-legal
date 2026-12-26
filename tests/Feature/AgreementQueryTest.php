@@ -169,12 +169,12 @@ class AgreementQueryTest extends TestCase
         $props = $this->dashboard($admin);
         $this->assertSame(5, $props['stats']['statTotal']);
         $this->assertSame(2, $props['stats']['statSafe']);
-        $this->assertSame(2, $props['stats']['statDeadline']);
-        $this->assertSame(0, $props['stats']['statUrgent']);
+        $this->assertSame(1, $props['stats']['statDeadline']);
+        $this->assertSame(1, $props['stats']['statUrgent']);
         $this->assertSame(1, $props['stats']['statExpired']);
         $this->assertSame(40, $props['stats']['pctSafe']);
-        $this->assertSame(40, $props['stats']['pctDeadline']);
-        $this->assertSame(0, $props['stats']['pctUrgent']);
+        $this->assertSame(20, $props['stats']['pctDeadline']);
+        $this->assertSame(20, $props['stats']['pctUrgent']);
         $this->assertSame(20, $props['stats']['pctExpired']);
         $this->assertSame([
             'countProsesAll' => 5,
@@ -209,7 +209,7 @@ class AgreementQueryTest extends TestCase
         $this->assertEqualsCanonicalizing([$d->id, $e->id], array_column($safe['agreements'], 'id'));
 
         $deadlines = $this->dashboard($admin, ['status' => 'deadline']);
-        $this->assertEqualsCanonicalizing([$a->id, $b->id], array_column($deadlines['agreements'], 'id'));
+        $this->assertSame([$b->id], array_column($deadlines['agreements'], 'id'));
 
         $selesai = $this->dashboard($admin, ['proses' => 'SELESAI']);
         $this->assertSame([$c->id], array_column($selesai['agreements'], 'id'));
