@@ -62,11 +62,11 @@
                     @forelse ($agreements as $row)
                         @php
                             $daysLeft = $row['expiry_info']['days'] ?? 9999;
-                            [$rowClass, $expiryLabelClass] = match (true) {
-                                $daysLeft < 0 => ['bg-[color-mix(in_oklab,var(--color-rose-500)_19%,var(--card))] hover:bg-[color-mix(in_oklab,var(--color-rose-500)_23%,var(--card))] dark:bg-[color-mix(in_oklab,var(--color-rose-800)_16%,var(--card))] dark:hover:brightness-110 dark:[&_.text-muted-foreground]:text-white/85', 'font-medium text-red-700 dark:text-rose-100'],
-                                $daysLeft <= 30 => ['bg-[color-mix(in_oklab,var(--color-orange-400)_26%,var(--card))] hover:bg-[color-mix(in_oklab,var(--color-orange-400)_31%,var(--card))] dark:bg-[color-mix(in_oklab,var(--color-orange-700)_16%,var(--card))] dark:hover:brightness-110 dark:[&_.text-muted-foreground]:text-white/85', 'font-medium text-orange-700 dark:text-orange-100'],
-                                $daysLeft <= 90 => ['bg-[color-mix(in_oklab,var(--color-yellow-300)_17%,var(--card))] hover:bg-[color-mix(in_oklab,var(--color-yellow-300)_22%,var(--card))] dark:bg-[color-mix(in_oklab,var(--color-yellow-700)_16%,var(--card))] dark:hover:brightness-110 dark:[&_.text-muted-foreground]:text-white/85', 'font-medium text-yellow-700 dark:text-yellow-100'],
-                                default => ['bg-card hover:bg-muted', 'text-muted-foreground'],
+                            [$rowClass, $expiryLabelClass, $stripeClass] = match (true) {
+                                $daysLeft < 0 => ['bg-red-50 hover:bg-red-100 dark:bg-red-500/10 dark:hover:bg-red-500/15', 'font-medium text-red-700 dark:text-red-300', 'border-l-red-500 dark:border-l-red-400'],
+                                $daysLeft <= 30 => ['bg-orange-50 hover:bg-orange-100 dark:bg-orange-500/10 dark:hover:bg-orange-500/15', 'font-medium text-orange-700 dark:text-orange-300', 'border-l-orange-500 dark:border-l-orange-400'],
+                                $daysLeft <= 90 => ['bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/10 dark:hover:bg-amber-500/15', 'font-medium text-amber-700 dark:text-amber-300', 'border-l-amber-500 dark:border-l-amber-400'],
+                                default => ['bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/15', 'text-muted-foreground', 'border-l-emerald-500 dark:border-l-emerald-400'],
                             };
                         @endphp
                         <tr
@@ -74,7 +74,7 @@
                             data-href="{{ route('documents.show', ['document' => $row['uuid']]) }}"
                             class="cursor-pointer border-b align-top transition-colors last:border-0 {{ $rowClass }}"
                         >
-                            <td class="cursor-default px-2 py-3 align-top" data-no-row-click>
+                            <td class="cursor-default border-l-[3px] px-2 py-3 align-top {{ $stripeClass }}" data-no-row-click>
                                 <input
                                     type="checkbox"
                                     aria-label="Pilih dokumen {{ $row['id'] }}"
