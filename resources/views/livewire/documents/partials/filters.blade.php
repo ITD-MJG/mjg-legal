@@ -79,7 +79,7 @@
                                 <label for="filter-status" class="field-label text-xs">Status</label>
                                 <select id="filter-status" wire:model="status" class="select w-full">
                                     <option value="all" @selected($status === 'all')>Semua status</option>
-                                    <option value="safe" @selected($status === 'safe')>Aman (lebih dari H-90)</option>
+                                    <option value="safe" @selected($status === 'safe')>Aman (> H-90)</option>
                                     <option value="deadline" @selected($status === 'deadline')>Tenggat (H-90 s.d. H-0)</option>
                                     <option value="urgent" @selected($status === 'urgent')>Mendesak (H-14 s.d. H-0)</option>
                                     <option value="expired" @selected($status === 'expired')>Kedaluwarsa</option>
