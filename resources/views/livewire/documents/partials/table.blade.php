@@ -5,8 +5,8 @@
 
 <section
     class="card gap-0 overflow-visible py-0"
-    x-data="{ showCreated: localStorage.getItem('documents.showCreated') !== '0' }"
-    x-init="$watch('showCreated', (value) => localStorage.setItem('documents.showCreated', value ? '1' : '0'))"
+    x-data="{ cols: { detail: true, department: true, status: true, created: true, effective: true, ...JSON.parse(localStorage.getItem('documents.columns') || '{}') } }"
+    x-init="$watch('cols', (value) => localStorage.setItem('documents.columns', JSON.stringify(value)))"
 >
     @include('livewire.documents.partials.filters')
 
@@ -37,7 +37,7 @@
                                 class="{{ $column === 'document_number' ? 'w-[140px]' : ($column === 'department' ? 'w-[100px]' : ($column === 'status' ? 'w-[90px]' : (in_array($column, ['created', 'effective'], true) ? 'w-[96px]' : ($column === 'expiry' ? 'w-[112px]' : '')))) }} px-2 py-3 font-medium {{ ['detail' => 'hidden sm:table-cell', 'department' => 'hidden md:table-cell', 'status' => 'hidden md:table-cell', 'created' => 'hidden text-center xl:table-cell', 'effective' => 'hidden xl:table-cell'][$column] ?? '' }}"
                                 data-column="{{ $column }}"
                                 aria-sort="{{ $ariaSort }}"
-                                @if ($column === 'created') x-show="showCreated" @endif
+                                x-show="cols.{{ $column }} !== false"
                             >
                                 <button
                                     type="button"
@@ -93,15 +93,15 @@
                                     <span class="badge mt-1" data-variant="outline">Dibatalkan</span>
                                 @endif
                             </td>
-                            <td class="hidden whitespace-normal px-2 py-3 align-top sm:table-cell">
+                            <td class="hidden whitespace-normal px-2 py-3 align-top sm:table-cell" x-show="cols.detail">
                                 <div class="font-medium">{{ ($row['customer'] ?? '') !== '' ? $row['customer'] : ($row['document_title'] ?? '') }}</div>
                             </td>
-                            <td class="hidden whitespace-nowrap px-2 py-3 align-top md:table-cell">{{ $row['org_code'] ?? '' }}</td>
-                            <td class="hidden whitespace-nowrap px-2 py-3 align-top md:table-cell">
+                            <td class="hidden whitespace-nowrap px-2 py-3 align-top md:table-cell" x-show="cols.department">{{ $row['org_code'] ?? '' }}</td>
+                            <td class="hidden whitespace-nowrap px-2 py-3 align-top md:table-cell" x-show="cols.status">
                                 {{ $row['status_label'] ?? '' }}
                             </td>
-                            <td class="whitespace-nowrap hidden px-2 py-3 text-center align-top xl:table-cell" data-column="created" x-show="showCreated">{{ $row['created_date'] ?? '' }}</td>
-                            <td class="hidden whitespace-nowrap px-2 py-3 align-top xl:table-cell">{{ $row['effective_formatted'] ?? '' }}</td>
+                            <td class="whitespace-nowrap hidden px-2 py-3 text-center align-top xl:table-cell" x-show="cols.created">{{ $row['created_date'] ?? '' }}</td>
+                            <td class="hidden whitespace-nowrap px-2 py-3 align-top xl:table-cell" x-show="cols.effective">{{ $row['effective_formatted'] ?? '' }}</td>
                             <td class="whitespace-nowrap px-2 py-3 align-top">
                                 <div>{{ $row['expiry_formatted'] ?? '' }}</div>
                                 @if (! empty($row['expiry_info']['label']))
