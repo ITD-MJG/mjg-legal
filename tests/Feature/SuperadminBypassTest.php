@@ -47,13 +47,13 @@ class SuperadminBypassTest extends TestCase
         Role::findByName('superadmin', 'web')->syncPermissions([]);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        $this->assertFalse($superadmin->hasPermissionTo('manage-user-approvals'));
-        $this->assertTrue($superadmin->can('manage-user-approvals'));
+        $this->assertFalse($superadmin->hasPermissionTo('delete-users'));
+        $this->assertTrue($superadmin->can('delete-users'));
 
         Gate::define('arbitrary-admin-ability', fn () => false);
         $this->assertTrue($superadmin->can('arbitrary-admin-ability'));
         $this->assertFalse($admin->can('arbitrary-admin-ability'));
 
-        $this->assertFalse($admin->can('manage-user-approvals'));
+        $this->assertFalse($admin->can('delete-users'));
     }
 }

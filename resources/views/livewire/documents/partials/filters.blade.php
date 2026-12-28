@@ -38,7 +38,7 @@
     </form>
 
     <div class="ml-auto flex flex-wrap items-center gap-2">
-        @if (count($selectedIds))
+        @if (count($selectedIds) && auth()->user()->can('delete-agreements'))
             <button
                 type="button"
                 class="btn"

@@ -18,7 +18,7 @@ trait InteractsWithUserManagement
         return $user instanceof User ? $user : null;
     }
 
-    protected function authorizeUserManagement(): ?User
+    protected function authorizeUserManagement(string $permission): ?User
     {
         $user = $this->currentManagementUser();
         if (! $user) {
@@ -27,8 +27,8 @@ trait InteractsWithUserManagement
             return null;
         }
 
-        if (! $user->can('manage-user-approvals')) {
-            Toast::error('Akses ditolak. Pengaturan hanya dapat diakses oleh Superadmin.');
+        if (! $user->can($permission)) {
+            Toast::error('Akses ditolak. Anda tidak memiliki izin mengelola pengguna.');
             $this->redirectRoute('documents.index');
 
             return null;

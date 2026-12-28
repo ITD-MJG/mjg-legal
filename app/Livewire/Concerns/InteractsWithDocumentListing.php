@@ -115,6 +115,8 @@ trait InteractsWithDocumentListing
 
     protected function mountListing(): void
     {
+        abort_unless(Auth::user()?->can('view-any-agreements'), 403);
+
         if (! Auth::check()) {
             $this->redirectRoute('login');
 
@@ -281,7 +283,7 @@ trait InteractsWithDocumentListing
             return;
         }
 
-        if ($modal === 'docno' && ! $user->can('fill-document-number')) {
+        if ($modal === 'docno' && ! $user->can('fillDocumentNumber', Agreement::class)) {
             $this->activeModal = null;
             $this->modalUuid = null;
 
@@ -403,7 +405,7 @@ trait InteractsWithDocumentListing
     public function fillDocumentNumber(string $uuid, string $documentNumber): void
     {
         $user = $this->listingUser();
-        abort_unless($user->can('fill-document-number'), 403);
+        abort_unless($user->can('fillDocumentNumber', Agreement::class), 403);
 
         $agreement = Agreement::where('uuid', $uuid)->first();
         abort_unless($agreement && $user->can('update', $agreement), 403);
@@ -469,7 +471,7 @@ trait InteractsWithDocumentListing
     public function addDepartment(array $data): void
     {
         $user = $this->listingUser();
-        abort_unless($user->can('manage-departments'), 403);
+        abort_unless($user->can('create-departments'), 403);
 
         try {
             $department = app(AddDepartment::class)->execute(

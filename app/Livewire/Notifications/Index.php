@@ -92,7 +92,7 @@ class Index extends Component
             return;
         }
 
-        if (! $user->can('view-notifications')) {
+        if (! $user->can('view-any-email-notifications')) {
             Toast::error('Akses ditolak. Anda tidak memiliki izin untuk melihat notifikasi.');
             $this->redirectRoute('documents.index');
 
@@ -168,13 +168,13 @@ class Index extends Component
             return;
         }
 
-        if (! $user->can('view-notifications')) {
+        if (! $user->can('view-any-email-notifications')) {
             $this->denyView();
 
             return;
         }
 
-        if (! $user->can('run-notification-scan')) {
+        if (! $user->can('create-email-notifications')) {
             Toast::error('Akses ditolak. Hanya Superadmin yang dapat menjalankan pemindaian pengingat secara manual.');
             $this->backToPage();
 
@@ -195,7 +195,7 @@ class Index extends Component
             return;
         }
 
-        if (! $user->can('view-notifications')) {
+        if (! $user->can('view-any-email-notifications')) {
             $this->denyView();
 
             return;
@@ -215,14 +215,14 @@ class Index extends Component
             return;
         }
 
-        if (! $user->can('view-notifications')) {
+        if (! $user->can('view-any-email-notifications')) {
             $this->denyView();
 
             return;
         }
 
         $query = EmailNotification::query()->where('is_read', false);
-        if (! $user->can('clear-all-notification-logs')) {
+        if (! $user->can('delete-email-notifications')) {
             $query->where(function ($q) use ($user) {
                 $q->where('user_id', $user->id)
                     ->orWhere('recipient_code', strtoupper((string) $user->kode_singkatan));
@@ -243,7 +243,7 @@ class Index extends Component
             return;
         }
 
-        if (! $user->can('view-notifications')) {
+        if (! $user->can('view-any-email-notifications')) {
             $this->denyView();
 
             return;
@@ -274,7 +274,7 @@ class Index extends Component
             return;
         }
 
-        if (! $user->can('view-notifications')) {
+        if (! $user->can('view-any-email-notifications')) {
             $this->denyView();
 
             return;
@@ -302,7 +302,7 @@ class Index extends Component
             return;
         }
 
-        if (! $user->can('view-notifications')) {
+        if (! $user->can('view-any-email-notifications')) {
             $this->denyView();
 
             return;
@@ -329,7 +329,7 @@ class Index extends Component
     public function render()
     {
         $user = $this->currentUser();
-        if (! $user || ! $user->can('view-notifications')) {
+        if (! $user || ! $user->can('view-any-email-notifications')) {
             return view('livewire.notifications.index', [
                 'upcomingH' => [],
                 'deadlinePaginator' => new LengthAwarePaginator([], 0, 15),
@@ -361,8 +361,8 @@ class Index extends Component
             'logPaginator' => $logs['paginator'],
             'logTypes' => $logs['types'],
             'smtpStatus' => app(NotificationDispatcher::class)->smtpStatus(),
-            'canRunScan' => $user->can('run-notification-scan'),
-            'canClearAllLogs' => $user->can('clear-all-notification-logs'),
+            'canRunScan' => $user->can('create-email-notifications'),
+            'canClearAllLogs' => $user->can('delete-email-notifications'),
         ]);
     }
 
@@ -454,7 +454,7 @@ class Index extends Component
                 $row = (array) $r;
                 $row['is_read'] = (bool) ($row['is_read'] ?? false);
                 $row['can_modify'] = $this->logBelongsToUser($user, $row)
-                    || $user->can('clear-all-notification-logs');
+                    || $user->can('delete-email-notifications');
 
                 return $row;
             })->all();
@@ -514,7 +514,7 @@ class Index extends Component
             return false;
         }
 
-        if ($user->can('clear-all-notification-logs')) {
+        if ($user->can('delete-email-notifications')) {
             return true;
         }
 

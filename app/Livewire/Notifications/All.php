@@ -17,7 +17,7 @@ class All extends Bell
 
     public function mount(): void
     {
-        abort_unless($this->currentUser()?->can('view-notifications'), 403);
+        abort_unless($this->currentUser()?->can('view-any-email-notifications'), 403);
     }
 
     public function updatedPerPage(): void
@@ -29,7 +29,7 @@ class All extends Bell
     public function render()
     {
         $user = $this->currentUser();
-        abort_unless($user?->can('view-notifications'), 403);
+        abort_unless($user?->can('view-any-email-notifications'), 403);
 
         $query = $this->scopedQuery($user);
         $unreadCount = (clone $query)->where('is_read', false)->count();

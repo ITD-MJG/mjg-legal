@@ -8,6 +8,7 @@ use App\Http\Requests\Agreements\StoreAgreementRequest;
 use App\Livewire\Concerns\InteractsWithAgreementAccess;
 use App\Livewire\Concerns\InteractsWithAgreementForm;
 use App\Livewire\Concerns\ValidatesAgreementRequests;
+use App\Models\Agreement;
 use App\Models\DocumentType;
 use App\Models\Department;
 use App\Models\EmailNotification;
@@ -40,6 +41,8 @@ class Create extends Component
 
             return;
         }
+
+        abort_unless($user->can('create', Agreement::class), 403);
 
         $this->loadDocumentTypeOptions($user);
         $this->departments = Department::orderBy('id', 'asc')->get()->map->toArray()->all();

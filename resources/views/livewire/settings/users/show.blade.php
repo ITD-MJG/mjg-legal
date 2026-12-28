@@ -12,7 +12,9 @@
         </div>
         <div class="flex flex-wrap gap-2">
             <a href="{{ route('settings.users.index') }}" class="btn" data-variant="outline">Kembali ke Pengguna</a>
-            <a href="{{ route('settings.users.edit', ['user' => $user->uuid]) }}" class="btn">Ubah pengguna</a>
+            @can('edit-users')
+                <a href="{{ route('settings.users.edit', ['user' => $user->uuid]) }}" class="btn">Ubah pengguna</a>
+            @endcan
         </div>
     </div>
 

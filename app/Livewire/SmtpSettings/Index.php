@@ -47,7 +47,7 @@ class Index extends Component
             return;
         }
 
-        if (! $user->can('manage-smtp-settings')) {
+        if (! $user->can('view-any-smtp-settings')) {
             $this->deny();
             return;
         }
@@ -72,7 +72,7 @@ class Index extends Component
             return;
         }
 
-        if (! $user->can('manage-smtp-settings')) {
+        if (! $user->can('edit-smtp-settings')) {
             $this->deny();
             return;
         }
@@ -126,7 +126,7 @@ class Index extends Component
             return;
         }
 
-        if (! $user->can('manage-smtp-settings')) {
+        if (! $user->can('edit-smtp-settings')) {
             $this->deny();
             return;
         }
@@ -158,7 +158,7 @@ class Index extends Component
     public function render()
     {
         $user = $this->currentUser();
-        if (! $user || ! $user->can('manage-smtp-settings')) {
+        if (! $user || ! $user->can('view-any-smtp-settings')) {
             return view('livewire.smtp-settings.index', [
                 'smtp' => [],
                 'smtpStatus' => [],

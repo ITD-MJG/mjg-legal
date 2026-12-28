@@ -283,7 +283,7 @@ class Index extends Component
             return null;
         }
 
-        if (! $user->can('import-agreements')) {
+        if (! $user->can('create-agreements')) {
             Toast::error('Akses ditolak. Impor Excel tidak tersedia untuk akun khusus Drafting / Review.');
             $this->redirectRoute('documents.index');
 

@@ -22,7 +22,7 @@ class Create extends Component
 
     public function mount(): void
     {
-        $this->authorizeAccess();
+        $this->authorizeAccess('create-document-types');
     }
 
     public function updatedCode(string $value): void
@@ -32,7 +32,7 @@ class Create extends Component
 
     public function save(): void
     {
-        if (! $this->authorizeAccess()) {
+        if (! $this->authorizeAccess('create-document-types')) {
             return;
         }
 
@@ -60,7 +60,7 @@ class Create extends Component
         return view('livewire.documents.types.create');
     }
 
-    private function authorizeAccess(): bool
+    private function authorizeAccess(string $permission): bool
     {
         if (! Auth::check()) {
             $this->redirectRoute('login');
@@ -69,7 +69,7 @@ class Create extends Component
         }
 
         $user = Auth::user();
-        abort_unless($user instanceof User && $user->can('manage-document-types'), 403);
+        abort_unless($user instanceof User && $user->can($permission), 403);
 
         return true;
     }

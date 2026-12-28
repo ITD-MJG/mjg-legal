@@ -31,7 +31,7 @@ class Create extends Component
 
     public function mount(): void
     {
-        if (! $this->authorizeManagementPage()) {
+        if (! $this->authorizeManagementPage('create-departments')) {
             return;
         }
 

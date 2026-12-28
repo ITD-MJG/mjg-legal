@@ -3,7 +3,6 @@
 namespace App\Http\Requests\Companies;
 
 use App\Models\User;
-use App\Policies\AgreementPolicy;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateCompanyRequest extends FormRequest
@@ -11,7 +10,7 @@ class UpdateCompanyRequest extends FormRequest
     public function authorize(): bool
     {
         return $this->user() instanceof User
-            && app(AgreementPolicy::class)->manageDepartments($this->user());
+            && $this->user()->can('edit-companies');
     }
 
     public static function normalize(array $data): array

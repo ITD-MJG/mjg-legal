@@ -7,7 +7,9 @@
         <div class="space-y-1">
             <h1 class="text-2xl font-semibold tracking-tight">Pengguna</h1>
         </div>
-        <a href="{{ route('settings.users.create') }}" class="btn">+ Tambah pengguna</a>
+        @can('create-users')
+            <a href="{{ route('settings.users.create') }}" class="btn">+ Tambah pengguna</a>
+        @endcan
     </div>
 
     <section
@@ -33,7 +35,9 @@
             </form>
 
             <div class="ml-auto flex flex-wrap items-center gap-2">
-                <x-bulk-delete-button :count="count($selected)" noun="pengguna" />
+                @can('delete-users')
+                    <x-bulk-delete-button :count="count($selected)" noun="pengguna" />
+                @endcan
                 <x-filter-popover name="users" :count="(int) ($filters['role'] !== '') + (int) ($filters['status'] !== '')" class="w-72">
                     <div class="space-y-1">
                         <label for="filter-role" class="field-label text-xs">Peran</label>
@@ -110,17 +114,21 @@
                                 <td class="sticky right-0 z-10 cursor-default border-l bg-card px-2 py-3 align-top whitespace-nowrap" data-no-row-click>
                                     <div class="grid w-max grid-cols-2 gap-1 sm:flex">
                                         <a href="{{ route('settings.users.show', ['user' => $user['uuid']]) }}" class="btn max-2xl:px-2" data-variant="outline" data-size="sm" title="Lihat"><x-heroicon name="eye" class="size-4 2xl:hidden" /><span class="sr-only 2xl:not-sr-only">Lihat</span></a>
-                                        <a href="{{ route('settings.users.edit', ['user' => $user['uuid']]) }}" class="btn max-2xl:px-2" data-variant="primary" data-size="sm" title="Ubah"><x-heroicon name="pencil-square" class="size-4 2xl:hidden" /><span class="sr-only 2xl:not-sr-only">Ubah</span></a>
-                                        <button
-                                            type="button"
-                                            class="btn max-2xl:px-2"
-                                            data-variant="destructive"
-                                            data-size="sm"
-                                            x-on:click="$dispatch('confirm-delete', { message: @js('Hapus pengguna '.$user['nama_lengkap'].'? Tindakan ini tidak dapat dibatalkan.'), action: () => $wire.delete('{{ $user['uuid'] }}') })"
-                                            @disabled($user['id'] === $currentUserId)
-                                            title="{{ $user['id'] === $currentUserId ? 'Anda tidak dapat menghapus akun sendiri' : 'Hapus' }}"
-                                        ><x-heroicon name="trash" class="size-4 2xl:hidden" /><span class="sr-only 2xl:not-sr-only">Hapus</span></button>
-                                        @if ($user['id'] !== $currentUserId)
+                                        @can('edit-users')
+                                            <a href="{{ route('settings.users.edit', ['user' => $user['uuid']]) }}" class="btn max-2xl:px-2" data-variant="primary" data-size="sm" title="Ubah"><x-heroicon name="pencil-square" class="size-4 2xl:hidden" /><span class="sr-only 2xl:not-sr-only">Ubah</span></a>
+                                        @endcan
+                                        @can('delete-users')
+                                            <button
+                                                type="button"
+                                                class="btn max-2xl:px-2"
+                                                data-variant="destructive"
+                                                data-size="sm"
+                                                x-on:click="$dispatch('confirm-delete', { message: @js('Hapus pengguna '.$user['nama_lengkap'].'? Tindakan ini tidak dapat dibatalkan.'), action: () => $wire.delete('{{ $user['uuid'] }}') })"
+                                                @disabled($user['id'] === $currentUserId)
+                                                title="{{ $user['id'] === $currentUserId ? 'Anda tidak dapat menghapus akun sendiri' : 'Hapus' }}"
+                                            ><x-heroicon name="trash" class="size-4 2xl:hidden" /><span class="sr-only 2xl:not-sr-only">Hapus</span></button>
+                                        @endcan
+                                        @if ($user['id'] !== $currentUserId && auth()->user()->can('edit-users'))
                                             @if ($user['status'] !== 'approved')
                                                 <button type="button" class="btn px-2" data-variant="outline" data-size="sm" wire:click="setStatus('{{ $user['uuid'] }}', 'approved')" title="Setujui"><x-heroicon name="check-circle" class="size-4" /><span class="sr-only">Setujui</span></button>
                                             @endif

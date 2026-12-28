@@ -12,6 +12,7 @@ use App\Livewire\Settings\Roles\Index as RolesIndex;
 use App\Livewire\Settings\Roles\Show as RolesShow;
 use App\Livewire\Settings\Users\Index as UsersIndex;
 use App\Models\User;
+use App\Support\ModelPermissions;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -65,7 +66,7 @@ class SettingsResourcesTest extends TestCase
 
         $admin = $this->user('admin');
         $role = Role::findByName('user', 'web');
-        $permission = Permission::findByName('view-notifications', 'web');
+        $permission = Permission::findByName('view-any-email-notifications', 'web');
 
         $this->actingAs($admin)->get('/settings/roles')->assertRedirect(route('documents.index'));
         $this->assertSame('Akses ditolak. Pengaturan hanya dapat diakses oleh Superadmin.', $this->lastToast()['description'] ?? null);
@@ -124,7 +125,7 @@ class SettingsResourcesTest extends TestCase
     {
         $superadmin = $this->user('superadmin');
         $role = Role::findByName('user', 'web');
-        $permission = Permission::findByName('view-notifications', 'web');
+        $permission = Permission::findByName('view-any-email-notifications', 'web');
 
         $this->actingAs($superadmin)->post('/settings/roles', ['name' => 'x'])->assertStatus(405);
         $this->actingAs($superadmin)->put('/settings/roles/'.$role->id, ['name' => 'x'])->assertStatus(405);
@@ -146,7 +147,7 @@ class SettingsResourcesTest extends TestCase
         Livewire::actingAs($superadmin)->test(RolesIndex::class)
             ->assertViewHas('roles', fn ($roles) => array_column($roles, 'name') === ['admin', 'user']
                 && $roles[0]['permissions_count'] === Role::findByName('admin', 'web')->permissions()->count())
-            ->assertViewHas('permissions', fn ($permissions) => count($permissions) === 12)
+            ->assertViewHas('permissions', fn ($permissions) => count($permissions) === 40)
             ->assertViewHas('filters', fn ($filters) => $filters['q'] === '');
 
         Livewire::actingAs($superadmin)->withQueryParams(['q' => 'nomatch'])->test(RolesIndex::class)
@@ -158,7 +159,7 @@ class SettingsResourcesTest extends TestCase
             ->assertViewHas('roles', fn ($roles) => array_column($roles, 'name') === ['admin']);
 
         // Only superadmin holds this permission, and superadmin is not listed.
-        Livewire::actingAs($superadmin)->withQueryParams(['q' => 'manage-user-approvals'])->test(RolesIndex::class)
+        Livewire::actingAs($superadmin)->withQueryParams(['q' => 'delete-users'])->test(RolesIndex::class)
             ->assertViewHas('roles', fn ($roles) => count($roles) === 0);
 
         Livewire::actingAs($superadmin)->withQueryParams([])->test(RolesIndex::class)
@@ -184,16 +185,16 @@ class SettingsResourcesTest extends TestCase
             ->assertSee('Tambah peran');
 
         Livewire::actingAs($superadmin)->test(RolesCreate::class)
-            ->assertViewHas('permissionOptions', fn ($permissions) => count($permissions) === 12)
+            ->assertViewHas('permissionOptions', fn ($permissions) => count($permissions) === 40)
             ->set('name', 'auditor')
-            ->set('permissions', ['view-notifications', 'export-agreements'])
+            ->set('permissions', ['view-any-email-notifications', 'create-agreements'])
             ->call('save')
             ->assertHasNoErrors();
 
         $role = Role::where('name', 'auditor')->firstOrFail();
         $this->assertSame('web', $role->guard_name);
-        $this->assertTrue($role->hasPermissionTo('view-notifications'));
-        $this->assertTrue($role->hasPermissionTo('export-agreements'));
+        $this->assertTrue($role->hasPermissionTo('view-any-email-notifications'));
+        $this->assertTrue($role->hasPermissionTo('create-agreements'));
         $this->assertSame('Peran berhasil ditambahkan.', $this->lastToast()['description'] ?? null);
         $this->assertSame('success', $this->lastToast()['category'] ?? null);
 
@@ -201,13 +202,13 @@ class SettingsResourcesTest extends TestCase
             ->assertOk()
             ->assertSeeLivewire(RolesShow::class)
             ->assertSee('auditor')
-            ->assertSee('view-notifications')
-            ->assertSee('export-agreements');
+            ->assertSee('view-any-email-notifications')
+            ->assertSee('create-agreements');
 
         Livewire::actingAs($superadmin)->test(RolesShow::class, ['role' => $role])
             ->assertViewHas('role', fn ($payload) => $payload['name'] === 'auditor'
                 && $payload['is_protected'] === false
-                && $payload['permissions'] === ['export-agreements', 'view-notifications']
+                && $payload['permissions'] === ['create-agreements', 'view-any-email-notifications']
                 && $payload['users_count'] === 0);
 
         $this->actingAs($superadmin)->get('/settings/roles/'.$role->id.'/edit')
@@ -217,17 +218,17 @@ class SettingsResourcesTest extends TestCase
 
         Livewire::actingAs($superadmin)->test(RolesEdit::class, ['role' => $role])
             ->assertSet('name', 'auditor')
-            ->assertSet('permissions', ['export-agreements', 'view-notifications'])
+            ->assertSet('permissions', ['create-agreements', 'view-any-email-notifications'])
             ->set('name', 'reviewer')
-            ->set('permissions', ['fill-document-number'])
+            ->set('permissions', ['edit-agreements'])
             ->call('save')
             ->assertHasNoErrors()
             ->assertRedirect(route('settings.roles.show', ['role' => $role->id]));
 
         $role->refresh();
         $this->assertSame('reviewer', $role->name);
-        $this->assertTrue($role->hasPermissionTo('fill-document-number'));
-        $this->assertFalse($role->hasPermissionTo('view-notifications'));
+        $this->assertTrue($role->hasPermissionTo('edit-agreements'));
+        $this->assertFalse($role->hasPermissionTo('view-any-email-notifications'));
         $this->assertSame('Peran berhasil diperbarui.', $this->lastToast()['description'] ?? null);
     }
 
@@ -317,18 +318,18 @@ class SettingsResourcesTest extends TestCase
 
         Livewire::actingAs($superadmin)->test(RolesEdit::class, ['role' => $adminRole])
             ->set('name', 'renamed-admin')
-            ->set('permissions', ['view-notifications'])
+            ->set('permissions', ['view-any-email-notifications'])
             ->call('save')
             ->assertHasNoErrors()
             ->assertRedirect(route('settings.roles.show', ['role' => $adminRole->id]));
 
         $adminRole->refresh();
         $this->assertSame('admin', $adminRole->name);
-        $this->assertSame(['view-notifications'], $adminRole->permissions()->pluck('name')->all());
+        $this->assertSame(['view-any-email-notifications'], $adminRole->permissions()->pluck('name')->all());
 
         Livewire::actingAs($superadmin)->test(RolesEdit::class, ['role' => $superRole])
             ->set('name', 'renamed-superadmin')
-            ->set('permissions', ['view-notifications'])
+            ->set('permissions', ['view-any-email-notifications'])
             ->call('save')
             ->assertHasNoErrors()
             ->assertRedirect(route('settings.roles.show', ['role' => $superRole->id]));
@@ -336,7 +337,7 @@ class SettingsResourcesTest extends TestCase
         $superRole->refresh();
         $this->assertSame('superadmin', $superRole->name);
         $this->assertEqualsCanonicalizing(
-            RolesAndPermissionsSeeder::PERMISSIONS,
+            ModelPermissions::names(),
             $superRole->permissions()->pluck('name')->all()
         );
     }
@@ -345,14 +346,14 @@ class SettingsResourcesTest extends TestCase
     {
         $superadmin = $this->user('superadmin');
 
-        $this->actingAs($superadmin)->get('/settings/permissions')
+        $this->actingAs($superadmin)->get('/settings/permissions?q=view-any-email')
             ->assertOk()
             ->assertSeeLivewire(PermissionsIndex::class)
             ->assertSee('Hak Akses')
-            ->assertSee('view-notifications');
+            ->assertSee('view-any-email-notifications');
 
         Livewire::actingAs($superadmin)->test(PermissionsIndex::class)
-            ->assertViewHas('permissions', fn ($permissions) => count($permissions) === 12)
+            ->assertViewHas('paginator', fn ($paginator) => $paginator->total() === 40)
             ->assertViewHas('roles', fn ($roles) => count($roles) === 3)
             ->assertViewHas('filters', fn ($filters) => $filters['q'] === '');
 
@@ -362,15 +363,15 @@ class SettingsResourcesTest extends TestCase
             ->assertViewHas('filters', fn ($filters) => $filters['q'] === 'nomatch');
 
         // Superadmin is neither listed nor searchable; a permission only it holds stays protected.
-        Livewire::actingAs($superadmin)->withQueryParams(['q' => 'manage-user-approvals'])->test(PermissionsIndex::class)
+        Livewire::actingAs($superadmin)->withQueryParams(['q' => 'delete-users'])->test(PermissionsIndex::class)
             ->assertViewHas('permissions', fn ($permissions) => $permissions[0]['roles'] === []
                 && $permissions[0]['roles_count'] === 1);
         Livewire::actingAs($superadmin)->withQueryParams(['q' => 'superadmin'])->test(PermissionsIndex::class)
             ->assertViewHas('permissions', fn ($permissions) => count($permissions) === 0);
 
-        Livewire::actingAs($superadmin)->withQueryParams(['q' => 'drafting'])->test(PermissionsIndex::class)
+        Livewire::actingAs($superadmin)->withQueryParams(['q' => 'create-smtp'])->test(PermissionsIndex::class)
             ->assertViewHas('permissions', fn ($permissions) => count($permissions) === 1
-                && $permissions[0]['name'] === 'use-drafting-review-doc-type');
+                && $permissions[0]['name'] === 'create-smtp-settings');
 
         Livewire::actingAs($superadmin)->test(PermissionsIndex::class)
             ->set('q', 'nomatch')
@@ -378,7 +379,7 @@ class SettingsResourcesTest extends TestCase
             ->assertViewHas('permissions', fn ($permissions) => count($permissions) === 0)
             ->call('resetFilters')
             ->assertSet('q', '')
-            ->assertViewHas('permissions', fn ($permissions) => count($permissions) === 12);
+            ->assertViewHas('paginator', fn ($paginator) => $paginator->total() === 40);
     }
 
     public function test_permission_can_be_created_updated_viewed_and_deleted(): void
@@ -468,15 +469,15 @@ class SettingsResourcesTest extends TestCase
             ->assertHasErrors(['name', 'roles.0']);
 
         Livewire::actingAs($superadmin)->test(PermissionsCreate::class)
-            ->set('name', 'view-notifications')
+            ->set('name', 'view-any-email-notifications')
             ->call('save')
             ->assertHasErrors(['name']);
 
-        $this->assertSame(12, Permission::count());
+        $this->assertSame(40, Permission::count());
 
         $permission = Permission::create(['name' => 'view-audit-logs', 'guard_name' => 'web']);
         Livewire::actingAs($superadmin)->test(PermissionsEdit::class, ['permission' => $permission])
-            ->set('name', 'view-notifications')
+            ->set('name', 'view-any-email-notifications')
             ->set('roles', ['missing-role'])
             ->call('save')
             ->assertHasErrors(['name', 'roles.0']);
@@ -488,6 +489,8 @@ class SettingsResourcesTest extends TestCase
 
     public function test_import_adds_model_permissions_once_and_keeps_existing_ones(): void
     {
+        Permission::query()->delete();
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
         Permission::findOrCreate('view-agreements', 'web')->assignRole('admin');
         $before = Permission::count();
         $component = Livewire::actingAs($this->user())->test(PermissionsIndex::class)->call('import');
@@ -511,8 +514,11 @@ class SettingsResourcesTest extends TestCase
         $actor = $this->user();
         $member = $this->user('user');
         $unused = Role::create(['name' => 'unused', 'guard_name' => 'web']);
+        // One screen of permissions, so both rows are selectable.
+        Permission::query()->delete();
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
         $orphan = Permission::create(['name' => 'orphan', 'guard_name' => 'web']);
-        $used = Permission::findByName('manage-agreements');
+        $used = Permission::create(['name' => 'view-agreements', 'guard_name' => 'web'])->assignRole('admin');
 
         Livewire::actingAs($actor)->test(RolesIndex::class)
             ->set('selected', [(string) $unused->id, (string) Role::findByName('user')->id])
@@ -525,7 +531,7 @@ class SettingsResourcesTest extends TestCase
             ->set('selected', [(string) $orphan->id, (string) $used->id])
             ->call('bulkDelete');
         $this->assertDatabaseMissing('permissions', ['name' => 'orphan']);
-        $this->assertDatabaseHas('permissions', ['name' => 'manage-agreements']);
+        $this->assertDatabaseHas('permissions', ['name' => 'view-agreements']);
 
         Livewire::actingAs($actor)->test(UsersIndex::class)
             ->set('selected', [$actor->uuid, $member->uuid])

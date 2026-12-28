@@ -33,7 +33,7 @@ class Edit extends Component
     {
         $this->user = $user;
 
-        if (! $this->authorizeUserManagement()) {
+        if (! $this->authorizeUserManagement('edit-users')) {
             return;
         }
 
@@ -56,7 +56,7 @@ class Edit extends Component
 
     public function save(): void
     {
-        $actor = $this->authorizeUserManagement();
+        $actor = $this->authorizeUserManagement('edit-users');
         if (! $actor) {
             return;
         }

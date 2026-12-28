@@ -3,7 +3,6 @@
 namespace App\Http\Requests\Departments;
 
 use App\Models\User;
-use App\Policies\AgreementPolicy;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreDepartmentResourceRequest extends FormRequest
@@ -11,7 +10,7 @@ class StoreDepartmentResourceRequest extends FormRequest
     public function authorize(): bool
     {
         return $this->user() instanceof User
-            && app(AgreementPolicy::class)->manageDepartments($this->user());
+            && $this->user()->can('create-departments');
     }
 
     public static function normalize(array $data): array

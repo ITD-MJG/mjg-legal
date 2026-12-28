@@ -17,7 +17,7 @@ trait InteractsWithDepartmentManagement
         return $user instanceof User ? $user : null;
     }
 
-    protected function authorizeManagementPage(): bool
+    protected function authorizeManagementPage(string $permission): bool
     {
         $user = $this->currentManagementUser();
         if (! $user) {
@@ -26,7 +26,7 @@ trait InteractsWithDepartmentManagement
             return false;
         }
 
-        if (! $user->can('manage-departments')) {
+        if (! $user->can($permission)) {
             Toast::error($this->managementDeniedMessage());
             $this->redirectRoute('documents.index');
 

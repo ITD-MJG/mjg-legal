@@ -3,9 +3,11 @@
         <div class="space-y-1">
             <h1 class="text-2xl font-semibold tracking-tight">Jenis Dokumen</h1>
         </div>
-        <a href="{{ route('documents.types.create') }}" class="btn">
-            + Tambah jenis dokumen
-        </a>
+        @can('create-document-types')
+            <a href="{{ route('documents.types.create') }}" class="btn">
+                + Tambah jenis dokumen
+            </a>
+        @endcan
     </div>
 
     <section class="card" aria-label="Jenis dokumen">
@@ -36,19 +38,23 @@
                                 <td class="px-4 py-3 tabular-nums">{{ $documentType->agreements_count }}</td>
                                 <td class="cursor-default px-4 py-3" data-no-row-click>
                                     <div class="flex items-center gap-1">
-                                        <a href="{{ route('documents.types.edit', ['documentType' => $documentType]) }}" class="btn" data-variant="outline" data-size="sm">
-                                            Ubah
-                                        </a>
+                                        @can('edit-document-types')
+                                            <a href="{{ route('documents.types.edit', ['documentType' => $documentType]) }}" class="btn" data-variant="outline" data-size="sm">
+                                                Ubah
+                                            </a>
+                                        @endcan
                                         @if (! in_array($documentType->code, $systemCodes, true))
-                                            <button
-                                                type="button"
-                                                class="btn"
-                                                data-variant="destructive"
-                                                data-size="sm"
-                                                x-on:click="$dispatch('confirm-delete', { message: @js('Hapus jenis dokumen '.$documentType->code.'? Tindakan ini tidak dapat dibatalkan.'), action: () => $wire.delete('{{ $documentType->uuid }}') })"
-                                            >
-                                                Hapus
-                                            </button>
+                                            @can('delete-document-types')
+                                                <button
+                                                    type="button"
+                                                    class="btn"
+                                                    data-variant="destructive"
+                                                    data-size="sm"
+                                                    x-on:click="$dispatch('confirm-delete', { message: @js('Hapus jenis dokumen '.$documentType->code.'? Tindakan ini tidak dapat dibatalkan.'), action: () => $wire.delete('{{ $documentType->uuid }}') })"
+                                                >
+                                                    Hapus
+                                                </button>
+                                            @endcan
                                         @endif
                                     </div>
                                 </td>

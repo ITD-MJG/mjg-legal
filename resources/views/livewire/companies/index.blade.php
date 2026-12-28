@@ -4,7 +4,9 @@
             <h1 class="text-2xl font-semibold tracking-tight">Perusahaan</h1>
         </div>
         <div class="flex flex-wrap gap-2">
-            <a href="{{ route('companies.create') }}" class="btn">+ Tambah perusahaan</a>
+            @can('create-companies')
+                <a href="{{ route('companies.create') }}" class="btn">+ Tambah perusahaan</a>
+            @endcan
         </div>
     </div>
 
@@ -66,14 +68,18 @@
                                 <td class="cursor-default whitespace-nowrap p-3 align-top" data-no-row-click>
                                     <div class="flex items-center gap-1">
                                         <a href="{{ route('companies.show', ['company' => $company['uuid']]) }}" class="btn" data-variant="outline" data-size="sm">Lihat</a>
-                                        <a href="{{ route('companies.edit', ['company' => $company['uuid']]) }}" class="btn" data-variant="outline" data-size="sm">Ubah</a>
-                                        <button
-                                            type="button"
-                                            class="btn"
-                                            data-variant="destructive"
-                                            data-size="sm"
-                                            x-on:click="$dispatch('confirm-delete', { message: @js('Hapus perusahaan '.$company['kode_company'].'? Tindakan ini tidak dapat dibatalkan.'), action: () => $wire.delete('{{ $company['uuid'] }}') })"
-                                        >Hapus</button>
+                                        @can('edit-companies')
+                                            <a href="{{ route('companies.edit', ['company' => $company['uuid']]) }}" class="btn" data-variant="outline" data-size="sm">Ubah</a>
+                                        @endcan
+                                        @can('delete-companies')
+                                            <button
+                                                type="button"
+                                                class="btn"
+                                                data-variant="destructive"
+                                                data-size="sm"
+                                                x-on:click="$dispatch('confirm-delete', { message: @js('Hapus perusahaan '.$company['kode_company'].'? Tindakan ini tidak dapat dibatalkan.'), action: () => $wire.delete('{{ $company['uuid'] }}') })"
+                                            >Hapus</button>
+                                        @endcan
                                     </div>
                                 </td>
                             </tr>

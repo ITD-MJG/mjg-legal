@@ -153,7 +153,7 @@ class MedquestSystemTest extends TestCase
             ->assertSee('Ubah pengguna');
 
         $superRole = Role::findByName('superadmin', 'web');
-        $viewNotifications = Permission::findByName('view-notifications', 'web');
+        $viewNotifications = Permission::findByName('view-any-email-notifications', 'web');
 
         $this->get('/settings/roles')
             ->assertOk()
@@ -186,14 +186,14 @@ class MedquestSystemTest extends TestCase
         $this->get('/settings/permissions/'.$viewNotifications->id)
             ->assertOk()
             ->assertSeeLivewire(PermissionsShow::class)
-            ->assertSee('view-notifications');
+            ->assertSee('view-any-email-notifications');
         $this->get('/settings/permissions/'.$viewNotifications->id.'/edit')
             ->assertOk()
             ->assertSeeLivewire(PermissionsEdit::class)
             ->assertSee('Ubah hak akses');
         Livewire::actingAs($superadmin)
             ->test(PermissionsIndex::class)
-            ->assertViewHas('permissions', fn ($permissions) => count($permissions) === 12);
+            ->assertViewHas('paginator', fn ($paginator) => $paginator->total() === 40);
     }
 
     public function test_artisan_deadline_notification_command_runs(): void
@@ -212,6 +212,7 @@ class MedquestSystemTest extends TestCase
             'role' => 'user',
             'status' => 'approved',
         ]);
+        $userGa->assignRole('user');
 
         $userMho = User::create([
             'nama_lengkap' => 'Budi MHO',
@@ -222,6 +223,7 @@ class MedquestSystemTest extends TestCase
             'role' => 'user',
             'status' => 'approved',
         ]);
+        $userMho->assignRole('user');
 
         Agreement::create([
             'doc_type' => 'COOPERATION',
@@ -637,6 +639,7 @@ class MedquestSystemTest extends TestCase
             'role' => 'user',
             'status' => 'approved',
         ]);
+        $regularUser->assignRole('user');
         $this->actingAs($regularUser);
 
         $dataset = $this->exportPage($regularUser)->viewData('dataset');

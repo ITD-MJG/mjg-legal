@@ -29,7 +29,7 @@ class Create extends Component
 
     public function mount(): void
     {
-        if (! $this->authorizeUserManagement()) {
+        if (! $this->authorizeUserManagement('create-users')) {
             return;
         }
 
@@ -40,7 +40,7 @@ class Create extends Component
 
     public function save(): void
     {
-        if (! $this->authorizeUserManagement()) {
+        if (! $this->authorizeUserManagement('create-users')) {
             return;
         }
 

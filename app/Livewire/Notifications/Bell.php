@@ -17,7 +17,7 @@ class Bell extends Component
     public function open(int $logId): void
     {
         $user = $this->currentUser();
-        if (! $user || ! $user->can('view-notifications')) {
+        if (! $user || ! $user->can('view-any-email-notifications')) {
             return;
         }
 
@@ -42,7 +42,7 @@ class Bell extends Component
     public function markAllAsRead(): void
     {
         $user = $this->currentUser();
-        if (! $user || ! $user->can('view-notifications')) {
+        if (! $user || ! $user->can('view-any-email-notifications')) {
             return;
         }
 
@@ -54,7 +54,7 @@ class Bell extends Component
     public function markAsRead(int $logId): void
     {
         $user = $this->currentUser();
-        if (! $user || ! $user->can('view-notifications')) {
+        if (! $user || ! $user->can('view-any-email-notifications')) {
             return;
         }
 
@@ -76,7 +76,7 @@ class Bell extends Component
     public function clearAll(): void
     {
         $user = $this->currentUser();
-        if (! $user || ! $user->can('view-notifications')) {
+        if (! $user || ! $user->can('view-any-email-notifications')) {
             return;
         }
 
@@ -88,7 +88,7 @@ class Bell extends Component
     public function clearLog(int $logId): void
     {
         $user = $this->currentUser();
-        if (! $user || ! $user->can('view-notifications')) {
+        if (! $user || ! $user->can('view-any-email-notifications')) {
             return;
         }
 
@@ -107,7 +107,7 @@ class Bell extends Component
     public function render()
     {
         $user = $this->currentUser();
-        if (! $user || ! $user->can('view-notifications')) {
+        if (! $user || ! $user->can('view-any-email-notifications')) {
             return view('livewire.notifications.bell', [
                 'unreadCount' => 0,
                 'notificationCount' => 0,
@@ -146,7 +146,7 @@ class Bell extends Component
     protected function scopedQuery(User $user): Builder
     {
         $query = EmailNotification::query();
-        if (! $user->can('clear-all-notification-logs')) {
+        if (! $user->can('delete-email-notifications')) {
             $query->where(function (Builder $q) use ($user) {
                 $q->where('user_id', $user->id)
                     ->orWhere('recipient_code', strtoupper((string) $user->kode_singkatan));

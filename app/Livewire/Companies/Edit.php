@@ -30,7 +30,7 @@ class Edit extends Component
 
     public function mount(Company $company): void
     {
-        $this->authorizeManagementPage();
+        $this->authorizeManagementPage('edit-companies');
 
         $this->company = $company;
         $this->nama_company = (string) ($company->nama_company ?? '');

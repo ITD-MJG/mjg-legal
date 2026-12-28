@@ -117,9 +117,13 @@
                                         $deleteClick = "\$dispatch('confirm-delete', { message: 'Hapus dokumen ini? Tindakan ini tidak dapat dibatalkan.', action: () => \$wire.deleteAgreement('{$row['uuid']}') })";
                                     @endphp
                                     <a href="{{ route('documents.show', ['document' => $row['uuid']]) }}" class="btn max-2xl:px-2" data-variant="outline" data-size="sm" title="Lihat"><x-heroicon name="eye" class="size-4 2xl:hidden" /><span class="sr-only 2xl:not-sr-only">Lihat</span></a>
-                                    <a href="{{ $editUrl }}" class="btn max-2xl:px-2" data-variant="primary" data-size="sm" title="Ubah"><x-heroicon name="pencil-square" class="size-4 2xl:hidden" /><span class="sr-only 2xl:not-sr-only">Ubah</span></a>
-                                    <button type="button" class="btn max-2xl:px-2" data-variant="destructive" data-size="sm" x-on:click="{{ $deleteClick }}" title="Hapus"><x-heroicon name="trash" class="size-4 2xl:hidden" /><span class="sr-only 2xl:not-sr-only">Hapus</span></button>
-                                    @if ($isDraft)
+                                    @can('edit-agreements')
+                                        <a href="{{ $editUrl }}" class="btn max-2xl:px-2" data-variant="primary" data-size="sm" title="Ubah"><x-heroicon name="pencil-square" class="size-4 2xl:hidden" /><span class="sr-only 2xl:not-sr-only">Ubah</span></a>
+                                    @endcan
+                                    @can('delete-agreements')
+                                        <button type="button" class="btn max-2xl:px-2" data-variant="destructive" data-size="sm" x-on:click="{{ $deleteClick }}" title="Hapus"><x-heroicon name="trash" class="size-4 2xl:hidden" /><span class="sr-only 2xl:not-sr-only">Hapus</span></button>
+                                    @endcan
+                                    @if ($isDraft && auth()->user()->can('edit-agreements'))
                                         <button type="button" class="btn px-2" data-variant="outline" data-size="sm" wire:click="openModal('draft', '{{ $row['uuid'] }}')" title="Tanggal draf"><x-heroicon name="calendar-days" class="size-4" /><span class="sr-only">Tanggal draf</span></button>
                                     @endif
                                     @if ($canFill)

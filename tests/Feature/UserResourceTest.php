@@ -92,7 +92,7 @@ class UserResourceTest extends TestCase
 
         $this->actingAs($admin)->get('/settings/users')
             ->assertRedirect(route('documents.index'));
-        $this->assertSame('Akses ditolak. Pengaturan hanya dapat diakses oleh Superadmin.', $this->lastToast()['description'] ?? null);
+        $this->assertSame('Akses ditolak. Anda tidak memiliki izin mengelola pengguna.', $this->lastToast()['description'] ?? null);
 
         $this->actingAs($admin)->get('/settings/users/create')
             ->assertRedirect(route('documents.index'));
@@ -123,7 +123,7 @@ class UserResourceTest extends TestCase
         $this->actingAs($admin);
         $create->call('save')->assertRedirect(route('documents.index'));
         $this->assertDatabaseMissing('users', ['kode_singkatan' => 'NOPE']);
-        $this->assertSame('Akses ditolak. Pengaturan hanya dapat diakses oleh Superadmin.', $this->lastToast()['description'] ?? null);
+        $this->assertSame('Akses ditolak. Anda tidak memiliki izin mengelola pengguna.', $this->lastToast()['description'] ?? null);
 
         $this->actingAs($superadmin);
         $edit = Livewire::test(UsersEdit::class, ['user' => $target]);
@@ -186,7 +186,7 @@ class UserResourceTest extends TestCase
     {
         $superadmin = $this->user('superadmin');
         $auditor = Role::create(['name' => 'auditor', 'guard_name' => 'web']);
-        $permission = Permission::findByName('view-notifications', 'web');
+        $permission = Permission::findByName('view-any-email-notifications', 'web');
         $auditor->syncPermissions([$permission->name]);
 
         $this->actingAs($superadmin)->get('/settings/users/create')
@@ -217,11 +217,11 @@ class UserResourceTest extends TestCase
             ->assertSee('Dewi Auditor')
             ->assertSee('DWI1')
             ->assertSee('auditor')
-            ->assertSee('view-notifications');
+            ->assertSee('view-any-email-notifications');
 
         Livewire::actingAs($superadmin)->test(UsersShow::class, ['user' => $created])
             ->assertViewHas('permissions', fn ($permissions) => $permissions->count() === 1
-                && $permissions->first()->name === 'view-notifications');
+                && $permissions->first()->name === 'view-any-email-notifications');
 
         $duplicate = $this->fillCreate(
             Livewire::actingAs($superadmin)->test(UsersCreate::class),
@@ -262,7 +262,7 @@ class UserResourceTest extends TestCase
         $superadmin = $this->user('superadmin');
         $target = $this->user('admin', ['nama_lengkap' => 'Target Admin', 'kode_singkatan' => 'TGT1']);
         $auditor = Role::create(['name' => 'auditor', 'guard_name' => 'web']);
-        $auditor->syncPermissions(['view-notifications']);
+        $auditor->syncPermissions(['view-any-email-notifications']);
 
         $this->actingAs($superadmin)->get('/settings/users/'.$target->id.'/edit')
             ->assertOk()

@@ -86,8 +86,8 @@ class PoliciesTest extends TestCase
         $this->assertTrue($policy->fillDocumentNumber($admin));
         $this->assertTrue($policy->fillDocumentNumber($superadmin));
         $this->assertFalse($policy->fillDocumentNumber($user));
-        $this->assertTrue($policy->manageDepartments($admin));
-        $this->assertFalse($policy->manageDepartments($user));
+        $this->assertTrue($admin->can('edit-departments'));
+        $this->assertFalse($user->can('edit-departments'));
         $this->assertTrue($policy->manageDraftingDates($admin, $drafting));
         $this->assertFalse($policy->manageDraftingDates($user, $drafting));
         $this->assertFalse($policy->create($user, 'DRAFTING_REVIEW'));

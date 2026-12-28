@@ -39,7 +39,7 @@ class Index extends Component
 
     public function mount(): void
     {
-        $this->authorizeUserManagement();
+        $this->authorizeUserManagement('view-any-users');
         $this->normalizeFilters();
     }
 
@@ -59,7 +59,7 @@ class Index extends Component
 
     public function setStatus(string $uuid, string $status): void
     {
-        $actor = $this->authorizeUserManagement();
+        $actor = $this->authorizeUserManagement('edit-users');
         $target = $actor ? (new User)->resolveRouteBinding($uuid) : null;
         // Changing your own status could lock you out.
         if (! $target || $target->is($actor) || ! in_array($status, self::USER_STATUSES, true)) {
@@ -77,7 +77,7 @@ class Index extends Component
 
     public function resetPassword(string $uuid): void
     {
-        $actor = $this->authorizeUserManagement();
+        $actor = $this->authorizeUserManagement('edit-users');
         $target = $actor ? (new User)->resolveRouteBinding($uuid) : null;
         // Own password is changed via "Change My Password".
         if (! $target || $target->is($actor)) {
@@ -93,7 +93,7 @@ class Index extends Component
 
     public function delete(string $uuid): void
     {
-        $actor = $this->authorizeUserManagement();
+        $actor = $this->authorizeUserManagement('delete-users');
         if (! $actor) {
             return;
         }
@@ -114,7 +114,7 @@ class Index extends Component
 
             return;
         } catch (AuthorizationException) {
-            Toast::error('Akses ditolak. Pengaturan hanya dapat diakses oleh Superadmin.');
+            Toast::error('Akses ditolak. Anda tidak memiliki izin mengelola pengguna.');
             $this->redirectRoute('documents.index');
 
             return;
@@ -127,7 +127,7 @@ class Index extends Component
 
     public function bulkDelete(): void
     {
-        $actor = $this->authorizeUserManagement();
+        $actor = $this->authorizeUserManagement('delete-users');
         if (! $actor) {
             return;
         }
@@ -149,7 +149,7 @@ class Index extends Component
     public function render()
     {
         $user = $this->currentManagementUser();
-        if (! $user || ! $user->can('manage-user-approvals')) {
+        if (! $user || ! $user->can('view-any-users')) {
             return view('livewire.settings.users.index', [
                 'users' => [],
                 'selectableIds' => [],

@@ -95,6 +95,8 @@ class Detail extends Component
             return;
         }
 
+        abort_unless($user->can('view', $agreement), 403);
+
         $this->agreement = $agreement;
         $this->initializeActionState();
     }
@@ -163,7 +165,7 @@ class Detail extends Component
     {
         $user = $this->currentUser();
         $agreement = $this->authorizedAgreement($user, 'update');
-        abort_unless($user->can('fill-document-number'), 403);
+        abort_unless($user->can('fillDocumentNumber', Agreement::class), 403);
 
         if (is_string($maybeNumber)) {
             $documentNumber = $maybeNumber;
@@ -275,7 +277,7 @@ class Detail extends Component
     public function addDepartment(array $data): void
     {
         $user = $this->currentUser();
-        abort_unless($user && $user->can('manage-departments'), 403);
+        abort_unless($user && $user->can('create-departments'), 403);
 
         try {
             $this->validateAgreementRequest(StoreDepartmentRequest::class, $data, $user);

@@ -55,6 +55,8 @@ class Edit extends Component
             return;
         }
 
+        abort_unless($user->can('update', $agreement), 403);
+
         $docType = strtoupper(trim((string) ($agreement->doc_type ?? DocumentType::COOPERATION)));
         $this->loadDocumentTypeOptions($user);
 

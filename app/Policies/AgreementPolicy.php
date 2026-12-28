@@ -10,12 +10,12 @@ class AgreementPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->checkPermissionTo('manage-agreements');
+        return $user->checkPermissionTo('view-any-agreements');
     }
 
     public function view(User $user, Agreement $agreement): bool
     {
-        if (! $user->checkPermissionTo('manage-agreements')) {
+        if (! $user->checkPermissionTo('view-agreements')) {
             return false;
         }
 
@@ -32,32 +32,27 @@ class AgreementPolicy
 
     public function create(User $user, string $docType = DocumentType::COOPERATION): bool
     {
-        return $user->checkPermissionTo('manage-agreements')
+        return $user->checkPermissionTo('create-agreements')
             && in_array(strtoupper($docType), $user->allowedDocTypes(), true);
     }
 
     public function update(User $user, Agreement $agreement): bool
     {
-        return $this->view($user, $agreement);
+        return $this->view($user, $agreement) && $user->checkPermissionTo('edit-agreements');
     }
 
     public function delete(User $user, Agreement $agreement): bool
     {
-        return $this->view($user, $agreement);
+        return $this->view($user, $agreement) && $user->checkPermissionTo('delete-agreements');
     }
 
     public function fillDocumentNumber(User $user): bool
     {
-        return $user->checkPermissionTo('fill-document-number');
+        return $user->isPrivileged() && $user->checkPermissionTo('edit-agreements');
     }
 
     public function manageDraftingDates(User $user, Agreement $agreement): bool
     {
         return $this->update($user, $agreement) && $agreement->doc_type === DocumentType::DRAFTING_REVIEW;
-    }
-
-    public function manageDepartments(User $user): bool
-    {
-        return $user->checkPermissionTo('manage-departments');
     }
 }

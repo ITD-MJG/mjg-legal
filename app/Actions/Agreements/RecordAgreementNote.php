@@ -17,7 +17,7 @@ class RecordAgreementNote
 
     public function execute(Agreement $agreement, array $input, User $user): bool
     {
-        if (! app(AgreementPolicy::class)->update($user, $agreement)) {
+        if (! app(AgreementPolicy::class)->update($user, $agreement) || ! $user->can('create-agreement-histories')) {
             throw new AuthorizationException;
         }
 

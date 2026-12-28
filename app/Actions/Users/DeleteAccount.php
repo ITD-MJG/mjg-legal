@@ -13,7 +13,7 @@ class DeleteAccount
 {
     public function execute(User $target, User $actor): void
     {
-        if (! $actor->can('manage-user-approvals')) {
+        if (! $actor->can('delete-users')) {
             throw new AuthorizationException;
         }
 

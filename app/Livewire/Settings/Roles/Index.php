@@ -104,7 +104,7 @@ class Index extends Component
     public function render()
     {
         $user = Auth::user();
-        if (! $user instanceof User || ! $user->can('manage-user-approvals')) {
+        if (! $user instanceof User || ! $user->isStrictSuperadmin()) {
             return view('livewire.settings.roles.index', [
                 'roles' => [],
                 'selectableIds' => [],

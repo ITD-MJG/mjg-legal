@@ -33,7 +33,7 @@ class Edit extends Component
 
     public function mount(Department $department): void
     {
-        $this->authorizeManagementPage();
+        $this->authorizeManagementPage('edit-departments');
 
         $this->department = $department;
         $this->company_id = $department->company_id ? (string) $department->company_id : '';

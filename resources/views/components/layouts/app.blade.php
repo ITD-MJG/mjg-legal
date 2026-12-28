@@ -52,12 +52,14 @@
                                         <span>Dokumen</span>
                                     </summary>
                                     <ul class="ms-4 border-s ps-2">
-                                        <li>
-                                            <a href="{{ route('documents.index') }}" class="{{ $subNavLinkClass }}" @if (request()->routeIs('documents.index')) aria-current="page" @endif>
-                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /></svg>
-                                                <span>Semua dokumen</span>
-                                            </a>
-                                        </li>
+                                        @if ($permissions['canViewAgreements'] ?? false)
+                                            <li>
+                                                <a href="{{ route('documents.index') }}" class="{{ $subNavLinkClass }}" @if (request()->routeIs('documents.index')) aria-current="page" @endif>
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /></svg>
+                                                    <span>Semua dokumen</span>
+                                                </a>
+                                            </li>
+                                        @endif
                                         @if ($permissions['canManageDocumentTypes'] ?? false)
                                             <li>
                                                 <a href="{{ route('documents.types.index') }}" class="{{ $subNavLinkClass }}" @if (request()->routeIs('documents.types.*')) aria-current="page" @endif>
@@ -70,28 +72,34 @@
                                 </details>
                             </li>
 
-                            <li>
-                                <details @if ($companiesActive || $departmentsActive) open @endif>
-                                    <summary class="flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" /><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" /><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" /><path d="M10 6h4" /><path d="M10 10h4" /><path d="M10 14h4" /><path d="M10 18h4" /></svg>
-                                        <span>Perusahaan</span>
-                                    </summary>
-                                    <ul class="ms-4 border-s ps-2">
-                                        <li>
-                                            <a href="{{ route('companies.index') }}" class="{{ $subNavLinkClass }}" @if (request()->routeIs('companies.*')) aria-current="page" @endif>
-                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" /><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" /><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" /><path d="M10 6h4" /><path d="M10 10h4" /><path d="M10 14h4" /><path d="M10 18h4" /></svg>
-                                                <span>Perusahaan</span>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="{{ route('departments.index') }}" class="{{ $subNavLinkClass }}" @if (request()->routeIs('departments.*')) aria-current="page" @endif>
-                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M10 12h4" /><path d="M10 8h4" /><path d="M14 21v-3a2 2 0 0 0-4 0v3" /><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" /><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /></svg>
-                                                <span>Departemen</span>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </details>
-                            </li>
+                            @if (($permissions['canViewCompanies'] ?? false) || ($permissions['canViewDepartments'] ?? false))
+                                <li>
+                                    <details @if ($companiesActive || $departmentsActive) open @endif>
+                                        <summary class="flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" /><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" /><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" /><path d="M10 6h4" /><path d="M10 10h4" /><path d="M10 14h4" /><path d="M10 18h4" /></svg>
+                                            <span>Perusahaan</span>
+                                        </summary>
+                                        <ul class="ms-4 border-s ps-2">
+                                            @if ($permissions['canViewCompanies'] ?? false)
+                                                <li>
+                                                    <a href="{{ route('companies.index') }}" class="{{ $subNavLinkClass }}" @if (request()->routeIs('companies.*')) aria-current="page" @endif>
+                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" /><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" /><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" /><path d="M10 6h4" /><path d="M10 10h4" /><path d="M10 14h4" /><path d="M10 18h4" /></svg>
+                                                        <span>Perusahaan</span>
+                                                    </a>
+                                                </li>
+                                            @endif
+                                            @if ($permissions['canViewDepartments'] ?? false)
+                                                <li>
+                                                    <a href="{{ route('departments.index') }}" class="{{ $subNavLinkClass }}" @if (request()->routeIs('departments.*')) aria-current="page" @endif>
+                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M10 12h4" /><path d="M10 8h4" /><path d="M14 21v-3a2 2 0 0 0-4 0v3" /><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" /><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /></svg>
+                                                        <span>Departemen</span>
+                                                    </a>
+                                                </li>
+                                            @endif
+                                        </ul>
+                                    </details>
+                                </li>
+                            @endif
 
                             <li>
                                 <a href="{{ route('feedback.create') }}" class="{{ $navLinkClass }}" @if (request()->routeIs('feedback.create')) aria-current="page" @endif>
@@ -119,34 +127,36 @@
                             <h3 class="px-2 py-1.5 text-xs font-medium text-sidebar-foreground/70">Pengaturan</h3>
                             <ul>
                                 @if ($permissions['canManageUsers'] ?? false)
-                                <li>
-                                    <details @if ($usersActive) open @endif>
-                                        <summary class="flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
-                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
-                                            <span>Pengguna</span>
-                                        </summary>
-                                        <ul class="ms-4 border-s ps-2">
-                                            <li>
-                                                <a href="{{ route('settings.users.index') }}" class="{{ $subNavLinkClass }}" @if (request()->routeIs('settings.users.*')) aria-current="page" @endif>
-                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
-                                                    <span>Semua pengguna</span>
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a href="{{ route('settings.roles.index') }}" class="{{ $subNavLinkClass }}" @if (request()->routeIs('settings.roles.*')) aria-current="page" @endif>
-                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></svg>
-                                                    <span>Peran</span>
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a href="{{ route('settings.permissions.index') }}" class="{{ $subNavLinkClass }}" @if (request()->routeIs('settings.permissions.*')) aria-current="page" @endif>
-                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /><circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></svg>
-                                                    <span>Hak Akses</span>
-                                                </a>
-                                            </li>
-                                        </ul>
-                                    </details>
-                                </li>
+                                    <li>
+                                        <details @if ($usersActive) open @endif>
+                                            <summary class="flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+                                                <span>Pengguna</span>
+                                            </summary>
+                                            <ul class="ms-4 border-s ps-2">
+                                                <li>
+                                                    <a href="{{ route('settings.users.index') }}" class="{{ $subNavLinkClass }}" @if (request()->routeIs('settings.users.*')) aria-current="page" @endif>
+                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+                                                        <span>Semua pengguna</span>
+                                                    </a>
+                                                </li>
+                                                @if ($permissions['isStrictSuperadmin'] ?? false)
+                                                    <li>
+                                                        <a href="{{ route('settings.roles.index') }}" class="{{ $subNavLinkClass }}" @if (request()->routeIs('settings.roles.*')) aria-current="page" @endif>
+                                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></svg>
+                                                            <span>Peran</span>
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a href="{{ route('settings.permissions.index') }}" class="{{ $subNavLinkClass }}" @if (request()->routeIs('settings.permissions.*')) aria-current="page" @endif>
+                                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /><circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></svg>
+                                                            <span>Hak Akses</span>
+                                                        </a>
+                                                    </li>
+                                                @endif
+                                            </ul>
+                                        </details>
+                                    </li>
                                 @endif
                                 @if ($permissions['canManageSmtp'] ?? false)
                                     <li>

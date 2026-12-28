@@ -4,7 +4,9 @@
             <h1 class="text-2xl font-semibold tracking-tight">Departemen</h1>
         </div>
         <div class="flex flex-wrap gap-2">
-            <a href="{{ route('departments.create') }}" class="btn">+ Tambah departemen</a>
+            @can('create-departments')
+                <a href="{{ route('departments.create') }}" class="btn">+ Tambah departemen</a>
+            @endcan
         </div>
     </div>
 
@@ -87,14 +89,18 @@
                                 <td class="whitespace-nowrap p-3 align-top text-muted-foreground">{{ $department['created_at'] ?: '—' }}</td>
                                 <td class="cursor-default whitespace-nowrap p-3 align-top" data-no-row-click>
                                     <div class="flex items-center gap-1">
-                                        <a href="{{ route('departments.edit', ['department' => $department['uuid']]) }}" class="btn" data-variant="outline" data-size="sm">Ubah</a>
-                                        <button
-                                            type="button"
-                                            class="btn"
-                                            data-variant="destructive"
-                                            data-size="sm"
-                                            x-on:click="$dispatch('confirm-delete', { message: @js('Hapus departemen '.$department['kode_dept'].'? Tindakan ini tidak dapat dibatalkan.'), action: () => $wire.delete('{{ $department['uuid'] }}') })"
-                                        >Hapus</button>
+                                        @can('edit-departments')
+                                            <a href="{{ route('departments.edit', ['department' => $department['uuid']]) }}" class="btn" data-variant="outline" data-size="sm">Ubah</a>
+                                        @endcan
+                                        @can('delete-departments')
+                                            <button
+                                                type="button"
+                                                class="btn"
+                                                data-variant="destructive"
+                                                data-size="sm"
+                                                x-on:click="$dispatch('confirm-delete', { message: @js('Hapus departemen '.$department['kode_dept'].'? Tindakan ini tidak dapat dibatalkan.'), action: () => $wire.delete('{{ $department['uuid'] }}') })"
+                                            >Hapus</button>
+                                        @endcan
                                     </div>
                                 </td>
                             </tr>

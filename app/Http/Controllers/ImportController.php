@@ -23,7 +23,7 @@ class ImportController extends Controller
         }
 
         $user = Auth::user();
-        if (! $user->can('import-agreements')) {
+        if (! $user->can('create-agreements')) {
             Toast::error('Akses ditolak. Impor Excel tidak tersedia untuk akun khusus Drafting / Review.');
 
             return redirect()->route('documents.index');

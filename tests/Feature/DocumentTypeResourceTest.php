@@ -355,9 +355,9 @@ class DocumentTypeResourceTest extends TestCase
         $admin = $this->user('admin');
         $user = $this->user('user');
 
-        $this->assertTrue($superadmin->can('manage-document-types'));
-        $this->assertTrue($admin->can('manage-document-types'));
-        $this->assertFalse($user->can('manage-document-types'));
+        $this->assertTrue($superadmin->can('edit-document-types'));
+        $this->assertTrue($admin->can('edit-document-types'));
+        $this->assertFalse($user->can('edit-document-types'));
 
         $this->assertTrue(PermissionPayload::for($superadmin)['canManageDocumentTypes']);
         $this->assertTrue(PermissionPayload::for($admin)['canManageDocumentTypes']);

@@ -12,7 +12,9 @@
                 <p class="text-sm text-muted-foreground">{{ $agr['document_title'] ?? '' }}</p>
             </div>
             <div class="flex gap-2 print:hidden">
-                <a href="{{ route('documents.edit', ['document' => $uuid]) }}" class="btn" data-variant="outline">Ubah</a>
+                @can('edit-agreements')
+                    <a href="{{ route('documents.edit', ['document' => $uuid]) }}" class="btn" data-variant="outline">Ubah</a>
+                @endcan
                 <button type="button" class="btn" data-variant="outline" onclick="window.print()">Cetak</button>
             </div>
         </div>
@@ -102,7 +104,9 @@
             <h2>Riwayat</h2>
         </header>
         <section>
-            @include('livewire.documents.partials.history-timeline', ['histories' => $histories])
+            @can('view-any-agreement-histories')
+                @include('livewire.documents.partials.history-timeline', ['histories' => $histories])
+            @endcan
         </section>
     </section>
 </div>

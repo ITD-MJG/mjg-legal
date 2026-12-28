@@ -10,7 +10,7 @@ class NotificationPolicy
 {
     public function viewLog(User $user, EmailNotification $log): bool
     {
-        if (! $user->checkPermissionTo('view-notifications')) {
+        if (! $user->checkPermissionTo('view-email-notifications')) {
             return false;
         }
 
@@ -29,16 +29,16 @@ class NotificationPolicy
 
     public function clearLogs(User $user): bool
     {
-        return $user->checkPermissionTo('clear-all-notification-logs');
+        return $user->checkPermissionTo('delete-email-notifications');
     }
 
     public function runScan(User $user): bool
     {
-        return $user->checkPermissionTo('run-notification-scan');
+        return $user->checkPermissionTo('create-email-notifications');
     }
 
     public function manageSmtp(User $user): bool
     {
-        return $user->checkPermissionTo('manage-smtp-settings');
+        return $user->checkPermissionTo('edit-smtp-settings');
     }
 }

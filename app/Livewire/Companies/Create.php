@@ -28,7 +28,7 @@ class Create extends Component
 
     public function mount(): void
     {
-        $this->authorizeManagementPage();
+        $this->authorizeManagementPage('create-companies');
     }
 
     protected function managementDeniedMessage(): string

@@ -55,7 +55,11 @@ class Index extends Component
     {
         if (! Auth::check()) {
             $this->redirectRoute('login');
+
+            return;
         }
+
+        abort_unless(Auth::user()->can('view-any-agreements'), 403);
     }
 
     public function applyFilters(): void

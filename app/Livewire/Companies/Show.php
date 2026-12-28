@@ -20,7 +20,7 @@ class Show extends Component
 
     public function mount(Company $company): void
     {
-        $this->authorizeManagementPage();
+        $this->authorizeManagementPage('view-companies');
 
         $this->company = $company->loadCount('departments');
     }

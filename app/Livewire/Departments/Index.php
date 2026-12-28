@@ -36,7 +36,7 @@ class Index extends Component
 
     public function mount(): void
     {
-        $this->authorizeManagementPage();
+        $this->authorizeManagementPage('view-any-departments');
     }
 
     protected function managementDeniedMessage(): string
@@ -75,7 +75,7 @@ class Index extends Component
 
     public function delete(string $uuid): void
     {
-        if (! $this->authorizeManagementPage()) {
+        if (! $this->authorizeManagementPage('delete-departments')) {
             return;
         }
 

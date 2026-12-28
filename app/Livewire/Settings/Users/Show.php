@@ -22,7 +22,7 @@ class Show extends Component
     {
         $this->user = $user;
 
-        $this->authorizeUserManagement();
+        $this->authorizeUserManagement('view-users');
     }
 
     public function render()

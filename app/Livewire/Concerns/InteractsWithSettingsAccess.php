@@ -28,7 +28,7 @@ trait InteractsWithSettingsAccess
             return null;
         }
 
-        if (! $user->can('manage-user-approvals')) {
+        if (! $user->isStrictSuperadmin()) {
             Toast::error('Akses ditolak. Pengaturan hanya dapat diakses oleh Superadmin.');
             $this->redirectRoute('documents.index');
 

@@ -4,7 +4,9 @@
             <h1 class="text-2xl font-semibold tracking-tight">Dokumen</h1>
         </div>
         <div class="flex flex-wrap gap-2">
-            <a href="{{ route('documents.create') }}" class="btn">+ Tambah Dokumen</a>
+            @can('create-agreements')
+                <a href="{{ route('documents.create') }}" class="btn">+ Tambah Dokumen</a>
+            @endcan
         </div>
     </div>
 

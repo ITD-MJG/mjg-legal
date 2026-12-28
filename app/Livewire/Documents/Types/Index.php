@@ -23,12 +23,12 @@ class Index extends Component
 
     public function mount(): void
     {
-        $this->authorizeAccess();
+        $this->authorizeAccess('view-any-document-types');
     }
 
     public function delete(string $uuid): void
     {
-        if (! $this->authorizeAccess()) {
+        if (! $this->authorizeAccess('delete-document-types')) {
             return;
         }
 
@@ -66,7 +66,7 @@ class Index extends Component
         ]);
     }
 
-    private function authorizeAccess(): bool
+    private function authorizeAccess(string $permission): bool
     {
         if (! Auth::check()) {
             $this->redirectRoute('login');
@@ -75,7 +75,7 @@ class Index extends Component
         }
 
         $user = Auth::user();
-        abort_unless($user instanceof User && $user->can('manage-document-types'), 403);
+        abort_unless($user instanceof User && $user->can($permission), 403);
 
         return true;
     }

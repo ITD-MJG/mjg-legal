@@ -6,7 +6,9 @@
         </div>
         <div class="flex flex-wrap gap-2">
             <a href="{{ route('companies.index') }}" class="btn" data-variant="outline">Kembali ke Perusahaan</a>
-            <a href="{{ route('companies.edit', ['company' => $company->uuid]) }}" class="btn">Ubah perusahaan</a>
+            @can('edit-companies')
+                <a href="{{ route('companies.edit', ['company' => $company->uuid]) }}" class="btn">Ubah perusahaan</a>
+            @endcan
         </div>
     </div>
 
@@ -36,7 +38,9 @@
                 <h2 class="text-sm font-semibold">Departemen</h2>
                 <p class="text-xs text-muted-foreground">{{ $departments->count() }} departemen di bawah perusahaan ini</p>
             </div>
-            <a href="{{ route('departments.create', ['company_id' => $company->id]) }}" class="btn" data-size="sm">+ Tambah departemen</a>
+            @can('create-departments')
+                <a href="{{ route('departments.create', ['company_id' => $company->id]) }}" class="btn" data-size="sm">+ Tambah departemen</a>
+            @endcan
         </header>
         <div class="overflow-x-auto rounded-b-xl px-0">
             <div class="table-container">
@@ -60,7 +64,9 @@
                                     <span class="badge" data-variant="outline">{{ $department->agreements_count }}</span>
                                 </td>
                                 <td class="whitespace-nowrap p-3 align-top">
-                                    <a href="{{ route('departments.edit', ['department' => $department->uuid]) }}" class="btn" data-variant="outline" data-size="sm">Ubah</a>
+                                    @can('edit-departments')
+                                        <a href="{{ route('departments.edit', ['department' => $department->uuid]) }}" class="btn" data-variant="outline" data-size="sm">Ubah</a>
+                                    @endcan
                                 </td>
                             </tr>
                         @empty

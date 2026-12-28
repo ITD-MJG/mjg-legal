@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Support\ModelPermissions;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -12,33 +13,30 @@ class RolesAndPermissionsSeeder extends Seeder
 {
     public const ROLES = ['superadmin', 'admin', 'user'];
 
-    public const PERMISSIONS = [
-        'manage-agreements',
-        'import-agreements',
-        'export-agreements',
-        'view-notifications',
-        'use-drafting-review-doc-type',
-        'fill-document-number',
-        'manage-departments',
-        'manage-document-types',
-        'manage-user-approvals',
-        'manage-smtp-settings',
-        'run-notification-scan',
-        'clear-all-notification-logs',
-    ];
-
+    /**
+     * Permissions of the plain "user" role. Superadmin gets every model
+     * permission, admin everything except user management.
+     */
     public const USER_PERMISSIONS = [
-        'manage-agreements',
-        'import-agreements',
-        'export-agreements',
-        'view-notifications',
+        'view-any-agreements',
+        'view-agreements',
+        'create-agreements',
+        'edit-agreements',
+        'delete-agreements',
+        'view-any-agreement-histories',
+        'view-agreement-histories',
+        'create-agreement-histories',
+        'view-any-email-notifications',
+        'view-email-notifications',
     ];
 
     public function run(): void
     {
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        foreach (self::PERMISSIONS as $permissionName) {
+        $permissions = ModelPermissions::names();
+
+        foreach ($permissions as $permissionName) {
             Permission::findOrCreate($permissionName, 'web');
         }
 
@@ -46,10 +44,12 @@ class RolesAndPermissionsSeeder extends Seeder
         $admin = Role::findOrCreate('admin', 'web');
         $user = Role::findOrCreate('user', 'web');
 
-        $superadmin->syncPermissions(self::PERMISSIONS);
+        $superadmin->syncPermissions($permissions);
 
-        $adminPermissions = array_values(array_diff(self::PERMISSIONS, ['manage-user-approvals']));
-        $admin->syncPermissions($adminPermissions);
+        $admin->syncPermissions(array_values(array_filter(
+            $permissions,
+            fn (string $name): bool => ! str_ends_with($name, '-users')
+        )));
 
         $user->syncPermissions(self::USER_PERMISSIONS);
 

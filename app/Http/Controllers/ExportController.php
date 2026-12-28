@@ -22,6 +22,8 @@ class ExportController extends Controller
             return redirect()->route('login');
         }
 
+        abort_unless(Auth::user()->can('view-any-agreements'), 403);
+
         if (strtolower((string) $request->query('download', '')) === 'xlsx') {
             $data = $this->pageBuilder->build($request, Auth::user());
             $dataset = $data['dataset'];
