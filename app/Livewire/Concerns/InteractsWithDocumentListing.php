@@ -39,19 +39,19 @@ trait InteractsWithDocumentListing
         'archived_lac_date',
     ];
 
-    #[Url(as: 'dept', except: 'all')]
+    #[Url(as: 'dept', except: 'ALL')]
     public string $dept = 'ALL';
 
-    #[Url(as: 'company', except: 'all')]
+    #[Url(as: 'company', except: 'ALL')]
     public string $company = 'ALL';
 
     #[Url(as: 'status', except: 'all')]
     public string $status = 'all';
 
-    #[Url(as: 'doc_type', except: 'all')]
+    #[Url(as: 'doc_type', except: 'ALL')]
     public string $doc_type = 'ALL';
 
-    #[Url(as: 'proses', except: 'all')]
+    #[Url(as: 'proses', except: 'ALL')]
     public string $proses = 'ALL';
 
     #[Url(as: 'date_field', except: '')]
