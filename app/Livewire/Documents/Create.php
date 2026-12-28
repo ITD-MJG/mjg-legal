@@ -42,9 +42,15 @@ class Create extends Component
             return;
         }
 
-        abort_unless($user->can('create', Agreement::class), 403);
+        abort_unless($user->can('create', [Agreement::class, $this->isDraftingPage() ? DocumentType::DRAFTING_REVIEW : DocumentType::COOPERATION]), 403);
 
         $this->loadDocumentTypeOptions($user);
+        // Drafting reviews are added from their own page only.
+        $this->allowedDocTypes = array_values(array_filter(
+            $this->allowedDocTypes,
+            fn (string $code): bool => ($code === DocumentType::DRAFTING_REVIEW) === $this->isDraftingPage()
+        ));
+        $this->documentTypeOptions = array_intersect_key($this->documentTypeOptions, array_flip($this->allowedDocTypes));
         $this->departments = Department::orderBy('id', 'asc')->get()->map->toArray()->all();
         $this->companyOptions = $this->companyOptionsList();
 
@@ -77,6 +83,11 @@ class Create extends Component
         $this->status_proses = 'PENGAJUAN';
         $this->serial_number = 'N/A';
         $this->effective_date = $today;
+    }
+
+    protected function isDraftingPage(): bool
+    {
+        return false;
     }
 
     public function save(): void
@@ -118,17 +129,17 @@ class Create extends Component
 
         $this->flashCreated($agreement);
 
-        $this->redirectRoute('documents.index', [
-            'dept' => $agreement->department ?: 'ALL',
-            'doc_type' => $agreement->doc_type,
-        ]);
+        $this->redirectRoute(\App\Models\Agreement::listRouteFor($agreement->doc_type), array_merge(
+            ['dept' => $agreement->department ?: 'ALL'],
+            $this->isDraftingPage() ? [] : ['doc_type' => $agreement->doc_type],
+        ));
     }
 
     public function render()
     {
         $user = Auth::user();
 
-        return view('livewire.documents.create', [
+        return view($this->isDraftingPage() ? 'livewire.drafting.create' : 'livewire.documents.create', [
             'permissions' => $user instanceof \App\Models\User ? PermissionPayload::for($user) : [],
             'draftingFields' => self::DRAFTING_FIELDS,
         ]);

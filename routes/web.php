@@ -21,6 +21,8 @@ use App\Livewire\Documents\Index as DocumentsIndex;
 use App\Livewire\Documents\Types\Create as DocumentTypeCreate;
 use App\Livewire\Documents\Types\Edit as DocumentTypeEdit;
 use App\Livewire\Documents\Types\Index as DocumentTypeIndex;
+use App\Livewire\Drafting\Create as DraftingCreate;
+use App\Livewire\Drafting\Index as DraftingIndex;
 use App\Livewire\Feedback\Create as FeedbackCreate;
 use App\Livewire\Notifications\All as NotificationsAll;
 use App\Livewire\Notifications\Index as NotificationsIndex;
@@ -49,6 +51,9 @@ Route::post('/profile', [AuthController::class, 'updateProfile'])->middleware('a
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardIndex::class)->name('dashboard.index');
+
+    Route::get('/drafting', DraftingIndex::class)->name('drafting.index');
+    Route::get('/drafting/create', DraftingCreate::class)->name('drafting.create');
 
     Route::get('/documents', DocumentsIndex::class)->name('documents.index');
     Route::get('/documents/create', DocumentCreate::class)->name('documents.create');

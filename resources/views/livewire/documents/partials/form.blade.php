@@ -1,5 +1,8 @@
 <div class="space-y-3">
-    @php $isDrafting = $doc_type === 'DRAFTING_REVIEW'; @endphp
+    @php
+        $isDrafting = $doc_type === 'DRAFTING_REVIEW';
+        $showsType = $isEdit || ! ($fixedType ?? false);
+    @endphp
     @if ($errors->any())
         <div role="alert" class="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
             {{ $errors->first() }}
@@ -10,7 +13,12 @@
             <h2>Informasi dokumen</h2>
         </header>
         <section class="grid gap-4 md:grid-cols-2">
-            <div @class(['grid items-start gap-4 md:col-span-2', $this->showsDepartment() ? 'md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)_minmax(0,2fr)]' : 'md:grid-cols-2'])>
+            <div @class(['grid items-start gap-4 md:col-span-2', match (true) {
+                $showsType && $this->showsDepartment() => 'md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)_minmax(0,2fr)]',
+                $showsType || $this->showsDepartment() => 'md:grid-cols-2',
+                default => '',
+            }])>
+                @if ($showsType)
                 <div class="space-y-1" role="group">
                     <label for="doc_type">Jenis dokumen <span class="text-destructive">*</span></label>
                     @if ($isEdit)
@@ -24,6 +32,7 @@
                     @endif
                     @error('doc_type') <p role="alert" class="text-xs text-destructive">{{ $message }}</p> @enderror
                 </div>
+                @endif
 
                 <div class="space-y-1" role="group">
                     <label for="company_name">Perusahaan</label>

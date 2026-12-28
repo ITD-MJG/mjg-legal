@@ -113,9 +113,20 @@ trait InteractsWithDocumentListing
 
     abstract protected function listingView(): string;
 
+    protected function canViewListing(): bool
+    {
+        return (bool) Auth::user()?->can('view-any-agreements');
+    }
+
+    /** Query parameters a resource page forces on top of the user's filters. */
+    protected function listingScope(): array
+    {
+        return [];
+    }
+
     protected function mountListing(): void
     {
-        abort_unless(Auth::user()?->can('view-any-agreements'), 403);
+        abort_unless($this->canViewListing(), 403);
 
         if (! Auth::check()) {
             $this->redirectRoute('login');
@@ -570,7 +581,7 @@ trait InteractsWithDocumentListing
 
     protected function listingRequest(): Request
     {
-        return Request::create('/documents', 'GET', $this->listingQueryParams());
+        return Request::create('/documents', 'GET', array_merge($this->listingQueryParams(), $this->listingScope()));
     }
 
     protected function availableDocumentTypes(User $user): array

@@ -133,10 +133,10 @@ class Edit extends Component
 
         Toast::success('Rincian dokumen berhasil diperbarui.');
 
-        $this->redirectRoute('documents.index', [
-            'dept' => $agreement->department,
-            'doc_type' => $agreement->doc_type,
-        ]);
+        $this->redirectRoute(Agreement::listRouteFor($agreement->doc_type), array_merge(
+            ['dept' => $agreement->department],
+            $agreement->doc_type === DocumentType::DRAFTING_REVIEW ? [] : ['doc_type' => $agreement->doc_type],
+        ));
     }
 
     public function delete(): void
@@ -157,7 +157,7 @@ class Edit extends Component
 
         app(DeleteAgreement::class)->execute($this->agreement);
         Toast::success('Dokumen berhasil dihapus.');
-        $this->redirectRoute('documents.index');
+        $this->redirectRoute(Agreement::listRouteFor($this->doc_type));
     }
 
     public function render()

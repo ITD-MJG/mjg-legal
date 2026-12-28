@@ -320,7 +320,7 @@ class Index extends Component
 
     private function documentTypesFor(User $user): array
     {
-        $allowed = $user->allowedDocTypes();
+        $allowed = $user->creatableDocTypes();
 
         return DocumentType::active()
             ->orderBy('id')

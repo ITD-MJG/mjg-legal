@@ -1,9 +1,13 @@
 @php
+    $draftingList ??= false;
+    // "Semua dokumen" holds no drafting reviews, so their number filter would always be empty there.
+    $showsPendingDocNo = $draftingList || ! ($isDocumentsResource ?? false);
+    $deletePermission = $draftingList ? 'delete-drafting-reviews' : 'delete-agreements';
     $activeFilterCount = 0;
     if ($dept && $dept !== 'ALL') {
         $activeFilterCount++;
     }
-    if ($doc_type && $doc_type !== 'ALL') {
+    if (! $draftingList && $doc_type && $doc_type !== 'ALL') {
         $activeFilterCount++;
     }
     if ($status && $status !== 'all') {
@@ -38,7 +42,7 @@
     </form>
 
     <div class="ml-auto flex flex-wrap items-center gap-2">
-        @if (count($selectedIds) && auth()->user()->can('delete-agreements'))
+        @if (count($selectedIds) && auth()->user()->can($deletePermission))
             <button
                 type="button"
                 class="btn"
@@ -61,6 +65,7 @@
                                     @endforeach
                                 </select>
                             </div>
+                            @unless ($draftingList)
                             <div class="space-y-1">
                                 <label for="filter-doc-type" class="field-label text-xs">Jenis dokumen</label>
                                 <select id="filter-doc-type" wire:model="doc_type" class="select w-full">
@@ -80,6 +85,7 @@
                                     <option value="expired" @selected($status === 'expired')>Kedaluwarsa</option>
                                 </select>
                             </div>
+                            @endunless
                             <div class="space-y-1">
                                 <label for="filter-company" class="field-label text-xs">Perusahaan</label>
                                 <select id="filter-company" wire:model="company" class="select w-full">
@@ -89,6 +95,7 @@
                                     @endforeach
                                 </select>
                             </div>
+                            @unless ($draftingList)
                             <div class="space-y-1">
                                 <label for="filter-date-field" class="field-label text-xs">Kolom tanggal</label>
                                 <select id="filter-date-field" wire:model="date_field" class="select w-full">
@@ -106,7 +113,9 @@
                                 <label for="filter-date-to" class="field-label text-xs">Sampai tanggal</label>
                                 <input id="filter-date-to" type="text" wire:model="date_to" class="input w-full" placeholder="dd/mm/yyyy">
                             </div>
+                            @endunless
                         </div>
+                        @if ($showsPendingDocNo)
                         <div class="flex items-center gap-2 text-sm">
                             <input
                                 id="filter-pending-docno"
@@ -117,9 +126,12 @@
                             >
                             <label for="filter-pending-docno" class="font-normal">Nomor dokumen belum diisi</label>
                         </div>
+                        @endif
         </x-filter-popover>
 
+        @unless ($draftingList)
         {{-- Each option is hidden below the breakpoint at which its column appears. --}}
         <x-column-toggle name="documents" :columns="['detail' => ['Pihak Terkait', 'flex'], 'department' => ['Dept', 'hidden md:flex'], 'status' => ['Status', 'hidden md:flex'], 'created' => ['Dibuat', 'hidden xl:flex'], 'effective' => ['Berlaku', 'hidden xl:flex']]" />
+        @endunless
     </div>
 </div>

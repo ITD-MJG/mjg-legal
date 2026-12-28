@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Drafting\Create as DraftingCreate;
 use App\Livewire\Dashboard\Index as DashboardIndex;
 use App\Livewire\Documents\Create as DocumentCreate;
 use App\Livewire\Documents\Detail as DocumentDetail;
@@ -304,7 +305,7 @@ class AgreementRoutesTest extends TestCase
         $admin = $this->user('admin');
 
         Livewire::actingAs($admin)
-            ->test(DocumentCreate::class)
+            ->test(DraftingCreate::class)
             ->set('doc_type', 'DRAFTING_REVIEW')
             ->set('department', 'MBB')
             ->set('customer', 'PT Saba')
@@ -312,7 +313,7 @@ class AgreementRoutesTest extends TestCase
             ->set('form_of_agreement', 'KSO')
             ->set('status_proses', 'PENGAJUAN')
             ->call('save')
-            ->assertRedirect('/documents?dept=MBB&doc_type=DRAFTING_REVIEW');
+            ->assertRedirect('/drafting?dept=MBB');
         $agreement = Agreement::where('doc_type', 'DRAFTING_REVIEW')->firstOrFail();
 
         Livewire::actingAs($admin)
@@ -868,7 +869,7 @@ class AgreementRoutesTest extends TestCase
         $this->assertSame('Principal Agreement', $principal->product_description);
 
         Livewire::actingAs($admin)
-            ->test(DocumentCreate::class)
+            ->test(DraftingCreate::class)
             ->set('doc_type', 'DRAFTING_REVIEW')
             ->set('department', 'MBB')
             ->set('no_urut_dokumen', 904)
@@ -878,7 +879,7 @@ class AgreementRoutesTest extends TestCase
             ->assertHasErrors('drafting');
 
         Livewire::actingAs($admin)
-            ->test(DocumentCreate::class)
+            ->test(DraftingCreate::class)
             ->set('doc_type', 'DRAFTING_REVIEW')
             ->set('department', 'MBB')
             ->set('no_urut_dokumen', 904)
@@ -887,7 +888,7 @@ class AgreementRoutesTest extends TestCase
             ->set('form_of_agreement', 'KSO')
             ->set('status_proses', 'CANCELED')
             ->call('save')
-            ->assertRedirect('/documents?dept=MBB&doc_type=DRAFTING_REVIEW');
+            ->assertRedirect('/drafting?dept=MBB');
         $drafting = Agreement::where('no_urut_dokumen', 904)->where('doc_type', 'DRAFTING_REVIEW')->firstOrFail();
         $this->assertSame('CANCELED', $drafting->status_proses);
 

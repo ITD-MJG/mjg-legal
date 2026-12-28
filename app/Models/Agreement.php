@@ -10,6 +10,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Agreement extends Model
 {
+    /** Name of the list a record of this type belongs to. */
+    public static function listRouteFor(?string $docType): string
+    {
+        return strtoupper(trim((string) $docType)) === DocumentType::DRAFTING_REVIEW ? 'drafting.index' : 'documents.index';
+    }
+
     use HasUuid;
     use RecordsActivity;
 

@@ -55,18 +55,26 @@ class User extends Authenticatable
         return $this->hasRole('superadmin');
     }
 
+    /** Active document types this user may see. */
     public function allowedDocTypes(): array
     {
         $codes = DocumentType::active()->orderBy('id')->pluck('code')->all();
 
-        if ($this->isPrivileged()) {
+        if ($this->checkPermissionTo('view-drafting-reviews')) {
             return $codes;
         }
 
-        return array_values(array_filter(
-            $codes,
-            fn (string $code) => $code !== DocumentType::DRAFTING_REVIEW
-        ));
+        return array_values(array_diff($codes, [DocumentType::DRAFTING_REVIEW]));
+    }
+
+    /** Active document types this user may add records of, e.g. through import. */
+    public function creatableDocTypes(): array
+    {
+        if ($this->checkPermissionTo('create-drafting-reviews')) {
+            return $this->allowedDocTypes();
+        }
+
+        return array_values(array_diff($this->allowedDocTypes(), [DocumentType::DRAFTING_REVIEW]));
     }
 
     public function isSuperadmin(): bool

@@ -245,7 +245,7 @@ class Detail extends Component
 
         app(DeleteAgreement::class)->execute($this->agreement);
         Toast::success('Dokumen berhasil dihapus.');
-        $this->redirectRoute('documents.index');
+        $this->redirectRoute(Agreement::listRouteFor($this->agreement->doc_type));
     }
 
     public function bulkDelete(array $ids = []): void
@@ -264,6 +264,8 @@ class Detail extends Component
             return;
         }
 
+        // Read before deleting: the hydrated model loads lazily and may be among the deleted rows.
+        $listRoute = Agreement::listRouteFor($this->agreement?->doc_type);
         $deleted = app(BulkDeleteAgreements::class)->execute($ids, $user);
         if ($deleted > 0) {
             Toast::success("{$deleted} dokumen terpilih berhasil dihapus.");
@@ -271,7 +273,7 @@ class Detail extends Component
             Toast::error('Tidak ada dokumen yang dapat dihapus.');
         }
 
-        $this->redirectRoute('documents.index');
+        $this->redirectRoute($listRoute);
     }
 
     public function addDepartment(array $data): void

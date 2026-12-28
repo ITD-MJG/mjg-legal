@@ -422,9 +422,7 @@ class Index extends Component
         $this->logPerPage = $this->pageSize($this->logPerPage);
         $query = DB::table('email_notifications as e')
             ->leftJoin('agreements as a', 'a.id', '=', 'e.agreement_id');
-        if (! $user->isPrivileged()) {
-            app(AgreementQuery::class)->visibleTo($query, $user, 'a');
-        }
+        app(AgreementQuery::class)->visibleTo($query, $user, 'a');
         $types = (clone $query)->whereNotNull('e.tipe_notif')->distinct()->orderBy('e.tipe_notif')->pluck('e.tipe_notif')->all();
 
         $needle = trim($this->logQ);

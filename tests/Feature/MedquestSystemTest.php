@@ -164,7 +164,7 @@ class MedquestSystemTest extends TestCase
             ->assertSee('Ubah peran');
         Livewire::actingAs($superadmin)
             ->test(RolesIndex::class)
-            ->assertViewHas('roles', fn ($roles) => count($roles) === 2);
+            ->assertViewHas('roles', fn ($roles) => count($roles) === 3);
 
         $this->get('/settings/permissions')
             ->assertOk()
@@ -184,7 +184,7 @@ class MedquestSystemTest extends TestCase
             ->assertSee('Ubah hak akses');
         Livewire::actingAs($superadmin)
             ->test(PermissionsIndex::class)
-            ->assertViewHas('paginator', fn ($paginator) => $paginator->total() === 35);
+            ->assertViewHas('paginator', fn ($paginator) => $paginator->total() === 40);
     }
 
     public function test_artisan_deadline_notification_command_runs(): void

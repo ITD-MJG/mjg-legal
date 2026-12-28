@@ -30,7 +30,7 @@ class ImportController extends Controller
         }
 
         $uCode = strtoupper((string) $user->kode_singkatan);
-        $allowedDocTypes = $user->allowedDocTypes();
+        $allowedDocTypes = $user->creatableDocTypes();
 
         if ($request->isMethod('get') && $request->filled('download_template')) {
             $tplType = strtoupper(trim((string) $request->query('download_template', 'ALL')));

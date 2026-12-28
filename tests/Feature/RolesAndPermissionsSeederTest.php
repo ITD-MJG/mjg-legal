@@ -43,7 +43,7 @@ class RolesAndPermissionsSeederTest extends TestCase
 
         $allPermissions = ModelPermissions::names();
 
-        $this->assertSame(3, Role::count());
+        $this->assertSame(4, Role::count());
         $this->assertEqualsCanonicalizing($allPermissions, Permission::pluck('name')->all());
         $this->assertEqualsCanonicalizing($allPermissions, $this->permissionsOf('superadmin'));
 

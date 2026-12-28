@@ -145,9 +145,9 @@ class SettingsResourcesTest extends TestCase
             ->assertSee('Peran');
 
         Livewire::actingAs($superadmin)->test(RolesIndex::class)
-            ->assertViewHas('roles', fn ($roles) => array_column($roles, 'name') === ['admin', 'user']
+            ->assertViewHas('roles', fn ($roles) => array_column($roles, 'name') === ['admin', 'drafting', 'user']
                 && $roles[0]['permissions_count'] === Role::findByName('admin', 'web')->permissions()->count())
-            ->assertViewHas('permissions', fn ($permissions) => count($permissions) === 35)
+            ->assertViewHas('permissions', fn ($permissions) => count($permissions) === 40)
             ->assertViewHas('filters', fn ($filters) => $filters['q'] === '');
 
         Livewire::actingAs($superadmin)->withQueryParams(['q' => 'nomatch'])->test(RolesIndex::class)
@@ -164,7 +164,7 @@ class SettingsResourcesTest extends TestCase
 
         Livewire::actingAs($superadmin)->withQueryParams([])->test(RolesIndex::class)
             ->call('sortBy', 'name')
-            ->assertViewHas('roles', fn ($roles) => array_column($roles, 'name') === ['user', 'admin']);
+            ->assertViewHas('roles', fn ($roles) => array_column($roles, 'name') === ['user', 'drafting', 'admin']);
 
         Livewire::actingAs($superadmin)->test(RolesIndex::class)
             ->set('q', 'nomatch')
@@ -172,7 +172,7 @@ class SettingsResourcesTest extends TestCase
             ->assertViewHas('roles', fn ($roles) => count($roles) === 0)
             ->call('resetFilters')
             ->assertSet('q', '')
-            ->assertViewHas('roles', fn ($roles) => count($roles) === 2);
+            ->assertViewHas('roles', fn ($roles) => count($roles) === 3);
     }
 
     public function test_role_can_be_created_updated_and_viewed_with_permissions(): void
@@ -185,7 +185,7 @@ class SettingsResourcesTest extends TestCase
             ->assertSee('Tambah peran');
 
         Livewire::actingAs($superadmin)->test(RolesCreate::class)
-            ->assertViewHas('permissionOptions', fn ($permissions) => count($permissions) === 35)
+            ->assertViewHas('permissionOptions', fn ($permissions) => count($permissions) === 40)
             ->set('name', 'auditor')
             ->set('permissions', ['view-any-email-notifications', 'create-agreements'])
             ->call('save')
@@ -264,7 +264,7 @@ class SettingsResourcesTest extends TestCase
             ->call('save')
             ->assertHasErrors(['name']);
 
-        $this->assertSame(3, Role::count());
+        $this->assertSame(4, Role::count());
 
         $auditor = Role::create(['name' => 'auditor', 'guard_name' => 'web']);
         Livewire::actingAs($superadmin)->test(RolesEdit::class, ['role' => $auditor])
@@ -361,8 +361,8 @@ class SettingsResourcesTest extends TestCase
             ->assertSee('view-any-email-notifications');
 
         Livewire::actingAs($superadmin)->test(PermissionsIndex::class)
-            ->assertViewHas('paginator', fn ($paginator) => $paginator->total() === 35)
-            ->assertViewHas('roles', fn ($roles) => count($roles) === 3)
+            ->assertViewHas('paginator', fn ($paginator) => $paginator->total() === 40)
+            ->assertViewHas('roles', fn ($roles) => count($roles) === 4)
             ->assertViewHas('filters', fn ($filters) => $filters['q'] === '');
 
         Livewire::actingAs($superadmin)->withQueryParams(['q' => 'nomatch'])->test(PermissionsIndex::class)
@@ -387,7 +387,7 @@ class SettingsResourcesTest extends TestCase
             ->assertViewHas('permissions', fn ($permissions) => count($permissions) === 0)
             ->call('resetFilters')
             ->assertSet('q', '')
-            ->assertViewHas('paginator', fn ($paginator) => $paginator->total() === 35);
+            ->assertViewHas('paginator', fn ($paginator) => $paginator->total() === 40);
     }
 
     public function test_permission_can_be_created_updated_viewed_and_deleted(): void
@@ -400,7 +400,7 @@ class SettingsResourcesTest extends TestCase
             ->assertSee('Tambah hak akses');
 
         Livewire::actingAs($superadmin)->test(PermissionsCreate::class)
-            ->assertViewHas('roleOptions', fn ($roles) => count($roles) === 3)
+            ->assertViewHas('roleOptions', fn ($roles) => count($roles) === 4)
             ->set('name', 'view-reports')
             ->set('roles', ['admin', 'user'])
             ->call('save')
@@ -472,7 +472,7 @@ class SettingsResourcesTest extends TestCase
             ->call('save')
             ->assertHasErrors(['name']);
 
-        $this->assertSame(35, Permission::count());
+        $this->assertSame(40, Permission::count());
 
         $permission = Permission::create(['name' => 'view-audit-logs', 'guard_name' => 'web']);
         Livewire::actingAs($superadmin)->test(PermissionsEdit::class, ['permission' => $permission])
@@ -495,8 +495,8 @@ class SettingsResourcesTest extends TestCase
         $component = Livewire::actingAs($this->user())->test(PermissionsIndex::class)->call('import');
 
         // 7 models x 5 actions, one of which already existed.
-        $this->assertSame($before + 34, Permission::count());
-        $this->assertSame('34 hak akses diimpor. 1 sudah ada dan dilewati.', $this->lastToast()['description']);
+        $this->assertSame($before + 39, Permission::count());
+        $this->assertSame('39 hak akses diimpor. 1 sudah ada dan dilewati.', $this->lastToast()['description']);
         $this->assertTrue(Role::findByName('admin')->hasPermissionTo('view-agreements'));
         foreach (['view-any-users', 'view-users', 'create-users', 'edit-users', 'delete-users', 'view-any-agreement-histories'] as $name) {
             $this->assertDatabaseHas('permissions', ['name' => $name, 'guard_name' => 'web']);
@@ -504,8 +504,8 @@ class SettingsResourcesTest extends TestCase
 
         session()->forget('toasts');
         $component->call('import');
-        $this->assertSame($before + 34, Permission::count());
-        $this->assertSame('Tidak ada hak akses baru. 35 hak akses sudah ada.', $this->lastToast()['description']);
+        $this->assertSame($before + 39, Permission::count());
+        $this->assertSame('Tidak ada hak akses baru. 40 hak akses sudah ada.', $this->lastToast()['description']);
     }
 
     public function test_bulk_delete_skips_rows_that_cannot_be_deleted(): void

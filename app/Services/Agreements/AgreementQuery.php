@@ -56,7 +56,7 @@ class AgreementQuery
     {
         $prefix = $alias !== null && $alias !== '' ? $alias.'.' : '';
 
-        if ($user->isPrivileged()) {
+        if ($user->checkPermissionTo('view-drafting-reviews')) {
             return $query;
         }
 
@@ -263,6 +263,13 @@ class AgreementQuery
             ->select('a.*', 'u.nama_lengkap as creator_name', 'u.email as creator_email');
 
         $this->visibleTo($query, $user, 'a');
+
+        // "Semua dokumen" leaves drafting reviews to their own log.
+        if ($request->boolean('exclude_drafting')) {
+            $query->where(function ($q) {
+                $q->where('a.doc_type', '!=', DocumentType::DRAFTING_REVIEW)->orWhereNull('a.doc_type');
+            });
+        }
 
         if ($selectedDept !== '' && $selectedDept !== 'ALL') {
             $query->where('a.department', $selectedDept);

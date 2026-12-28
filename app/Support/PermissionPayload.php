@@ -15,6 +15,7 @@ class PermissionPayload
             'isStrictSuperadmin' => $user->isStrictSuperadmin(),
             'allowedDocTypes' => $user->allowedDocTypes(),
             'canViewAgreements' => $user->can('view-any-agreements'),
+            'canViewDrafting' => $user->can('view-any-drafting-reviews'),
             'canImport' => $user->can('create-agreements'),
             'canViewCompanies' => $user->can('view-any-companies'),
             'canViewDepartments' => $user->can('view-any-departments'),

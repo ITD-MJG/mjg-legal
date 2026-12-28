@@ -11,7 +11,7 @@
         </div>
         @include('livewire.documents.partials.drafting-form')
         <div class="flex items-center justify-start gap-3">
-            <a href="{{ route('documents.index') }}" class="btn" data-variant="outline">Batal</a>
+            <a href="{{ route(\App\Models\Agreement::listRouteFor($doc_type)) }}" class="btn" data-variant="outline">Batal</a>
             <button type="submit" class="btn" wire:loading.attr="disabled" wire:target="save">Simpan perubahan</button>
         </div>
     </form>

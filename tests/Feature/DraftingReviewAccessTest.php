@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Drafting\Create as DraftingCreate;
+use App\Livewire\Drafting\Index as DraftingIndex;
 use App\Livewire\Auth\Login;
 use App\Livewire\Documents\Create as DocumentCreate;
 use App\Livewire\Documents\Detail as DocumentDetail;
@@ -34,7 +36,27 @@ class DraftingReviewAccessTest extends TestCase
     {
         return Livewire::actingAs($user)
             ->withQueryParams($query)
-            ->test(DocumentsIndex::class);
+            ->test(($query['doc_type'] ?? '') === 'DRAFTING_REVIEW' ? DraftingIndex::class : DocumentsIndex::class);
+    }
+
+    public function test_drafting_access_is_granted_by_the_drafting_role(): void
+    {
+        $user = User::where('kode_singkatan', 'DIAZ')->firstOrFail();
+        $record = Agreement::create(['doc_type' => 'DRAFTING_REVIEW', 'department' => 'HC', 'customer' => 'PT Rahasia Draf', 'document_number' => '', 'product_description' => 'Produk', 'created_by_user_id' => $user->id, 'created_by_code' => $user->kode_singkatan, 'created_by_log' => 'DIAZ']);
+
+        $user->syncRoles(['user']);
+        $this->actingAs($user->fresh());
+        $this->get('/drafting')->assertForbidden();
+        $this->get('/drafting/create')->assertForbidden();
+        $this->get('/documents/'.$record->uuid)->assertDontSee('PT Rahasia Draf');
+
+        $user->syncRoles(['drafting']);
+        $this->actingAs($user->fresh());
+        $this->get('/drafting')->assertOk()->assertSee('PT Rahasia Draf');
+        $this->get('/drafting/create')->assertOk();
+        $this->get('/documents/'.$record->uuid)->assertOk()->assertSee('PT Rahasia Draf');
+        $this->get('/documents')->assertOk()->assertDontSee('PT Rahasia Draf');
+        $this->get('/documents?doc_type=DRAFTING_REVIEW')->assertRedirect(route('drafting.index'));
     }
 
     public function test_only_two_roles_superadmin_and_admin_with_create_account_restricted_to_superadmin(): void
@@ -55,13 +77,12 @@ class DraftingReviewAccessTest extends TestCase
         $this->assertNull($itd->email);
 
         $this->actingAs($diaz);
-        $this->get('/documents/create')
+        $this->get('/drafting/create')
             ->assertOk()
-            ->assertSeeLivewire(DocumentCreate::class)
-            ->assertSee('DRAFTING_REVIEW');
+            ->assertSeeLivewire(DraftingCreate::class);
         Livewire::actingAs($diaz)
             ->test(DocumentCreate::class)
-            ->assertSet('allowedDocTypes', fn ($types) => collect($types)->contains('DRAFTING_REVIEW')
+            ->assertSet('allowedDocTypes', fn ($types) => ! collect($types)->contains('DRAFTING_REVIEW')
                 && collect($types)->contains('COOPERATION')
                 && collect($types)->contains('COMPANY')
                 && collect($types)->contains('PRINCIPAL'));
@@ -91,15 +112,15 @@ class DraftingReviewAccessTest extends TestCase
         $itd = User::where('kode_singkatan', 'ITD')->firstOrFail();
         $this->actingAs($itd);
 
-        $this->get('/documents/create')
+        $this->get('/drafting/create')
             ->assertOk()
-            ->assertSeeLivewire(DocumentCreate::class);
+            ->assertSeeLivewire(DraftingCreate::class);
         Livewire::actingAs($itd)
-            ->test(DocumentCreate::class)
-            ->assertSet('allowedDocTypes', fn ($types) => collect($types)->contains('DRAFTING_REVIEW'));
+            ->test(DraftingCreate::class)
+            ->assertSet('allowedDocTypes', ['DRAFTING_REVIEW']);
 
         Livewire::actingAs($itd)
-            ->test(DocumentCreate::class)
+            ->test(DraftingCreate::class)
             ->set('doc_type', 'DRAFTING_REVIEW')
             ->set('department', 'MBB')
             ->set('customer', 'PT Saba Indomedika')
@@ -166,7 +187,7 @@ class DraftingReviewAccessTest extends TestCase
             'Addendum II - Produk Alpha',
         ] as $productDescription) {
             Livewire::actingAs($diaz)
-                ->test(DocumentCreate::class)
+                ->test(DraftingCreate::class)
                 ->set('doc_type', 'DRAFTING_REVIEW')
                 ->set('parent_agreement_id', $doc051->id)
                 ->set('department', 'HC')
@@ -229,7 +250,7 @@ class DraftingReviewAccessTest extends TestCase
         $this->assertContains($component->viewData('filters')['selectedDept'], ['ALL', '']);
 
         Livewire::actingAs($diaz)
-            ->test(DocumentCreate::class)
+            ->test(DraftingCreate::class)
             ->set('doc_type', 'DRAFTING_REVIEW')
             ->set('department', 'HC')
             ->set('company_name', 'Medquest Jaya Global')

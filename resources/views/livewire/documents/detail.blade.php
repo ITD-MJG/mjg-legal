@@ -1,8 +1,11 @@
 <div class="space-y-5">
     <div class="space-y-3">
         {{-- Returns to the list with the user's own filters, sort and page. --}}
-        <a href="{{ route('documents.index') }}" class="btn w-fit print:hidden" data-variant="outline" wire:ignore
-            x-data x-init="$el.href = sessionStorage.getItem('documents.listUrl') || $el.href">
+        @php
+            $listRoute = \App\Models\Agreement::listRouteFor($agr['doc_type'] ?? null);
+        @endphp
+        <a href="{{ route($listRoute) }}" class="btn w-fit print:hidden" data-variant="outline" wire:ignore
+            x-data x-init="$el.href = sessionStorage.getItem('{{ str_replace('.index', '.listUrl', $listRoute) }}') || $el.href">
             <x-heroicon name="arrow-left" class="size-4" />
             <span>Kembali</span>
         </a>
@@ -12,7 +15,7 @@
                 <p class="text-sm text-muted-foreground">{{ $agr['document_title'] ?? '' }}</p>
             </div>
             <div class="flex gap-2 print:hidden">
-                @can('edit-agreements')
+                @can(($agr['doc_type'] ?? '') === 'DRAFTING_REVIEW' ? 'edit-drafting-reviews' : 'edit-agreements')
                     <a href="{{ route('documents.edit', ['document' => $uuid]) }}" class="btn" data-variant="outline">Ubah</a>
                 @endcan
                 <button type="button" class="btn" data-variant="outline" onclick="window.print()">Cetak</button>

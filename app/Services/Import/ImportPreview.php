@@ -48,7 +48,7 @@ class ImportPreview
         $privileged = $user->isPrivileged();
         $defaultDept = strtoupper(preg_replace('/[^A-Za-z0-9_-]/', '', trim($defaultDept)) ?: '') ?: 'LAC';
 
-        $allowedDocTypes = $user->allowedDocTypes();
+        $allowedDocTypes = $user->creatableDocTypes();
         if ($docTypeMode !== 'AUTO' && ! in_array($docTypeMode, $allowedDocTypes, true)) {
             return ['ok' => false, 'error' => 'Akses ditolak. Anda tidak memiliki izin untuk mengimpor jenis dokumen ini.'];
         }

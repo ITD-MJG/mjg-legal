@@ -35,7 +35,7 @@ class ImportExecutor
         $uId = (int) $user->getKey();
         $uCode = strtoupper((string) $user->kode_singkatan);
         $privileged = $user->isPrivileged();
-        $allowedDocTypes = $user->allowedDocTypes();
+        $allowedDocTypes = $user->creatableDocTypes();
         $defaultImportDept = strtoupper((string) ($preview['options']['default_dept'] ?? ($user->departemen_default ?: 'LAC'))) ?: 'LAC';
         $importFileLabel = (string) ($preview['filename'] ?? 'Excel Import');
 

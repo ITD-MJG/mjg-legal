@@ -14,10 +14,6 @@ class NotificationPolicy
             return false;
         }
 
-        if ($user->isPrivileged()) {
-            return true;
-        }
-
         $agreement = $log->agreement;
         if ($agreement && strtoupper(trim((string) $agreement->doc_type)) === DocumentType::DRAFTING_REVIEW
             && ! in_array(DocumentType::DRAFTING_REVIEW, $user->allowedDocTypes(), true)) {

@@ -13,6 +13,15 @@ class RolesAndPermissionsSeeder extends Seeder
 {
     public const ROLES = ['superadmin', 'admin', 'user'];
 
+    /** Added to the "user" permissions to form the "drafting" role. */
+    public const DRAFTING_PERMISSIONS = [
+        'view-any-drafting-reviews',
+        'view-drafting-reviews',
+        'create-drafting-reviews',
+        'edit-drafting-reviews',
+        'delete-drafting-reviews',
+    ];
+
     /**
      * Permissions of the plain "user" role. Superadmin gets every model
      * permission, admin everything except user management.
@@ -52,6 +61,9 @@ class RolesAndPermissionsSeeder extends Seeder
         )));
 
         $user->syncPermissions(self::USER_PERMISSIONS);
+
+        Role::findOrCreate('drafting', 'web')
+            ->syncPermissions([...self::USER_PERMISSIONS, ...self::DRAFTING_PERMISSIONS]);
 
         User::query()->each(function (User $model): void {
             $legacyRole = strtolower(trim((string) $model->role));

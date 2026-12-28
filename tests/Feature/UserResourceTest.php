@@ -149,7 +149,7 @@ class UserResourceTest extends TestCase
 
         Livewire::actingAs($superadmin)->test(UsersIndex::class)
             ->assertViewHas('users', fn ($users) => array_column($users, 'nama_lengkap') === ['Budi Admin', 'Citra Pending'])
-            ->assertViewHas('roles', fn ($roles) => array_column($roles, 'name') === ['admin', 'user'])
+            ->assertViewHas('roles', fn ($roles) => array_column($roles, 'name') === ['admin', 'drafting', 'user'])
             ->assertViewHas('filters', fn ($filters) => $filters['q'] === ''
                 && $filters['role'] === ''
                 && $filters['status'] === '');
@@ -192,7 +192,7 @@ class UserResourceTest extends TestCase
             ->assertSee('Tambah pengguna');
 
         Livewire::actingAs($superadmin)->test(UsersCreate::class)
-            ->assertViewHas('roles', fn ($roles) => count($roles) === 4);
+            ->assertViewHas('roles', fn ($roles) => count($roles) === 5);
 
         $component = $this->fillCreate(Livewire::actingAs($superadmin)->test(UsersCreate::class), $this->createPayload());
         $component->call('save');
@@ -268,7 +268,7 @@ class UserResourceTest extends TestCase
             ->assertSee('Target Admin');
 
         Livewire::actingAs($superadmin)->test(UsersEdit::class, ['user' => $target])
-            ->assertViewHas('roles', fn ($roles) => count($roles) === 4)
+            ->assertViewHas('roles', fn ($roles) => count($roles) === 5)
             ->assertSet('role', 'admin');
 
         $edit = Livewire::actingAs($superadmin)->test(UsersEdit::class, ['user' => $target]);
