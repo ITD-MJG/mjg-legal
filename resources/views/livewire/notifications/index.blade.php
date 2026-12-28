@@ -72,7 +72,7 @@
                     </thead>
                     <tbody>
                         @forelse ($upcomingH as $row)
-                            <tr wire:key="deadline-{{ $row['id'] }}" class="border-b align-top transition-colors last:border-0 {{ $row['row_class'] ?? '' }}">
+                            <tr wire:key="deadline-{{ $row['id'] }}" data-href="{{ route('documents.show', ['document' => $row['uuid']]) }}" class="cursor-pointer border-b align-top transition-colors last:border-0 hover:bg-muted/30 {{ $row['row_class'] ?? '' }}">
                                 <td class="whitespace-normal p-3 align-top">
                                     <a href="{{ route('documents.show', ['document' => $row['uuid']]) }}" class="font-medium break-words underline-offset-2 hover:underline">{{ ($row['document_number'] ?? '') !== '' ? $row['document_number'] : '(Tanpa nomor dokumen)' }}</a>
                                     @if (! empty($row['parent_doc']))
@@ -102,7 +102,7 @@
                                     <div>{{ $row['expiry_formatted'] ?? '' }}</div>
                                     <div class="text-xs font-medium text-amber-700 dark:text-amber-400">{{ $row['expiry_info']['label'] ?? '' }}</div>
                                 </td>
-                                <td class="whitespace-nowrap p-3 align-top">
+                                <td class="cursor-default whitespace-nowrap p-3 align-top" data-no-row-click>
                                     <a href="{{ route('documents.show', ['document' => $row['uuid']]) }}" class="btn" data-variant="outline" data-size="sm">Lihat</a>
                                 </td>
                             </tr>
