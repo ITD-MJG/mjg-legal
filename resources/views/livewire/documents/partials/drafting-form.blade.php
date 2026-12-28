@@ -43,7 +43,7 @@
                         <div class="space-y-2">
                             @foreach ((array) $this->{$field} as $i => $date)
                                 <div class="flex items-center gap-2" wire:key="drafting-row-{{ $field }}-{{ $i }}">
-                                    <x-date-input :id="$field.'_'.$i" :model="$field.'.'.$i" :disabled="$naValue" :long-month="true" />
+                                    <x-date-input :id="$field.'_'.$i" :model="$field.'.'.$i" :disabled="$naValue" :named-month="true" />
                                     <button type="button" class="btn px-2" data-variant="outline" data-size="sm" wire:click="removeReviewDate('{{ $field }}', {{ $i }})" title="Hapus tanggal" aria-label="Hapus tanggal"><x-heroicon name="trash" class="size-4" /></button>
                                 </div>
                             @endforeach

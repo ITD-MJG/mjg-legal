@@ -75,7 +75,7 @@
                         <div class="space-y-2">
                             @foreach ((array) ($draftingForm[$field] ?? ['']) as $i => $dateValue)
                                 <div class="flex items-center gap-2" wire:key="draft-row-{{ $modalUuid }}-{{ $field }}-{{ $i }}">
-                                    <x-date-input :id="$field.'_'.$i" :model="'draftingForm.'.$field.'.'.$i" :disabled="! empty($draftingNa[$field])" :autofocus="$loop->parent->first && $loop->first" :long-month="true" />
+                                    <x-date-input :id="$field.'_'.$i" :model="'draftingForm.'.$field.'.'.$i" :disabled="! empty($draftingNa[$field])" :autofocus="$loop->parent->first && $loop->first" :named-month="true" />
                                     <button type="button" class="btn px-2" data-variant="outline" data-size="sm" wire:click="removeDraftingDate('{{ $field }}', {{ $i }})" title="Hapus tanggal" aria-label="Hapus tanggal"><x-heroicon name="trash" class="size-4" /></button>
                                 </div>
                             @endforeach

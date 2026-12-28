@@ -1,13 +1,13 @@
-@props(['id', 'model', 'disabled' => false, 'longMonth' => false])
+@props(['id', 'model', 'disabled' => false, 'namedMonth' => false])
 
 {{-- Native date inputs follow the browser locale, so a text field shows dd/mm/yyyy under a transparent picker. --}}
 <div class="relative w-full" x-data="{
     date: $wire.entangle('{{ $model }}'),
-    longMonth: @js($longMonth),
-    months: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
+    namedMonth: @js($namedMonth),
+    months: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
     get displayDate() {
         if (! this.date) return '';
-        if (! this.longMonth) return this.date;
+        if (! this.namedMonth) return this.date;
         const [day, month, year] = this.date.split('/');
         return `${day} ${this.months[Number(month) - 1] ?? month} ${year}`;
     },
