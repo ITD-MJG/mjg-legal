@@ -2,9 +2,11 @@
 
 namespace App\Livewire\Concerns;
 
+use App\Enums\DraftingField;
 use App\Models\Company;
 use App\Models\DocumentType;
 use App\Models\User;
+use App\Services\DraftingReview\DraftingPayload;
 use App\Support\Toast;
 use Illuminate\Validation\ValidationException;
 
@@ -76,19 +78,19 @@ trait InteractsWithAgreementForm
 
     public bool $requested_date_na = false;
 
-    public string $review_sent_1 = '';
+    public array $review_sent_1 = [''];
 
     public bool $review_sent_1_na = false;
 
-    public string $review_received_1 = '';
+    public array $review_received_1 = [''];
 
     public bool $review_received_1_na = false;
 
-    public string $review_sent_2 = '';
+    public array $review_sent_2 = [''];
 
     public bool $review_sent_2_na = false;
 
-    public string $review_received_2 = '';
+    public array $review_received_2 = [''];
 
     public bool $review_received_2_na = false;
 
@@ -232,6 +234,8 @@ trait InteractsWithAgreementForm
                 if ($na) {
                     $payload[$field.'_na'] = '1';
                     $payload[$field] = '';
+                } elseif (DraftingField::isReview($field)) {
+                    $payload[$field] = DraftingPayload::joinLines($this->{$field});
                 } else {
                     $payload[$field] = $this->{$field};
                 }
@@ -239,6 +243,26 @@ trait InteractsWithAgreementForm
         }
 
         return $payload;
+    }
+
+    public function addReviewDate(string $field): void
+    {
+        if (! DraftingField::isReview($field) || ! empty($this->{$field.'_na'})) {
+            return;
+        }
+
+        $this->{$field}[] = '';
+    }
+
+    public function removeReviewDate(string $field, int $index): void
+    {
+        if (! DraftingField::isReview($field) || ! isset($this->{$field}[$index])) {
+            return;
+        }
+
+        $rows = $this->{$field};
+        unset($rows[$index]);
+        $this->{$field} = array_values($rows) ?: [''];
     }
 
     protected function handleValidationException(ValidationException $e): void

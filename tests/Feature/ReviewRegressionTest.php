@@ -461,13 +461,20 @@ class ReviewRegressionTest extends TestCase
 
         Livewire::actingAs($admin)->test(Index::class)
             ->call('openModal', 'draft', $agreement->uuid)
-            ->assertSet('draftingForm.review_sent_1', '01/02/2026')
+            ->assertSet('draftingForm.review_sent_1', ['01/02/2026'])
             ->assertSet('draftingForm.requested_date', "15/01/2026\n16/01/2026")
             ->assertSet('draftingFreeText', ['requested_date'])
+            ->call('addDraftingDate', 'review_sent_1')
+            ->assertSet('draftingForm.review_sent_1', ['01/02/2026', ''])
+            ->set('draftingForm.review_sent_1.1', '03/02/2026')
+            ->call('addDraftingDate', 'review_sent_1')
+            ->set('draftingForm.review_sent_1.2', '99/99/2026')
+            ->call('removeDraftingDate', 'review_sent_1', 2)
+            ->assertSet('draftingForm.review_sent_1', ['01/02/2026', '03/02/2026'])
             ->call('saveDraftingModal')
             ->assertHasNoErrors();
 
-        $this->assertSame('2026-02-01', $agreement->fresh()->review_sent_1);
+        $this->assertSame("2026-02-01\n2026-02-03", $agreement->fresh()->review_sent_1);
         $this->assertSame("2026-01-15\n2026-01-16", $agreement->fresh()->requested_date);
     }
 }

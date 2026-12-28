@@ -15,6 +15,17 @@ enum DraftingField: string
     case APPROVAL_SENT_DATE = 'approval_sent_date';
     case ARCHIVED_LAC_DATE = 'archived_lac_date';
 
+    /** Review stages entered as repeatable date rows. */
+    public static function reviewValues(): array
+    {
+        return [self::REVIEW_SENT_1->value, self::REVIEW_RECEIVED_1->value, self::REVIEW_SENT_2->value, self::REVIEW_RECEIVED_2->value];
+    }
+
+    public static function isReview(string $field): bool
+    {
+        return in_array($field, self::reviewValues(), true);
+    }
+
     public function label(): string
     {
         return match ($this) {

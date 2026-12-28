@@ -20,6 +20,27 @@ class DraftingPayload
 
     public function __construct(private readonly DateFormatter $dates) {}
 
+    /** Turns repeatable date rows into the newline-separated text the columns store. */
+    public static function joinLines(mixed $value): string
+    {
+        if (! is_array($value)) {
+            return trim((string) $value);
+        }
+
+        $rows = [];
+        foreach ($value as $row) {
+            if (! is_scalar($row)) {
+                continue;
+            }
+            $row = trim((string) $row);
+            if ($row !== '') {
+                $rows[] = $row;
+            }
+        }
+
+        return implode("\n", $rows);
+    }
+
     public function extract(array $input): array
     {
         $data = [
@@ -34,7 +55,7 @@ class DraftingPayload
                 continue;
             }
 
-            $raw = trim((string) ($input[$field] ?? ''));
+            $raw = self::joinLines($input[$field] ?? '');
             if ($raw === '') {
                 $data[$field] = null;
 

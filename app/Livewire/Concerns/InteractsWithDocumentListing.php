@@ -8,6 +8,7 @@ use App\Actions\Agreements\DeleteAgreement;
 use App\Actions\Agreements\FillDocumentNumber;
 use App\Actions\Agreements\RecordAgreementNote;
 use App\Actions\Agreements\UpdateDraftingDates;
+use App\Enums\DraftingField;
 use App\Enums\ExpiryBand;
 use App\Enums\ProcessStatus;
 use App\Models\Agreement;
@@ -16,6 +17,7 @@ use App\Models\User;
 use App\Services\Agreements\AgreementQuery;
 use App\Services\Agreements\DateFormatter;
 use App\Services\DraftingReview\DraftingCatalog;
+use App\Services\DraftingReview\DraftingPayload;
 use App\Services\Notifications\DeadlineScanner;
 use App\Support\PermissionPayload;
 use App\Support\Toast;
@@ -314,6 +316,11 @@ trait InteractsWithDocumentListing
                 $this->draftingNa[$field] = $isNa;
                 $lines = $isNa ? [] : (preg_split('/\R/', trim((string) $raw), -1, PREG_SPLIT_NO_EMPTY) ?: []);
                 $value = implode("\n", array_map(fn (string $line) => $dates->formatInput($line, trim($line)), $lines));
+                if (DraftingField::isReview($field)) {
+                    $this->draftingForm[$field] = $value === '' ? [''] : explode("\n", $value);
+
+                    continue;
+                }
                 $this->draftingForm[$field] = $value;
                 if ($value !== '' && ! preg_match('#^\d{2}/\d{2}/\d{4}$#D', $value)) {
                     $this->draftingFreeText[] = $field;
@@ -348,12 +355,36 @@ trait InteractsWithDocumentListing
         foreach (self::LISTING_DRAFTING_FIELDS as $field) {
             if (! empty($this->draftingNa[$field])) {
                 $payload[$field.'_na'] = '1';
+            } elseif (DraftingField::isReview($field)) {
+                $payload[$field] = DraftingPayload::joinLines($this->draftingForm[$field] ?? '');
             } else {
                 $payload[$field] = (string) ($this->draftingForm[$field] ?? '');
             }
         }
 
         $this->updateDraftingDates((string) $this->modalUuid, $payload);
+    }
+
+    public function addDraftingDate(string $field): void
+    {
+        if (! DraftingField::isReview($field) || ! empty($this->draftingNa[$field])) {
+            return;
+        }
+
+        $rows = (array) ($this->draftingForm[$field] ?? ['']);
+        $rows[] = '';
+        $this->draftingForm[$field] = array_values($rows);
+    }
+
+    public function removeDraftingDate(string $field, int $index): void
+    {
+        if (! DraftingField::isReview($field) || ! isset($this->draftingForm[$field][$index])) {
+            return;
+        }
+
+        $rows = (array) $this->draftingForm[$field];
+        unset($rows[$index]);
+        $this->draftingForm[$field] = array_values($rows) ?: [''];
     }
 
     public function saveDocumentNumberModal(): void

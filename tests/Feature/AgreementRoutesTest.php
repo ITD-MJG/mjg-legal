@@ -311,10 +311,17 @@ class AgreementRoutesTest extends TestCase
             ->set('customer', 'PT Saba')
             ->set('product_description', 'HISCL 5000')
             ->set('form_of_agreement', 'KSO')
+            ->set('review_sent_1', ['10/01/2026', '12/01/2026'])
+            ->call('addReviewDate', 'review_received_1')
+            ->set('review_received_1.0', '15/01/2026')
+            ->set('review_received_1.1', '99/99/2026')
+            ->call('removeReviewDate', 'review_received_1', 1)
             ->set('status_proses', 'PENGAJUAN')
             ->call('save')
             ->assertRedirect('/drafting?dept=MBB');
         $agreement = Agreement::where('doc_type', 'DRAFTING_REVIEW')->firstOrFail();
+        $this->assertSame("2026-01-10\n2026-01-12", $agreement->review_sent_1);
+        $this->assertSame('2026-01-15', $agreement->review_received_1);
 
         Livewire::actingAs($admin)
             ->test(DocumentDetail::class, ['document' => $agreement->uuid])
@@ -334,6 +341,14 @@ class AgreementRoutesTest extends TestCase
             ->assertRedirect(route('documents.show', ['document' => $agreement->uuid]));
         $this->assertSame('2022-01-02', $agreement->fresh()->requested_date);
         $this->assertSame('N/A', $agreement->fresh()->review_received_2);
+
+        Livewire::actingAs($admin)
+            ->test(DocumentEdit::class, ['document' => $agreement->uuid])
+            ->assertSet('review_sent_1', ['10/01/2022'])
+            ->set('review_sent_1.1', '12/01/2022')
+            ->call('save')
+            ->assertHasNoErrors();
+        $this->assertSame("2022-01-10\n2022-01-12", $agreement->fresh()->review_sent_1);
 
         Livewire::actingAs($admin)
             ->test(DocumentDetail::class, ['document' => $agreement->uuid])
@@ -697,7 +712,7 @@ class AgreementRoutesTest extends TestCase
             ->assertSet('page', 3)
             ->set('noteForm.catatan_baru', 'A note')
             ->assertSet('page', 3)
-            ->set('draftingForm.review_sent_1', '10/01/2022')
+            ->set('draftingForm.review_sent_1', ['10/01/2022'])
             ->assertSet('page', 3)
             ->set('draftingNa.review_received_2', true)
             ->assertSet('page', 3)

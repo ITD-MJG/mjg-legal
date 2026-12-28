@@ -3,6 +3,7 @@
 namespace App\Livewire\Documents;
 
 use App\Actions\Agreements\DeleteAgreement;
+use App\Enums\DraftingField;
 use App\Actions\Agreements\UpdateAgreement;
 use App\Http\Requests\Agreements\UpdateAgreementRequest;
 use App\Livewire\Concerns\InteractsWithAgreementAccess;
@@ -206,9 +207,12 @@ class Edit extends Component
             $raw = $agr[$field] ?? null;
             $isNa = is_string($raw) && trim($raw) === 'N/A';
             $this->{$field.'_na'} = $isNa;
-            $this->{$field} = ($isNa || $raw === null || $raw === '')
+            $formatted = ($isNa || $raw === null || $raw === '')
                 ? ''
                 : $dates->formatOptionalInput((string) $raw);
+            $this->{$field} = DraftingField::isReview($field)
+                ? ($formatted === '' ? [''] : explode("\n", $formatted))
+                : $formatted;
         }
     }
 }
