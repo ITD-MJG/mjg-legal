@@ -3,6 +3,7 @@
 namespace App\Livewire\Settings\Roles;
 
 use App\Livewire\Concerns\InteractsWithSettingsAccess;
+use App\Support\Audit;
 use App\Support\Toast;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
@@ -43,6 +44,7 @@ class Create extends Component
             'guard_name' => 'web',
         ]);
         $role->syncPermissions(array_values(array_unique($data['permissions'] ?? [])));
+        Audit::relation($role, 'permissions', [], $data['permissions'] ?? []);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
         Toast::success('Peran berhasil ditambahkan.');
 

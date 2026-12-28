@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasUuid;
+use App\Models\Concerns\RecordsActivity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Agreement extends Model
 {
     use HasUuid;
+    use RecordsActivity;
 
     protected $table = 'agreements';
 
@@ -73,6 +75,12 @@ class Agreement extends Model
             'notif_h1_sent_at' => 'datetime',
             'notif_h0_sent_at' => 'datetime',
         ];
+    }
+
+    /** Written by the hourly notification run, not by people. */
+    protected function auditExcept(): array
+    {
+        return array_values(array_filter($this->getFillable(), fn (string $column): bool => str_starts_with($column, 'notif_')));
     }
 
     public function creator(): BelongsTo

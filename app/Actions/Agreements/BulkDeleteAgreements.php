@@ -16,9 +16,11 @@ class BulkDeleteAgreements
         }
 
         $allowed = Agreement::whereIn('id', $ids)->get()
-            ->filter(fn (Agreement $agreement): bool => $user->can('delete', $agreement))
-            ->modelKeys();
+            ->filter(fn (Agreement $agreement): bool => $user->can('delete', $agreement));
 
-        return DB::table('agreements')->whereIn('id', $allowed)->delete();
+        // One model delete each, so every removal reaches the audit log.
+        DB::transaction(fn () => $allowed->each->delete());
+
+        return $allowed->count();
     }
 }

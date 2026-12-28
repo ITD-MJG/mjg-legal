@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasUuid;
+use App\Models\Concerns\RecordsActivity;
 use Illuminate\Database\Eloquent\Model;
 
 class SmtpSetting extends Model
 {
     use HasUuid;
+    use RecordsActivity;
 
     protected $table = 'smtp_settings';
 

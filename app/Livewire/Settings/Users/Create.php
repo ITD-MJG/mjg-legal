@@ -4,6 +4,7 @@ namespace App\Livewire\Settings\Users;
 
 use App\Livewire\Concerns\InteractsWithUserManagement;
 use App\Models\User;
+use App\Support\Audit;
 use App\Support\Toast;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
@@ -71,6 +72,7 @@ class Create extends Component
             'status' => 'approved',
         ]);
         $user->syncRoles([$data['role']]);
+        Audit::relation($user, 'roles', [], [$data['role']]);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
         Toast::success('Pengguna berhasil ditambahkan dengan kata sandi bawaan '.User::DEFAULT_PASSWORD);
 

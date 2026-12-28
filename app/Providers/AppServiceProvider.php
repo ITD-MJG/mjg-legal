@@ -6,13 +6,19 @@ use App\Models\EmailNotification;
 use App\Models\User;
 use App\Policies\NotificationPolicy;
 use App\Services\Layout\LayoutDataBuilder;
+use App\Support\Audit;
 use App\Support\PermissionPayload;
 use App\Support\Toast;
+use Illuminate\Database\Events\MigrationsEnded;
+use Illuminate\Database\Events\MigrationsStarted;
 use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Spatie\Activitylog\Support\ActivityLogStatus;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 use function Livewire\after;
 
@@ -48,6 +54,13 @@ class AppServiceProvider extends ServiceProvider
                 return $payload;
             };
         });
+
+        Audit::watch(Role::class);
+        Audit::watch(Permission::class);
+
+        // Data migrations may run before the activity_log table exists.
+        Event::listen(MigrationsStarted::class, static fn () => app(ActivityLogStatus::class)->disable());
+        Event::listen(MigrationsEnded::class, static fn () => app(ActivityLogStatus::class)->enable());
 
         Gate::policy(EmailNotification::class, NotificationPolicy::class);
 

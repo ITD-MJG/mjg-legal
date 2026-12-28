@@ -3,6 +3,7 @@
 namespace App\Livewire\Settings\Permissions;
 
 use App\Livewire\Concerns\InteractsWithSettingsAccess;
+use App\Support\Audit;
 use App\Support\Toast;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
@@ -50,7 +51,9 @@ class Edit extends Component
         ]);
 
         $this->permissionModel->update(['name' => trim($data['name'])]);
+        $oldRoles = $this->permissionModel->roles()->pluck('name')->all();
         $this->permissionModel->syncRoles(array_values(array_unique($data['roles'] ?? [])));
+        Audit::relation($this->permissionModel, 'roles', $oldRoles, $data['roles'] ?? []);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
         Toast::success('Hak akses berhasil diperbarui.');
 

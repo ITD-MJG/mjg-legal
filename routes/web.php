@@ -24,6 +24,8 @@ use App\Livewire\Documents\Types\Index as DocumentTypeIndex;
 use App\Livewire\Feedback\Create as FeedbackCreate;
 use App\Livewire\Notifications\All as NotificationsAll;
 use App\Livewire\Notifications\Index as NotificationsIndex;
+use App\Livewire\Settings\AuditLog\Index as SettingsAuditLogIndex;
+use App\Livewire\Settings\AuditLog\Show as SettingsAuditLogShow;
 use App\Livewire\Settings\Permissions\Create as SettingsPermissionCreate;
 use App\Livewire\Settings\Permissions\Edit as SettingsPermissionEdit;
 use App\Livewire\Settings\Permissions\Index as SettingsPermissionIndex;
@@ -80,6 +82,9 @@ Route::middleware('auth')->group(function () {
     Route::redirect('/user-approvals', '/settings/users');
 
     Route::prefix('settings')->name('settings.')->group(function () {
+        Route::get('/audit-log', SettingsAuditLogIndex::class)->name('audit-log.index');
+        Route::get('/audit-log/{activity}', SettingsAuditLogShow::class)->whereNumber('activity')->name('audit-log.show');
+
         Route::get('/users', SettingsUserIndex::class)->name('users.index');
         Route::get('/users/{user}', SettingsUserShow::class)->name('users.show');
         Route::get('/users/{user}/edit', SettingsUserEdit::class)->name('users.edit');

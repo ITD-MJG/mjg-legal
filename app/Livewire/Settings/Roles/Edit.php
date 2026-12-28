@@ -3,6 +3,7 @@
 namespace App\Livewire\Settings\Roles;
 
 use App\Livewire\Concerns\InteractsWithSettingsAccess;
+use App\Support\Audit;
 use App\Support\Toast;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
@@ -54,12 +55,15 @@ class Edit extends Component
             $this->roleModel->update(['name' => trim($data['name'])]);
         }
 
+        $oldPermissions = $this->roleModel->permissions()->pluck('name')->all();
+
         if ($this->roleModel->name === 'superadmin') {
             $this->roleModel->syncPermissions(Permission::pluck('name')->all());
         } else {
             $this->roleModel->syncPermissions(array_values(array_unique($data['permissions'] ?? [])));
         }
 
+        Audit::relation($this->roleModel, 'permissions', $oldPermissions, $this->roleModel->permissions()->pluck('name')->all());
         app(PermissionRegistrar::class)->forgetCachedPermissions();
         Toast::success('Peran berhasil diperbarui.');
 

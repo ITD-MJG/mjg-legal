@@ -4,6 +4,7 @@ namespace App\Livewire\Settings\Users;
 
 use App\Livewire\Concerns\InteractsWithUserManagement;
 use App\Models\User;
+use App\Support\Audit;
 use App\Support\Toast;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
@@ -83,7 +84,9 @@ class Edit extends Component
         ];
 
         $this->user->update($attributes);
+        $oldRoles = $this->user->roles()->pluck('name')->all();
         $this->user->syncRoles([$data['role']]);
+        Audit::relation($this->user, 'roles', $oldRoles, [$data['role']]);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
         Toast::success('Pengguna berhasil diperbarui.');
 
