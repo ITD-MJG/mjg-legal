@@ -66,6 +66,11 @@ class RolesAndPermissionsSeeder extends Seeder
             ->syncPermissions([...self::USER_PERMISSIONS, ...self::DRAFTING_PERMISSIONS]);
 
         User::query()->each(function (User $model): void {
+            // Drafting access is granted by hand; re-seeding must not take it back.
+            if ($model->hasRole('drafting')) {
+                return;
+            }
+
             $legacyRole = strtolower(trim((string) $model->role));
             $role = in_array($legacyRole, self::ROLES, true) ? $legacyRole : 'user';
             $model->syncRoles([$role]);

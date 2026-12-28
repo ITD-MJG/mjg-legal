@@ -53,6 +53,8 @@ class DraftingReviewAccessTest extends TestCase
         $user->syncRoles(['drafting']);
         $this->actingAs($user->fresh());
         $this->get('/drafting')->assertOk()->assertSee('PT Rahasia Draf');
+        $this->seed(\Database\Seeders\RolesAndPermissionsSeeder::class);
+        $this->assertTrue($user->fresh()->hasRole('drafting'));
         $this->get('/drafting/create')->assertOk();
         $this->get('/documents/'.$record->uuid)->assertOk()->assertSee('PT Rahasia Draf');
         $this->get('/documents')->assertOk()->assertDontSee('PT Rahasia Draf');
