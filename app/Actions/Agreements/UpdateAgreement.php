@@ -64,9 +64,6 @@ class UpdateAgreement
 
         $documentTitle = trim((string) (array_key_exists('document_title', $input) ? $input['document_title'] : ($data['document_title'] ?? '')));
         $companyName = trim((string) (array_key_exists('company_name', $input) ? $input['company_name'] : ($data['company_name'] ?? '')));
-        if ($companyName === 'OTHER') {
-            $companyName = trim((string) ($input['custom_company'] ?? ''));
-        }
         $issuedBy = trim((string) (array_key_exists('issued_by', $input) ? $input['issued_by'] : ($data['issued_by'] ?? '')));
         $principalName = trim((string) (array_key_exists('principal_name', $input) ? $input['principal_name'] : ($data['principal_name'] ?? '')));
         $customer = trim((string) (array_key_exists('customer', $input) ? $input['customer'] : ($data['customer'] ?? '')));

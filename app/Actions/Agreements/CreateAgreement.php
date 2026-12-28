@@ -61,9 +61,6 @@ class CreateAgreement
 
         $documentTitle = trim((string) ($input['document_title'] ?? ''));
         $companyName = trim((string) ($input['company_name'] ?? ''));
-        if ($companyName === 'OTHER') {
-            $companyName = trim((string) ($input['custom_company'] ?? ''));
-        }
         $issuedBy = trim((string) ($input['issued_by'] ?? ''));
         $principalName = trim((string) ($input['principal_name'] ?? ''));
         $customer = trim((string) ($input['customer'] ?? ''));

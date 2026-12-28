@@ -45,7 +45,6 @@ class UpdateAgreementRequest extends FormRequest
             'form_of_agreement' => ['nullable', 'string', 'max:150'],
             'serial_number' => ['nullable', 'string', 'max:150'],
             'company_name' => ['nullable', 'string', 'max:150'],
-            'custom_company' => ['nullable', 'string', 'max:150'],
             'parent_agreement_id' => ['nullable', 'integer'],
             'tanggal_input' => ['nullable', 'string'],
             'tanggal_selesai' => ['nullable', 'string'],

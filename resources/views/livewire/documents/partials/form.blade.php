@@ -27,20 +27,26 @@
 
                 <div class="space-y-1" role="group">
                     <label for="company_name">Perusahaan</label>
-                    <select id="company_name" wire:model.live="company_name" class="select w-full">
-                        <option value="">-- Pilih perusahaan --</option>
-                        @php $companyInList = in_array($company_name, $companyOptions, true); @endphp
-                        @if ($company_name !== '' && $company_name !== 'OTHER' && ! $companyInList)
-                            <option value="{{ $company_name }}" selected>{{ $company_name }}</option>
-                        @endif
-                        @foreach ($companyOptions as $company)
-                            <option value="{{ $company }}" @selected($company_name === $company)>{{ $company }}</option>
-                        @endforeach
-                        <option value="OTHER" @selected($company_name === 'OTHER')>+ Perusahaan lain...</option>
-                    </select>
-                    @if ($company_name === 'OTHER')
-                        <input id="custom_company" type="text" wire:model="custom_company" class="input w-full" placeholder="Nama perusahaan">
-                    @endif
+                    {{-- basecoat owns this markup after init, hence wire:ignore. Typing empties the hidden value, so leaving without picking restores the last choice. --}}
+                    <div class="combobox w-full" data-auto-highlight="true" wire:ignore x-data
+                        x-on:change="if ($event.detail) $wire.set('company_name', $event.detail.value)"
+                        x-on:focusout="
+                            if ($el.contains($event.relatedTarget) || $el.querySelector('input[type=hidden]').value) return;
+                            if ($el.querySelector('[role=combobox]').value.trim()) $el.value = $wire.company_name;
+                            else $wire.set('company_name', '');
+                        ">
+                        <input id="company_name" type="text" role="combobox" class="input w-full pr-8" placeholder="-- Pilih perusahaan --" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="company_listbox" x-on:keydown.enter.prevent>
+                        <svg class="top-1/2 right-2.5 size-4 -translate-y-1/2 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        <div data-popover aria-hidden="true">
+                            <div id="company_listbox" role="listbox" data-empty="Perusahaan tidak ditemukan.">
+                                {{-- A stored name missing from the list stays selectable, so editing never drops it. --}}
+                                @foreach (array_unique(array_filter([...$companyOptions, $company_name])) as $company)
+                                    <div role="option" data-value="{{ $company }}">{{ $company }}</div>
+                                @endforeach
+                            </div>
+                        </div>
+                        <input type="hidden" value="{{ $company_name }}">
+                    </div>
                 </div>
 
                 @if ($this->showsDepartment())

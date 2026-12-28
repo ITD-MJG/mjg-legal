@@ -31,7 +31,7 @@ class DocumentFormCompanyTest extends TestCase
             ->set('company_name', 'Without Departments')
             ->assertDontSee('id="department"', false)
             ->assertSet('department', '')
-            ->set('company_name', 'OTHER')
+            ->set('company_name', '')
             ->assertDontSee('id="department"', false)
             ->set('company_name', 'With Departments')
             ->assertSeeHtmlInOrder(['id="doc_type"', 'id="company_name"', 'id="department"']);

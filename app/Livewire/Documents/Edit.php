@@ -184,7 +184,6 @@ class Edit extends Component
         $this->status_proses = (string) ($agr['status_proses'] ?: 'PENGAJUAN');
         $this->tanggal_selesai = $dates->formatInput($agr['tanggal_selesai'] ?? null);
         $this->company_name = (string) ($agr['company_name'] ?? '');
-        $this->custom_company = '';
         $this->document_title = (string) ($agr['document_title'] ?? '');
         $this->document_number = (string) ($agr['document_number'] ?? '');
         $this->issued_by = (string) ($agr['issued_by'] ?? '');

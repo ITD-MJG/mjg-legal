@@ -38,8 +38,6 @@ trait InteractsWithAgreementForm
 
     public string $company_name = '';
 
-    public string $custom_company = '';
-
     public string $document_title = '';
 
     public string $document_number = '';
@@ -143,7 +141,7 @@ trait InteractsWithAgreementForm
     /** Hidden until a company with departments is chosen (unlisted legacy names count as having them). */
     public function showsDepartment(): bool
     {
-        return ! in_array($this->company_name, ['', 'OTHER'], true)
+        return $this->company_name !== ''
             && ! Company::doesntHave('departments')->where('nama_company', $this->company_name)->exists();
     }
 
@@ -206,10 +204,6 @@ trait InteractsWithAgreementForm
 
         if ($this->custom_dept !== '') {
             $payload['custom_dept'] = $this->custom_dept;
-        }
-
-        if ($this->custom_company !== '') {
-            $payload['custom_company'] = $this->custom_company;
         }
 
         if ($this->effective_date_na) {
