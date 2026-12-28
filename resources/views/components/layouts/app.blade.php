@@ -201,13 +201,15 @@
                                 </button>
                                 <div id="user-menu-popover" data-side="bottom" data-align="end" data-popover aria-hidden="true" class="w-72 max-w-[calc(100vw-2rem)]">
                                     <div role="menu" id="user-menu-menu" aria-labelledby="user-menu-trigger">
-                                        <div class="flex items-center gap-3 border-b border-border bg-muted/30 px-4 py-3">
+                                        <button type="button" role="menuitem" title="Profil saya" class="flex w-full cursor-pointer items-center gap-3 rounded-none border-b border-border bg-muted/30 px-4 py-3 text-left hover:bg-accent focus-visible:bg-accent" onclick="const d = document.getElementById('profile-dialog'); d.querySelector('form').reset(); d.showModal()">
                                             <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">{{ $initials }}</span>
-                                            <div class="min-w-0">
-                                                <p class="truncate text-sm font-semibold">{{ $displayName }}</p>
-                                                <p class="truncate text-xs text-muted-foreground">{{ $user['email'] ?? '' }}</p>
-                                            </div>
-                                        </div>
+                                            <span class="min-w-0 flex-1">
+                                                <span class="block truncate text-sm font-semibold">{{ $displayName }}</span>
+                                                <span class="block truncate text-xs text-muted-foreground">{{ $user['email'] ?? '' }}</span>
+                                                <span class="sr-only">Profil saya</span>
+                                            </span>
+                                            <x-heroicon name="chevron-right" class="size-4 shrink-0 text-muted-foreground" />
+                                        </button>
                                         <div role="group">
                                             <button type="button" role="menuitem" class="flex w-full items-center gap-2 px-2 py-1.5 text-sm" onclick="document.getElementById('change-password-dialog')?.showModal()">
                                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /><circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></svg>
@@ -237,6 +239,43 @@
                 {{ $slot }}
             </div>
         </main>
+
+        @if (! empty($user))
+            <dialog id="profile-dialog" class="dialog" aria-labelledby="profile-title" onpointerdown="this.dataset.backdropPress = event.target === this" onclick="if (event.target === this && this.dataset.backdropPress === 'true') this.close()">
+                <form method="POST" action="{{ route('profile.update') }}" class="sm:max-w-md">
+                    @csrf
+                    <header>
+                        <h2 id="profile-title">Profil saya</h2>
+                        <p>Informasi akun Anda.</p>
+                    </header>
+                    <section class="space-y-4">
+                        <div role="group" class="field">
+                            <label for="profile-nama">Nama</label>
+                            <input id="profile-nama" name="nama_lengkap" type="text" required maxlength="120" autocomplete="name" value="{{ $user['nama_lengkap'] ?? '' }}">
+                        </div>
+                        <div role="group" class="field">
+                            <label for="profile-email">Email</label>
+                            <input id="profile-email" name="email" type="email" maxlength="150" autocomplete="email" value="{{ $user['email'] ?? '' }}">
+                        </div>
+                        <dl class="grid grid-cols-3 gap-3 rounded-md border border-border bg-muted/30 p-3 text-sm">
+                            @foreach (['Inisial' => $user['kode_singkatan'] ?? '', 'Dept' => $user['departemen_default'] ?? '', 'Peran' => $user['roles'] ?? ''] as $label => $value)
+                                <div class="min-w-0">
+                                    <dt class="text-xs text-muted-foreground">{{ $label }}</dt>
+                                    <dd class="break-words font-medium">{{ $value ?: '-' }}</dd>
+                                </div>
+                            @endforeach
+                        </dl>
+                    </section>
+                    <footer>
+                        <button type="button" class="btn" data-variant="outline" onclick="this.closest('dialog').close()">Batal</button>
+                        <button type="submit" class="btn">Simpan profil</button>
+                    </footer>
+                    <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="Tutup dialog" onclick="this.closest('dialog').close()">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+                    </button>
+                </form>
+            </dialog>
+        @endif
 
         <dialog id="change-password-dialog" class="dialog" aria-labelledby="change-password-title" onpointerdown="this.dataset.backdropPress = event.target === this" onclick="if (event.target === this && this.dataset.backdropPress === 'true') this.close()">
             <form method="POST" action="{{ route('password.change') }}" class="sm:max-w-md">

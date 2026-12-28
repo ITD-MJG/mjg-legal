@@ -222,6 +222,33 @@ class AuthTest extends TestCase
         $this->assertTrue(Hash::check('newsecret', $user->fresh()->password));
     }
 
+    public function test_profile_update_changes_only_the_own_name_and_email(): void
+    {
+        $this->user('user', ['email' => 'taken@example.test']);
+        $user = $this->user('user', ['nama_lengkap' => 'Lama', 'email' => 'own@example.test']);
+
+        $this->post('/profile', ['nama_lengkap' => 'Baru'])->assertRedirect(route('login'));
+        $this->assertSame('Lama', $user->fresh()->nama_lengkap);
+
+        $this->actingAs($user);
+
+        $this->post('/profile', ['nama_lengkap' => 'Baru', 'email' => 'TAKEN@example.test'])->assertRedirect();
+        $this->assertSame('Email sudah digunakan pengguna lain.', session('toasts.0.description'));
+        $this->assertSame('Lama', $user->fresh()->nama_lengkap);
+
+        $this->post('/profile', [
+            'nama_lengkap' => 'Baru',
+            'email' => 'OWN@example.test',
+            'role' => 'superadmin',
+            'kode_singkatan' => 'ITD',
+        ])->assertRedirect();
+        $fresh = $user->fresh();
+        $this->assertSame(['Baru', 'own@example.test', 'user', $user->kode_singkatan], [$fresh->nama_lengkap, $fresh->email, $fresh->role, $fresh->kode_singkatan]);
+
+        $this->post('/profile', ['nama_lengkap' => 'Baru', 'email' => ''])->assertRedirect();
+        $this->assertNull($user->fresh()->email);
+    }
+
     public function test_change_password_action_checks_current_password(): void
     {
         $user = $this->user('user', ['password' => 'secret123']);
