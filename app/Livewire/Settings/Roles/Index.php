@@ -6,6 +6,8 @@ use App\Livewire\Concerns\InteractsWithSettingsAccess;
 use App\Models\User;
 use App\Support\Toast;
 use Illuminate\Support\Facades\Auth;
+use App\Livewire\Concerns\PaginatesRows;
+use App\Livewire\Concerns\SortsRows;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -19,6 +21,8 @@ use Spatie\Permission\PermissionRegistrar;
 class Index extends Component
 {
     use InteractsWithSettingsAccess;
+    use PaginatesRows;
+    use SortsRows;
 
     #[Url(as: 'q', except: '')]
     public string $q = '';
@@ -78,13 +82,16 @@ class Index extends Component
         if (! $user instanceof User || ! $user->can('manage-user-approvals')) {
             return view('livewire.settings.roles.index', [
                 'roles' => [],
+                'paginator' => $this->paginateRows([]),
                 'permissions' => [],
                 'filters' => ['q' => ''],
             ]);
         }
 
         $q = trim($this->q);
-        $allRoles = Role::with('permissions:id,name')->withCount('users')->orderBy('name')->get();
+        // Superadmin bypasses every gate (Gate::before), so there is nothing to manage here.
+        $allRoles = Role::with('permissions:id,name')->withCount('users')
+            ->where('name', '!=', 'superadmin')->orderBy('name')->get();
         $roles = $allRoles
             ->when($q !== '', fn ($collection) => $collection->filter(
                 fn (Role $role) => stripos($role->name, $q) !== false
@@ -95,16 +102,28 @@ class Index extends Component
                 'name' => $role->name,
                 'guard_name' => $role->guard_name,
                 'is_protected' => in_array($role->name, self::PROTECTED_ROLES, true),
-                'permissions' => $role->permissions->pluck('name')->sort()->values()->all(),
+                'permissions_count' => $role->permissions->count(),
                 'users_count' => $role->users_count,
             ])
             ->values()
             ->all();
 
+        $paginator = $this->paginateRows($this->sortRows($roles));
+
         return view('livewire.settings.roles.index', [
-            'roles' => $roles,
+            'roles' => $paginator->items(),
+            'paginator' => $paginator,
             'permissions' => $this->permissionOptions(),
             'filters' => ['q' => $q],
         ]);
+    }
+
+    protected function sortableColumns(): array
+    {
+        return [
+            'name' => fn (array $role) => $role['name'],
+            'permissions_count' => fn (array $role) => $role['permissions_count'],
+            'users_count' => fn (array $role) => $role['users_count'],
+        ];
     }
 }

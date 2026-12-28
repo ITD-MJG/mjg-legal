@@ -10,6 +10,8 @@ use App\Support\Toast;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use App\Livewire\Concerns\PaginatesRows;
+use App\Livewire\Concerns\SortsRows;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -21,6 +23,8 @@ use Spatie\Permission\PermissionRegistrar;
 class Index extends Component
 {
     use InteractsWithUserManagement;
+    use PaginatesRows;
+    use SortsRows;
 
     #[Url(as: 'q', except: '')]
     public string $q = '';
@@ -40,6 +44,7 @@ class Index extends Component
     public function applyFilters(): void
     {
         $this->normalizeFilters();
+        $this->resetPage();
     }
 
     public function resetFilters(): void
@@ -47,6 +52,7 @@ class Index extends Component
         $this->q = '';
         $this->role = '';
         $this->status = '';
+        $this->resetPage();
     }
 
     public function setStatus(string $uuid, string $status): void
@@ -123,6 +129,7 @@ class Index extends Component
         if (! $user || ! $user->can('manage-user-approvals')) {
             return view('livewire.settings.users.index', [
                 'users' => [],
+                'paginator' => $this->paginateRows([]),
                 'roles' => [],
                 'statuses' => self::USER_STATUSES,
                 'filters' => ['q' => '', 'role' => '', 'status' => ''],
@@ -159,12 +166,25 @@ class Index extends Component
             ->map(fn (User $item) => $this->userPayload($item))
             ->all();
 
+        $paginator = $this->paginateRows($this->sortRows($users));
+
         return view('livewire.settings.users.index', [
-            'users' => $users,
+            'users' => $paginator->items(),
+            'paginator' => $paginator,
             'roles' => $this->roleOptions(),
             'statuses' => self::USER_STATUSES,
             'filters' => ['q' => $q, 'role' => $roleFilter, 'status' => $statusFilter],
         ]);
+    }
+
+    protected function sortableColumns(): array
+    {
+        return [
+            'name' => fn (array $user) => (string) $user['nama_lengkap'],
+            'department' => fn (array $user) => (string) $user['departemen_default'],
+            'roles' => fn (array $user) => collect($user['roles'])->pluck('name')->implode(', '),
+            'status' => fn (array $user) => AccountStatus::tryFrom($user['status'])?->label() ?? (string) $user['status'],
+        ];
     }
 
     private function normalizeFilters(): void

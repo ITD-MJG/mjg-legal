@@ -120,22 +120,6 @@
         </x-filter-popover>
 
         {{-- Each option is hidden below the breakpoint at which its column appears. --}}
-        <div class="popover hidden sm:block">
-            <button id="documents-columns-trigger" type="button" class="btn w-fit" data-variant="outline"
-                aria-expanded="false" aria-controls="documents-columns-popover" wire:ignore.self>
-                <x-heroicon name="view-columns" class="size-4" />
-                <span>Kolom</span>
-            </button>
-            <div id="documents-columns-popover" class="w-48" data-popover data-align="end" aria-hidden="true" inert wire:ignore.self>
-                <div class="flex flex-col gap-2" role="group" aria-label="Kolom yang ditampilkan">
-                    @foreach (['detail' => ['Pihak Terkait', 'flex'], 'department' => ['Dept', 'hidden md:flex'], 'status' => ['Status', 'hidden md:flex'], 'created' => ['Dibuat', 'hidden xl:flex'], 'effective' => ['Berlaku', 'hidden xl:flex']] as $column => [$label, $display])
-                        <label class="{{ $display }} items-center gap-2 text-sm">
-                            <input type="checkbox" x-model="cols.{{ $column }}">
-                            <span>{{ $label }}</span>
-                        </label>
-                    @endforeach
-                </div>
-            </div>
-        </div>
+        <x-column-toggle name="documents" :columns="['detail' => ['Pihak Terkait', 'flex'], 'department' => ['Dept', 'hidden md:flex'], 'status' => ['Status', 'hidden md:flex'], 'created' => ['Dibuat', 'hidden xl:flex'], 'effective' => ['Berlaku', 'hidden xl:flex']]" />
     </div>
 </div>

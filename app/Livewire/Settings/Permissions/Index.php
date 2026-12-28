@@ -6,6 +6,8 @@ use App\Livewire\Concerns\InteractsWithSettingsAccess;
 use App\Models\User;
 use App\Support\Toast;
 use Illuminate\Support\Facades\Auth;
+use App\Livewire\Concerns\PaginatesRows;
+use App\Livewire\Concerns\SortsRows;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -19,6 +21,8 @@ use Spatie\Permission\PermissionRegistrar;
 class Index extends Component
 {
     use InteractsWithSettingsAccess;
+    use PaginatesRows;
+    use SortsRows;
 
     #[Url(as: 'q', except: '')]
     public string $q = '';
@@ -71,6 +75,7 @@ class Index extends Component
         if (! $user instanceof User || ! $user->can('manage-user-approvals')) {
             return view('livewire.settings.permissions.index', [
                 'permissions' => [],
+                'paginator' => $this->paginateRows([]),
                 'roles' => [],
                 'filters' => ['q' => ''],
             ]);
@@ -87,10 +92,21 @@ class Index extends Component
             ->values()
             ->all();
 
+        $paginator = $this->paginateRows($this->sortRows($permissions));
+
         return view('livewire.settings.permissions.index', [
-            'permissions' => $permissions,
+            'permissions' => $paginator->items(),
+            'paginator' => $paginator,
             'roles' => $this->settingsRoleOptions(),
             'filters' => ['q' => $q],
         ]);
+    }
+
+    protected function sortableColumns(): array
+    {
+        return [
+            'name' => fn (array $permission) => $permission['name'],
+            'roles' => fn (array $permission) => collect($permission['roles'])->pluck('name')->implode(', '),
+        ];
     }
 }

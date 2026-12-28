@@ -173,7 +173,7 @@ class MedquestSystemTest extends TestCase
             ->assertSee('Ubah peran');
         Livewire::actingAs($superadmin)
             ->test(RolesIndex::class)
-            ->assertViewHas('roles', fn ($roles) => count($roles) === 3);
+            ->assertViewHas('roles', fn ($roles) => count($roles) === 2);
 
         $this->get('/settings/permissions')
             ->assertOk()

@@ -140,11 +140,11 @@ class SettingsResourcesTest extends TestCase
         $this->actingAs($superadmin)->get('/settings/roles')
             ->assertOk()
             ->assertSeeLivewire(RolesIndex::class)
-            ->assertSee('Peran')
-            ->assertSee('superadmin');
+            ->assertSee('Peran');
 
         Livewire::actingAs($superadmin)->test(RolesIndex::class)
-            ->assertViewHas('roles', fn ($roles) => count($roles) === 3)
+            ->assertViewHas('roles', fn ($roles) => array_column($roles, 'name') === ['admin', 'user']
+                && $roles[0]['permissions_count'] === Role::findByName('admin', 'web')->permissions()->count())
             ->assertViewHas('permissions', fn ($permissions) => count($permissions) === 12)
             ->assertViewHas('filters', fn ($filters) => $filters['q'] === '');
 
@@ -154,11 +154,15 @@ class SettingsResourcesTest extends TestCase
             ->assertViewHas('filters', fn ($filters) => $filters['q'] === 'nomatch');
 
         Livewire::actingAs($superadmin)->withQueryParams(['q' => 'admin'])->test(RolesIndex::class)
-            ->assertViewHas('roles', fn ($roles) => count($roles) === 2);
+            ->assertViewHas('roles', fn ($roles) => array_column($roles, 'name') === ['admin']);
 
+        // Only superadmin holds this permission, and superadmin is not listed.
         Livewire::actingAs($superadmin)->withQueryParams(['q' => 'manage-user-approvals'])->test(RolesIndex::class)
-            ->assertViewHas('roles', fn ($roles) => count($roles) === 1
-                && $roles[0]['name'] === 'superadmin');
+            ->assertViewHas('roles', fn ($roles) => count($roles) === 0);
+
+        Livewire::actingAs($superadmin)->withQueryParams([])->test(RolesIndex::class)
+            ->call('sortBy', 'name')
+            ->assertViewHas('roles', fn ($roles) => array_column($roles, 'name') === ['user', 'admin']);
 
         Livewire::actingAs($superadmin)->test(RolesIndex::class)
             ->set('q', 'nomatch')
@@ -166,7 +170,7 @@ class SettingsResourcesTest extends TestCase
             ->assertViewHas('roles', fn ($roles) => count($roles) === 0)
             ->call('resetFilters')
             ->assertSet('q', '')
-            ->assertViewHas('roles', fn ($roles) => count($roles) === 3);
+            ->assertViewHas('roles', fn ($roles) => count($roles) === 2);
     }
 
     public function test_role_can_be_created_updated_and_viewed_with_permissions(): void
