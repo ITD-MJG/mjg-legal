@@ -143,7 +143,12 @@ class Index extends Component
             $statusFilter = '';
         }
 
-        $query = User::with('roles:id,name', 'roles.permissions:id,name');
+        // Superadmin accounts are not managed from this list, and the role is not offered as a filter.
+        if ($roleFilter === 'superadmin') {
+            $roleFilter = '';
+        }
+        $query = User::with('roles:id,name', 'roles.permissions:id,name')
+            ->whereDoesntHave('roles', fn ($roleQuery) => $roleQuery->where('name', 'superadmin'));
 
         if ($q !== '') {
             $like = '%'.$q.'%';
@@ -171,7 +176,7 @@ class Index extends Component
         return view('livewire.settings.users.index', [
             'users' => $paginator->items(),
             'paginator' => $paginator,
-            'roles' => $this->roleOptions(),
+            'roles' => array_values(array_filter($this->roleOptions(), fn (array $role) => $role['name'] !== 'superadmin')),
             'statuses' => self::USER_STATUSES,
             'filters' => ['q' => $q, 'role' => $roleFilter, 'status' => $statusFilter],
         ]);
