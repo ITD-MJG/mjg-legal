@@ -58,7 +58,7 @@ class Index extends Component
             return;
         }
 
-        if (in_array($role->name, self::PROTECTED_ROLES, true)) {
+        if ($role->name === 'superadmin') {
             Toast::error('Peran bawaan tidak dapat dihapus.');
             $this->redirectRoute('settings.roles.index');
 
@@ -85,7 +85,7 @@ class Index extends Component
         }
 
         $roles = Role::whereIn('id', $this->selected)
-            ->whereNotIn('name', self::PROTECTED_ROLES)
+            ->where('name', '!=', 'superadmin')
             ->whereDoesntHave('users')
             ->get();
         $roles->each->delete();
@@ -136,8 +136,7 @@ class Index extends Component
 
         $paginator = $this->paginateRows($this->sortRows($roles));
 
-        $selectableIds = collect($paginator->items())
-            ->where('is_protected', false)->where('users_count', 0)->pluck('id')->all();
+        $selectableIds = collect($paginator->items())->where('users_count', 0)->pluck('id')->all();
         $this->pruneSelection($selectableIds);
 
         return view('livewire.settings.roles.index', [

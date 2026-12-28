@@ -1,4 +1,4 @@
-@props(['count', 'noun'])
+@props(['count', 'noun', 'warning' => ''])
 
 @if ($count)
     <button
@@ -6,7 +6,7 @@
         class="btn"
         data-variant="destructive"
         data-size="sm"
-        x-on:click="$dispatch('confirm-delete', { message: 'Hapus {{ $count }} {{ $noun }} terpilih? Tindakan ini tidak dapat dibatalkan.', action: () => $wire.bulkDelete() })"
+        x-on:click="$dispatch('confirm-delete', { message: @js(trim("Hapus {$count} {$noun} terpilih? {$warning}").' Tindakan ini tidak dapat dibatalkan.'), action: () => $wire.bulkDelete() })"
     >
         Hapus terpilih ({{ $count }})
     </button>

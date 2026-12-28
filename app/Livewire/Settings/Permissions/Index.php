@@ -59,13 +59,6 @@ class Index extends Component
             return;
         }
 
-        if ($permission->roles()->count() > 0) {
-            Toast::error('Hak akses yang masih dipakai peran tidak dapat dihapus.');
-            $this->redirectRoute('settings.permissions.index');
-
-            return;
-        }
-
         $permission->delete();
         app(PermissionRegistrar::class)->forgetCachedPermissions();
         Toast::success('Hak akses berhasil dihapus.');
@@ -78,7 +71,7 @@ class Index extends Component
             return;
         }
 
-        $permissions = Permission::whereIn('id', $this->selected)->doesntHave('roles')->get();
+        $permissions = Permission::whereIn('id', $this->selected)->get();
         $permissions->each->delete();
         $this->selected = [];
 
@@ -139,7 +132,7 @@ class Index extends Component
             ))
             ->map(function (Permission $permission) {
                 $payload = $this->permissionPayload($permission);
-                // Superadmin bypasses every gate, so it is not listed; roles_count still counts it for the delete guard.
+                // Superadmin bypasses every gate, so it is not listed.
                 $payload['roles'] = array_values(array_filter($payload['roles'], fn (array $role) => $role['name'] !== 'superadmin'));
 
                 return $payload;
@@ -149,7 +142,7 @@ class Index extends Component
 
         $paginator = $this->paginateRows($this->sortRows($permissions));
 
-        $selectableIds = collect($paginator->items())->where('roles_count', 0)->pluck('id')->all();
+        $selectableIds = collect($paginator->items())->pluck('id')->all();
         $this->pruneSelection($selectableIds);
 
         return view('livewire.settings.permissions.index', [

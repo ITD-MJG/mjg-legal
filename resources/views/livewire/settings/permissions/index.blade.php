@@ -32,7 +32,7 @@
             </form>
 
             <div class="ml-auto flex flex-wrap items-center gap-2">
-                <x-bulk-delete-button :count="count($selected)" noun="hak akses" />
+                <x-bulk-delete-button :count="count($selected)" noun="hak akses" warning="Peran yang memakainya akan kehilangan akses tersebut." />
                 <x-column-toggle name="permissions" :columns="['roles' => ['Peran', 'flex']]" />
             </div>
         </header>
@@ -58,7 +58,6 @@
                                         wire:model.live="selected"
                                         value="{{ $permission['id'] }}"
                                         @checked(in_array((string) $permission['id'], $selected, true))
-                                        @disabled($permission['roles_count'] > 0)
                                     >
                                 </td>
                                 <td class="whitespace-normal px-2 py-3 align-top">
@@ -82,9 +81,8 @@
                                             class="btn max-2xl:px-2"
                                             data-variant="destructive"
                                             data-size="sm"
-                                            x-on:click="$dispatch('confirm-delete', { message: @js('Hapus hak akses '.$permission['name'].'? Tindakan ini tidak dapat dibatalkan.'), action: () => $wire.delete({{ $permission['id'] }}) })"
-                                            @disabled($permission['roles_count'] > 0)
-                                            title="{{ $permission['roles_count'] > 0 ? ($permission['roles'] ? 'Hak akses masih dipakai peran' : 'Hak akses bawaan superadmin tidak dapat dihapus') : 'Hapus' }}"
+                                            x-on:click="$dispatch('confirm-delete', { message: @js('Hapus hak akses '.$permission['name'].'?'.($permission['roles'] ? ' Peran '.implode(', ', array_column($permission['roles'], 'name')).' akan kehilangan akses tersebut.' : '').' Tindakan ini tidak dapat dibatalkan.'), action: () => $wire.delete({{ $permission['id'] }}) })"
+                                            title="Hapus"
                                         ><x-heroicon name="trash" class="size-4 2xl:hidden" /><span class="sr-only 2xl:not-sr-only">Hapus</span></button>
                                     </div>
                                 </td>

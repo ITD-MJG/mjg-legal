@@ -308,6 +308,14 @@ class SettingsResourcesTest extends TestCase
         $this->assertDatabaseMissing('roles', ['id' => $empty->id]);
         $this->assertSame('Peran berhasil dihapus.', $this->lastToast()['description'] ?? null);
         $this->assertSame('success', $this->lastToast()['category'] ?? null);
+
+        // A built-in role is deletable once nobody holds it.
+        $adminRole = Role::findByName('admin', 'web');
+        $adminRole->users()->detach();
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        Livewire::actingAs($superadmin)->test(RolesIndex::class)
+            ->call('delete', $adminRole->id);
+        $this->assertDatabaseMissing('roles', ['id' => $adminRole->id]);
     }
 
     public function test_protected_role_names_are_preserved_and_superadmin_always_gets_all_permissions(): void
@@ -443,17 +451,8 @@ class SettingsResourcesTest extends TestCase
         Livewire::actingAs($superadmin)->test(PermissionsIndex::class)
             ->call('delete', $permission->id)
             ->assertRedirect(route('settings.permissions.index'));
-        $this->assertDatabaseHas('permissions', ['id' => $permission->id]);
-        $this->assertSame('Hak akses yang masih dipakai peran tidak dapat dihapus.', $this->lastToast()['description'] ?? null);
-        $this->assertSame('error', $this->lastToast()['category'] ?? null);
-
-        $permission->syncRoles([]);
-        app(PermissionRegistrar::class)->forgetCachedPermissions();
-
-        Livewire::actingAs($superadmin)->test(PermissionsIndex::class)
-            ->call('delete', $permission->id)
-            ->assertRedirect(route('settings.permissions.index'));
         $this->assertDatabaseMissing('permissions', ['id' => $permission->id]);
+        $this->assertDatabaseMissing('role_has_permissions', ['permission_id' => $permission->id]);
         $this->assertSame('Hak akses berhasil dihapus.', $this->lastToast()['description'] ?? null);
         $this->assertSame('success', $this->lastToast()['category'] ?? null);
     }
@@ -531,7 +530,7 @@ class SettingsResourcesTest extends TestCase
             ->set('selected', [(string) $orphan->id, (string) $used->id])
             ->call('bulkDelete');
         $this->assertDatabaseMissing('permissions', ['name' => 'orphan']);
-        $this->assertDatabaseHas('permissions', ['name' => 'view-agreements']);
+        $this->assertDatabaseMissing('permissions', ['name' => 'view-agreements']);
 
         Livewire::actingAs($actor)->test(UsersIndex::class)
             ->set('selected', [$actor->uuid, $member->uuid])

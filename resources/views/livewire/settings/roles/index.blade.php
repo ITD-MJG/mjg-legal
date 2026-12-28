@@ -77,8 +77,7 @@
                                             data-variant="destructive"
                                             data-size="sm"
                                             x-on:click="$dispatch('confirm-delete', { message: @js('Hapus peran '.$role['name'].'? Tindakan ini tidak dapat dibatalkan.'), action: () => $wire.delete({{ $role['id'] }}) })"
-                                            @disabled($role['is_protected'])
-                                            title="{{ $role['is_protected'] ? 'Peran bawaan tidak dapat dihapus' : 'Hapus' }}"
+                                            title="Hapus"
                                         ><x-heroicon name="trash" class="size-4 2xl:hidden" /><span class="sr-only 2xl:not-sr-only">Hapus</span></button>
                                     </div>
                                 </td>
