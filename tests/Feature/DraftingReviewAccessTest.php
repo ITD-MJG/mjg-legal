@@ -48,6 +48,7 @@ class DraftingReviewAccessTest extends TestCase
         $this->actingAs($user->fresh());
         $this->get('/drafting')->assertForbidden();
         $this->get('/drafting/create')->assertForbidden();
+        $this->get('/dashboard')->assertSee('Tambah Dokumen')->assertDontSee('Tambah Draft');
         $this->get('/documents/'.$record->uuid)->assertDontSee('PT Rahasia Draf');
 
         $user->syncRoles(['drafting']);
@@ -56,6 +57,7 @@ class DraftingReviewAccessTest extends TestCase
         $this->seed(\Database\Seeders\RolesAndPermissionsSeeder::class);
         $this->assertTrue($user->fresh()->hasRole('drafting'));
         $this->get('/drafting/create')->assertOk();
+        $this->get('/dashboard')->assertSee('Tambah Dokumen')->assertSee('Tambah Draft')->assertSee(route('drafting.create'));
         $this->get('/documents/'.$record->uuid)->assertOk()->assertSee('PT Rahasia Draf');
         $this->get('/documents')->assertOk()->assertDontSee('PT Rahasia Draf');
         $this->get('/documents?doc_type=DRAFTING_REVIEW')->assertRedirect(route('drafting.index'));
