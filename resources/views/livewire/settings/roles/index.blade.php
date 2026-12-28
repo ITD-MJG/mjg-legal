@@ -29,6 +29,7 @@
             </form>
 
             <div class="ml-auto flex flex-wrap items-center gap-2">
+                <x-bulk-delete-button :count="count($selected)" noun="peran" />
                 <x-column-toggle name="roles" :columns="['permissions' => ['Hak Akses', 'flex'], 'users' => ['Pengguna', 'flex']]" />
             </div>
         </header>
@@ -38,6 +39,7 @@
                 <table class="table w-full text-sm">
                     <thead class="bg-muted/40 text-xs text-muted-foreground">
                         <tr class="border-b text-left hover:bg-transparent">
+                            <th class="w-10 px-2 py-3 font-medium"><x-select-all :ids="$selectableIds" :selected="$selected" /></th>
                             <x-sortable-th label="Peran" column="name" :sort-column="$sort" :sort-dir="$dir" class="px-2 py-3 font-medium" />
                             <x-sortable-th label="Hak Akses" column="permissions_count" :sort-column="$sort" :sort-dir="$dir" class="hidden w-[120px] px-2 py-3 font-medium sm:table-cell" x-show="cols.permissions !== false" />
                             <x-sortable-th label="Pengguna" column="users_count" :sort-column="$sort" :sort-dir="$dir" class="hidden w-[120px] px-2 py-3 font-medium sm:table-cell" x-show="cols.users !== false" />
@@ -47,6 +49,16 @@
                     <tbody>
                         @forelse ($roles as $role)
                             <tr wire:key="role-{{ $role['id'] }}" data-href="{{ route('settings.roles.show', ['role' => $role['id']]) }}" class="cursor-pointer border-b align-top transition-colors last:border-0 hover:bg-muted/30">
+                                <td class="w-10 cursor-default px-2 py-3 align-top" data-no-row-click>
+                                    <input
+                                        type="checkbox"
+                                        aria-label="Pilih {{ $role['name'] }}"
+                                        wire:model.live="selected"
+                                        value="{{ $role['id'] }}"
+                                        @checked(in_array((string) $role['id'], $selected, true))
+                                        @disabled(! in_array($role['id'], $selectableIds, true))
+                                    >
+                                </td>
                                 <td class="whitespace-normal px-2 py-3 align-top">
                                     <a href="{{ route('settings.roles.show', ['role' => $role['id']]) }}" class="font-medium underline-offset-2 hover:underline">{{ $role['name'] }}</a>
                                     @if ($role['is_protected'])
@@ -73,7 +85,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="whitespace-normal p-8 text-center text-muted-foreground">Peran tidak ditemukan.</td>
+                                <td colspan="5" class="whitespace-normal p-8 text-center text-muted-foreground">Peran tidak ditemukan.</td>
                             </tr>
                         @endforelse
                     </tbody>

@@ -10,6 +10,7 @@ use App\Livewire\Settings\Roles\Create as RolesCreate;
 use App\Livewire\Settings\Roles\Edit as RolesEdit;
 use App\Livewire\Settings\Roles\Index as RolesIndex;
 use App\Livewire\Settings\Roles\Show as RolesShow;
+use App\Livewire\Settings\Users\Index as UsersIndex;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -484,4 +485,53 @@ class SettingsResourcesTest extends TestCase
         $this->assertSame('view-audit-logs', $permission->name);
         $this->assertSame(0, $permission->roles()->count());
     }
+
+    public function test_import_adds_model_permissions_once_and_keeps_existing_ones(): void
+    {
+        Permission::findOrCreate('view-agreements', 'web')->assignRole('admin');
+        $before = Permission::count();
+        $component = Livewire::actingAs($this->user())->test(PermissionsIndex::class)->call('import');
+
+        // 8 models x 5 actions, one of which already existed.
+        $this->assertSame($before + 39, Permission::count());
+        $this->assertSame('39 hak akses diimpor. 1 sudah ada dan dilewati.', $this->lastToast()['description']);
+        $this->assertTrue(Role::findByName('admin')->hasPermissionTo('view-agreements'));
+        foreach (['view-any-users', 'view-users', 'create-users', 'edit-users', 'delete-users', 'view-any-agreement-histories'] as $name) {
+            $this->assertDatabaseHas('permissions', ['name' => $name, 'guard_name' => 'web']);
+        }
+
+        session()->forget('toasts');
+        $component->call('import');
+        $this->assertSame($before + 39, Permission::count());
+        $this->assertSame('Tidak ada hak akses baru. 40 hak akses sudah ada.', $this->lastToast()['description']);
+    }
+
+    public function test_bulk_delete_skips_rows_that_cannot_be_deleted(): void
+    {
+        $actor = $this->user();
+        $member = $this->user('user');
+        $unused = Role::create(['name' => 'unused', 'guard_name' => 'web']);
+        $orphan = Permission::create(['name' => 'orphan', 'guard_name' => 'web']);
+        $used = Permission::findByName('manage-agreements');
+
+        Livewire::actingAs($actor)->test(RolesIndex::class)
+            ->set('selected', [(string) $unused->id, (string) Role::findByName('user')->id])
+            ->call('bulkDelete')
+            ->assertSet('selected', []);
+        $this->assertDatabaseMissing('roles', ['name' => 'unused']);
+        $this->assertDatabaseHas('roles', ['name' => 'user']);
+
+        Livewire::actingAs($actor)->test(PermissionsIndex::class)
+            ->set('selected', [(string) $orphan->id, (string) $used->id])
+            ->call('bulkDelete');
+        $this->assertDatabaseMissing('permissions', ['name' => 'orphan']);
+        $this->assertDatabaseHas('permissions', ['name' => 'manage-agreements']);
+
+        Livewire::actingAs($actor)->test(UsersIndex::class)
+            ->set('selected', [$actor->uuid, $member->uuid])
+            ->call('bulkDelete');
+        $this->assertModelExists($actor);
+        $this->assertModelMissing($member);
+    }
 }
+

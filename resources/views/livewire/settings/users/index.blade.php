@@ -33,6 +33,7 @@
             </form>
 
             <div class="ml-auto flex flex-wrap items-center gap-2">
+                <x-bulk-delete-button :count="count($selected)" noun="pengguna" />
                 <x-filter-popover name="users" :count="(int) ($filters['role'] !== '') + (int) ($filters['status'] !== '')" class="w-72">
                     <div class="space-y-1">
                         <label for="filter-role" class="field-label text-xs">Peran</label>
@@ -62,6 +63,7 @@
                 <table class="table w-full text-sm">
                     <thead class="bg-muted/40 text-xs text-muted-foreground">
                         <tr class="border-b text-left hover:bg-transparent">
+                            <th class="w-10 px-2 py-3 font-medium"><x-select-all :ids="$selectableIds" :selected="$selected" /></th>
                             <x-sortable-th label="Pengguna" column="name" :sort-column="$sort" :sort-dir="$dir" class="px-2 py-3 font-medium" />
                             <x-sortable-th label="Dept" column="department" :sort-column="$sort" :sort-dir="$dir" class="hidden px-2 py-3 font-medium md:table-cell" x-show="cols.department !== false" />
                             <x-sortable-th label="Peran" column="roles" :sort-column="$sort" :sort-dir="$dir" class="hidden px-2 py-3 font-medium sm:table-cell" x-show="cols.roles !== false" />
@@ -72,6 +74,16 @@
                     <tbody>
                         @forelse ($users as $user)
                             <tr wire:key="user-{{ $user['uuid'] }}" data-href="{{ route('settings.users.show', ['user' => $user['uuid']]) }}" class="cursor-pointer border-b align-top transition-colors last:border-0 hover:bg-muted/30">
+                                <td class="w-10 cursor-default px-2 py-3 align-top" data-no-row-click>
+                                    <input
+                                        type="checkbox"
+                                        aria-label="Pilih {{ $user['nama_lengkap'] }}"
+                                        wire:model.live="selected"
+                                        value="{{ $user['uuid'] }}"
+                                        @checked(in_array((string) $user['uuid'], $selected, true))
+                                        @disabled($user['id'] === $currentUserId)
+                                    >
+                                </td>
                                 <td class="whitespace-normal px-2 py-3 align-top">
                                     <a href="{{ route('settings.users.show', ['user' => $user['uuid']]) }}" class="font-medium underline-offset-2 hover:underline">{{ $user['nama_lengkap'] }}</a>
                                     <div class="mt-0.5 text-xs text-muted-foreground max-sm:wrap-anywhere">
@@ -126,7 +138,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="whitespace-normal p-8 text-center text-muted-foreground">Pengguna tidak ditemukan.</td>
+                                <td colspan="6" class="whitespace-normal p-8 text-center text-muted-foreground">Pengguna tidak ditemukan.</td>
                             </tr>
                         @endforelse
                     </tbody>

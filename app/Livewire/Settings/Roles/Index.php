@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Support\Toast;
 use Illuminate\Support\Facades\Auth;
 use App\Livewire\Concerns\PaginatesRows;
+use App\Livewire\Concerns\SelectsRows;
 use App\Livewire\Concerns\SortsRows;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -22,6 +23,7 @@ class Index extends Component
 {
     use InteractsWithSettingsAccess;
     use PaginatesRows;
+    use SelectsRows;
     use SortsRows;
 
     #[Url(as: 'q', except: '')]
@@ -76,12 +78,36 @@ class Index extends Component
         $this->redirectRoute('settings.roles.index');
     }
 
+    public function bulkDelete(): void
+    {
+        if (! $this->authorizeSettingsManagement()) {
+            return;
+        }
+
+        $roles = Role::whereIn('id', $this->selected)
+            ->whereNotIn('name', self::PROTECTED_ROLES)
+            ->whereDoesntHave('users')
+            ->get();
+        $roles->each->delete();
+        $this->selected = [];
+
+        if ($roles->isEmpty()) {
+            Toast::error('Tidak ada peran yang dapat dihapus.');
+
+            return;
+        }
+
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        Toast::success("{$roles->count()} peran berhasil dihapus.");
+    }
+
     public function render()
     {
         $user = Auth::user();
         if (! $user instanceof User || ! $user->can('manage-user-approvals')) {
             return view('livewire.settings.roles.index', [
                 'roles' => [],
+                'selectableIds' => [],
                 'paginator' => $this->paginateRows([]),
                 'permissions' => [],
                 'filters' => ['q' => ''],
@@ -110,7 +136,12 @@ class Index extends Component
 
         $paginator = $this->paginateRows($this->sortRows($roles));
 
+        $selectableIds = collect($paginator->items())
+            ->where('is_protected', false)->where('users_count', 0)->pluck('id')->all();
+        $this->pruneSelection($selectableIds);
+
         return view('livewire.settings.roles.index', [
+            'selectableIds' => $selectableIds,
             'roles' => $paginator->items(),
             'paginator' => $paginator,
             'permissions' => $this->permissionOptions(),

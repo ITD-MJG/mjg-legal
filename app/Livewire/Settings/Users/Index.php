@@ -11,6 +11,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use App\Livewire\Concerns\PaginatesRows;
+use App\Livewire\Concerns\SelectsRows;
 use App\Livewire\Concerns\SortsRows;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -24,6 +25,7 @@ class Index extends Component
 {
     use InteractsWithUserManagement;
     use PaginatesRows;
+    use SelectsRows;
     use SortsRows;
 
     #[Url(as: 'q', except: '')]
@@ -123,12 +125,34 @@ class Index extends Component
         $this->redirectRoute('settings.users.index');
     }
 
+    public function bulkDelete(): void
+    {
+        $actor = $this->authorizeUserManagement();
+        if (! $actor) {
+            return;
+        }
+
+        $targets = User::whereIn('uuid', $this->selected)->whereKeyNot($actor->id)->get();
+        $targets->each(fn (User $target) => app(DeleteAccount::class)->execute($target, $actor));
+        $this->selected = [];
+
+        if ($targets->isEmpty()) {
+            Toast::error('Tidak ada pengguna yang dapat dihapus.');
+
+            return;
+        }
+
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        Toast::success("{$targets->count()} pengguna berhasil dihapus.");
+    }
+
     public function render()
     {
         $user = $this->currentManagementUser();
         if (! $user || ! $user->can('manage-user-approvals')) {
             return view('livewire.settings.users.index', [
                 'users' => [],
+                'selectableIds' => [],
                 'paginator' => $this->paginateRows([]),
                 'roles' => [],
                 'statuses' => self::USER_STATUSES,
@@ -173,7 +197,11 @@ class Index extends Component
 
         $paginator = $this->paginateRows($this->sortRows($users));
 
+        $selectableIds = collect($paginator->items())->where('id', '!=', $user->id)->pluck('uuid')->all();
+        $this->pruneSelection($selectableIds);
+
         return view('livewire.settings.users.index', [
+            'selectableIds' => $selectableIds,
             'users' => $paginator->items(),
             'paginator' => $paginator,
             'roles' => array_values(array_filter($this->roleOptions(), fn (array $role) => $role['name'] !== 'superadmin')),

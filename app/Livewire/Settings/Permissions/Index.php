@@ -4,9 +4,11 @@ namespace App\Livewire\Settings\Permissions;
 
 use App\Livewire\Concerns\InteractsWithSettingsAccess;
 use App\Models\User;
+use App\Support\ModelPermissions;
 use App\Support\Toast;
 use Illuminate\Support\Facades\Auth;
 use App\Livewire\Concerns\PaginatesRows;
+use App\Livewire\Concerns\SelectsRows;
 use App\Livewire\Concerns\SortsRows;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -22,6 +24,7 @@ class Index extends Component
 {
     use InteractsWithSettingsAccess;
     use PaginatesRows;
+    use SelectsRows;
     use SortsRows;
 
     #[Url(as: 'q', except: '')]
@@ -69,12 +72,58 @@ class Index extends Component
         $this->redirectRoute('settings.permissions.index');
     }
 
+    public function bulkDelete(): void
+    {
+        if (! $this->authorizeSettingsManagement()) {
+            return;
+        }
+
+        $permissions = Permission::whereIn('id', $this->selected)->doesntHave('roles')->get();
+        $permissions->each->delete();
+        $this->selected = [];
+
+        if ($permissions->isEmpty()) {
+            Toast::error('Tidak ada hak akses yang dapat dihapus.');
+
+            return;
+        }
+
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        Toast::success("{$permissions->count()} hak akses berhasil dihapus.");
+    }
+
+    public function import(): void
+    {
+        if (! $this->authorizeSettingsManagement()) {
+            return;
+        }
+
+        // Compared in lower case: the database treats names that differ only in case as duplicates.
+        $existing = Permission::where('guard_name', 'web')->pluck('name')->map(fn (string $name) => strtolower($name))->all();
+        $names = ModelPermissions::names();
+        $new = array_diff($names, $existing);
+        $skipped = count($names) - count($new);
+
+        if ($new === []) {
+            Toast::info("Tidak ada hak akses baru. {$skipped} hak akses sudah ada.");
+
+            return;
+        }
+
+        foreach ($new as $name) {
+            Permission::findOrCreate($name, 'web');
+        }
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        Toast::success(count($new).' hak akses diimpor.'.($skipped ? " {$skipped} sudah ada dan dilewati." : ''));
+    }
+
     public function render()
     {
         $user = Auth::user();
         if (! $user instanceof User || ! $user->can('manage-user-approvals')) {
             return view('livewire.settings.permissions.index', [
                 'permissions' => [],
+                'selectableIds' => [],
                 'paginator' => $this->paginateRows([]),
                 'roles' => [],
                 'filters' => ['q' => ''],
@@ -100,7 +149,11 @@ class Index extends Component
 
         $paginator = $this->paginateRows($this->sortRows($permissions));
 
+        $selectableIds = collect($paginator->items())->where('roles_count', 0)->pluck('id')->all();
+        $this->pruneSelection($selectableIds);
+
         return view('livewire.settings.permissions.index', [
+            'selectableIds' => $selectableIds,
             'permissions' => $paginator->items(),
             'paginator' => $paginator,
             'roles' => $this->settingsRoleOptions(),

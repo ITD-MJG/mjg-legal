@@ -3,7 +3,10 @@
         <div class="space-y-1">
             <h1 class="text-2xl font-semibold tracking-tight">Hak Akses</h1>
         </div>
-        <a href="{{ route('settings.permissions.create') }}" class="btn">+ Tambah hak akses</a>
+        <div class="flex flex-wrap gap-2">
+            <button type="button" class="btn" data-variant="outline" wire:click="import" wire:loading.attr="disabled" wire:target="import" title="Buat hak akses view-any, view, create, edit, dan delete untuk setiap model">Impor Hak Akses</button>
+            <a href="{{ route('settings.permissions.create') }}" class="btn">+ Tambah hak akses</a>
+        </div>
     </div>
 
     <section
@@ -29,6 +32,7 @@
             </form>
 
             <div class="ml-auto flex flex-wrap items-center gap-2">
+                <x-bulk-delete-button :count="count($selected)" noun="hak akses" />
                 <x-column-toggle name="permissions" :columns="['roles' => ['Peran', 'flex']]" />
             </div>
         </header>
@@ -38,6 +42,7 @@
                 <table class="table w-full text-sm">
                     <thead class="bg-muted/40 text-xs text-muted-foreground">
                         <tr class="border-b text-left hover:bg-transparent">
+                            <th class="w-10 px-2 py-3 font-medium"><x-select-all :ids="$selectableIds" :selected="$selected" /></th>
                             <x-sortable-th label="Hak Akses" column="name" :sort-column="$sort" :sort-dir="$dir" class="px-2 py-3 font-medium" />
                             <x-sortable-th label="Peran" column="roles" :sort-column="$sort" :sort-dir="$dir" class="hidden px-2 py-3 font-medium sm:table-cell" x-show="cols.roles !== false" />
                             <th class="sticky right-0 z-10 w-px border-l bg-muted px-2 py-3 font-medium">Aksi</th>
@@ -46,6 +51,16 @@
                     <tbody>
                         @forelse ($permissions as $permission)
                             <tr wire:key="permission-{{ $permission['id'] }}" data-href="{{ route('settings.permissions.show', ['permission' => $permission['id']]) }}" class="cursor-pointer border-b align-top transition-colors last:border-0 hover:bg-muted/30">
+                                <td class="w-10 cursor-default px-2 py-3 align-top" data-no-row-click>
+                                    <input
+                                        type="checkbox"
+                                        aria-label="Pilih {{ $permission['name'] }}"
+                                        wire:model.live="selected"
+                                        value="{{ $permission['id'] }}"
+                                        @checked(in_array((string) $permission['id'], $selected, true))
+                                        @disabled($permission['roles_count'] > 0)
+                                    >
+                                </td>
                                 <td class="whitespace-normal px-2 py-3 align-top">
                                     <a href="{{ route('settings.permissions.show', ['permission' => $permission['id']]) }}" class="font-medium underline-offset-2 hover:underline max-sm:wrap-anywhere">{{ $permission['name'] }}</a>
                                 </td>
@@ -76,7 +91,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="3" class="whitespace-normal p-8 text-center text-muted-foreground">Hak akses tidak ditemukan.</td>
+                                <td colspan="4" class="whitespace-normal p-8 text-center text-muted-foreground">Hak akses tidak ditemukan.</td>
                             </tr>
                         @endforelse
                     </tbody>
