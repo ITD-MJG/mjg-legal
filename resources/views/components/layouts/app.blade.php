@@ -201,14 +201,16 @@
                                 </button>
                                 <div id="user-menu-popover" data-side="bottom" data-align="end" data-popover aria-hidden="true" class="w-72 max-w-[calc(100vw-2rem)]">
                                     <div role="menu" id="user-menu-menu" aria-labelledby="user-menu-trigger">
-                                        <button type="button" role="menuitem" title="Profil saya" class="flex w-full cursor-pointer items-center gap-3 rounded-none border-b border-border bg-muted/30 px-4 py-3 text-left hover:bg-accent focus-visible:bg-accent" onclick="const d = document.getElementById('profile-dialog'); d.querySelector('form').reset(); d.showModal()">
-                                            <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">{{ $initials }}</span>
+                                        <div class="flex items-center gap-3 border-b border-border bg-muted/30 px-4 py-3">
+                                            <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary" aria-hidden="true">{{ $initials }}</span>
                                             <span class="min-w-0 flex-1">
                                                 <span class="block truncate text-sm font-semibold">{{ $displayName }}</span>
                                                 <span class="block truncate text-xs text-muted-foreground">{{ $user['email'] ?? '' }}</span>
-                                                <span class="sr-only">Profil saya</span>
                                             </span>
-                                            <x-heroicon name="chevron-right" class="size-4 shrink-0 text-muted-foreground" />
+                                        </div>
+                                        <button type="button" role="menuitem" class="flex w-full items-center gap-2 px-2 py-1.5 text-sm" onclick="const d = document.getElementById('profile-dialog'); d.querySelector('form').reset(); d.showModal()">
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                                            <span>Profil saya</span>
                                         </button>
                                         <div role="group">
                                             <form method="POST" action="{{ route('logout') }}">
