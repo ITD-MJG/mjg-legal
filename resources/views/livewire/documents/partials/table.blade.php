@@ -84,7 +84,7 @@
                                 >
                             </td>
                             <td class="whitespace-normal px-2 py-3 align-top">
-                                <div class="font-medium break-words max-sm:wrap-anywhere">{{ ($row['document_number'] ?? '') !== '' ? $row['document_number'] : '(Tanpa nomor dokumen)' }}</div>
+                                <div class="font-medium break-words max-sm:wrap-anywhere">{!! str_replace('/', '/<wbr>', e(($row['document_number'] ?? '') !== '' ? $row['document_number'] : '(Tanpa nomor dokumen)')) !!}</div>
                                 <div class="text-xs text-muted-foreground sm:hidden">{{ ($row['customer'] ?? '') !== '' ? $row['customer'] : ($row['document_title'] ?? '') }}</div>
                                 @if (! empty($row['parent_doc']))
                                     <div class="text-xs text-muted-foreground">Induk: {{ $row['parent_doc']['document_number'] ?? '' }}</div>
