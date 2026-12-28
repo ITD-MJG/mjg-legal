@@ -14,7 +14,7 @@
 
     <section
         class="card gap-0 overflow-visible py-0"
-        x-data="{ cols: { department: true, roles: true, status: true, ...JSON.parse(localStorage.getItem('users.columns') || '{}') } }"
+        x-data="{ cols: { initial: true, email: true, department: true, roles: true, status: true, ...JSON.parse(localStorage.getItem('users.columns') || '{}') } }"
         x-init="$watch('cols', (value) => localStorage.setItem('users.columns', JSON.stringify(value)))"
     >
         <header class="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 md:px-5">
@@ -58,7 +58,7 @@
                         </select>
                     </div>
                 </x-filter-popover>
-                <x-column-toggle name="users" :columns="['department' => ['Dept', 'hidden md:flex'], 'roles' => ['Peran', 'flex'], 'status' => ['Status', 'hidden md:flex']]" />
+                <x-column-toggle name="users" :columns="['initial' => ['Inisial', 'hidden md:flex'], 'email' => ['Email', 'hidden md:flex'], 'department' => ['Dept', 'hidden md:flex'], 'roles' => ['Peran', 'flex'], 'status' => ['Status', 'hidden md:flex']]" />
             </div>
         </header>
 
@@ -68,7 +68,9 @@
                     <thead class="bg-muted/40 text-xs text-muted-foreground">
                         <tr class="border-b text-left hover:bg-transparent">
                             <th class="w-10 px-2 py-3 font-medium"><x-select-all :ids="$selectableIds" :selected="$selected" /></th>
-                            <x-sortable-th label="Pengguna" column="name" :sort-column="$sort" :sort-dir="$dir" class="px-2 py-3 font-medium" />
+                            <x-sortable-th label="Nama" column="name" :sort-column="$sort" :sort-dir="$dir" class="px-2 py-3 font-medium" />
+                            <x-sortable-th label="Inisial" column="initial" :sort-column="$sort" :sort-dir="$dir" class="hidden px-2 py-3 font-medium md:table-cell" x-show="cols.initial !== false" />
+                            <x-sortable-th label="Email" column="email" :sort-column="$sort" :sort-dir="$dir" class="hidden px-2 py-3 font-medium md:table-cell" x-show="cols.email !== false" />
                             <x-sortable-th label="Dept" column="department" :sort-column="$sort" :sort-dir="$dir" class="hidden px-2 py-3 font-medium md:table-cell" x-show="cols.department !== false" />
                             <x-sortable-th label="Peran" column="roles" :sort-column="$sort" :sort-dir="$dir" class="hidden px-2 py-3 font-medium sm:table-cell" x-show="cols.roles !== false" />
                             <x-sortable-th label="Status" column="status" :sort-column="$sort" :sort-dir="$dir" class="hidden px-2 py-3 font-medium md:table-cell" x-show="cols.status !== false" />
@@ -90,10 +92,12 @@
                                 </td>
                                 <td class="whitespace-normal px-2 py-3 align-top">
                                     <a href="{{ route('settings.users.show', ['user' => $user['uuid']]) }}" class="font-medium underline-offset-2 hover:underline">{{ $user['nama_lengkap'] }}</a>
-                                    <div class="mt-0.5 text-xs text-muted-foreground max-sm:wrap-anywhere">
+                                    <div class="mt-0.5 text-xs text-muted-foreground max-sm:wrap-anywhere md:hidden">
                                         {{ $user['kode_singkatan'] }}@if ($user['email']) <span>&middot; {{ $user['email'] }}</span>@endif
                                     </div>
                                 </td>
+                                <td class="hidden whitespace-nowrap px-2 py-3 align-top md:table-cell" x-show="cols.initial !== false">{{ $user['kode_singkatan'] }}</td>
+                                <td class="hidden whitespace-normal px-2 py-3 align-top wrap-anywhere md:table-cell" x-show="cols.email !== false">{{ $user['email'] ?: '—' }}</td>
                                 <td class="hidden whitespace-normal px-2 py-3 align-top md:table-cell" x-show="cols.department !== false">{{ $user['departemen_default'] ?: '—' }}</td>
                                 <td class="hidden whitespace-normal px-2 py-3 align-top sm:table-cell" x-show="cols.roles !== false">
                                     <div class="flex flex-wrap gap-1">
@@ -146,7 +150,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="whitespace-normal p-8 text-center text-muted-foreground">Pengguna tidak ditemukan.</td>
+                                <td colspan="8" class="whitespace-normal p-8 text-center text-muted-foreground">Pengguna tidak ditemukan.</td>
                             </tr>
                         @endforelse
                     </tbody>

@@ -214,6 +214,8 @@ class Index extends Component
     {
         return [
             'name' => fn (array $user) => (string) $user['nama_lengkap'],
+            'initial' => fn (array $user) => (string) $user['kode_singkatan'],
+            'email' => fn (array $user) => (string) $user['email'],
             'department' => fn (array $user) => (string) $user['departemen_default'],
             'roles' => fn (array $user) => collect($user['roles'])->pluck('name')->implode(', '),
             'status' => fn (array $user) => AccountStatus::tryFrom($user['status'])?->label() ?? (string) $user['status'],
