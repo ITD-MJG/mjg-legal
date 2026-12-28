@@ -55,7 +55,7 @@
                                 </button>
                             </th>
                         @endforeach
-                        <th class="sticky right-0 z-10 w-12 border-l xl:w-[120px] 2xl:w-[220px] bg-muted px-2 py-3 font-medium">Aksi</th>
+                        <th class="sticky right-0 z-10 w-px border-l bg-muted px-2 py-3 font-medium">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -109,28 +109,22 @@
                                 @endif
                             </td>
                             <td class="sticky right-0 z-10 cursor-default border-l bg-card px-2 py-3 align-top whitespace-nowrap" data-no-row-click>
-                                <div class="flex items-center gap-1">
+                                <div class="grid w-max grid-cols-2 gap-1 sm:flex">
                                     @php
-                                        $showUrl = route('documents.show', ['document' => $row['uuid']]);
-                                        $editUrl = route('documents.edit', ['document' => $row['uuid']]);
                                         $isDraft = ($row['doc_type'] ?? '') === 'DRAFTING_REVIEW';
                                         $canFill = $permissions['canFillDocumentNumber'] ?? false;
+                                        $editUrl = route('documents.edit', ['document' => $row['uuid']]);
                                         $deleteClick = "\$dispatch('confirm-delete', { message: 'Hapus dokumen ini? Tindakan ini tidak dapat dibatalkan.', action: () => \$wire.deleteAgreement('{$row['uuid']}') })";
                                     @endphp
-                                    <a href="{{ $showUrl }}" class="btn hidden xl:inline-flex" data-variant="outline" data-size="sm" title="Lihat"><x-heroicon name="eye" class="size-4 2xl:hidden" /><span class="sr-only 2xl:not-sr-only">Lihat</span></a>
-                                    <a href="{{ $editUrl }}" class="btn hidden xl:inline-flex" data-variant="primary" data-size="sm" title="Ubah"><x-heroicon name="pencil-square" class="size-4 2xl:hidden" /><span class="sr-only 2xl:not-sr-only">Ubah</span></a>
-                                    <button type="button" class="btn hidden xl:inline-flex" data-variant="destructive" data-size="sm" x-on:click="{{ $deleteClick }}" title="Hapus"><x-heroicon name="trash" class="size-4 2xl:hidden" /><span class="sr-only 2xl:not-sr-only">Hapus</span></button>
-                                    <x-row-menu :id="'document-menu-'.$row['uuid']" :class="$isDraft || $canFill ? '' : 'xl:hidden'">
-                                        <a href="{{ $showUrl }}" class="btn xl:hidden" data-variant="ghost" data-size="sm">Lihat</a>
-                                        <a href="{{ $editUrl }}" class="btn xl:hidden" data-variant="ghost" data-size="sm">Ubah</a>
-                                        @if ($isDraft)
-                                            <button type="button" class="btn" data-variant="ghost" data-size="sm" wire:click="openModal('draft', '{{ $row['uuid'] }}')">Tanggal draf</button>
-                                        @endif
-                                        @if ($canFill)
-                                            <button type="button" class="btn" data-variant="ghost" data-size="sm" wire:click="openModal('docno', '{{ $row['uuid'] }}')">Isi nomor dokumen</button>
-                                        @endif
-                                        <button type="button" class="btn !text-destructive xl:hidden" data-variant="ghost" data-size="sm" x-on:click="{{ $deleteClick }}">Hapus</button>
-                                    </x-row-menu>
+                                    <a href="{{ route('documents.show', ['document' => $row['uuid']]) }}" class="btn max-2xl:px-2" data-variant="outline" data-size="sm" title="Lihat"><x-heroicon name="eye" class="size-4 2xl:hidden" /><span class="sr-only 2xl:not-sr-only">Lihat</span></a>
+                                    <a href="{{ $editUrl }}" class="btn max-2xl:px-2" data-variant="primary" data-size="sm" title="Ubah"><x-heroicon name="pencil-square" class="size-4 2xl:hidden" /><span class="sr-only 2xl:not-sr-only">Ubah</span></a>
+                                    <button type="button" class="btn max-2xl:px-2" data-variant="destructive" data-size="sm" x-on:click="{{ $deleteClick }}" title="Hapus"><x-heroicon name="trash" class="size-4 2xl:hidden" /><span class="sr-only 2xl:not-sr-only">Hapus</span></button>
+                                    @if ($isDraft)
+                                        <button type="button" class="btn px-2" data-variant="outline" data-size="sm" wire:click="openModal('draft', '{{ $row['uuid'] }}')" title="Tanggal draf"><x-heroicon name="calendar-days" class="size-4" /><span class="sr-only">Tanggal draf</span></button>
+                                    @endif
+                                    @if ($canFill)
+                                        <button type="button" class="btn px-2" data-variant="outline" data-size="sm" wire:click="openModal('docno', '{{ $row['uuid'] }}')" title="Isi nomor dokumen"><x-heroicon name="hashtag" class="size-4" /><span class="sr-only">Isi nomor dokumen</span></button>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
