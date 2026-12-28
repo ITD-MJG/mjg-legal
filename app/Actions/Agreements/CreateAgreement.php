@@ -62,7 +62,7 @@ class CreateAgreement
 
         $documentTitle = trim((string) ($input['document_title'] ?? ''));
         $companyName = trim((string) ($input['company_name'] ?? ''));
-        $issuedBy = trim((string) ($input['issued_by'] ?? ''));
+        $issuedBy = (string) $user->id;
         $principalName = trim((string) ($input['principal_name'] ?? ''));
         $customer = trim((string) ($input['customer'] ?? ''));
         $productDescription = trim((string) ($input['product_description'] ?? ''));
@@ -83,10 +83,10 @@ class CreateAgreement
         ];
 
         if ($docType === DocumentType::COMPANY) {
-            $customer = $issuedBy !== '' ? $issuedBy : 'Original Company Document';
+            $customer = $customer !== '' ? $customer : 'Original Company Document';
             $productDescription = $documentTitle;
         } elseif ($docType === DocumentType::PRINCIPAL) {
-            $customer = $principalName !== '' ? $principalName : $issuedBy;
+            $customer = $principalName !== '' ? $principalName : $customer;
             $productDescription = $documentTitle;
         } elseif ($docType === DocumentType::DRAFTING_REVIEW) {
             $extracted = $this->draftingPayload->extract($input);

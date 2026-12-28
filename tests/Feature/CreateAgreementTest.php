@@ -91,28 +91,27 @@ class CreateAgreementTest extends TestCase
             'doc_type' => 'COMPANY',
             'department' => 'lac',
             'document_title' => 'Distribution License',
-            'issued_by' => 'Ministry of Health',
         ], $user);
 
         $this->assertSame('COMPANY', $company->doc_type);
         $this->assertSame('LAC', $company->department);
-        $this->assertSame('Ministry of Health', $company->customer);
+        $this->assertSame('Original Company Document', $company->customer);
+        $this->assertSame((string) $user->id, $company->issued_by);
         $this->assertSame('Distribution License', $company->product_description);
         $this->assertSame('N/A', $company->document_number);
         $this->assertSame(185, $company->no_urut_dokumen);
 
         try {
-            $this->validatePayload(['doc_type' => 'COMPANY', 'department' => 'LAC', 'document_title' => '', 'issued_by' => '']);
+            $this->validatePayload(['doc_type' => 'COMPANY', 'department' => 'LAC', 'document_title' => '']);
             $this->fail('Expected ValidationException');
         } catch (ValidationException $e) {
-            $this->assertContains('Untuk Dokumen Asli Perusahaan, lengkapi Judul dokumen dan Diterbitkan oleh.', $e->validator->errors()->all());
+            $this->assertContains('Untuk Dokumen Asli Perusahaan, lengkapi Judul dokumen.', $e->validator->errors()->all());
         }
 
         $principal = $action->execute([
             'doc_type' => 'PRINCIPAL',
             'department' => 'RA',
             'document_title' => 'Principal Deal',
-            'issued_by' => 'Supplier',
             'principal_name' => 'Principal Co',
             'status_proses' => 'SELESAI',
             'tanggal_input' => '15/01/2026',
@@ -129,10 +128,10 @@ class CreateAgreementTest extends TestCase
         $this->assertSame('2026-01-15', AgreementHistory::where('agreement_id', $principal->id)->first()->tanggal_input);
 
         try {
-            $this->validatePayload(['doc_type' => 'PRINCIPAL', 'department' => 'RA', 'document_title' => 'T', 'issued_by' => 'I']);
+            $this->validatePayload(['doc_type' => 'PRINCIPAL', 'department' => 'RA', 'document_title' => 'T']);
             $this->fail('Expected ValidationException');
         } catch (ValidationException $e) {
-            $this->assertContains('Untuk Log Dokumen Principal, lengkapi Judul dokumen, Diterbitkan oleh, dan Principal.', $e->validator->errors()->all());
+            $this->assertContains('Untuk Log Dokumen Principal, lengkapi Judul dokumen dan Principal.', $e->validator->errors()->all());
         }
     }
 

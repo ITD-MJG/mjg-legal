@@ -38,7 +38,6 @@ class UpdateAgreementRequest extends FormRequest
             'no_urut_dokumen' => ['nullable', 'integer'],
             'document_title' => ['nullable', 'string'],
             'document_number' => ['nullable', 'string'],
-            'issued_by' => ['nullable', 'string', 'max:255'],
             'principal_name' => ['nullable', 'string', 'max:255'],
             'customer' => ['nullable', 'string', 'max:255'],
             'product_description' => ['nullable', 'string'],

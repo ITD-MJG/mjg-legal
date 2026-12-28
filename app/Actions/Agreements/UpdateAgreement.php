@@ -64,7 +64,7 @@ class UpdateAgreement
 
         $documentTitle = trim((string) (array_key_exists('document_title', $input) ? $input['document_title'] : ($data['document_title'] ?? '')));
         $companyName = trim((string) (array_key_exists('company_name', $input) ? $input['company_name'] : ($data['company_name'] ?? '')));
-        $issuedBy = trim((string) (array_key_exists('issued_by', $input) ? $input['issued_by'] : ($data['issued_by'] ?? '')));
+        $issuedBy = trim((string) ($data['issued_by'] ?? ''));
         $principalName = trim((string) (array_key_exists('principal_name', $input) ? $input['principal_name'] : ($data['principal_name'] ?? '')));
         $customer = trim((string) (array_key_exists('customer', $input) ? $input['customer'] : ($data['customer'] ?? '')));
         $productDescription = trim((string) (array_key_exists('product_description', $input) ? $input['product_description'] : ($data['product_description'] ?? '')));
@@ -74,10 +74,10 @@ class UpdateAgreement
 
         $draftingPayload = [];
         if ($docType === DocumentType::COMPANY) {
-            $customer = $issuedBy !== '' ? $issuedBy : 'Original Company Document';
+            $customer = $customer !== '' ? $customer : 'Original Company Document';
             $productDescription = $documentTitle;
         } elseif ($docType === DocumentType::PRINCIPAL) {
-            $customer = $principalName !== '' ? $principalName : $issuedBy;
+            $customer = $principalName !== '' ? $principalName : $customer;
             $productDescription = $documentTitle;
         } elseif ($docType === DocumentType::DRAFTING_REVIEW) {
             if ($customer === '' || $productDescription === '') {

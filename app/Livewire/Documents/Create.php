@@ -104,7 +104,7 @@ class Create extends Component
         }
 
         $draft = Agreement::findOrFail((int) $value);
-        foreach (['company_name', 'document_title', 'document_number', 'issued_by', 'principal_name', 'customer', 'product_description'] as $field) {
+        foreach (['company_name', 'document_title', 'document_number', 'principal_name', 'customer', 'product_description'] as $field) {
             $this->{$field} = (string) $draft->{$field};
         }
         $this->serial_number = $draft->serial_number ?: 'N/A';

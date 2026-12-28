@@ -128,16 +128,11 @@
             </div>
 
             <div class="space-y-1" role="group">
-                <label for="issued_by">Diterbitkan oleh</label>
-                <input id="issued_by" type="text" wire:model="issued_by" class="input w-full">
+                <label for="principal_name">Nama principal</label>
+                <input id="principal_name" type="text" wire:model="principal_name" class="input w-full">
             </div>
 
-            <div class="grid gap-4 md:col-span-2 md:grid-cols-3">
-                <div class="space-y-1" role="group">
-                    <label for="principal_name">Nama principal</label>
-                    <input id="principal_name" type="text" wire:model="principal_name" class="input w-full">
-                </div>
-
+            <div class="grid gap-4 md:col-span-2 md:grid-cols-2">
                 <div class="space-y-1" role="group">
                     <label for="customer">Pelanggan</label>
                     <input id="customer" type="text" wire:model="customer" class="input w-full" @required($isDrafting)>

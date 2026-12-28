@@ -3,6 +3,7 @@
 namespace App\Services\Agreements;
 
 use App\Enums\ExpiryBand;
+use App\Models\Agreement;
 use App\Models\Department;
 use App\Models\DocumentType;
 use App\Models\User;
@@ -190,7 +191,7 @@ class AgreementQuery
             $query->where('a.company_name', $company);
         }
 
-        $rows = array_map(fn ($row) => (array) $row, $query->get()->all());
+        $rows = Agreement::withIssuerNames(array_map(fn ($row) => (array) $row, $query->get()->all()));
         $items = [];
 
         foreach ($rows as $row) {
@@ -302,12 +303,14 @@ class AgreementQuery
                 ] as $column) {
                     $q->orWhere('a.'.$column, 'LIKE', $like);
                 }
+                // `issued_by` stores the creator's user id for app-created records.
+                $q->orWhereIn('a.issued_by', User::query()->where('nama_lengkap', 'LIKE', $like)->selectRaw('CAST(id AS CHAR)'));
             });
         }
 
         $this->applySort($query, $selectedSort, $selectedDirection);
 
-        $rows = array_map(fn ($row) => (array) $row, $query->get()->all());
+        $rows = Agreement::withIssuerNames(array_map(fn ($row) => (array) $row, $query->get()->all()));
 
         if ($dateFromYmd !== null || $dateToYmd !== null) {
             $rows = array_values(array_filter(

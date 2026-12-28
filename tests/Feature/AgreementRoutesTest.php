@@ -819,7 +819,6 @@ class AgreementRoutesTest extends TestCase
             ->set('department', 'LAC')
             ->set('no_urut_dokumen', 902)
             ->set('document_title', '')
-            ->set('issued_by', '')
             ->call('save')
             ->assertHasErrors('company');
         $this->assertDatabaseMissing('agreements', ['doc_type' => 'COMPANY', 'document_number' => 'N/A', 'no_urut_dokumen' => 902]);
@@ -830,7 +829,6 @@ class AgreementRoutesTest extends TestCase
             ->set('department', 'LAC')
             ->set('no_urut_dokumen', 902)
             ->set('document_title', 'Deed of Appointment')
-            ->set('issued_by', 'Board of Directors')
             ->set('effective_date_na', true)
             ->set('expiry_date_na', true)
             ->set('status_proses', 'CANCELED')
@@ -838,7 +836,8 @@ class AgreementRoutesTest extends TestCase
             ->assertRedirect('/documents?dept=LAC&doc_type=COMPANY');
         $company = Agreement::where('no_urut_dokumen', 902)->where('doc_type', 'COMPANY')->firstOrFail();
         $this->assertSame('PENGAJUAN', $company->status_proses);
-        $this->assertSame('Board of Directors', $company->customer);
+        $this->assertSame('Original Company Document', $company->customer);
+        $this->assertSame((string) $admin->id, $company->issued_by);
         $this->assertSame('Deed of Appointment', $company->product_description);
 
         Livewire::actingAs($admin)
@@ -847,7 +846,6 @@ class AgreementRoutesTest extends TestCase
             ->set('department', 'LAC')
             ->set('no_urut_dokumen', 903)
             ->set('document_title', 'Principal Agreement')
-            ->set('issued_by', 'Issuer')
             ->set('principal_name', '')
             ->call('save')
             ->assertHasErrors('principal');
@@ -858,7 +856,6 @@ class AgreementRoutesTest extends TestCase
             ->set('department', 'LAC')
             ->set('no_urut_dokumen', 903)
             ->set('document_title', 'Principal Agreement')
-            ->set('issued_by', 'Issuer')
             ->set('principal_name', 'PT Principal')
             ->set('effective_date_na', true)
             ->set('expiry_date_na', true)

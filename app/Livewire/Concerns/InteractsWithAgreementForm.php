@@ -42,8 +42,6 @@ trait InteractsWithAgreementForm
 
     public string $document_number = '';
 
-    public string $issued_by = '';
-
     public string $principal_name = '';
 
     public string $customer = '';
@@ -191,7 +189,6 @@ trait InteractsWithAgreementForm
             'company_name' => $this->company_name,
             'document_title' => $this->document_title,
             'document_number' => $this->document_number,
-            'issued_by' => $this->issued_by,
             'principal_name' => $this->principal_name,
             'customer' => $this->customer,
             'product_description' => $this->product_description,

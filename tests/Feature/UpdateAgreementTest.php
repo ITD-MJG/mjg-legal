@@ -136,7 +136,6 @@ class UpdateAgreementTest extends TestCase
             'no_urut_dokumen' => '42',
             'document_title' => 'New Title',
             'document_number' => '099/PRIN/2026',
-            'issued_by' => 'New Issuer',
             'principal_name' => 'New Principal',
             'customer' => 'ignored for principal',
             'product_description' => 'ignored for principal',
@@ -149,7 +148,7 @@ class UpdateAgreementTest extends TestCase
             'status_proses' => 'BERJALAN',
         ], $user, $file);
 
-        $this->assertSame('New Issuer', $updated->issued_by);
+        $this->assertSame('Old Issuer', $updated->issued_by);
         $this->assertSame('New Principal', $updated->principal_name);
         $this->assertSame('New Principal', $updated->customer);
         $this->assertSame('New Title', $updated->product_description);
@@ -184,11 +183,10 @@ class UpdateAgreementTest extends TestCase
         $company = $this->agreement($admin, ['doc_type' => 'COMPANY']);
         $updatedCompany = app(UpdateAgreement::class)->execute($company, [
             'document_title' => 'New Company Doc',
-            'issued_by' => 'Ministry',
             'customer' => 'Whatever',
             'product_description' => 'Whatever',
         ], $admin);
-        $this->assertSame('Ministry', $updatedCompany->customer);
+        $this->assertSame('Whatever', $updatedCompany->customer);
         $this->assertSame('New Company Doc', $updatedCompany->product_description);
 
         $drafting = $this->agreement($admin, [

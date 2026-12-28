@@ -321,7 +321,7 @@ class Detail extends Component
             ->where('a.id', $id)
             ->first();
 
-        $agr = (array) $agrRow;
+        [$agr] = Agreement::withIssuerNames([(array) $agrRow]);
         $docType = strtoupper(trim((string) ($agr['doc_type'] ?? DocumentType::COOPERATION)));
         $typeLabel = DocumentType::where('code', $docType)->value('title') ?? $docType;
         $isExpNa = ! empty($agr['expiry_date_na']) || empty($agr['expiry_date']);

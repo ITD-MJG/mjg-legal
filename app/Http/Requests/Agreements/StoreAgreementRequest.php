@@ -39,7 +39,6 @@ class StoreAgreementRequest extends FormRequest
             'no_urut_dokumen' => ['nullable', 'integer'],
             'document_title' => ['nullable', 'string'],
             'document_number' => ['nullable', 'string'],
-            'issued_by' => ['nullable', 'string', 'max:255'],
             'principal_name' => ['nullable', 'string', 'max:255'],
             'customer' => ['nullable', 'string', 'max:255'],
             'product_description' => ['nullable', 'string'],
@@ -115,19 +114,18 @@ class StoreAgreementRequest extends FormRequest
                     );
                 }
             } elseif ($docType === DocumentType::COMPANY) {
-                if (trim((string) ($input['document_title'] ?? '')) === '' || trim((string) ($input['issued_by'] ?? '')) === '') {
+                if (trim((string) ($input['document_title'] ?? '')) === '') {
                     $validator->errors()->add(
                         'company',
-                        'Untuk Dokumen Asli Perusahaan, lengkapi Judul dokumen dan Diterbitkan oleh.'
+                        'Untuk Dokumen Asli Perusahaan, lengkapi Judul dokumen.'
                     );
                 }
             } elseif ($docType === DocumentType::PRINCIPAL) {
                 if (trim((string) ($input['document_title'] ?? '')) === ''
-                    || trim((string) ($input['issued_by'] ?? '')) === ''
                     || trim((string) ($input['principal_name'] ?? '')) === '') {
                     $validator->errors()->add(
                         'principal',
-                        'Untuk Log Dokumen Principal, lengkapi Judul dokumen, Diterbitkan oleh, dan Principal.'
+                        'Untuk Log Dokumen Principal, lengkapi Judul dokumen dan Principal.'
                     );
                 }
             } elseif ($docType === DocumentType::DRAFTING_REVIEW) {

@@ -11,6 +11,28 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Agreement extends Model
 {
+    /**
+     * `issued_by` holds the creator's user id; older and imported records hold free text.
+     * Swaps the ids in raw query rows for the creators' names.
+     */
+    public static function withIssuerNames(array $rows): array
+    {
+        $ids = array_filter(array_column($rows, 'issued_by'), fn ($value) => ctype_digit((string) $value));
+        if ($ids === []) {
+            return $rows;
+        }
+
+        $names = User::whereKey(array_unique($ids))->pluck('nama_lengkap', 'id');
+
+        return array_map(function (array $row) use ($names) {
+            if (ctype_digit((string) ($row['issued_by'] ?? ''))) {
+                $row['issued_by'] = $names[(int) $row['issued_by']] ?? '';
+            }
+
+            return $row;
+        }, $rows);
+    }
+
     /** Name of the list a record of this type belongs to. */
     public static function listRouteFor(?string $docType): string
     {

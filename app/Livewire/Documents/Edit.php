@@ -186,7 +186,6 @@ class Edit extends Component
         $this->company_name = (string) ($agr['company_name'] ?? '');
         $this->document_title = (string) ($agr['document_title'] ?? '');
         $this->document_number = (string) ($agr['document_number'] ?? '');
-        $this->issued_by = (string) ($agr['issued_by'] ?? '');
         $this->principal_name = (string) ($agr['principal_name'] ?? '');
         $this->customer = (string) ($agr['customer'] ?? '');
         $this->product_description = (string) ($agr['product_description'] ?? '');
