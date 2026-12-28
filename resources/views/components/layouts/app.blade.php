@@ -211,13 +211,6 @@
                                             <x-heroicon name="chevron-right" class="size-4 shrink-0 text-muted-foreground" />
                                         </button>
                                         <div role="group">
-                                            <button type="button" role="menuitem" class="flex w-full items-center gap-2 px-2 py-1.5 text-sm" onclick="document.getElementById('change-password-dialog')?.showModal()">
-                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /><circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></svg>
-                                                <span>Ubah kata sandi</span>
-                                            </button>
-                                        </div>
-                                        <hr role="separator" />
-                                        <div role="group">
                                             <form method="POST" action="{{ route('logout') }}">
                                                 @csrf
                                                 <button type="submit" role="menuitem" class="flex w-full items-center gap-2 px-2 py-1.5 text-sm">
@@ -248,23 +241,39 @@
                         <h2 id="profile-title">Profil saya</h2>
                         <p>Informasi akun Anda.</p>
                     </header>
-                    <section class="space-y-4">
+                    <section class="-m-1 min-h-0 space-y-4 overflow-y-auto p-1">
                         <div role="group" class="field">
                             <label for="profile-nama">Nama</label>
-                            <input id="profile-nama" name="nama_lengkap" type="text" required maxlength="120" autocomplete="name" value="{{ $user['nama_lengkap'] ?? '' }}">
+                            <input id="profile-nama" name="nama_lengkap" type="text" required maxlength="120" autocomplete="name" autofocus value="{{ $user['nama_lengkap'] ?? '' }}">
                         </div>
-                        <div role="group" class="field">
-                            <label for="profile-email">Email</label>
-                            <input id="profile-email" name="email" type="email" maxlength="150" autocomplete="email" value="{{ $user['email'] ?? '' }}">
+                        <div class="grid grid-cols-[minmax(0,1fr)_7rem] gap-3">
+                            <div role="group" class="field">
+                                <label for="profile-email">Email</label>
+                                <input id="profile-email" name="email" type="email" maxlength="150" autocomplete="email" value="{{ $user['email'] ?? '' }}">
+                            </div>
+                            <div role="group" class="field">
+                                <label for="profile-inisial">Inisial</label>
+                                <input id="profile-inisial" name="kode_singkatan" type="text" required minlength="2" maxlength="10" pattern="[A-Za-z0-9]+" autocomplete="off" class="uppercase" value="{{ $user['kode_singkatan'] ?? '' }}">
+                            </div>
                         </div>
-                        <dl class="grid grid-cols-3 gap-3 rounded-md border border-border bg-muted/30 p-3 text-sm">
-                            @foreach (['Inisial' => $user['kode_singkatan'] ?? '', 'Dept' => $user['departemen_default'] ?? '', 'Peran' => $user['roles'] ?? ''] as $label => $value)
-                                <div class="min-w-0">
-                                    <dt class="text-xs text-muted-foreground">{{ $label }}</dt>
-                                    <dd class="break-words font-medium">{{ $value ?: '-' }}</dd>
-                                </div>
-                            @endforeach
-                        </dl>
+                        <div role="group" aria-labelledby="profile-password-title" class="space-y-4 border-t border-border pt-4">
+                            <div>
+                                <h3 id="profile-password-title" class="text-sm font-medium">Ubah kata sandi (opsional)</h3>
+                                <p class="text-xs text-muted-foreground">Kosongkan jika tidak ingin mengubah.</p>
+                            </div>
+                            <div role="group" class="field">
+                                <label for="profile-current-password">Kata sandi saat ini</label>
+                                <input id="profile-current-password" name="current_password" type="password" autocomplete="current-password">
+                            </div>
+                            <div role="group" class="field">
+                                <label for="profile-password">Kata sandi baru</label>
+                                <input id="profile-password" name="password" type="password" minlength="6" autocomplete="new-password">
+                            </div>
+                            <div role="group" class="field">
+                                <label for="profile-password-confirmation">Konfirmasi kata sandi baru</label>
+                                <input id="profile-password-confirmation" name="password_confirmation" type="password" autocomplete="new-password">
+                            </div>
+                        </div>
                     </section>
                     <footer>
                         <button type="button" class="btn" data-variant="outline" onclick="this.closest('dialog').close()">Batal</button>
@@ -276,37 +285,6 @@
                 </form>
             </dialog>
         @endif
-
-        <dialog id="change-password-dialog" class="dialog" aria-labelledby="change-password-title" onpointerdown="this.dataset.backdropPress = event.target === this" onclick="if (event.target === this && this.dataset.backdropPress === 'true') this.close()">
-            <form method="POST" action="{{ route('password.change') }}" class="sm:max-w-md">
-                @csrf
-                <header>
-                    <h2 id="change-password-title">Ubah kata sandi</h2>
-                    <p>Perbarui kata sandi akun Anda.</p>
-                </header>
-                <section class="space-y-4">
-                    <div role="group" class="field">
-                        <label for="current_password">Kata sandi saat ini</label>
-                        <input id="current_password" name="current_password" type="password" required autocomplete="current-password">
-                    </div>
-                    <div role="group" class="field">
-                        <label for="new_password">Kata sandi baru</label>
-                        <input id="new_password" name="new_password" type="password" required autocomplete="new-password">
-                    </div>
-                    <div role="group" class="field">
-                        <label for="confirm_password">Konfirmasi kata sandi baru</label>
-                        <input id="confirm_password" name="confirm_password" type="password" required autocomplete="new-password">
-                    </div>
-                </section>
-                <footer>
-                    <button type="button" class="btn" data-variant="outline" onclick="this.closest('dialog').close()">Batal</button>
-                    <button type="submit" class="btn">Simpan kata sandi</button>
-                </footer>
-                <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="Tutup dialog" onclick="this.closest('dialog').close()">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
-                </button>
-            </form>
-        </dialog>
 
         <x-confirm-delete-modal />
     </div>

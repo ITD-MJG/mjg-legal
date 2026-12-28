@@ -66,10 +66,12 @@ class DraftingReviewAccessTest extends TestCase
                 && collect($types)->contains('COMPANY')
                 && collect($types)->contains('PRINCIPAL'));
 
-        $this->post('/change-password', [
+        $this->post('/profile', [
+            'nama_lengkap' => $diaz->nama_lengkap,
+            'kode_singkatan' => 'DIAZ',
             'current_password' => 'medquest123',
-            'new_password' => 'newpass123',
-            'confirm_password' => 'newpass123',
+            'password' => 'newpass123',
+            'password_confirmation' => 'newpass123',
         ])->assertRedirect();
 
         $this->post('/logout')->assertRedirect(route('login'));

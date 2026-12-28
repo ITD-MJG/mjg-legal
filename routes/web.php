@@ -45,7 +45,6 @@ Route::get('/login', Login::class)->name('login');
 Route::match(['get', 'post'], '/register', [AuthController::class, 'register'])->name('register');
 Route::get('/register-pending', [AuthController::class, 'registerPending'])->name('register.pending');
 Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
-Route::post('/change-password', [AuthController::class, 'changePassword'])->name('password.change');
 Route::post('/profile', [AuthController::class, 'updateProfile'])->middleware('auth')->name('profile.update');
 
 Route::middleware('auth')->group(function () {

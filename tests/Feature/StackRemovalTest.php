@@ -69,7 +69,7 @@ class StackRemovalTest extends TestCase
             'register',
             'register.pending',
             'logout',
-            'password.change',
+            'profile.update',
             'dashboard.index',
             'documents.index',
             'documents.create',

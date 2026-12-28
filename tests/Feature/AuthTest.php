@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Actions\Users\ChangePassword;
 use App\Livewire\Auth\Login;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -11,7 +10,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\View;
-use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -184,84 +182,61 @@ class AuthTest extends TestCase
             ->assertSee('Kembali ke halaman masuk');
     }
 
-    public function test_change_password_validation_messages_and_success(): void
+    public function test_profile_password_is_changed_only_when_a_new_one_is_given(): void
     {
         $user = $this->user('user', ['password' => 'secret123']);
         $this->actingAs($user);
+        $profile = ['nama_lengkap' => 'Baru', 'kode_singkatan' => $user->kode_singkatan];
 
-        $this->post('/change-password', [])->assertRedirect();
-        $this->assertSame('Isi kata sandi saat ini, kata sandi baru, dan konfirmasi kata sandi baru.', session('toasts.0.description'));
+        foreach ([
+            'Kata sandi saat ini wajib diisi.' => ['password' => 'newsecret', 'password_confirmation' => 'newsecret'],
+            'Kata sandi saat ini salah.' => ['current_password' => 'wrong', 'password' => 'newsecret', 'password_confirmation' => 'newsecret'],
+            'Kata sandi baru wajib diisi.' => ['current_password' => 'secret123', 'password_confirmation' => 'newsecret'],
+            'Kata sandi baru minimal 6 karakter.' => ['current_password' => 'secret123', 'password' => '123', 'password_confirmation' => '123'],
+            'Konfirmasi kata sandi baru tidak cocok.' => ['current_password' => 'secret123', 'password' => 'newsecret', 'password_confirmation' => 'different'],
+        ] as $message => $input) {
+            $this->post('/profile', $profile + $input)->assertRedirect();
+            $this->assertSame($message, session('toasts.0.description'));
+        }
+        $this->assertNotSame('Baru', $user->fresh()->nama_lengkap);
+        $this->assertTrue(Hash::check('secret123', $user->fresh()->password));
 
-        $this->post('/change-password', [
-            'current_password' => 'wrong',
-            'new_password' => 'newsecret',
-            'confirm_password' => 'newsecret',
-        ])->assertRedirect();
-        $this->assertSame('Kata sandi saat ini salah.', session('toasts.0.description'));
+        // An autofilled current password without a new one leaves the password alone.
+        $this->post('/profile', $profile + ['current_password' => 'wrong', 'password' => '', 'password_confirmation' => ''])->assertRedirect();
+        $this->assertSame('Profil berhasil diperbarui.', session('toasts.0.description'));
+        $this->assertTrue(Hash::check('secret123', $user->fresh()->password));
 
-        $this->post('/change-password', [
-            'current_password' => 'secret123',
-            'new_password' => '123',
-            'confirm_password' => '123',
-        ])->assertRedirect();
-        $this->assertSame('Kata sandi baru minimal 6 karakter.', session('toasts.0.description'));
-
-        $this->post('/change-password', [
-            'current_password' => 'secret123',
-            'new_password' => 'newsecret',
-            'confirm_password' => 'different',
-        ])->assertRedirect();
-        $this->assertSame('Konfirmasi kata sandi baru tidak cocok.', session('toasts.0.description'));
-
-        $this->post('/change-password', [
-            'current_password' => 'secret123',
-            'new_password' => 'newsecret',
-            'confirm_password' => 'newsecret',
-        ])->assertRedirect();
-        $this->assertSame('Kata sandi berhasil diperbarui.', session('toasts.0.description'));
+        $this->post('/profile', $profile + ['current_password' => 'secret123', 'password' => 'newsecret', 'password_confirmation' => 'newsecret'])->assertRedirect();
         $this->assertTrue(Hash::check('newsecret', $user->fresh()->password));
     }
 
-    public function test_profile_update_changes_only_the_own_name_and_email(): void
+    public function test_profile_update_changes_only_the_own_name_email_and_initials(): void
     {
-        $this->user('user', ['email' => 'taken@example.test']);
+        $this->user('user', ['email' => 'taken@example.test', 'kode_singkatan' => 'TKN']);
         $user = $this->user('user', ['nama_lengkap' => 'Lama', 'email' => 'own@example.test']);
+        $input = ['nama_lengkap' => 'Baru', 'kode_singkatan' => 'br1'];
 
-        $this->post('/profile', ['nama_lengkap' => 'Baru'])->assertRedirect(route('login'));
+        $this->post('/profile', $input)->assertRedirect(route('login'));
         $this->assertSame('Lama', $user->fresh()->nama_lengkap);
 
         $this->actingAs($user);
 
-        $this->post('/profile', ['nama_lengkap' => 'Baru', 'email' => 'TAKEN@example.test'])->assertRedirect();
-        $this->assertSame('Email sudah digunakan pengguna lain.', session('toasts.0.description'));
-        $this->assertSame('Lama', $user->fresh()->nama_lengkap);
-
-        $this->post('/profile', [
-            'nama_lengkap' => 'Baru',
-            'email' => 'OWN@example.test',
-            'role' => 'superadmin',
-            'kode_singkatan' => 'ITD',
-        ])->assertRedirect();
-        $fresh = $user->fresh();
-        $this->assertSame(['Baru', 'own@example.test', 'user', $user->kode_singkatan], [$fresh->nama_lengkap, $fresh->email, $fresh->role, $fresh->kode_singkatan]);
-
-        $this->post('/profile', ['nama_lengkap' => 'Baru', 'email' => ''])->assertRedirect();
-        $this->assertNull($user->fresh()->email);
-    }
-
-    public function test_change_password_action_checks_current_password(): void
-    {
-        $user = $this->user('user', ['password' => 'secret123']);
-
-        try {
-            app(ChangePassword::class)->execute($user, 'wrong', 'newsecret');
-            $this->fail('Expected ValidationException');
-        } catch (ValidationException $e) {
-            $this->assertContains('Kata sandi saat ini salah.', $e->errors()['current_password'] ?? []);
+        foreach ([
+            'Email sudah digunakan pengguna lain.' => ['email' => 'TAKEN@example.test'],
+            'Inisial sudah digunakan pengguna lain.' => ['kode_singkatan' => 'tkn'],
+            'Inisial hanya boleh berisi huruf dan angka.' => ['kode_singkatan' => 'a b'],
+        ] as $message => $bad) {
+            $this->post('/profile', array_merge($input, $bad))->assertRedirect();
+            $this->assertSame($message, session('toasts.0.description'));
+            $this->assertSame('Lama', $user->fresh()->nama_lengkap);
         }
 
-        app(ChangePassword::class)->execute($user, 'secret123', 'newsecret');
-        $this->assertTrue(Hash::check('newsecret', $user->fresh()->password));
+        $this->post('/profile', $input + ['email' => 'OWN@example.test', 'role' => 'superadmin'])->assertRedirect();
+        $fresh = $user->fresh();
+        $this->assertSame(['Baru', 'own@example.test', 'user', 'BR1'], [$fresh->nama_lengkap, $fresh->email, $fresh->role, $fresh->kode_singkatan]);
+
+        $this->post('/profile', $input + ['email' => ''])->assertRedirect();
+        $this->assertNull($user->fresh()->email);
     }
 
     public function test_authenticated_application_routes_use_auth_middleware_and_redirect_guests(): void

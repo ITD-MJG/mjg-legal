@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\Users\ChangePassword;
-use App\Http\Requests\Auth\ChangePasswordRequest;
 use App\Http\Requests\Auth\UpdateProfileRequest;
 use App\Support\Toast;
 use Illuminate\Http\Request;
@@ -40,26 +38,9 @@ class AuthController extends Controller
         return redirect()->route('login');
     }
 
-    public function changePassword(ChangePasswordRequest $request, ChangePassword $action)
-    {
-        if (! Auth::check()) {
-            return redirect()->route('login');
-        }
-
-        $action->execute(
-            $request->user(),
-            (string) $request->input('current_password', ''),
-            (string) $request->input('new_password', '')
-        );
-
-        $this->flash('success', 'Kata sandi berhasil diperbarui.');
-
-        return redirect()->back();
-    }
-
     public function updateProfile(UpdateProfileRequest $request)
     {
-        $request->user()->update($request->validated());
+        $request->user()->update($request->safe()->except('current_password'));
 
         $this->flash('success', 'Profil berhasil diperbarui.');
 

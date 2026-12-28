@@ -37,7 +37,6 @@ class LayoutDataBuilder
             'email' => $user->email,
             'departemen_default' => $user->departemen_default,
             'role' => $user->role,
-            'roles' => $user->getRoleNames()->implode(', '),
             'status' => $user->status,
         ];
 
