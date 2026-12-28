@@ -109,17 +109,17 @@
                                             title="{{ $user['id'] === $currentUserId ? 'Anda tidak dapat menghapus akun sendiri' : 'Hapus' }}"
                                         ><x-heroicon name="trash" class="size-4 2xl:hidden" /><span class="sr-only 2xl:not-sr-only">Hapus</span></button>
                                         @if ($user['id'] !== $currentUserId)
-                                            <x-row-menu :id="'user-menu-row-'.$user['uuid']">
-                                                @if ($user['status'] !== 'approved')
-                                                    <button type="button" class="btn" data-variant="ghost" data-size="sm" wire:click="setStatus('{{ $user['uuid'] }}', 'approved')">Setujui</button>
-                                                @endif
-                                                <button type="button" class="btn" data-variant="ghost" data-size="sm"
-                                                    x-on:click="$dispatch('confirm-delete', { title: 'Atur ulang kata sandi', label: 'Atur ulang kata sandi', message: @js('Atur ulang kata sandi '.$user['nama_lengkap'].' ke kata sandi bawaan?'), action: () => $wire.resetPassword('{{ $user['uuid'] }}') })">Atur ulang kata sandi</button>
-                                                @if ($user['status'] !== 'rejected')
-                                                    <button type="button" class="btn" data-variant="ghost" data-size="sm"
-                                                        x-on:click="$dispatch('confirm-delete', { title: 'Tolak pengguna', label: 'Tolak', message: @js('Tolak '.$user['nama_lengkap'].'? Pengguna ini tidak akan bisa masuk lagi.'), action: () => $wire.setStatus('{{ $user['uuid'] }}', 'rejected') })">Tolak</button>
-                                                @endif
-                                            </x-row-menu>
+                                            @if ($user['status'] !== 'approved')
+                                                <button type="button" class="btn px-2" data-variant="outline" data-size="sm" wire:click="setStatus('{{ $user['uuid'] }}', 'approved')" title="Setujui"><x-heroicon name="check-circle" class="size-4" /><span class="sr-only">Setujui</span></button>
+                                            @endif
+                                            <button type="button" class="btn px-2" data-variant="outline" data-size="sm"
+                                                x-on:click="$dispatch('confirm-delete', { title: 'Atur ulang kata sandi', label: 'Atur ulang kata sandi', message: @js('Atur ulang kata sandi '.$user['nama_lengkap'].' ke kata sandi bawaan?'), action: () => $wire.resetPassword('{{ $user['uuid'] }}') })"
+                                                title="Atur ulang kata sandi"><x-heroicon name="key" class="size-4" /><span class="sr-only">Atur ulang kata sandi</span></button>
+                                            @if ($user['status'] !== 'rejected')
+                                                <button type="button" class="btn px-2" data-variant="outline" data-size="sm"
+                                                    x-on:click="$dispatch('confirm-delete', { title: 'Tolak pengguna', label: 'Tolak', message: @js('Tolak '.$user['nama_lengkap'].'? Pengguna ini tidak akan bisa masuk lagi.'), action: () => $wire.setStatus('{{ $user['uuid'] }}', 'rejected') })"
+                                                    title="Tolak"><x-heroicon name="x-circle" class="size-4" /><span class="sr-only">Tolak</span></button>
+                                            @endif
                                         @endif
                                     </div>
                                 </td>
