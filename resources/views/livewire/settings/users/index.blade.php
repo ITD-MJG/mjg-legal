@@ -91,13 +91,25 @@
                                     >
                                 </td>
                                 <td class="whitespace-normal px-2 py-3 align-top">
-                                    <a href="{{ route('settings.users.show', ['user' => $user['uuid']]) }}" class="font-medium underline-offset-2 hover:underline">{{ $user['nama_lengkap'] }}</a>
+                                    <div class="flex items-center gap-1">
+                                        <a href="{{ route('settings.users.show', ['user' => $user['uuid']]) }}" class="font-medium underline-offset-2 hover:underline">{{ $user['nama_lengkap'] }}</a>
+                                        <x-copy-button :value="$user['nama_lengkap']" label="nama" class="-my-0.5" />
+                                    </div>
                                     <div class="mt-0.5 text-xs text-muted-foreground max-sm:wrap-anywhere md:hidden">
-                                        {{ $user['kode_singkatan'] }}@if ($user['email']) <span>&middot; {{ $user['email'] }}</span>@endif
+                                        <div class="flex items-center gap-1">{{ $user['kode_singkatan'] }} <x-copy-button :value="$user['kode_singkatan']" label="inisial" /></div>
+                                        @if ($user['email'])
+                                            <div class="flex items-center gap-1"><span class="min-w-0">{{ $user['email'] }}</span> <x-copy-button :value="$user['email']" label="email" /></div>
+                                        @endif
                                     </div>
                                 </td>
-                                <td class="hidden whitespace-nowrap px-2 py-3 align-top md:table-cell" x-show="cols.initial !== false">{{ $user['kode_singkatan'] }}</td>
-                                <td class="hidden whitespace-normal px-2 py-3 align-top wrap-anywhere md:table-cell" x-show="cols.email !== false">{{ $user['email'] ?: '—' }}</td>
+                                <td class="hidden whitespace-nowrap px-2 py-3 align-top md:table-cell" x-show="cols.initial !== false">{{ $user['kode_singkatan'] }} <x-copy-button :value="$user['kode_singkatan']" label="inisial" class="-my-0.5" /></td>
+                                <td class="hidden whitespace-normal px-2 py-3 align-top wrap-anywhere md:table-cell" x-show="cols.email !== false">
+                                    @if ($user['email'])
+                                        {{ $user['email'] }} <x-copy-button :value="$user['email']" label="email" class="-my-0.5" />
+                                    @else
+                                        —
+                                    @endif
+                                </td>
                                 <td class="hidden whitespace-normal px-2 py-3 align-top md:table-cell" x-show="cols.department !== false">{{ $user['departemen_default'] ?: '—' }}</td>
                                 <td class="hidden whitespace-normal px-2 py-3 align-top sm:table-cell" x-show="cols.roles !== false">
                                     <div class="flex flex-wrap gap-1">
