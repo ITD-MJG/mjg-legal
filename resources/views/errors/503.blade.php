@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>Sedang pemeliharaan · Medquest Legal</title>
+    <link rel="icon" type="image/png" href="{{ asset('favicon.ico') }}?v={{ filemtime(public_path('favicon.ico')) }}">
     <style>
         * { box-sizing: border-box; margin: 0; }
         body {
