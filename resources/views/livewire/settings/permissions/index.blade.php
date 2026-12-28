@@ -69,7 +69,7 @@
                                             data-size="sm"
                                             x-on:click="$dispatch('confirm-delete', { message: @js('Hapus hak akses '.$permission['name'].'? Tindakan ini tidak dapat dibatalkan.'), action: () => $wire.delete({{ $permission['id'] }}) })"
                                             @disabled($permission['roles_count'] > 0)
-                                            title="{{ $permission['roles_count'] > 0 ? 'Hak akses masih dipakai peran' : 'Hapus' }}"
+                                            title="{{ $permission['roles_count'] > 0 ? ($permission['roles'] ? 'Hak akses masih dipakai peran' : 'Hak akses bawaan superadmin tidak dapat dihapus') : 'Hapus' }}"
                                         ><x-heroicon name="trash" class="size-4 2xl:hidden" /><span class="sr-only 2xl:not-sr-only">Hapus</span></button>
                                     </div>
                                 </td>

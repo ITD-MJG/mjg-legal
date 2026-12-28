@@ -86,9 +86,15 @@ class Index extends Component
         $permissions = $allPermissions
             ->when($q !== '', fn ($collection) => $collection->filter(
                 fn (Permission $permission) => stripos($permission->name, $q) !== false
-                    || $permission->roles->contains(fn (Role $role) => stripos($role->name, $q) !== false)
+                    || $permission->roles->contains(fn (Role $role) => $role->name !== 'superadmin' && stripos($role->name, $q) !== false)
             ))
-            ->map(fn (Permission $permission) => $this->permissionPayload($permission))
+            ->map(function (Permission $permission) {
+                $payload = $this->permissionPayload($permission);
+                // Superadmin bypasses every gate, so it is not listed; roles_count still counts it for the delete guard.
+                $payload['roles'] = array_values(array_filter($payload['roles'], fn (array $role) => $role['name'] !== 'superadmin'));
+
+                return $payload;
+            })
             ->values()
             ->all();
 

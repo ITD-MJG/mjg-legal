@@ -360,6 +360,13 @@ class SettingsResourcesTest extends TestCase
             ->assertViewHas('permissions', fn ($permissions) => count($permissions) === 0)
             ->assertViewHas('filters', fn ($filters) => $filters['q'] === 'nomatch');
 
+        // Superadmin is neither listed nor searchable; a permission only it holds stays protected.
+        Livewire::actingAs($superadmin)->withQueryParams(['q' => 'manage-user-approvals'])->test(PermissionsIndex::class)
+            ->assertViewHas('permissions', fn ($permissions) => $permissions[0]['roles'] === []
+                && $permissions[0]['roles_count'] === 1);
+        Livewire::actingAs($superadmin)->withQueryParams(['q' => 'superadmin'])->test(PermissionsIndex::class)
+            ->assertViewHas('permissions', fn ($permissions) => count($permissions) === 0);
+
         Livewire::actingAs($superadmin)->withQueryParams(['q' => 'drafting'])->test(PermissionsIndex::class)
             ->assertViewHas('permissions', fn ($permissions) => count($permissions) === 1
                 && $permissions[0]['name'] === 'use-drafting-review-doc-type');
