@@ -6,7 +6,6 @@ use App\Models\Agreement;
 use App\Models\Company;
 use App\Models\Department;
 use App\Models\DocumentType;
-use App\Models\SmtpSetting;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Permission\Models\Permission;
@@ -26,7 +25,6 @@ class Audit
         Company::class => 'Perusahaan',
         Department::class => 'Departemen',
         DocumentType::class => 'Jenis dokumen',
-        SmtpSetting::class => 'Pengaturan SMTP',
         Role::class => 'Peran',
         Permission::class => 'Hak Akses',
     ];
@@ -34,7 +32,7 @@ class Audit
     public static function label(Model $subject): string
     {
         $attributes = $subject->getAttributes();
-        foreach (['document_number', 'document_title', 'nama_lengkap', 'nama_company', 'nama_dept', 'title', 'name', 'smtp_host'] as $key) {
+        foreach (['document_number', 'document_title', 'nama_lengkap', 'nama_company', 'nama_dept', 'title', 'name'] as $key) {
             $value = trim((string) ($attributes[$key] ?? ''));
             if ($value !== '' && $value !== 'N/A') {
                 return $value;

@@ -9,7 +9,7 @@ use Spatie\Activitylog\Actions\LogActivityAction;
 /** Runs before every audit row is saved: masks secrets and snapshots the subject and causer names. */
 class RecordActivity extends LogActivityAction
 {
-    private const SECRETS = ['password', 'smtp_password'];
+    private const SECRETS = ['password'];
 
     protected function beforeActivityLogged(Model $activity): void
     {

@@ -37,7 +37,6 @@ use App\Livewire\Settings\Roles\Show as SettingsRoleShow;
 use App\Livewire\Settings\Users\Edit as SettingsUserEdit;
 use App\Livewire\Settings\Users\Index as SettingsUserIndex;
 use App\Livewire\Settings\Users\Show as SettingsUserShow;
-use App\Livewire\SmtpSettings\Index as SmtpSettingsIndex;
 use Illuminate\Support\Facades\Route;
 
 Route::match(['get', 'post'], '/', [LegacyRedirectController::class, 'root'])->name('home');
@@ -75,7 +74,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/notifications', NotificationsIndex::class)->name('notifications.index');
     Route::get('/notifications/all', NotificationsAll::class)->name('notifications.all');
 
-    Route::get('/smtp-settings', SmtpSettingsIndex::class)->name('smtp.settings');
 
     Route::get('/feedback', FeedbackCreate::class)->name('feedback.create');
 

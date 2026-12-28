@@ -2,17 +2,13 @@
 
 namespace App\Services\Notifications;
 
-use App\Models\SmtpSetting;
 use App\Services\Notifications\Channels\BrevoChannel;
 use App\Services\Notifications\Channels\ConfiguredMailerChannel;
-use App\Services\Notifications\Channels\DynamicSmtpChannel;
 use App\Services\Notifications\Channels\ResendChannel;
-use Throwable;
 
 class MailSender
 {
     public function __construct(
-        private readonly DynamicSmtpChannel $dynamicSmtp,
         private readonly ConfiguredMailerChannel $configuredMailer,
         private readonly BrevoChannel $brevo,
         private readonly ResendChannel $resend,
@@ -62,23 +58,6 @@ class MailSender
             $lastError = $error ?: $lastError;
         }
 
-        try {
-            $smtp = SmtpSetting::find(1);
-        } catch (Throwable) {
-            $smtp = null;
-        }
-
-        if ($smtp && $smtp->smtp_enabled
-            && trim((string) $smtp->smtp_username) !== ''
-            && trim((string) $smtp->smtp_password) !== '') {
-            if ($this->dynamicSmtp->send($smtp, $to, $subject, $html, $error)) {
-                $channel = 'SENT_GMAIL_SMTP';
-
-                return true;
-            }
-            $lastError = $error ?: $lastError;
-        }
-
         $status = $this->smtpStatus();
         if ($status['ready'] && $status['source'] === 'env') {
             if ($this->configuredMailer->send($to, $subject, $html, $error)) {
@@ -97,21 +76,6 @@ class MailSender
 
     public function smtpStatus(): array
     {
-        try {
-            $smtp = SmtpSetting::find(1);
-            if ($smtp && $smtp->smtp_enabled
-                && trim((string) $smtp->smtp_username) !== ''
-                && trim((string) $smtp->smtp_password) !== '') {
-                return [
-                    'ready' => true,
-                    'source' => 'db',
-                    'sender_email' => $smtp->sender_email ?: $smtp->smtp_username,
-                    'host' => $smtp->smtp_host ?: 'smtp.gmail.com',
-                ];
-            }
-        } catch (Throwable) {
-        }
-
         $defaultMailer = config('mail.default', 'log');
         $envUser = trim((string) config('mail.mailers.smtp.username', ''));
         $envPass = trim((string) config('mail.mailers.smtp.password', ''));

@@ -25,7 +25,6 @@ class LegacyRedirectController extends Controller
             'detail' => 'documents.show',
             'export' => 'export.index',
             'notifications' => 'notifications.index',
-            'smtp_settings' => 'smtp.settings',
             'user_approvals' => 'settings.users.index',
             'change_password' => 'dashboard.index',
         ];

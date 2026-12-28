@@ -36,9 +36,4 @@ class NotificationPolicy
     {
         return $user->checkPermissionTo('create-email-notifications');
     }
-
-    public function manageSmtp(User $user): bool
-    {
-        return $user->checkPermissionTo('edit-smtp-settings');
-    }
 }

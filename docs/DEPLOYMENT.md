@@ -15,7 +15,7 @@ php artisan migrate --force
 php artisan db:seed --class=RolesAndPermissionsSeeder --force
 ```
 
-`ReferenceDataSeeder` is safe and idempotent for production departments/default SMTP setup:
+`ReferenceDataSeeder` is safe and idempotent for production companies and departments. Mail is configured only through the `MAIL_*` values in `.env`:
 
 ```bash
 php artisan db:seed --class=ReferenceDataSeeder --force

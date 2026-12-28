@@ -7,11 +7,11 @@ use App\Livewire\Auth\Login;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\View;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cookie;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -247,7 +247,6 @@ class AuthTest extends TestCase
             '/import',
             '/export',
             '/notifications',
-            '/smtp-settings',
             '/settings/users',
             '/settings/roles',
             '/settings/roles/create',
@@ -278,7 +277,6 @@ class AuthTest extends TestCase
             'import.index',
             'export.index',
             'notifications.index',
-            'smtp.settings',
             'settings.users.index',
             'settings.users.show',
             'settings.users.edit',
@@ -321,7 +319,6 @@ class AuthTest extends TestCase
         $this->assertSame(['COOPERATION', 'COMPANY', 'PRINCIPAL', 'DRAFTING_REVIEW'], $permissions['allowedDocTypes']);
         $this->assertTrue($permissions['canImport']);
         $this->assertTrue($permissions['canManageUsers']);
-        $this->assertTrue($permissions['canManageSmtp']);
         $this->assertTrue($permissions['canRunScan']);
         $this->assertTrue($permissions['canClearAllLogs']);
         $this->assertTrue($permissions['canManageDepartments']);
@@ -336,7 +333,6 @@ class AuthTest extends TestCase
         $this->assertTrue($permissions['isSuperadmin']);
         $this->assertFalse($permissions['isStrictSuperadmin']);
         $this->assertFalse($permissions['canManageUsers']);
-        $this->assertTrue($permissions['canManageSmtp']);
         $this->assertTrue($permissions['canManageDocumentTypes']);
         $this->assertTrue($permissions['canUseDraftingReview']);
         $this->assertTrue($permissions['canFillDocumentNumber']);
@@ -350,7 +346,6 @@ class AuthTest extends TestCase
         $this->assertSame(['COOPERATION', 'COMPANY', 'PRINCIPAL'], $permissions['allowedDocTypes']);
         $this->assertTrue($permissions['canImport']);
         $this->assertFalse($permissions['canManageUsers']);
-        $this->assertFalse($permissions['canManageSmtp']);
         $this->assertFalse($permissions['canRunScan']);
         $this->assertFalse($permissions['canClearAllLogs']);
         $this->assertFalse($permissions['canManageDepartments']);

@@ -8,7 +8,6 @@
     $companiesActive = request()->routeIs('companies.*');
     $departmentsActive = request()->routeIs('departments.*');
     $notificationsActive = request()->routeIs('notifications.index');
-    $smtpActive = request()->routeIs('smtp.settings');
     $usersActive = request()->routeIs('settings.users.*') || request()->routeIs('settings.roles.*') || request()->routeIs('settings.permissions.*');
     $navLinkClass = 'flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground';
     $subNavLinkClass = 'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground';
@@ -122,7 +121,7 @@
                         </ul>
                     </div>
 
-                    @if (($permissions['canManageUsers'] ?? false) || ($permissions['canManageSmtp'] ?? false))
+                    @if ($permissions['canManageUsers'] ?? false)
                         <div role="group" class="p-2">
                             <h3 class="px-2 py-1.5 text-xs font-medium text-sidebar-foreground/70">Pengaturan</h3>
                             <ul>
@@ -163,14 +162,6 @@
                                         <a href="{{ route('settings.audit-log.index') }}" class="{{ $navLinkClass }}" @if (request()->routeIs('settings.audit-log.*')) aria-current="page" @endif>
                                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" /></svg>
                                             <span>Log Audit</span>
-                                        </a>
-                                    </li>
-                                @endif
-                                @if ($permissions['canManageSmtp'] ?? false)
-                                    <li>
-                                        <a href="{{ route('smtp.settings') }}" class="{{ $navLinkClass }}" @if ($smtpActive) aria-current="page" @endif>
-                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg>
-                                            <span>Pengaturan SMTP</span>
                                         </a>
                                     </li>
                                 @endif

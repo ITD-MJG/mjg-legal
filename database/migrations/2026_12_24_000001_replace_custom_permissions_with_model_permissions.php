@@ -78,7 +78,8 @@ return new class extends Migration
             'clear-all-notification-logs' => ['delete-email-notifications'],
             'manage-departments' => [...$for('companies'), ...$for('departments')],
             'manage-document-types' => $for('document-types'),
-            'manage-smtp-settings' => $for('smtp-settings'),
+            // The feature is gone (mail is configured in .env).
+            'manage-smtp-settings' => [],
             'manage-user-approvals' => $for('users'),
             // Role based now: isPrivileged() / User::allowedDocTypes().
             'fill-document-number' => [],

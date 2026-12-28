@@ -11,7 +11,7 @@
 
     @if ($smtpStatus !== [] && (($smtpStatus['ready'] ?? null) === false || ($smtpStatus['enabled'] ?? null) === false || ($smtpStatus['configured'] ?? null) === false))
         <div role="alert" class="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-700 dark:text-amber-300">
-            <div>Notifikasi SMTP belum dikonfigurasi lengkap. <a href="{{ route('smtp.settings') }}" class="underline">Buka pengaturan SMTP</a></div>
+            <div>Email belum dikonfigurasi di server. Hubungi administrator.</div>
         </div>
     @endif
 

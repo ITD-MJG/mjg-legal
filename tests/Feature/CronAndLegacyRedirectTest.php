@@ -66,7 +66,6 @@ class CronAndLegacyRedirectTest extends TestCase
             'import' => 'import.index',
             'export' => 'export.index',
             'notifications' => 'notifications.index',
-            'smtp_settings' => 'smtp.settings',
             'user_approvals' => 'settings.users.index',
         ];
 

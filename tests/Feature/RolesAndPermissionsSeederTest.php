@@ -78,7 +78,7 @@ class RolesAndPermissionsSeederTest extends TestCase
             'nama_lengkap' => 'Auditor', 'kode_singkatan' => 'AUD', 'password' => 'secret123',
             'role' => 'user', 'status' => 'approved',
         ]);
-        $auditor->givePermissionTo('manage-smtp-settings');
+        $auditor->givePermissionTo('manage-departments');
 
         $migration = require database_path('migrations/2026_12_24_000001_replace_custom_permissions_with_model_permissions.php');
         $migration->up();
@@ -92,11 +92,11 @@ class RolesAndPermissionsSeederTest extends TestCase
         $this->assertEqualsCanonicalizing(RolesAndPermissionsSeeder::USER_PERMISSIONS, $this->permissionsOf('user'));
 
         $admin = Role::findByName('admin');
-        foreach (['edit-agreements', 'delete-companies', 'edit-departments', 'create-document-types', 'edit-smtp-settings', 'create-email-notifications', 'delete-email-notifications'] as $name) {
+        foreach (['edit-agreements', 'delete-companies', 'edit-departments', 'create-document-types', 'create-email-notifications', 'delete-email-notifications'] as $name) {
             $this->assertTrue($admin->hasPermissionTo($name), $name);
         }
         $this->assertSame([], preg_grep('/-users$/', $this->permissionsOf('admin')));
-        $this->assertTrue($auditor->fresh()->hasDirectPermission('edit-smtp-settings'));
+        $this->assertTrue($auditor->fresh()->hasDirectPermission('edit-departments'));
         $this->assertTrue($auditor->fresh()->hasRole('user'));
     }
 

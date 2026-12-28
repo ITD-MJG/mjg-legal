@@ -4,12 +4,12 @@ namespace Tests\Feature;
 
 use App\Actions\Agreements\UpdateAgreement;
 use App\Livewire\Documents\Detail as DocumentDetail;
+use App\Livewire\Documents\Index;
 use App\Livewire\Documents\Index as DocumentsIndex;
 use App\Livewire\Notifications\Index as NotificationsIndex;
 use App\Models\Agreement;
 use App\Models\Department;
 use App\Models\EmailNotification;
-use App\Models\SmtpSetting;
 use App\Models\User;
 use App\Policies\NotificationPolicy;
 use App\Services\Import\ImportExecutor;
@@ -219,17 +219,6 @@ class ReviewRegressionTest extends TestCase
             'expiry_date' => date('Y-m-d', strtotime('+30 days')),
         ]);
         $agreement->update(['document_number' => 'DOC-1']);
-        SmtpSetting::create([
-            'id' => 1,
-            'smtp_enabled' => true,
-            'smtp_host' => 'smtp.example.test',
-            'smtp_port' => 587,
-            'smtp_encryption' => 'tls',
-            'smtp_username' => 'mailer@example.test',
-            'smtp_password' => 'secret',
-            'sender_name' => 'Sender',
-            'sender_email' => 'sender@example.test',
-        ]);
         EmailNotification::create([
             'agreement_id' => $agreement->id,
             'user_id' => $admin->id,
@@ -254,26 +243,10 @@ class ReviewRegressionTest extends TestCase
     public function test_reference_seeder_is_non_destructive(): void
     {
         Department::create(['kode_dept' => 'MHO', 'nama_dept' => 'Custom Name']);
-        SmtpSetting::create([
-            'id' => 1,
-            'smtp_enabled' => true,
-            'smtp_host' => 'smtp.custom.test',
-            'smtp_port' => 465,
-            'smtp_encryption' => 'ssl',
-            'smtp_username' => 'custom@example.test',
-            'smtp_password' => 'secret',
-            'sender_name' => 'Custom Sender',
-            'sender_email' => 'custom@example.test',
-        ]);
 
         $this->seed(ReferenceDataSeeder::class);
         $this->seed(ReferenceDataSeeder::class);
 
-        $smtp = SmtpSetting::find(1);
-        $this->assertTrue((bool) $smtp->smtp_enabled);
-        $this->assertSame('smtp.custom.test', $smtp->smtp_host);
-        $this->assertSame('secret', $smtp->smtp_password);
-        $this->assertSame('Custom Sender', $smtp->sender_name);
         $this->assertSame('Custom Name', Department::where('kode_dept', 'MHO')->firstOrFail()->nama_dept);
     }
 
@@ -290,7 +263,7 @@ class ReviewRegressionTest extends TestCase
     {
         $baseline = require database_path('migrations/2026_12_19_000002_create_medquest_tables.php');
         $baseline->down();
-        foreach (['agreement_histories', 'email_notifications', 'notification_recipients', 'agreements', 'departments', 'smtp_settings'] as $table) {
+        foreach (['agreement_histories', 'email_notifications', 'notification_recipients', 'agreements', 'departments'] as $table) {
             $this->assertFalse(Schema::hasTable($table), "Table {$table} should be dropped on rollback");
         }
         $baseline->up();
@@ -486,7 +459,7 @@ class ReviewRegressionTest extends TestCase
             'requested_date' => "2026-01-15\n2026-01-16", 'review_sent_1' => '2026-02-01',
         ]);
 
-        Livewire::actingAs($admin)->test(\App\Livewire\Documents\Index::class)
+        Livewire::actingAs($admin)->test(Index::class)
             ->call('openModal', 'draft', $agreement->uuid)
             ->assertSet('draftingForm.review_sent_1', '01/02/2026')
             ->assertSet('draftingForm.requested_date', "15/01/2026\n16/01/2026")

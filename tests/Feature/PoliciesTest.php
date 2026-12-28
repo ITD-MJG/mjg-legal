@@ -143,8 +143,5 @@ class PoliciesTest extends TestCase
         $this->assertTrue($policy->runScan($admin));
         $this->assertTrue($policy->runScan($superadmin));
         $this->assertFalse($policy->runScan($user));
-        $this->assertTrue($policy->manageSmtp($admin));
-        $this->assertTrue($policy->manageSmtp($superadmin));
-        $this->assertFalse($policy->manageSmtp($user));
     }
 }

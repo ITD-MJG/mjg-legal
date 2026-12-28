@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Agreement;
 use App\Models\EmailNotification;
-use App\Models\SmtpSetting;
 use App\Models\User;
 use App\Services\Notifications\DeadlineScanner;
 use App\Services\Notifications\NotificationDispatcher;
@@ -105,21 +104,13 @@ class NotificationDispatcherTest extends TestCase
         putenv('BREVO_API_KEY=test-key');
         $_ENV['BREVO_API_KEY'] = 'test-key';
         $_SERVER['BREVO_API_KEY'] = 'test-key';
+        // Nothing listens on port 1, so the .env mailer fails.
         config([
             'mail.default' => 'smtp',
-            'mail.mailers.smtp.username' => '',
-            'mail.mailers.smtp.password' => '',
-        ]);
-        SmtpSetting::create([
-            'id' => 1,
-            'smtp_enabled' => true,
-            'smtp_host' => '127.0.0.1',
-            'smtp_port' => 1,
-            'smtp_encryption' => 'tls',
-            'smtp_username' => 'mailer@example.test',
-            'smtp_password' => 'secret',
-            'sender_name' => 'Sender',
-            'sender_email' => 'sender@example.test',
+            'mail.mailers.smtp.host' => '127.0.0.1',
+            'mail.mailers.smtp.port' => 1,
+            'mail.mailers.smtp.username' => 'mailer@example.test',
+            'mail.mailers.smtp.password' => 'secret',
         ]);
         Http::fake([
             'api.brevo.com/*' => Http::response(['message' => 'bad key'], 400),

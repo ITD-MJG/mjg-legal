@@ -95,7 +95,7 @@ class NotificationDispatcher
 
             if ($sentOk) {
                 $anySuccess = true;
-                $statusKirim = $channel ?: 'SENT_GMAIL_SMTP';
+                $statusKirim = $channel ?: 'SENT_ENV_SMTP';
                 $keterangan = 'Dikirim otomatis ke '.$target['email'];
             } else {
                 $statusKirim = $sendErr ? 'SMTP_FAILED' : 'AWAITING ACTIVATE CLICK IN GMAIL';

@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Agreement;
 use App\Models\Department;
-use App\Models\SmtpSetting;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DemoSeeder;
@@ -21,10 +20,11 @@ class MigrationAndSeederTest extends TestCase
 
     public function test_schema_has_all_final_columns_and_spatie_tables(): void
     {
-        foreach (['departments', 'agreements', 'agreement_histories', 'email_notifications', 'smtp_settings', 'permissions', 'roles', 'model_has_roles', 'role_has_permissions'] as $table) {
+        foreach (['departments', 'agreements', 'agreement_histories', 'email_notifications', 'permissions', 'roles', 'model_has_roles', 'role_has_permissions'] as $table) {
             $this->assertTrue(Schema::hasTable($table), "Missing table {$table}");
         }
         $this->assertFalse(Schema::hasTable('notification_recipients'));
+        $this->assertFalse(Schema::hasTable('smtp_settings'));
 
         foreach (['parent_agreement_id', 'company_name', 'form_of_agreement', 'requested_date', 'review_sent_1', 'review_received_1', 'review_sent_2', 'review_received_2', 'approval_print_date', 'approval_signed_mjg_date', 'approval_sent_date', 'archived_lac_date', 'notif_h0_sent_at'] as $column) {
             $this->assertTrue(Schema::hasColumn('agreements', $column), "Missing agreements.{$column}");
@@ -40,7 +40,6 @@ class MigrationAndSeederTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $this->assertSame(10, Department::count());
-        $this->assertNotNull(SmtpSetting::find(1));
         $this->assertSame(4, User::count());
         $this->assertSame(4, Agreement::count());
         $this->assertTrue(User::where('kode_singkatan', 'ITD')->firstOrFail()->hasRole('superadmin'));

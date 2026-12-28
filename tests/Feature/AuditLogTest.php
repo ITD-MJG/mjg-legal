@@ -7,14 +7,12 @@ use App\Livewire\Settings\AuditLog\Index;
 use App\Livewire\Settings\AuditLog\Show;
 use App\Livewire\Settings\Roles\Edit as RoleEdit;
 use App\Models\Agreement;
-use App\Models\SmtpSetting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
-
 
 class AuditLogTest extends TestCase
 {
@@ -27,19 +25,17 @@ class AuditLogTest extends TestCase
         parent::setUp();
         $this->seed();
         $this->superadmin = $this->makeUser('superadmin', 'Sari Audit');
-            $this->actingAs($this->superadmin);
+        $this->actingAs($this->superadmin);
     }
 
     public function test_masks_secrets(): void
     {
         $this->superadmin->update(['password' => 'rahasia-baru-123']);
-        SmtpSetting::query()->firstOrNew()->fill(['smtp_host' => 'mail.test', 'smtp_password' => 'smtp-rahasia'])->save();
 
         $logged = Activity::query()->get()->toJson();
         $passwordLog = Activity::query()->where('subject_type', User::class)->where('event', 'updated')->latest('id')->first();
 
         $this->assertSame('••••••', $passwordLog->attribute_changes['attributes']['password']);
-        $this->assertStringNotContainsString('smtp-rahasia', $logged);
         $this->assertStringNotContainsString('$2y$', $logged);
     }
 

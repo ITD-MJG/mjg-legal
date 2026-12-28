@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Company;
 use App\Models\Department;
-use App\Models\SmtpSetting;
 use Illuminate\Database\Seeder;
 
 class ReferenceDataSeeder extends Seeder
@@ -50,20 +49,6 @@ class ReferenceDataSeeder extends Seeder
                 $record->update(['company_id' => $parentCompany->id]);
             }
         }
-
-        SmtpSetting::firstOrCreate(
-            ['id' => 1],
-            [
-                'smtp_enabled' => 0,
-                'smtp_host' => 'smtp.gmail.com',
-                'smtp_port' => 587,
-                'smtp_encryption' => 'tls',
-                'smtp_username' => '',
-                'smtp_password' => '',
-                'sender_name' => 'Medquest Agreement Alert (LAC)',
-                'sender_email' => 'noreply@medquest.co.id',
-            ]
-        );
 
         $this->call(RolesAndPermissionsSeeder::class);
     }

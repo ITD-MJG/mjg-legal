@@ -20,7 +20,6 @@ class PermissionPayload
             'canViewDepartments' => $user->can('view-any-departments'),
             'canViewNotifications' => $user->can('view-any-email-notifications'),
             'canManageUsers' => $user->can('view-any-users'),
-            'canManageSmtp' => $user->can('view-any-smtp-settings'),
             'canRunScan' => $user->can('create-email-notifications'),
             'canClearAllLogs' => $user->can('delete-email-notifications'),
             'canManageDepartments' => $user->can('create-departments'),

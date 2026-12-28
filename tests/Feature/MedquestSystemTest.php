@@ -26,10 +26,8 @@ use App\Livewire\Settings\Users\Edit as UsersEdit;
 use App\Livewire\Settings\Users\Index;
 use App\Livewire\Settings\Users\Index as UsersIndex;
 use App\Livewire\Settings\Users\Show as UsersShow;
-use App\Livewire\SmtpSettings\Index as SmtpSettingsIndex;
 use App\Models\Agreement;
 use App\Models\EmailNotification;
-use App\Models\SmtpSetting;
 use App\Models\User;
 use App\Services\Agreements\DateFormatter;
 use App\Services\Agreements\ExpiryCalculator;
@@ -130,11 +128,6 @@ class MedquestSystemTest extends TestCase
             ->assertSeeLivewire(NotificationsIndex::class)
             ->assertSee('Pemantauan tenggat');
 
-        $this->get('/smtp-settings')
-            ->assertOk()
-            ->assertSeeLivewire(SmtpSettingsIndex::class)
-            ->assertSee('Pengaturan SMTP email');
-
         $this->get('/settings/users')
             ->assertOk()
             ->assertSeeLivewire(UsersIndex::class)
@@ -191,7 +184,7 @@ class MedquestSystemTest extends TestCase
             ->assertSee('Ubah hak akses');
         Livewire::actingAs($superadmin)
             ->test(PermissionsIndex::class)
-            ->assertViewHas('paginator', fn ($paginator) => $paginator->total() === 40);
+            ->assertViewHas('paginator', fn ($paginator) => $paginator->total() === 35);
     }
 
     public function test_artisan_deadline_notification_command_runs(): void
@@ -838,23 +831,6 @@ class MedquestSystemTest extends TestCase
 
         $this->assertSame('approved', $pendingUser->fresh()->status);
 
-        Livewire::actingAs($superadmin)
-            ->test(SmtpSettingsIndex::class)
-            ->set('smtp_enabled', '1')
-            ->set('smtp_host', 'smtp.gmail.com')
-            ->set('smtp_port', '587')
-            ->set('smtp_encryption', 'tls')
-            ->set('smtp_username', 'alert@medquest.co.id')
-            ->set('smtp_password', 'abcd efgh ijkl mnop')
-            ->set('sender_name', 'Medquest Alert')
-            ->set('sender_email', 'alert@medquest.co.id')
-            ->call('save')
-            ->assertRedirect();
-
-        $savedSmtp = SmtpSetting::find(1);
-        $this->assertNotNull($savedSmtp);
-        $this->assertSame(1, (int) $savedSmtp->smtp_enabled);
-        $this->assertSame('abcdefghijklmnop', $savedSmtp->smtp_password);
     }
 
     public function test_excel_import_parses_website_formats_dates_expiry_and_status(): void
