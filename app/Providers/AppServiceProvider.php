@@ -24,19 +24,29 @@ class AppServiceProvider extends ServiceProvider
     {
         Event::listen(RequestHandled::class, static fn () => Toast::clearPendingToasts());
 
-        after('response', function (): void {
+        after('response', function (): ?\Closure {
             $toasts = Toast::pendingToasts();
             Toast::clearPendingToasts();
 
+            // Livewire drops the flash unless an action redirects, in which case the next page renders it.
             if ($toasts === null || session()->has('toasts')) {
-                return;
+                return null;
             }
 
-            session()->put('toasts', $toasts);
+            // Delivered in this response, so it must not outlive the request.
+            session()->now('toasts', $toasts);
 
-            if (! in_array('toasts', session()->get('_flash.new', []), true)) {
-                session()->push('_flash.new', 'toasts');
-            }
+            return static function (array $payload) use ($toasts): array {
+                $payload['components'][0]['effects']['dispatches'][] = [
+                    'name' => 'toasts',
+                    'params' => ['html' => implode('', array_map(
+                        static fn (array $toast): string => view('components.toast', ['toast' => $toast])->render(),
+                        $toasts,
+                    ))],
+                ];
+
+                return $payload;
+            };
         });
 
         Gate::policy(EmailNotification::class, NotificationPolicy::class);

@@ -275,7 +275,8 @@ class CompanyResourceTest extends TestCase
             ->set('deskripsi', '  Support company  ')
             ->call('save')
             ->assertHasNoErrors()
-            ->assertRedirect('/companies');
+            ->assertRedirect('/companies')
+            ->assertNotDispatched('toasts');
 
         $company = Company::where('kode_company', 'MGS-1')->firstOrFail();
         $this->assertSame('Medquest Global Services', $company->nama_company);

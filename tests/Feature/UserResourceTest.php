@@ -351,7 +351,9 @@ class UserResourceTest extends TestCase
         $target = $this->user('user', ['status' => 'pending']);
 
         $index = Livewire::actingAs($superadmin)->test(UsersIndex::class);
-        $index->call('setStatus', $target->uuid, 'approved');
+        // No redirect, so the toast has to reach the browser in this response.
+        $index->call('setStatus', $target->uuid, 'approved')
+            ->assertDispatched('toasts', fn (string $name, array $params) => str_contains($params['html'], 'data-category="success"'));
         $this->assertSame('approved', $target->fresh()->status);
 
         $index->call('setStatus', $target->uuid, 'rejected');
