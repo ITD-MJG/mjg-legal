@@ -341,6 +341,13 @@ class Detail extends Component
             $suggestedChildDocNo = $drMeta['suggestions'][$id] ?? null;
         }
 
+        // The other side of a draft-to-document link, shown to users who may open it.
+        $record = Agreement::find($id);
+        $linked = $docType === DocumentType::DRAFTING_REVIEW ? $record?->derivedDocument : $record?->draftingReview;
+        if ($linked && ! $user->can('view', $linked)) {
+            $linked = null;
+        }
+
         $draftingParents = $docType === DocumentType::DRAFTING_REVIEW
             ? $catalog->parentOptions($id)
             : [];
@@ -362,6 +369,7 @@ class Detail extends Component
             'histories' => $histories,
             'uCode' => $uCode,
             'parentAgreement' => $parentAgreement,
+            'linkedRecord' => $linked,
             'suggestedChildDocNo' => $suggestedChildDocNo,
             'draftingParents' => $draftingParents,
             'effectiveInput' => $dates->formatInput($agr['effective_date'] ?? null),

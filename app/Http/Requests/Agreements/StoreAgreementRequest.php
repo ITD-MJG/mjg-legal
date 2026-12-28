@@ -47,6 +47,7 @@ class StoreAgreementRequest extends FormRequest
             'serial_number' => ['nullable', 'string', 'max:150'],
             'company_name' => ['nullable', 'string', 'max:150'],
             'parent_agreement_id' => ['nullable', 'integer'],
+            'drafting_review_id' => ['nullable', 'integer'],
             'tanggal_input' => ['nullable', 'string'],
             'tanggal_selesai' => ['nullable', 'string'],
             'effective_date' => ['nullable', 'string'],

@@ -60,6 +60,9 @@
                                 @if (! empty($row['parent_doc']))
                                     <div class="text-xs text-muted-foreground">Induk: {{ $row['parent_doc']['document_number'] ?? '' }}</div>
                                 @endif
+                                @if (! empty($row['used_by']))
+                                    <div class="text-xs text-muted-foreground">Dipakai di dokumen <a href="{{ route('documents.show', ['document' => $row['used_by']['uuid']]) }}" class="underline break-words wrap-anywhere">{{ $row['used_by']['label'] }}</a></div>
+                                @endif
                             </td>
                             <td class="hidden whitespace-pre-line px-2 py-3 align-top md:table-cell">{{ ($row['requested_date'] ?? '') !== '' ? $row['requested_date'] : '-' }}</td>
                             <td class="hidden whitespace-normal px-2 py-3 align-top lg:table-cell">{{ ($row['form_of_agreement'] ?? '') !== '' ? $row['form_of_agreement'] : '-' }}</td>

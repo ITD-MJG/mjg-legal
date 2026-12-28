@@ -3,6 +3,7 @@
 namespace App\Services\Agreements;
 
 use App\Enums\ProcessStatus;
+use App\Models\Agreement;
 use App\Models\Company;
 use App\Models\DocumentType;
 use Illuminate\Support\Carbon;
@@ -27,7 +28,11 @@ class AgreementPresenter
         // Companies without departments are identified by their own code.
         $companyCodes = Company::doesntHave('departments')->pluck('kode_company', 'nama_company')->all();
 
-        return array_map(function ($row) use ($companyCodes, $docMap, $suggestions, $uCode, $typeTitles) {
+        $usedBy = Agreement::whereIn('drafting_review_id', array_column($rows, 'id'))
+            ->get(['uuid', 'document_number', 'document_title', 'drafting_review_id'])
+            ->keyBy('drafting_review_id');
+
+        return array_map(function ($row) use ($companyCodes, $docMap, $suggestions, $uCode, $typeTitles, $usedBy) {
             $row = (array) $row;
             $isNa = ! empty($row['expiry_date_na']) || empty($row['expiry_date']);
             $expInfo = $this->expiry->expiryInfo($row['expiry_date'] ?? null, $isNa);
@@ -64,6 +69,8 @@ class AgreementPresenter
             $row['parent_doc'] = ! empty($row['parent_agreement_id'])
                 ? ($docMap[(int) $row['parent_agreement_id']] ?? null)
                 : null;
+            $document = $usedBy->get($row['id'] ?? 0);
+            $row['used_by'] = $document ? ['uuid' => $document->uuid, 'label' => $document->label()] : null;
             $row['suggested_child_doc_no'] = $suggestions[(int) ($row['id'] ?? 0)] ?? null;
             $row['is_canceled'] = $process === ProcessStatus::CANCELED;
             $row['updated_by_me'] = isset($row['created_by_code'])

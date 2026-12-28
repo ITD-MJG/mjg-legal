@@ -63,6 +63,60 @@ class DraftingReviewAccessTest extends TestCase
         $this->get('/documents?doc_type=DRAFTING_REVIEW')->assertRedirect(route('drafting.index'));
     }
 
+    public function test_a_document_made_from_a_log_draft_links_and_closes_it(): void
+    {
+        $admin = User::where('kode_singkatan', 'FJR')->firstOrFail();
+        $draft = Agreement::create(['doc_type' => 'DRAFTING_REVIEW', 'created_by_user_id' => $admin->id, 'created_by_code' => 'FJR', 'created_by_log' => 'FJR', 'department' => 'HC', 'company_name' => 'Medquest Jaya Global', 'document_title' => 'Perjanjian Sewa', 'customer' => 'PT Draf', 'document_number' => '', 'product_description' => 'Produk draf', 'status_proses' => 'BERJALAN']);
+        Agreement::create(['doc_type' => 'DRAFTING_REVIEW', 'created_by_user_id' => $admin->id, 'created_by_code' => 'FJR', 'created_by_log' => 'FJR', 'department' => 'HC', 'customer' => 'PT Batal', 'document_number' => '', 'product_description' => 'Batal', 'status_proses' => 'CANCELED']);
+
+        $form = Livewire::actingAs($admin)->test(DocumentCreate::class);
+        $this->assertSame([$draft->id], array_keys($form->get('draftOptions')));
+
+        $form->set('drafting_review_id', (string) $draft->id)
+            ->assertSet('customer', 'PT Draf')
+            ->assertSet('company_name', 'Medquest Jaya Global')
+            ->assertSet('department', 'HC')
+            ->set('customer', 'PT Final')
+            ->set('document_number', 'DOC/1')
+            ->set('expiry_date_na', true)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $document = Agreement::where('document_number', 'DOC/1')->where('doc_type', '!=', 'DRAFTING_REVIEW')->firstOrFail();
+        $draft->refresh();
+        $this->assertSame($draft->id, $document->drafting_review_id);
+        $this->assertSame(['SELESAI', 'DOC/1', 'PT Draf'], [$draft->status_proses, $draft->document_number, $draft->customer]);
+        $this->assertTrue($draft->histories()->where('aksi', 'USED_BY_DOCUMENT')->exists());
+        $this->assertSame([], Livewire::actingAs($admin)->test(DocumentCreate::class)->get('draftOptions'));
+
+        // A used draft is refused even when submitted directly.
+        $input = ['doc_type' => 'COOPERATION', 'drafting_review_id' => $draft->id, 'expiry_date_na' => '1'];
+        $this->assertThrows(
+            fn () => app(\App\Actions\Agreements\CreateAgreement::class)->execute($input, $admin),
+            \Illuminate\Validation\ValidationException::class,
+        );
+
+        $this->actingAs($admin);
+        $this->get('/drafting')->assertSee('Dipakai di dokumen')->assertSee(route('documents.show', ['document' => $document->uuid]));
+        $this->get('/documents/'.$draft->uuid)->assertSee('Dipakai di dokumen')->assertSee('DOC/1');
+        $this->get('/documents/'.$document->uuid)->assertSee('Dibuat dari log draft');
+
+        $plain = User::where('kode_singkatan', 'DIAZ')->firstOrFail();
+        $plain->syncRoles(['user']);
+        $this->assertSame([], Livewire::actingAs($plain->fresh())->test(DocumentCreate::class)->get('draftOptions'));
+        $this->actingAs($plain->fresh())->get('/documents/'.$document->uuid)->assertDontSee('Dibuat dari log draft');
+    }
+
+    public function test_a_log_draft_keeps_its_own_number(): void
+    {
+        $admin = User::where('kode_singkatan', 'FJR')->firstOrFail();
+        $draft = Agreement::create(['doc_type' => 'DRAFTING_REVIEW', 'created_by_user_id' => $admin->id, 'created_by_code' => 'FJR', 'created_by_log' => 'FJR', 'department' => 'HC', 'customer' => 'PT Draf', 'document_number' => 'DR/7', 'product_description' => 'Produk']);
+
+        app(\App\Actions\Agreements\CreateAgreement::class)->execute(['doc_type' => 'COOPERATION', 'drafting_review_id' => $draft->id, 'document_number' => 'DOC/2'], $admin);
+
+        $this->assertSame('DR/7', $draft->fresh()->document_number);
+    }
+
     public function test_only_two_roles_superadmin_and_admin_with_create_account_restricted_to_superadmin(): void
     {
         $itd = User::where('kode_singkatan', 'ITD')->firstOrFail();

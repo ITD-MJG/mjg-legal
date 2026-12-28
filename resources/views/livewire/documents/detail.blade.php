@@ -60,6 +60,12 @@
                         @endif
                     </div>
                 </div>
+                @if ($linkedRecord)
+                    <div class="md:col-span-2">
+                        <div class="text-xs text-muted-foreground">{{ $docType === 'DRAFTING_REVIEW' ? 'Dipakai di dokumen' : 'Dibuat dari log draft' }}</div>
+                        <a href="{{ route('documents.show', ['document' => $linkedRecord->uuid]) }}" class="break-words font-medium underline">{{ $linkedRecord->label() }}</a>
+                    </div>
+                @endif
                 @if ($parentAgreement)
                     <div class="md:col-span-2">
                         <div class="text-xs text-muted-foreground">Perjanjian induk</div>

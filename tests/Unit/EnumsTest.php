@@ -138,6 +138,7 @@ class EnumsTest extends TestCase
             'ADD_NOTE',
             'UPDATE_DATES',
             'FILL_DOC_NO',
+            'USED_BY_DOCUMENT',
             'STATUS_PENGAJUAN',
             'STATUS_BERJALAN',
             'STATUS_SELESAI',

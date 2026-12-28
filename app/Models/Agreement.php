@@ -7,6 +7,7 @@ use App\Models\Concerns\RecordsActivity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Agreement extends Model
 {
@@ -24,6 +25,7 @@ class Agreement extends Model
     protected $fillable = [
         'doc_type',
         'parent_agreement_id',
+        'drafting_review_id',
         'status_proses',
         'tanggal_selesai',
         'no_urut_dokumen',
@@ -69,6 +71,7 @@ class Agreement extends Model
     {
         return [
             'parent_agreement_id' => 'integer',
+            'drafting_review_id' => 'integer',
             'no_urut_dokumen' => 'integer',
             'effective_date_na' => 'boolean',
             'expiry_date_na' => 'boolean',
@@ -102,6 +105,25 @@ class Agreement extends Model
     public function children(): HasMany
     {
         return $this->hasMany(self::class, 'parent_agreement_id');
+    }
+
+    public function draftingReview(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'drafting_review_id');
+    }
+
+    /** The document made from this drafting review. */
+    public function derivedDocument(): HasOne
+    {
+        return $this->hasOne(self::class, 'drafting_review_id');
+    }
+
+    /** How people refer to this record: its number, or its title while it has none. */
+    public function label(): string
+    {
+        $number = trim((string) $this->document_number);
+
+        return ! in_array(strtoupper($number), ['', 'N/A'], true) ? $number : ($this->document_title ?: '(tanpa nomor)');
     }
 
     public function histories(): HasMany

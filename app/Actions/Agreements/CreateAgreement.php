@@ -2,6 +2,7 @@
 
 namespace App\Actions\Agreements;
 
+use App\Enums\HistoryAction;
 use App\Enums\NotificationMilestone;
 use App\Models\Agreement;
 use App\Models\AgreementHistory;
@@ -130,13 +131,18 @@ class CreateAgreement
             $tanggalSelesai = $this->dates->parse((string) ($input['tanggal_selesai'] ?? '')) ?? date('Y-m-d');
         }
 
+        $draftId = $docType === DocumentType::DRAFTING_REVIEW ? 0 : (int) ($input['drafting_review_id'] ?? 0);
+
         $agreement = DB::transaction(function () use (
             $docType, $status, $tanggalSelesai, $noUrut, $department, $companyName, $documentTitle,
             $documentNumber, $issuedBy, $principalName, $customer, $productDescription, $serialNumber,
             $effectiveDate, $effectiveNa, $expiryDate, $expiryNa, $finalNote, $user, $userCode,
-            $createdByStamp, $draftingPayload, $rawNote, $tanggalInput, $file
+            $createdByStamp, $draftingPayload, $rawNote, $tanggalInput, $file, $draftId
         ): Agreement {
+            $draft = $draftId > 0 ? $this->lockAvailableDraft($draftId, $user) : null;
+
             $agreement = Agreement::create(array_merge([
+                'drafting_review_id' => $draft?->id,
                 'doc_type' => $docType,
                 'status_proses' => $status,
                 'tanggal_selesai' => $tanggalSelesai,
@@ -181,6 +187,10 @@ class CreateAgreement
 
             app(StatusWorkflow::class)->advance($agreement, [], $user, $file !== null);
 
+            if ($draft !== null) {
+                $this->completeDraft($draft, $agreement, $user);
+            }
+
             return $agreement;
         });
 
@@ -196,6 +206,54 @@ class CreateAgreement
         }
 
         return $agreement;
+    }
+
+    private function lockAvailableDraft(int $draftId, User $user): Agreement
+    {
+        $draft = Agreement::lockForUpdate()->find($draftId);
+
+        if ($draft === null
+            || $draft->doc_type !== DocumentType::DRAFTING_REVIEW
+            || ! $user->can('view', $draft)
+            || $draft->status_proses === 'CANCELED'
+            || $draft->derivedDocument()->exists()) {
+            throw ValidationException::withMessages([
+                'drafting_review_id' => ['Log draft yang dipilih tidak tersedia.'],
+            ]);
+        }
+
+        return $draft;
+    }
+
+    /** Closes the drafting review a document was made from. Its content stays as the drafter left it. */
+    private function completeDraft(Agreement $draft, Agreement $document, User $user): void
+    {
+        $today = date('Y-m-d');
+        $changes = [];
+        $message = 'Dipakai sebagai dasar dokumen '.$document->label().'.';
+
+        $number = trim((string) $document->document_number);
+        if (trim((string) $draft->document_number) === '' && ! in_array(strtoupper($number), ['', 'N/A'], true)) {
+            $changes['document_number'] = $number;
+            $message .= ' Nomor dokumen diisi: '.$number.'.';
+        }
+
+        if ($draft->status_proses !== 'SELESAI') {
+            $changes['status_proses'] = 'SELESAI';
+            $changes['tanggal_selesai'] = $today;
+            $message .= ' Status menjadi [Selesai].';
+        }
+
+        $draft->update($changes);
+
+        AgreementHistory::create([
+            'agreement_id' => $draft->id,
+            'user_id' => $user->id,
+            'kode_singkatan' => strtoupper((string) $user->kode_singkatan),
+            'tanggal_input' => $today,
+            'catatan' => $message,
+            'aksi' => HistoryAction::USED_BY_DOCUMENT->value,
+        ]);
     }
 
     private function parseOptionalDate(array $input, string $field, string $naField): array

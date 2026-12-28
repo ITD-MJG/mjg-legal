@@ -33,6 +33,11 @@ class Create extends Component
     use ValidatesAgreementRequests;
     use WithFileUploads;
 
+    public mixed $drafting_review_id = '';
+
+    /** @var array<int, string> Drafting reviews a document can still be made from. */
+    public array $draftOptions = [];
+
     public function mount(): void
     {
         $user = $this->currentUser();
@@ -74,6 +79,10 @@ class Create extends Component
             ? $catalog->parentOptions()
             : [];
 
+        $this->draftOptions = ! $this->isDraftingPage() && $user->can('viewAnyDrafting', Agreement::class)
+            ? $this->availableDrafts()
+            : [];
+
         $today = now()->format('d/m/Y');
 
         $this->doc_type = $selectedDocType;
@@ -83,6 +92,42 @@ class Create extends Component
         $this->status_proses = 'PENGAJUAN';
         $this->serial_number = 'N/A';
         $this->effective_date = $today;
+    }
+
+    /** Copies the chosen drafting review into the form; the user then changes what differs. */
+    public function updatedDraftingReviewId(mixed $value): void
+    {
+        if (! isset($this->draftOptions[(int) $value])) {
+            $this->drafting_review_id = '';
+
+            return;
+        }
+
+        $draft = Agreement::findOrFail((int) $value);
+        foreach (['company_name', 'document_title', 'document_number', 'issued_by', 'principal_name', 'customer', 'product_description'] as $field) {
+            $this->{$field} = (string) $draft->{$field};
+        }
+        $this->serial_number = $draft->serial_number ?: 'N/A';
+        $this->note = strtoupper((string) $draft->note) === 'N/A' ? '' : (string) $draft->note;
+        if ((string) $draft->department !== '') {
+            $this->department = $draft->department;
+        }
+    }
+
+    /** @return array<int, string> */
+    private function availableDrafts(): array
+    {
+        return Agreement::where('doc_type', DocumentType::DRAFTING_REVIEW)
+            ->where('status_proses', '!=', 'CANCELED')
+            ->whereDoesntHave('derivedDocument')
+            ->latest('id')
+            ->get(['id', 'document_number', 'document_title', 'customer', 'product_description'])
+            ->mapWithKeys(fn (Agreement $draft): array => [$draft->id => implode(' - ', array_filter([
+                $draft->label(),
+                $draft->customer,
+                str($draft->product_description)->limit(60)->toString(),
+            ]))])
+            ->all();
     }
 
     protected function isDraftingPage(): bool
@@ -100,6 +145,9 @@ class Create extends Component
         }
 
         $payload = $this->buildAgreementPayload();
+        if ($this->drafting_review_id !== '') {
+            $payload['drafting_review_id'] = $this->drafting_review_id;
+        }
         $file = $this->file_dokumen;
         if ($file !== null) {
             $payload['file_dokumen'] = $file;

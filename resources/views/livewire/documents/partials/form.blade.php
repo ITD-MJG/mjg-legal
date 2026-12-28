@@ -37,7 +37,7 @@
                 <div class="space-y-1" role="group">
                     <label for="company_name">Perusahaan</label>
                     {{-- basecoat owns this markup after init, hence wire:ignore. Typing empties the hidden value, so leaving without picking restores the last choice. --}}
-                    <div class="combobox w-full" data-auto-highlight="true" wire:ignore x-data
+                    <div class="combobox w-full" data-auto-highlight="true" wire:key="company-{{ $drafting_review_id ?? '' }}" wire:ignore x-data
                         x-on:change="if ($event.detail) $wire.set('company_name', $event.detail.value)"
                         x-on:focusout="
                             if ($el.contains($event.relatedTarget) || $el.querySelector('input[type=hidden]').value) return;
