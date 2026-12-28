@@ -32,7 +32,6 @@ use App\Livewire\Settings\Roles\Create as SettingsRoleCreate;
 use App\Livewire\Settings\Roles\Edit as SettingsRoleEdit;
 use App\Livewire\Settings\Roles\Index as SettingsRoleIndex;
 use App\Livewire\Settings\Roles\Show as SettingsRoleShow;
-use App\Livewire\Settings\Users\Create as SettingsUserCreate;
 use App\Livewire\Settings\Users\Edit as SettingsUserEdit;
 use App\Livewire\Settings\Users\Index as SettingsUserIndex;
 use App\Livewire\Settings\Users\Show as SettingsUserShow;
@@ -82,7 +81,6 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('settings')->name('settings.')->group(function () {
         Route::get('/users', SettingsUserIndex::class)->name('users.index');
-        Route::get('/users/create', SettingsUserCreate::class)->name('users.create');
         Route::get('/users/{user}', SettingsUserShow::class)->name('users.show');
         Route::get('/users/{user}/edit', SettingsUserEdit::class)->name('users.edit');
 

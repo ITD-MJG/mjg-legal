@@ -8,7 +8,7 @@
             <h1 class="text-2xl font-semibold tracking-tight">Pengguna</h1>
         </div>
         @can('create-users')
-            <a href="{{ route('settings.users.create') }}" class="btn">+ Tambah pengguna</a>
+            <button type="button" class="btn" onclick="document.getElementById('create-user-dialog').showModal()">+ Tambah pengguna</button>
         @endcan
     </div>
 
@@ -158,4 +158,8 @@
             <x-table-pagination :paginator="$paginator" :per-page="$perPage" />
         </div>
     </section>
+
+    @can('create-users')
+        <livewire:settings.users.create />
+    @endcan
 </div>

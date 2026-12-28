@@ -90,7 +90,6 @@ class StackRemovalTest extends TestCase
             'notifications.index',
             'smtp.settings',
             'settings.users.index',
-            'settings.users.create',
             'settings.users.show',
             'settings.users.edit',
             'settings.roles.index',

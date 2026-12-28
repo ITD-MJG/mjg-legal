@@ -6,13 +6,9 @@ use App\Livewire\Concerns\InteractsWithUserManagement;
 use App\Models\User;
 use App\Support\Toast;
 use Illuminate\Validation\Rule;
-use Livewire\Attributes\Layout;
-use Livewire\Attributes\Title;
 use Livewire\Component;
 use Spatie\Permission\PermissionRegistrar;
 
-#[Layout('components.layouts.app')]
-#[Title('Tambah pengguna')]
 class Create extends Component
 {
     use InteractsWithUserManagement;
@@ -33,9 +29,14 @@ class Create extends Component
             return;
         }
 
-        $roles = $this->roleOptions();
-        $names = array_column($roles, 'name');
-        $this->role = in_array('user', $names, true) ? 'user' : (string) ($names[0] ?? '');
+        $this->role = $this->defaultRole();
+    }
+
+    public function resetForm(): void
+    {
+        $this->reset();
+        $this->resetValidation();
+        $this->role = $this->defaultRole();
     }
 
     public function save(): void
@@ -73,7 +74,7 @@ class Create extends Component
         app(PermissionRegistrar::class)->forgetCachedPermissions();
         Toast::success('Pengguna berhasil ditambahkan dengan kata sandi bawaan '.User::DEFAULT_PASSWORD);
 
-        $this->redirectRoute('settings.users.show', ['user' => $user->uuid]);
+        $this->redirectRoute('settings.users.index');
     }
 
     public function render()
@@ -81,6 +82,13 @@ class Create extends Component
         return view('livewire.settings.users.create', [
             'roles' => $this->roleOptions(),
         ]);
+    }
+
+    private function defaultRole(): string
+    {
+        $names = array_column($this->roleOptions(), 'name');
+
+        return in_array('user', $names, true) ? 'user' : (string) ($names[0] ?? '');
     }
 
     private function legacyRole(string $roleName): string

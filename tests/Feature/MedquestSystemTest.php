@@ -138,9 +138,7 @@ class MedquestSystemTest extends TestCase
         $this->get('/settings/users')
             ->assertOk()
             ->assertSeeLivewire(UsersIndex::class)
-            ->assertSee('Pengguna');
-        $this->get('/settings/users/create')
-            ->assertOk()
+            ->assertSee('Pengguna')
             ->assertSeeLivewire(UsersCreate::class)
             ->assertSee('Tambah pengguna');
         $this->get('/settings/users/'.$superadmin->uuid)

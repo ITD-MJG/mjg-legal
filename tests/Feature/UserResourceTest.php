@@ -85,7 +85,6 @@ class UserResourceTest extends TestCase
     public function test_guest_and_regular_admin_cannot_access_user_resource(): void
     {
         $this->get('/settings/users')->assertRedirect('/login');
-        $this->get('/settings/users/create')->assertRedirect('/login');
 
         $admin = $this->user('admin');
         $target = $this->user('user', ['kode_singkatan' => 'TGTA']);
@@ -94,8 +93,6 @@ class UserResourceTest extends TestCase
             ->assertRedirect(route('documents.index'));
         $this->assertSame('Akses ditolak. Anda tidak memiliki izin mengelola pengguna.', $this->lastToast()['description'] ?? null);
 
-        $this->actingAs($admin)->get('/settings/users/create')
-            ->assertRedirect(route('documents.index'));
         $this->actingAs($admin)->get('/settings/users/'.$target->uuid)
             ->assertRedirect(route('documents.index'));
         $this->actingAs($admin)->get('/settings/users/'.$target->uuid.'/edit')
@@ -189,7 +186,7 @@ class UserResourceTest extends TestCase
         $permission = Permission::findByName('view-any-email-notifications', 'web');
         $auditor->syncPermissions([$permission->name]);
 
-        $this->actingAs($superadmin)->get('/settings/users/create')
+        $this->actingAs($superadmin)->get('/settings/users')
             ->assertOk()
             ->assertSeeLivewire(UsersCreate::class)
             ->assertSee('Tambah pengguna');
@@ -201,7 +198,7 @@ class UserResourceTest extends TestCase
         $component->call('save');
 
         $created = User::where('kode_singkatan', 'DWI1')->firstOrFail();
-        $component->assertRedirect(route('settings.users.show', ['user' => $created->uuid]));
+        $component->assertRedirect(route('settings.users.index'));
         $this->assertSame('dewi@example.test', $created->email);
         $this->assertSame('LEGAL', $created->departemen_default);
         $this->assertSame('approved', $created->status);
