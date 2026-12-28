@@ -34,7 +34,7 @@
                                 $ariaSort = $activeSort ? ($dir === 'desc' ? 'descending' : 'ascending') : 'none';
                             @endphp
                             <th
-                                class="{{ $column === 'document_number' ? 'w-[140px]' : ($column === 'department' ? 'w-[100px]' : ($column === 'status' ? 'w-[90px]' : (in_array($column, ['created', 'effective'], true) ? 'w-[96px]' : ($column === 'expiry' ? 'w-[112px]' : '')))) }} px-2 py-3 font-medium {{ ['detail' => 'hidden sm:table-cell', 'department' => 'hidden md:table-cell', 'status' => 'hidden md:table-cell', 'created' => 'hidden text-center xl:table-cell', 'effective' => 'hidden xl:table-cell'][$column] ?? '' }}"
+                                class="{{ $column === 'document_number' ? 'w-[140px] 2xl:w-[18%]' : ($column === 'department' ? 'w-[100px]' : ($column === 'status' ? 'w-[90px]' : (in_array($column, ['created', 'effective'], true) ? 'w-[96px]' : ($column === 'expiry' ? 'w-[112px]' : '')))) }} px-2 py-3 font-medium {{ ['detail' => 'hidden sm:table-cell', 'department' => 'hidden md:table-cell', 'status' => 'hidden md:table-cell', 'created' => 'hidden text-center xl:table-cell', 'effective' => 'hidden xl:table-cell'][$column] ?? '' }}"
                                 data-column="{{ $column }}"
                                 aria-sort="{{ $ariaSort }}"
                                 x-show="cols.{{ $column }} !== false"
@@ -55,7 +55,7 @@
                                 </button>
                             </th>
                         @endforeach
-                        <th class="sticky right-0 z-10 w-12 border-l xl:w-[220px] bg-muted px-2 py-3 font-medium">Aksi</th>
+                        <th class="sticky right-0 z-10 w-12 border-l xl:w-[120px] 2xl:w-[220px] bg-muted px-2 py-3 font-medium">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -84,7 +84,7 @@
                                 >
                             </td>
                             <td class="whitespace-normal px-2 py-3 align-top">
-                                <div class="font-medium break-words">{{ ($row['document_number'] ?? '') !== '' ? $row['document_number'] : '(Tanpa nomor dokumen)' }}</div>
+                                <div class="font-medium break-words max-sm:wrap-anywhere">{{ ($row['document_number'] ?? '') !== '' ? $row['document_number'] : '(Tanpa nomor dokumen)' }}</div>
                                 <div class="text-xs text-muted-foreground sm:hidden">{{ ($row['customer'] ?? '') !== '' ? $row['customer'] : ($row['document_title'] ?? '') }}</div>
                                 @if (! empty($row['parent_doc']))
                                     <div class="text-xs text-muted-foreground">Induk: {{ $row['parent_doc']['document_number'] ?? '' }}</div>
@@ -102,8 +102,8 @@
                             </td>
                             <td class="whitespace-nowrap hidden px-2 py-3 text-center align-top xl:table-cell" x-show="cols.created">{{ $row['created_date'] ?? '' }}</td>
                             <td class="hidden whitespace-nowrap px-2 py-3 align-top xl:table-cell" x-show="cols.effective">{{ $row['effective_formatted'] ?? '' }}</td>
-                            <td class="whitespace-nowrap px-2 py-3 align-top">
-                                <div>{{ $row['expiry_formatted'] ?? '' }}</div>
+                            <td class="whitespace-normal px-2 py-3 align-top 2xl:whitespace-nowrap">
+                                <div class="whitespace-nowrap">{{ $row['expiry_formatted'] ?? '' }}</div>
                                 @if (! empty($row['expiry_info']['label']))
                                     <div class="text-xs {{ $expiryLabelClass }}">{{ $row['expiry_info']['label'] }}</div>
                                 @endif
@@ -117,9 +117,9 @@
                                         $canFill = $permissions['canFillDocumentNumber'] ?? false;
                                         $deleteClick = "\$dispatch('confirm-delete', { message: 'Hapus dokumen ini? Tindakan ini tidak dapat dibatalkan.', action: () => \$wire.deleteAgreement('{$row['uuid']}') })";
                                     @endphp
-                                    <a href="{{ $showUrl }}" class="btn hidden xl:inline-flex" data-variant="outline" data-size="sm">Lihat</a>
-                                    <a href="{{ $editUrl }}" class="btn hidden xl:inline-flex" data-variant="primary" data-size="sm">Ubah</a>
-                                    <button type="button" class="btn hidden xl:inline-flex" data-variant="destructive" data-size="sm" x-on:click="{{ $deleteClick }}">Hapus</button>
+                                    <a href="{{ $showUrl }}" class="btn hidden xl:inline-flex" data-variant="outline" data-size="sm" title="Lihat"><x-heroicon name="eye" class="size-4 2xl:hidden" /><span class="sr-only 2xl:not-sr-only">Lihat</span></a>
+                                    <a href="{{ $editUrl }}" class="btn hidden xl:inline-flex" data-variant="primary" data-size="sm" title="Ubah"><x-heroicon name="pencil-square" class="size-4 2xl:hidden" /><span class="sr-only 2xl:not-sr-only">Ubah</span></a>
+                                    <button type="button" class="btn hidden xl:inline-flex" data-variant="destructive" data-size="sm" x-on:click="{{ $deleteClick }}" title="Hapus"><x-heroicon name="trash" class="size-4 2xl:hidden" /><span class="sr-only 2xl:not-sr-only">Hapus</span></button>
                                     <x-row-menu :id="'document-menu-'.$row['uuid']" :class="$isDraft || $canFill ? '' : 'xl:hidden'">
                                         <a href="{{ $showUrl }}" class="btn xl:hidden" data-variant="ghost" data-size="sm">Lihat</a>
                                         <a href="{{ $editUrl }}" class="btn xl:hidden" data-variant="ghost" data-size="sm">Ubah</a>

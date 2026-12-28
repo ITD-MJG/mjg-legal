@@ -165,7 +165,7 @@
 
         <main class="min-h-svh min-w-0 bg-muted/20">
             <header class="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-                <div class="mx-auto flex h-14 w-full max-w-[1600px] items-center gap-2 pl-4 pr-2 lg:pl-6 lg:pr-2">
+                <div class="flex h-14 w-full items-center gap-2 pl-4 pr-2 lg:pl-6 lg:pr-2">
                     <button type="button" class="btn lg:hidden" data-variant="ghost" data-size="icon-sm" aria-label="Buka atau tutup bilah samping" aria-controls="sidebar" aria-expanded="true" onclick="document.getElementById('sidebar')?.toggle()">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /></svg>
                     </button>
@@ -223,7 +223,7 @@
                 </div>
             </header>
 
-            <div class="mx-auto w-full max-w-[1600px] space-y-5 p-4 lg:p-6">
+            <div class="w-full space-y-5 p-4 lg:p-6">
                 <x-toaster />
                 {{ $slot }}
             </div>
