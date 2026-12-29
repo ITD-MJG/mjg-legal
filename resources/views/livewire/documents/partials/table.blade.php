@@ -101,10 +101,10 @@
                             <td class="hidden whitespace-nowrap px-2 py-3 align-top md:table-cell" x-show="cols.status">
                                 {{ $row['status_label'] ?? '' }}
                             </td>
-                            <td class="whitespace-nowrap hidden px-2 py-3 text-center align-top xl:table-cell" x-show="cols.created">{{ $row['created_date'] ?? '' }}</td>
-                            <td class="hidden whitespace-nowrap px-2 py-3 align-top xl:table-cell" x-show="cols.effective">{{ $row['effective_formatted'] ?? '' }}</td>
+                            <td class="whitespace-nowrap hidden px-2 py-3 text-center align-top xl:table-cell" x-show="cols.created">{{ strtoupper($row['created_date'] ?? '') }}</td>
+                            <td class="hidden whitespace-nowrap px-2 py-3 align-top xl:table-cell" x-show="cols.effective">{{ strtoupper($row['effective_formatted'] ?? '') }}</td>
                             <td class="whitespace-normal px-2 py-3 align-top 2xl:whitespace-nowrap">
-                                <div class="whitespace-nowrap">{{ $row['expiry_formatted'] ?? '' }}</div>
+                                <div class="whitespace-nowrap">{{ strtoupper($row['expiry_formatted'] ?? '') }}</div>
                                 @if (! empty($row['expiry_info']['label']))
                                     <div class="text-xs {{ $expiryLabelClass }}">{{ $row['expiry_info']['label'] }}</div>
                                 @endif
