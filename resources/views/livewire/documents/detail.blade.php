@@ -16,9 +16,9 @@
             </div>
             <div class="flex gap-2 print:hidden">
                 @can(($agr['doc_type'] ?? '') === 'DRAFTING_REVIEW' ? 'edit-drafting-reviews' : 'edit-agreements')
-                    <a href="{{ route('documents.edit', ['document' => $uuid]) }}" class="btn" data-variant="outline">Ubah</a>
+                    <a href="{{ route('documents.edit', ['document' => $uuid]) }}" class="btn" data-variant="primary">Ubah</a>
                 @endcan
-                <button type="button" class="btn" data-variant="outline" onclick="window.print()">Cetak</button>
+                <button type="button" class="btn" data-variant="secondary" onclick="window.print()">Cetak</button>
             </div>
         </div>
     </div>
