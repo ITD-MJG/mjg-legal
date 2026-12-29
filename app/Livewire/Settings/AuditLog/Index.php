@@ -6,6 +6,7 @@ use App\Livewire\Concerns\InteractsWithSettingsAccess;
 use App\Livewire\Concerns\PaginatesRows;
 use App\Models\User;
 use App\Support\Audit;
+use App\Support\PerPage;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -70,14 +71,14 @@ class Index extends Component
     {
         $this->sort = in_array($this->sort, self::SORTABLE, true) ? $this->sort : 'created_at';
         $this->dir = $this->dir === 'asc' ? 'asc' : 'desc';
-        $this->perPage = in_array($this->perPage, [15, 25, 50, 100], true) ? $this->perPage : 15;
+        $this->perPage = PerPage::normalize($this->perPage);
 
         $q = trim($this->q);
         $subject = collect(array_keys(Audit::SUBJECTS))
             ->first(fn (string $class) => class_basename($class) === $this->type);
 
         // The log only grows, so filter, sort and page in the database.
-        $paginator = Activity::query()
+        $query = Activity::query()
             ->with('causer')
             ->when(! $this->currentSettingsUser()?->isStrictSuperadmin(), fn (Builder $query) => $query->whereRaw('1 = 0'))
             ->when($q !== '', fn (Builder $query) => $query->where(fn (Builder $inner) => $inner
@@ -88,8 +89,10 @@ class Index extends Component
             ->when($this->event !== '', fn (Builder $query) => $query->where('event', $this->event))
             ->when($subject, fn (Builder $query) => $query->where('subject_type', $subject))
             ->orderBy($this->sort, $this->dir)
-            ->orderBy('id', $this->dir)
-            ->paginate($this->perPage);
+            ->orderBy('id', $this->dir);
+
+        $size = PerPage::size($this->perPage, (clone $query)->count());
+        $paginator = $query->paginate($size);
 
         return view('livewire.settings.audit-log.index', ['paginator' => $paginator]);
     }
