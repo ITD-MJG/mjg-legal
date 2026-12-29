@@ -912,7 +912,7 @@ class AgreementRoutesTest extends TestCase
         $this->assertSame('BERJALAN', $drafting->fresh()->status_proses);
     }
 
-    public function test_non_default_per_page_is_preserved_in_listing_redirects_and_page_urls(): void
+    public function test_per_page_is_not_exposed_in_listing_redirects_or_page_urls(): void
     {
         $admin = $this->user('admin');
         $agreement = $this->agreement($admin, [
@@ -925,10 +925,10 @@ class AgreementRoutesTest extends TestCase
         $component = Livewire::actingAs($admin)
             ->withQueryParams(['perPage' => 25, 'p' => 2, 'dept' => 'MHO'])
             ->test(DocumentsIndex::class)
-            ->assertSet('perPage', 25)
+            ->assertSet('perPage', 10)
             ->assertSet('page', 2);
 
-        $this->assertStringContainsString('perPage=25', $component->instance()->pageUrl(3));
+        $this->assertStringNotContainsString('perPage=', $component->instance()->pageUrl(3));
         $component->call('storeNote', $agreement->uuid, [
             'catatan_baru' => 'Per page note',
             'tanggal_input' => '20/03/2026',
@@ -941,25 +941,20 @@ class AgreementRoutesTest extends TestCase
             'sort' => 'default',
             'dir' => 'asc',
             'p' => 2,
-            'perPage' => 25,
         ]));
     }
 
-    public function test_per_page_is_clamped_for_query_state_urls_and_updates(): void
+    public function test_per_page_is_clamped_and_not_exposed_in_urls(): void
     {
         $admin = $this->user('admin');
 
-        foreach ([0 => 0, -5 => 10, 500 => 10] as $input => $expected) {
+        foreach ([0, -5, 500] as $input) {
             $component = Livewire::actingAs($admin)
                 ->withQueryParams(['perPage' => $input])
                 ->test(DocumentsIndex::class)
-                ->assertSet('perPage', $expected);
+                ->assertSet('perPage', 10);
 
-            if ($expected === 10) {
-                $this->assertStringNotContainsString('perPage=', $component->instance()->pageUrl(2));
-            } else {
-                $this->assertStringContainsString('perPage='.$expected, $component->instance()->pageUrl(2));
-            }
+            $this->assertStringNotContainsString('perPage=', $component->instance()->pageUrl(2));
         }
 
         $component = Livewire::actingAs($admin)->test(DocumentsIndex::class);

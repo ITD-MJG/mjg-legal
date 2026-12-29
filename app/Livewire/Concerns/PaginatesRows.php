@@ -4,14 +4,12 @@ namespace App\Livewire\Concerns;
 
 use App\Support\PerPage;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Livewire\Attributes\Url;
 use Livewire\WithPagination;
 
 trait PaginatesRows
 {
     use WithPagination;
 
-    #[Url(as: 'perPage', except: PerPage::DEFAULT)]
     public int $perPage = PerPage::DEFAULT;
 
     public function updatedPerPage(): void

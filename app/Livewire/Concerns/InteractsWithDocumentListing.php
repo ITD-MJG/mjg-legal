@@ -78,7 +78,6 @@ trait InteractsWithDocumentListing
     #[Url(as: 'pending_docno', except: '')]
     public string $pending_docno = '';
 
-    #[Url(as: 'perPage', except: PerPage::DEFAULT)]
     public int $perPage = PerPage::DEFAULT;
 
     #[Url(as: 'p', except: 1)]
@@ -602,11 +601,6 @@ trait InteractsWithDocumentListing
             'pending_docno' => $this->pending_docno,
             'p' => $this->page,
         ];
-
-        $perPage = AgreementQuery::clampPerPage($this->perPage);
-        if ($perPage !== PerPage::DEFAULT) {
-            $params['perPage'] = $perPage;
-        }
 
         return $params;
     }
