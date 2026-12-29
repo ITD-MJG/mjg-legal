@@ -97,9 +97,9 @@
                                 <td class="whitespace-nowrap p-3 align-top">
                                     {{ $row['status_label'] ?? '' }}
                                 </td>
-                                <td class="whitespace-nowrap p-3 align-top">{{ $row['effective_formatted'] ?? '' }}</td>
+                                <td class="whitespace-nowrap p-3 align-top">{{ strtoupper($row['effective_formatted'] ?? '') }}</td>
                                 <td class="whitespace-nowrap p-3 align-top">
-                                    <div>{{ $row['expiry_formatted'] ?? '' }}</div>
+                                    <div>{{ strtoupper($row['expiry_formatted'] ?? '') }}</div>
                                     <div class="text-xs font-medium text-amber-700 dark:text-amber-400">{{ $row['expiry_info']['label'] ?? '' }}</div>
                                 </td>
                                 <td class="cursor-default whitespace-nowrap p-3 align-top" data-no-row-click>
@@ -176,7 +176,7 @@
                         @forelse ($emailLogs as $log)
                             <tr wire:key="email-log-{{ $log['id'] }}" class="border-b align-top last:border-0">
                                 <td class="whitespace-normal p-3 align-top">@php($sentAt = strtotime((string) ($log['sent_at'] ?? $log['created_at'] ?? '')))
-                                    {{ $sentAt ? \App\Services\Agreements\DateFormatter::human($sentAt).date(' H:i', $sentAt) : '' }}</td>
+                                    {{ $sentAt ? strtoupper(\App\Services\Agreements\DateFormatter::human($sentAt)).date(' H:i', $sentAt) : '' }}</td>
                                 <td class="whitespace-normal p-3 align-top">
                                     <a href="{{ route('documents.show', ['document' => $log['agreement_uuid'] ?? $log['agreement_id']]) }}" class="underline">{{ $log['document_number'] ?? $log['agreement_id'] }}</a>
                                     <div class="text-xs text-muted-foreground">{{ $log['customer'] ?? '' }}</div>
