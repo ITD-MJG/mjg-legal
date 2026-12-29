@@ -59,6 +59,7 @@ class AgreementPresenter
             $row['org_code'] = $companyCodes[$row['company_name'] ?? ''] ?? $row['department'] ?? '';
             $createdAt = empty($row['created_at']) ? null : Carbon::parse($row['created_at']);
             $row['created_date'] = $createdAt ? DateFormatter::human($createdAt->getTimestamp()) : '';
+            $row['requested_formatted'] = strtoupper($this->dates->formatOptional($row['requested_date'] ?? null, '-'));
             $row['effective_formatted'] = $this->dates->format(
                 $row['effective_date'] ?? null,
                 ! empty($row['effective_date_na'])
