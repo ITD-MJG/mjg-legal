@@ -13,6 +13,7 @@ use App\Services\Agreements\AgreementQuery;
 use App\Services\DraftingReview\DraftingCatalog;
 use App\Services\Notifications\DeadlineScanner;
 use App\Services\Notifications\NotificationDispatcher;
+use App\Support\PerPage;
 use App\Support\Toast;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
@@ -58,8 +59,8 @@ class Index extends Component
     #[Url(except: 'asc')]
     public string $dir = 'asc';
 
-    #[Url(except: 15)]
-    public int $perPage = 15;
+    #[Url(except: PerPage::DEFAULT)]
+    public int $perPage = PerPage::DEFAULT;
 
     #[Url(as: 'log_q', except: '')]
     public string $logQ = '';
@@ -76,8 +77,8 @@ class Index extends Component
     #[Url(as: 'log_dir', except: 'desc')]
     public string $logDir = 'desc';
 
-    #[Url(as: 'log_per_page', except: 15)]
-    public int $logPerPage = 15;
+    #[Url(as: 'log_per_page', except: PerPage::DEFAULT)]
+    public int $logPerPage = PerPage::DEFAULT;
 
     public ?string $previewSubject = null;
 
@@ -332,12 +333,12 @@ class Index extends Component
         if (! $user || ! $user->can('view-any-email-notifications')) {
             return view('livewire.notifications.index', [
                 'upcomingH' => [],
-                'deadlinePaginator' => new LengthAwarePaginator([], 0, 15),
+                'deadlinePaginator' => new LengthAwarePaginator([], 0, PerPage::DEFAULT),
                 'departments' => [],
                 'companyOptions' => [],
                 'documentTypes' => [],
                 'emailLogs' => [],
-                'logPaginator' => new LengthAwarePaginator([], 0, 15),
+                'logPaginator' => new LengthAwarePaginator([], 0, PerPage::DEFAULT),
                 'logTypes' => [],
                 'smtpStatus' => [],
                 'canRunScan' => false,
@@ -399,7 +400,9 @@ class Index extends Component
             ->values();
 
         $page = $this->clampPage('p', $rows->count(), $this->perPage);
-        $pageRows = $rows->forPage($page, $this->perPage)->values()->all();
+        $pageRows = $this->perPage === PerPage::ALL
+            ? $rows->all()
+            : $rows->forPage($page, $this->perPage)->values()->all();
 
         $meta = in_array(DocumentType::DRAFTING_REVIEW, $user->allowedDocTypes(), true)
             ? app(DraftingCatalog::class)->docMapAndSuggestions($pageRows)
@@ -412,7 +415,7 @@ class Index extends Component
         );
 
         return [
-            'paginator' => new LengthAwarePaginator($presented, $rows->count(), $this->perPage, $page, ['pageName' => 'p']),
+            'paginator' => new LengthAwarePaginator($presented, $rows->count(), PerPage::size($this->perPage, $rows->count()), $page, ['pageName' => 'p']),
             'companies' => $companies,
         ];
     }
@@ -442,11 +445,14 @@ class Index extends Component
 
         $total = (clone $query)->count();
         $page = $this->clampPage('logs', $total, $this->logPerPage);
-        $rows = $query
+        $query
             ->select('e.*', 'a.uuid as agreement_uuid', 'a.department', 'a.customer', 'a.document_title', 'a.document_number', 'a.expiry_date')
             ->orderBy(self::LOG_SORTS[$this->logSort] ?? 'e.sent_at', $this->logDir === 'asc' ? 'asc' : 'desc')
-            ->orderByDesc('e.id')
-            ->forPage($page, $this->logPerPage)
+            ->orderByDesc('e.id');
+        if ($this->logPerPage !== PerPage::ALL) {
+            $query->forPage($page, $this->logPerPage);
+        }
+        $rows = $query
             ->get()
             ->map(function ($r) use ($user) {
                 $row = (array) $r;
@@ -458,19 +464,19 @@ class Index extends Component
             })->all();
 
         return [
-            'paginator' => new LengthAwarePaginator($rows, $total, $this->logPerPage, $page, ['pageName' => 'logs']),
+            'paginator' => new LengthAwarePaginator($rows, $total, PerPage::size($this->logPerPage, $total), $page, ['pageName' => 'logs']),
             'types' => $types,
         ];
     }
 
     private function pageSize(int $size): int
     {
-        return in_array($size, [15, 25, 50, 100], true) ? $size : 15;
+        return PerPage::normalize($size);
     }
 
     private function clampPage(string $name, int $total, int $perPage): int
     {
-        $last = max(1, (int) ceil($total / $perPage));
+        $last = $perPage === PerPage::ALL ? 1 : max(1, (int) ceil($total / $perPage));
         if ($this->getPage($name) > $last) {
             $this->setPage($last, $name);
         }
@@ -487,14 +493,14 @@ class Index extends Component
             'doc_type' => $this->docType === 'ALL' ? null : $this->docType,
             'sort' => $this->sort === 'expiry' ? null : $this->sort,
             'dir' => $this->dir === 'asc' ? null : $this->dir,
-            'perPage' => $this->perPage === 15 ? null : $this->perPage,
+            'perPage' => $this->perPage === PerPage::DEFAULT ? null : $this->perPage,
             'p' => $this->getPage('p') > 1 ? $this->getPage('p') : null,
             'log_q' => $this->logQ,
             'log_read' => $this->logRead === 'all' ? null : $this->logRead,
             'log_type' => $this->logType,
             'log_sort' => $this->logSort === 'sent_at' ? null : $this->logSort,
             'log_dir' => $this->logDir === 'desc' ? null : $this->logDir,
-            'log_per_page' => $this->logPerPage === 15 ? null : $this->logPerPage,
+            'log_per_page' => $this->logPerPage === PerPage::DEFAULT ? null : $this->logPerPage,
             'logs' => $this->getPage('logs') > 1 ? $this->getPage('logs') : null,
         ], static fn ($value) => $value !== null && $value !== ''));
     }

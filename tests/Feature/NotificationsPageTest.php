@@ -73,9 +73,9 @@ class NotificationsPageTest extends TestCase
         $numbers = fn ($component) => array_column($component->viewData('upcomingH'), 'document_number');
 
         $component = Livewire::actingAs($admin)->test(NotificationsIndex::class)
-            ->assertSee('Menampilkan 1–15 dari 16 data')
+            ->assertSee('Menampilkan 1–10 dari 16 data')
             ->call('nextPage', 'p');
-        $this->assertSame(['DUE-16'], $numbers($component));
+        $this->assertSame(['DUE-11', 'DUE-12', 'DUE-13', 'DUE-14', 'DUE-15', 'DUE-16'], $numbers($component));
 
         $component->set('q', 'DUE-03');
         $this->assertSame(['DUE-03'], $numbers($component));

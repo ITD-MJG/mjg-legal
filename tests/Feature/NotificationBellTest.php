@@ -238,15 +238,15 @@ class NotificationBellTest extends TestCase
 
         $this->actingAs($admin)->get(route('notifications.all'))
             ->assertOk()
-            ->assertSee('Menampilkan 1–15 dari 16 data');
+            ->assertSee('Menampilkan 1–10 dari 16 data');
 
         Livewire::actingAs($admin)
             ->test(\App\Livewire\Notifications\All::class)
             ->call('nextPage', 'page')
-            ->assertSee('Menampilkan 16–16 dari 16 data')
+            ->assertSee('Menampilkan 11–16 dari 16 data')
             ->call('clearLog', $last->id)
             ->assertDispatched('notifications-updated')
-            ->assertSee('Menampilkan 1–15 dari 15 data')
+            ->assertSee('Menampilkan 11–15 dari 15 data')
             ->call('clearAll')
             ->assertSee('Tidak ada notifikasi');
     }
