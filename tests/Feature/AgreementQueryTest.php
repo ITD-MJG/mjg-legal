@@ -468,8 +468,8 @@ class AgreementQueryTest extends TestCase
         $this->assertSame('badge-pengajuan', $pendingRow['status_badge_class']);
         $this->assertSame('LOG OF REQUESTED DRAFTING OR REVIEW AGREEMENT AND COMPANY DOCUMENTS', $pendingRow['type_label']);
 
-        $paginated = $this->dashboard($admin, ['perPage' => 15]);
-        $this->assertSame(15, $paginated['pagination']['perPage']);
+        $paginated = $this->dashboard($admin);
+        $this->assertSame(10, $paginated['pagination']['perPage']);
         $this->assertSame(1, $paginated['pagination']['currentPage']);
         $this->assertSame(1, $paginated['pagination']['totalPages']);
         $this->assertSame(5, $paginated['pagination']['total']);
@@ -478,14 +478,16 @@ class AgreementQueryTest extends TestCase
             $this->makeAgreement(['department' => 'MHO', 'creator' => $admin]);
         }
         $page1 = $this->dashboard($admin);
-        $this->assertCount(15, $page1['agreements']);
+        $this->assertCount(10, $page1['agreements']);
         $this->assertSame(22, $page1['pagination']['total']);
-        $this->assertSame(2, $page1['pagination']['totalPages']);
+        $this->assertSame(3, $page1['pagination']['totalPages']);
         $page2 = $this->dashboard($admin, ['p' => 2]);
-        $this->assertCount(7, $page2['agreements']);
+        $this->assertCount(10, $page2['agreements']);
         $this->assertSame(2, $page2['pagination']['currentPage']);
+        $page3 = $this->dashboard($admin, ['p' => 3]);
+        $this->assertCount(2, $page3['agreements']);
         $page999 = $this->dashboard($admin, ['p' => 999]);
-        $this->assertSame(2, $page999['pagination']['currentPage']);
+        $this->assertSame(3, $page999['pagination']['currentPage']);
     }
 
     public function test_dashboard_clamps_per_page_to_safe_bounds(): void
@@ -498,17 +500,17 @@ class AgreementQueryTest extends TestCase
         $request = Request::create('/documents', 'GET');
         $query = app(AgreementQuery::class);
 
-        $zero = $query->dashboard($request, $admin, 0);
-        $this->assertSame(1, $zero['pagination']['perPage']);
-        $this->assertCount(1, $zero['agreements']);
-        $this->assertSame(3, $zero['pagination']['totalPages']);
+        $all = $query->dashboard($request, $admin, 0);
+        $this->assertSame(0, $all['pagination']['perPage']);
+        $this->assertCount(3, $all['agreements']);
+        $this->assertSame(1, $all['pagination']['totalPages']);
 
         $negative = $query->dashboard($request, $admin, -5);
-        $this->assertSame(1, $negative['pagination']['perPage']);
-        $this->assertCount(1, $negative['agreements']);
+        $this->assertSame(10, $negative['pagination']['perPage']);
+        $this->assertCount(3, $negative['agreements']);
 
         $large = $query->dashboard($request, $admin, 500);
-        $this->assertSame(100, $large['pagination']['perPage']);
+        $this->assertSame(10, $large['pagination']['perPage']);
         $this->assertCount(3, $large['agreements']);
     }
 
@@ -620,13 +622,15 @@ class AgreementQueryTest extends TestCase
         }
 
         Livewire::actingAs($admin)->test(Index::class)
-            ->assertSee('Menampilkan 1–15 dari 16 data')
+            ->assertSee('Menampilkan 1–10 dari 16 data')
             ->assertSee('Baris per halaman')
             ->call('nextPage', 'p')
-            ->assertSee('Menampilkan 16–16 dari 16 data')
+            ->assertSee('Menampilkan 11–16 dari 16 data')
             ->call('previousPage', 'p')
             ->assertSet('page', 1)
             ->set('perPage', 25)
+            ->assertSee('Menampilkan 1–16 dari 16 data')
+            ->set('perPage', 0)
             ->assertSee('Menampilkan 1–16 dari 16 data');
     }
 

@@ -1,4 +1,4 @@
-@props(['paginator', 'perPage', 'perPageOptions' => [15, 25, 50, 100], 'model' => 'perPage'])
+@props(['paginator', 'perPage', 'perPageOptions' => [5, 10, 25, 50, 0], 'model' => 'perPage'])
 
 @if ($paginator->total() > 0)
     @php
@@ -26,7 +26,7 @@
             <label for="per-page-{{ $paginator->getPageName() }}">Baris per halaman</label>
             <select id="per-page-{{ $paginator->getPageName() }}" class="input h-8 w-auto py-1 text-sm" wire:model.live="{{ $model }}">
                 @foreach ($perPageOptions as $option)
-                    <option value="{{ $option }}" @selected($perPage === $option)>{{ $option }}</option>
+                    <option value="{{ $option }}" @selected((int) $perPage === (int) $option)>{{ $option === 0 ? 'All' : $option }}</option>
                 @endforeach
             </select>
         </div>

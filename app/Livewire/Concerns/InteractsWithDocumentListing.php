@@ -19,6 +19,7 @@ use App\Services\Agreements\DateFormatter;
 use App\Services\DraftingReview\DraftingCatalog;
 use App\Services\DraftingReview\DraftingPayload;
 use App\Services\Notifications\DeadlineScanner;
+use App\Support\PerPage;
 use App\Support\PermissionPayload;
 use App\Support\Toast;
 use Illuminate\Contracts\View\View;
@@ -77,8 +78,8 @@ trait InteractsWithDocumentListing
     #[Url(as: 'pending_docno', except: '')]
     public string $pending_docno = '';
 
-    #[Url(as: 'perPage', except: 15)]
-    public int $perPage = 15;
+    #[Url(as: 'perPage', except: PerPage::DEFAULT)]
+    public int $perPage = PerPage::DEFAULT;
 
     #[Url(as: 'p', except: 1)]
     public int $page = 1;
@@ -603,7 +604,7 @@ trait InteractsWithDocumentListing
         ];
 
         $perPage = AgreementQuery::clampPerPage($this->perPage);
-        if ($perPage !== 15) {
+        if ($perPage !== PerPage::DEFAULT) {
             $params['perPage'] = $perPage;
         }
 
@@ -673,7 +674,7 @@ trait InteractsWithDocumentListing
             'departments' => [],
             'pagination' => [
                 'currentPage' => 1,
-                'perPage' => 15,
+                'perPage' => PerPage::DEFAULT,
                 'totalPages' => 1,
                 'total' => 0,
             ],

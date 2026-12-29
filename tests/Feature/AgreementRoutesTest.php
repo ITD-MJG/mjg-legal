@@ -131,7 +131,7 @@ class AgreementRoutesTest extends TestCase
             ->assertSet('sort', 'default')
             ->assertSet('dir', 'asc')
             ->assertSet('pending_docno', '')
-            ->assertSet('perPage', 15)
+            ->assertSet('perPage', 10)
             ->assertSet('page', 1);
     }
 
@@ -949,18 +949,22 @@ class AgreementRoutesTest extends TestCase
     {
         $admin = $this->user('admin');
 
-        foreach ([0 => 1, -5 => 1, 500 => 100] as $input => $expected) {
+        foreach ([0 => 0, -5 => 10, 500 => 10] as $input => $expected) {
             $component = Livewire::actingAs($admin)
                 ->withQueryParams(['perPage' => $input])
                 ->test(DocumentsIndex::class)
                 ->assertSet('perPage', $expected);
 
-            $this->assertStringContainsString('perPage='.$expected, $component->instance()->pageUrl(2));
+            if ($expected === 10) {
+                $this->assertStringNotContainsString('perPage=', $component->instance()->pageUrl(2));
+            } else {
+                $this->assertStringContainsString('perPage='.$expected, $component->instance()->pageUrl(2));
+            }
         }
 
         $component = Livewire::actingAs($admin)->test(DocumentsIndex::class);
-        $component->set('perPage', 0)->assertSet('perPage', 1);
-        $component->set('perPage', 500)->assertSet('perPage', 100);
+        $component->set('perPage', 0)->assertSet('perPage', 0);
+        $component->set('perPage', 500)->assertSet('perPage', 10);
     }
 
     public function test_detail_aborts_not_found_when_agreement_disappears_before_render(): void

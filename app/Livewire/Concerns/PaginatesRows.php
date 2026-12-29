@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Concerns;
 
+use App\Support\PerPage;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Livewire\Attributes\Url;
 use Livewire\WithPagination;
@@ -10,33 +11,32 @@ trait PaginatesRows
 {
     use WithPagination;
 
-    #[Url(as: 'perPage', except: 15)]
-    public int $perPage = 15;
+    #[Url(as: 'perPage', except: PerPage::DEFAULT)]
+    public int $perPage = PerPage::DEFAULT;
 
-    public function updatedPaginatesRows(string $property): void
+    public function updatedPerPage(): void
     {
-        if (in_array($property, ['q', 'filter', 'company_id', 'perPage'], true)) {
-            $this->resetPage();
-        }
+        $this->perPage = PerPage::normalize($this->perPage);
+        $this->resetPage();
     }
 
     protected function paginateRows(array $rows): LengthAwarePaginator
     {
-        if (! in_array($this->perPage, [15, 25, 50, 100], true)) {
-            $this->perPage = 15;
-        }
+        $this->perPage = PerPage::normalize($this->perPage);
+        $total = count($rows);
+        $size = PerPage::size($this->perPage, $total);
 
         // Stay on a real page when the list shrinks.
-        $lastPage = max(1, (int) ceil(count($rows) / $this->perPage));
+        $lastPage = max(1, (int) ceil($total / $size));
         if ($this->getPage() > $lastPage) {
             $this->setPage($lastPage);
         }
 
-        return new LengthAwarePaginator(
-            array_slice($rows, ($this->getPage() - 1) * $this->perPage, $this->perPage),
-            count($rows),
-            $this->perPage,
-            $this->getPage()
-        );
+        $page = $this->getPage();
+        $items = $this->perPage === PerPage::ALL
+            ? $rows
+            : array_slice($rows, ($page - 1) * $size, $size);
+
+        return new LengthAwarePaginator($items, $total, $size, $page);
     }
 }

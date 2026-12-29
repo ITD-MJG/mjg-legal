@@ -11,7 +11,8 @@
     @include('livewire.documents.partials.filters')
 
     @php
-        $paginator = new \Illuminate\Pagination\LengthAwarePaginator($agreements, $pagination['total'] ?? 0, $pagination['perPage'] ?? 15, $pagination['currentPage'] ?? 1, ['pageName' => 'p']);
+        $paginatorPerPage = ($pagination['perPage'] ?? 10) > 0 ? $pagination['perPage'] : max(1, $pagination['total'] ?? 0);
+        $paginator = new \Illuminate\Pagination\LengthAwarePaginator($agreements, $pagination['total'] ?? 0, $paginatorPerPage, $pagination['currentPage'] ?? 1, ['pageName' => 'p']);
     @endphp
 
     <div class="overflow-x-auto px-0">

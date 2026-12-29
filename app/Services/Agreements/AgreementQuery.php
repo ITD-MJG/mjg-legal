@@ -9,16 +9,13 @@ use App\Models\DocumentType;
 use App\Models\User;
 use App\Services\DraftingReview\DraftingCatalog;
 use App\Services\DraftingReview\DraftingSort;
+use App\Support\PerPage;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class AgreementQuery
 {
-    public const PER_PAGE_MIN = 1;
-
-    public const PER_PAGE_MAX = 100;
-
     private const MEDQUEST_COMPANIES = [
         'Medquest Jaya Global',
         'Medquest Mitra Global',
@@ -69,10 +66,10 @@ class AgreementQuery
 
     public static function clampPerPage(int $perPage): int
     {
-        return max(self::PER_PAGE_MIN, min(self::PER_PAGE_MAX, $perPage));
+        return PerPage::normalize($perPage);
     }
 
-    public function dashboard(Request $request, User $user, int $perPage = 15): array
+    public function dashboard(Request $request, User $user, int $perPage = PerPage::DEFAULT): array
     {
         $perPage = self::clampPerPage($perPage);
         $filtered = $this->filter($request, $user);
@@ -117,11 +114,11 @@ class AgreementQuery
 
         $total = count($matching);
 
-        $totalPages = max(1, (int) ceil($total / max(1, $perPage)));
-        $currentPage = max(1, (int) $request->query('p', 1));
+        $totalPages = $perPage === PerPage::ALL ? 1 : max(1, (int) ceil($total / $perPage));
+        $currentPage = $perPage === PerPage::ALL ? 1 : max(1, (int) $request->query('p', 1));
         $currentPage = min($currentPage, $totalPages);
-        $offset = ($currentPage - 1) * $perPage;
-        $pageRows = array_slice($matching, $offset, $perPage);
+        $offset = $perPage === PerPage::ALL ? 0 : ($currentPage - 1) * $perPage;
+        $pageRows = $perPage === PerPage::ALL ? $matching : array_slice($matching, $offset, $perPage);
 
         $canDrafting = in_array(DocumentType::DRAFTING_REVIEW, $user->allowedDocTypes(), true);
         $draftingMeta = $canDrafting
