@@ -34,40 +34,27 @@
             <header class="border-b pb-4">
                 <h2>Informasi dokumen</h2>
             </header>
-            <section class="grid content-start gap-4 md:grid-cols-2">
-                <div class="grid gap-4 md:col-span-2 md:grid-cols-3">
-                    <div><div class="text-xs text-muted-foreground">Jenis dokumen</div><div class="break-words font-medium"><x-document-type-badge :label="$typeLabel ?: $docType" /></div></div>
-                    <div><div class="text-xs text-muted-foreground">Perusahaan</div><div class="break-words font-medium">{{ ($agr['company_name'] ?? '') ?: '-' }}</div></div>
-                    <div><div class="text-xs text-muted-foreground">Departemen</div><div class="break-words font-medium">{{ ($agr['department'] ?? '') ?: '-' }}</div></div>
-                </div>
+            <section class="grid content-start gap-4 md:grid-cols-3">
+                <div><div class="text-xs text-muted-foreground">Jenis dokumen</div><div class="break-words font-medium"><x-document-type-badge :label="$typeLabel ?: $docType" /></div></div>
+                <div><div class="text-xs text-muted-foreground">Perusahaan</div><div class="break-words font-medium">{{ ($agr['company_name'] ?? '') ?: '-' }}</div></div>
+                <div><div class="text-xs text-muted-foreground">Departemen</div><div class="break-words font-medium">{{ ($agr['department'] ?? '') ?: '-' }}</div></div>
                 <div><div class="text-xs text-muted-foreground">No. urut dokumen</div><div class="break-words font-medium">{{ ($agr['no_urut_dokumen'] ?? '') ?: '-' }}</div></div>
                 <div><div class="text-xs text-muted-foreground">Status</div><div class="break-words font-medium"><span class="badge {{ $statusMeta['badge_class'] ?? '' }}" data-variant="outline">{{ $statusMeta['label'] ?? ($agr['status_proses'] ?? '') }}</span></div></div>
-                <div class="md:col-span-2"><div class="text-xs text-muted-foreground">Judul dokumen</div><div class="break-words font-medium">{{ ($agr['document_title'] ?? '') ?: '-' }}</div></div>
                 <div class="whitespace-pre-line"><div class="text-xs text-muted-foreground">Nomor dokumen</div><div class="break-words font-medium">{{ ($agr['document_number'] ?? '') ?: '-' }}</div></div>
+                <div class="md:col-span-2"><div class="text-xs text-muted-foreground">Judul dokumen</div><div class="break-words font-medium">{{ ($agr['document_title'] ?? '') ?: '-' }}</div></div>
                 <div><div class="text-xs text-muted-foreground">Diterbitkan oleh</div><div class="break-words font-medium">{{ ($agr['issued_by'] ?? '') ?: '-' }}</div></div>
-                <div class="grid gap-4 md:col-span-2 md:grid-cols-3">
-                    <div><div class="text-xs text-muted-foreground">Nama principal</div><div class="break-words font-medium">{{ ($agr['principal_name'] ?? '') ?: '-' }}</div></div>
-                    <div><div class="text-xs text-muted-foreground">Pelanggan</div><div class="break-words font-medium">{{ ($agr['customer'] ?? '') ?: '-' }}</div></div>
-                    <div><div class="text-xs text-muted-foreground">Nomor seri</div><div class="break-words font-medium">{{ ($agr['serial_number'] ?? '') ?: '-' }}</div></div>
-                </div>
-                <div class="md:col-span-2"><div class="text-xs text-muted-foreground">Deskripsi produk</div><div class="break-words font-medium">{{ ($agr['product_description'] ?? '') ?: '-' }}</div></div>
-                <div>
-                    <div class="text-xs text-muted-foreground">Dibuat oleh</div>
-                    <div class="font-medium">
-                        {{ ($agr['creator_name'] ?? '') !== '' && ($agr['creator_name'] ?? null) !== null ? $agr['creator_name'] : ($agr['created_by_code'] ?? '') }}
-                        @if (! empty($agr['creator_email']))
-                            <span class="text-xs text-muted-foreground">({{ $agr['creator_email'] }})</span>
-                        @endif
-                    </div>
-                </div>
+                <div><div class="text-xs text-muted-foreground">Nama principal</div><div class="break-words font-medium">{{ ($agr['principal_name'] ?? '') ?: '-' }}</div></div>
+                <div><div class="text-xs text-muted-foreground">Pelanggan</div><div class="break-words font-medium">{{ ($agr['customer'] ?? '') ?: '-' }}</div></div>
+                <div><div class="text-xs text-muted-foreground">Nomor seri</div><div class="break-words font-medium">{{ ($agr['serial_number'] ?? '') ?: '-' }}</div></div>
+                <div class="md:col-span-3"><div class="text-xs text-muted-foreground">Deskripsi produk</div><div class="break-words font-medium">{{ ($agr['product_description'] ?? '') ?: '-' }}</div></div>
                 @if ($linkedRecord)
-                    <div class="md:col-span-2">
+                    <div class="md:col-span-3">
                         <div class="text-xs text-muted-foreground">{{ $docType === 'DRAFTING_REVIEW' ? 'Dipakai di dokumen' : 'Dibuat dari log draft' }}</div>
                         <a href="{{ route('documents.show', ['document' => $linkedRecord->uuid]) }}" class="break-words font-medium underline">{{ $linkedRecord->label() }}</a>
                     </div>
                 @endif
                 @if ($parentAgreement)
-                    <div class="md:col-span-2">
+                    <div class="md:col-span-3">
                         <div class="text-xs text-muted-foreground">Perjanjian induk</div>
                         <a href="{{ route('documents.show', ['document' => $parentAgreement['uuid'] ?? $parentAgreement['id']]) }}" class="underline">{{ $parentAgreement['document_number'] ?? $parentAgreement['id'] }}</a>
                     </div>

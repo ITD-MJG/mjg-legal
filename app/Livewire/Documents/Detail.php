@@ -316,8 +316,7 @@ class Detail extends Component
         $id = (int) $agreement->id;
         $uCode = strtoupper((string) $user->kode_singkatan);
         $agrRow = DB::table('agreements as a')
-            ->leftJoin('users as u', 'a.created_by_user_id', '=', 'u.id')
-            ->select('a.*', 'u.nama_lengkap as creator_name', 'u.email as creator_email')
+            ->select('a.*')
             ->where('a.id', $id)
             ->first();
 
