@@ -92,9 +92,4 @@ class Create extends Component
 
         return in_array('user', $names, true) ? 'user' : (string) ($names[0] ?? '');
     }
-
-    private function legacyRole(string $roleName): string
-    {
-        return in_array($roleName, ['superadmin', 'admin', 'user'], true) ? $roleName : 'user';
-    }
 }

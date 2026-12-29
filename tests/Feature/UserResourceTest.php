@@ -374,4 +374,36 @@ class UserResourceTest extends TestCase
         $index->call('resetPassword', $superadmin->uuid);
         $this->assertTrue(Hash::check('secret123', $superadmin->fresh()->password));
     }
+
+    public function test_bulk_role_assignment_updates_selected_users_and_skips_self(): void
+    {
+        $superadmin = $this->user('superadmin');
+        $first = $this->user('user');
+        $second = $this->user('user');
+
+        Livewire::actingAs($superadmin)->test(UsersIndex::class)
+            ->set('selected', [$superadmin->uuid, $first->uuid, $second->uuid])
+            ->set('bulkRole', 'admin')
+            ->call('bulkAssignRole')
+            ->assertSet('selected', [])
+            ->assertSet('bulkRole', '');
+
+        $this->assertTrue($first->fresh()->hasRole('admin'));
+        $this->assertSame('admin', $first->fresh()->role);
+        $this->assertTrue($second->fresh()->hasRole('admin'));
+        $this->assertTrue($superadmin->fresh()->hasRole('superadmin'));
+    }
+
+    public function test_bulk_role_assignment_rejects_invalid_roles(): void
+    {
+        $superadmin = $this->user('superadmin');
+        $target = $this->user('user');
+
+        Livewire::actingAs($superadmin)->test(UsersIndex::class)
+            ->set('selected', [$target->uuid])
+            ->set('bulkRole', 'superadmin')
+            ->call('bulkAssignRole');
+
+        $this->assertTrue($target->fresh()->hasRole('user'));
+    }
 }

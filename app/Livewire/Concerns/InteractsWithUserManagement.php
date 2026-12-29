@@ -45,6 +45,11 @@ trait InteractsWithUserManagement
         ])->all();
     }
 
+    protected function legacyRole(string $roleName): string
+    {
+        return in_array($roleName, ['superadmin', 'admin', 'user'], true) ? $roleName : 'user';
+    }
+
     protected function userPayload(User $user): array
     {
         $user->loadMissing('roles:id,name', 'roles.permissions:id,name');

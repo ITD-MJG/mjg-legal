@@ -35,9 +35,6 @@
             </form>
 
             <div class="ml-auto flex flex-wrap items-center gap-2">
-                @can('delete-users')
-                    <x-bulk-delete-button :count="count($selected)" noun="pengguna" />
-                @endcan
                 <x-filter-popover name="users" :count="(int) ($filters['role'] !== '') + (int) ($filters['status'] !== '')" class="w-72">
                     <div class="space-y-1">
                         <label for="filter-role" class="field-label text-xs">Peran</label>
@@ -61,6 +58,23 @@
                 <x-column-toggle name="users" :columns="['initial' => ['Inisial', 'hidden md:flex'], 'email' => ['Email', 'hidden md:flex'], 'department' => ['Dept', 'hidden md:flex'], 'roles' => ['Peran', 'flex'], 'status' => ['Status', 'hidden md:flex']]" />
             </div>
         </header>
+
+        @if (count($selected))
+            <div class="flex flex-wrap items-center gap-2 border-b px-2 py-2">
+                @can('edit-users')
+                    <select wire:model.live="bulkRole" class="select" data-size="sm" aria-label="Pilih peran untuk pengguna terpilih">
+                        <option value="">Pilih peran...</option>
+                        @foreach ($roles as $roleOption)
+                            <option value="{{ $roleOption['name'] }}">{{ $roleOption['name'] }}</option>
+                        @endforeach
+                    </select>
+                    <button type="button" class="btn" data-size="sm" wire:click="bulkAssignRole" @disabled($bulkRole === '')>Terapkan peran</button>
+                @endcan
+                @can('delete-users')
+                    <x-bulk-delete-button :count="count($selected)" noun="pengguna" />
+                @endcan
+            </div>
+        @endif
 
         <div class="overflow-x-auto px-0">
             <div class="table-container">

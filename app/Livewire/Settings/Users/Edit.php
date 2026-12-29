@@ -100,9 +100,4 @@ class Edit extends Component
             'roles' => $this->roleOptions(),
         ]);
     }
-
-    private function legacyRole(string $roleName): string
-    {
-        return in_array($roleName, ['superadmin', 'admin', 'user'], true) ? $roleName : 'user';
-    }
 }

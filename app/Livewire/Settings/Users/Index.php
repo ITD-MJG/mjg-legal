@@ -6,6 +6,7 @@ use App\Enums\AccountStatus;
 use App\Actions\Users\DeleteAccount;
 use App\Livewire\Concerns\InteractsWithUserManagement;
 use App\Models\User;
+use App\Support\Audit;
 use App\Support\Toast;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Str;
@@ -17,6 +18,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
 #[Layout('components.layouts.app')]
@@ -36,6 +38,8 @@ class Index extends Component
 
     #[Url(as: 'status', except: '')]
     public string $status = '';
+
+    public string $bulkRole = '';
 
     public function mount(): void
     {
@@ -123,6 +127,44 @@ class Index extends Component
         app(PermissionRegistrar::class)->forgetCachedPermissions();
         Toast::success('Pengguna berhasil dihapus.');
         $this->redirectRoute('settings.users.index');
+    }
+
+    public function bulkAssignRole(): void
+    {
+        $actor = $this->authorizeUserManagement('edit-users');
+        if (! $actor) {
+            return;
+        }
+
+        $roleName = trim($this->bulkRole);
+        if ($roleName === '' || $roleName === 'superadmin' || ! Role::where('name', $roleName)->where('guard_name', 'web')->exists()) {
+            Toast::error('Pilih peran yang valid.');
+
+            return;
+        }
+
+        $targets = User::whereIn('uuid', $this->selected)
+            ->whereKeyNot($actor->id)
+            ->whereDoesntHave('roles', fn ($roleQuery) => $roleQuery->where('name', 'superadmin'))
+            ->get();
+
+        if ($targets->isEmpty()) {
+            Toast::error('Tidak ada pengguna yang dapat diubah.');
+
+            return;
+        }
+
+        foreach ($targets as $target) {
+            $oldRoles = $target->roles()->pluck('name')->all();
+            $target->forceFill(['role' => $this->legacyRole($roleName)])->save();
+            $target->syncRoles([$roleName]);
+            Audit::relation($target, 'roles', $oldRoles, [$roleName]);
+        }
+
+        $this->selected = [];
+        $this->bulkRole = '';
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        Toast::success("{$targets->count()} pengguna berhasil diubah perannya menjadi {$roleName}.");
     }
 
     public function bulkDelete(): void
