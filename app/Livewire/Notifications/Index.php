@@ -59,7 +59,6 @@ class Index extends Component
     #[Url(except: 'asc')]
     public string $dir = 'asc';
 
-    #[Url(except: PerPage::DEFAULT)]
     public int $perPage = PerPage::DEFAULT;
 
     #[Url(as: 'log_q', except: '')]
@@ -77,7 +76,6 @@ class Index extends Component
     #[Url(as: 'log_dir', except: 'desc')]
     public string $logDir = 'desc';
 
-    #[Url(as: 'log_per_page', except: PerPage::DEFAULT)]
     public int $logPerPage = PerPage::DEFAULT;
 
     public ?string $previewSubject = null;
@@ -493,14 +491,12 @@ class Index extends Component
             'doc_type' => $this->docType === 'ALL' ? null : $this->docType,
             'sort' => $this->sort === 'expiry' ? null : $this->sort,
             'dir' => $this->dir === 'asc' ? null : $this->dir,
-            'perPage' => $this->perPage === PerPage::DEFAULT ? null : $this->perPage,
             'p' => $this->getPage('p') > 1 ? $this->getPage('p') : null,
             'log_q' => $this->logQ,
             'log_read' => $this->logRead === 'all' ? null : $this->logRead,
             'log_type' => $this->logType,
             'log_sort' => $this->logSort === 'sent_at' ? null : $this->logSort,
             'log_dir' => $this->logDir === 'desc' ? null : $this->logDir,
-            'log_per_page' => $this->logPerPage === PerPage::DEFAULT ? null : $this->logPerPage,
             'logs' => $this->getPage('logs') > 1 ? $this->getPage('logs') : null,
         ], static fn ($value) => $value !== null && $value !== ''));
     }
