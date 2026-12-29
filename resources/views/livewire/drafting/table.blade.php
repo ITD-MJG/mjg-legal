@@ -9,7 +9,6 @@
     @php
         $paginatorPerPage = ($pagination['perPage'] ?? 10) > 0 ? $pagination['perPage'] : max(1, $pagination['total'] ?? 0);
         $paginator = new \Illuminate\Pagination\LengthAwarePaginator($agreements, $pagination['total'] ?? 0, $paginatorPerPage, $pagination['currentPage'] ?? 1, ['pageName' => 'p']);
-        $stages = array_values(array_filter(\App\Enums\DraftingField::cases(), fn ($field) => $field !== \App\Enums\DraftingField::REQUESTED_DATE));
     @endphp
 
     <div class="overflow-x-auto px-0">
@@ -20,7 +19,7 @@
                         <th class="w-10 px-2 py-3 font-medium">
                             <input type="checkbox" aria-label="Pilih semua" wire:key="select-all-{{ (int) $allSelected }}" x-on:change="$wire.toggleSelectAll()" @checked($allSelected)>
                         </th>
-                        @foreach (['document_number' => 'No. dokumen', 'requested' => 'Tanggal permintaan', 'form' => 'Bentuk perjanjian', 'detail' => 'Pihak Terkait', 'department' => 'Dept', 'progress' => 'Review & persetujuan', 'status' => 'Status'] as $column => $label)
+                        @foreach (['document_number' => 'No. dokumen', 'requested' => 'Tanggal permintaan', 'form' => 'Bentuk perjanjian', 'detail' => 'Pihak Terkait', 'department' => 'Dept', 'status' => 'Status'] as $column => $label)
                             @php $sortable = in_array($column, ['document_number', 'detail', 'department', 'status'], true); @endphp
                             <th
                                 class="px-2 py-3 font-medium {{ ['requested' => 'hidden md:table-cell', 'form' => 'hidden lg:table-cell', 'detail' => 'hidden sm:table-cell', 'department' => 'hidden xl:table-cell', 'status' => 'hidden md:table-cell'][$column] ?? '' }}"
@@ -42,13 +41,6 @@
                 <tbody>
                     @forelse ($agreements as $row)
                         @php
-                            $latestStage = null;
-                            foreach ($stages as $stage) {
-                                $value = trim((string) ($row[$stage->value] ?? ''));
-                                if ($value !== '' && strtoupper($value) !== 'N/A') {
-                                    $latestStage = [$stage->label(), $value];
-                                }
-                            }
                             $deleteClick = "\$dispatch('confirm-delete', { message: 'Hapus dokumen ini? Tindakan ini tidak dapat dibatalkan.', action: () => \$wire.deleteAgreement('{$row['uuid']}') })";
                         @endphp
                         <tr wire:key="drafting-row-{{ $row['id'] }}" data-href="{{ route('documents.show', ['document' => $row['uuid']]) }}" class="cursor-pointer border-b align-top transition-colors last:border-0">
@@ -71,14 +63,6 @@
                                 <div class="font-medium">{{ ($row['customer'] ?? '') !== '' ? $row['customer'] : ($row['document_title'] ?? '') }}</div>
                             </td>
                             <td class="hidden whitespace-nowrap px-2 py-3 align-top xl:table-cell">{{ $row['org_code'] ?? '' }}</td>
-                            <td class="whitespace-normal px-2 py-3 align-top">
-                                @if ($latestStage)
-                                    <div>{{ $latestStage[0] }}</div>
-                                    <div class="text-xs text-muted-foreground">{{ $latestStage[1] }}</div>
-                                @else
-                                    <span class="text-muted-foreground">Belum dimulai</span>
-                                @endif
-                            </td>
                             <td class="hidden whitespace-nowrap px-2 py-3 align-top md:table-cell">{{ $row['status_label'] ?? '' }}</td>
                             <td class="sticky right-0 z-10 cursor-default border-l bg-card px-2 py-3 align-top whitespace-nowrap" data-no-row-click>
                                 <div class="grid w-max grid-cols-2 gap-1 sm:flex">
@@ -98,7 +82,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" class="whitespace-normal p-8 text-center text-muted-foreground">Tidak ada log drafting / review.</td>
+                            <td colspan="8" class="whitespace-normal p-8 text-center text-muted-foreground">Tidak ada log drafting / review.</td>
                         </tr>
                     @endforelse
                 </tbody>
