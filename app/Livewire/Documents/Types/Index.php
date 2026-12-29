@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Documents\Types;
 
+use App\Livewire\Concerns\PaginatesRows;
 use App\Models\DocumentType;
 use App\Models\User;
 use App\Support\Toast;
@@ -14,6 +15,8 @@ use Livewire\Component;
 #[Title('Jenis Dokumen')]
 class Index extends Component
 {
+    use PaginatesRows;
+
     private const SYSTEM_CODES = [
         DocumentType::COOPERATION,
         DocumentType::COMPANY,
@@ -57,11 +60,16 @@ class Index extends Component
 
     public function render()
     {
+        $documentTypes = DocumentType::query()
+            ->withCount('agreements')
+            ->orderBy('id')
+            ->get()
+            ->all();
+        $paginator = $this->paginateRows($documentTypes);
+
         return view('livewire.documents.types.index', [
-            'documentTypes' => DocumentType::query()
-                ->withCount('agreements')
-                ->orderBy('id')
-                ->get(),
+            'documentTypes' => $paginator->items(),
+            'paginator' => $paginator,
             'systemCodes' => self::SYSTEM_CODES,
         ]);
     }

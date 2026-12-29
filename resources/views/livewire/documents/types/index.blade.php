@@ -67,6 +67,7 @@
                     </tbody>
                 </table>
             </div>
+            <x-table-pagination :paginator="$paginator" :per-page="$perPage" />
         </section>
     </section>
 </div>
