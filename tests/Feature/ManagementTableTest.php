@@ -36,17 +36,18 @@ class ManagementTableTest extends TestCase
         foreach ([CompanyIndex::class => 'companies', DepartmentIndex::class => 'departments'] as $class => $key) {
             $component = Livewire::actingAs($admin)->test($class);
             $total = $component->viewData('paginator')->total();
-            $this->assertGreaterThan(15, $total);
+            $this->assertGreaterThan(10, $total);
 
-            $component->assertSee("Menampilkan 1–15 dari {$total} data")
+            $component->assertSee("Menampilkan 1–10 dari {$total} data")
                 ->assertSee('Baris per halaman')
                 ->assertSee('Terapkan filter')
                 ->call('nextPage', 'page');
             $this->assertSame(2, $component->viewData('paginator')->currentPage());
-            $this->assertCount($total - 15, $component->viewData($key));
+            $this->assertCount($total - 10, $component->viewData($key));
 
-            $component->set('q', 'Zeta')->assertSee('Menampilkan 1–15 dari 16 data')
-                ->set('perPage', 25)->assertSee('Menampilkan 1–16 dari 16 data');
+            $component->set('q', 'Zeta')->call('applyFilters')->assertSee('Menampilkan 1–10 dari 16 data')
+                ->set('perPage', 25)->assertSee('Menampilkan 1–16 dari 16 data')
+                ->set('perPage', 0)->assertSee('Menampilkan 1–16 dari 16 data');
         }
     }
 }
