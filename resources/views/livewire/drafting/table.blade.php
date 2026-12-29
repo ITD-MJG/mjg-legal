@@ -7,7 +7,8 @@
     @include('livewire.documents.partials.filters', ['draftingList' => true])
 
     @php
-        $paginator = new \Illuminate\Pagination\LengthAwarePaginator($agreements, $pagination['total'] ?? 0, $pagination['perPage'] ?? 15, $pagination['currentPage'] ?? 1, ['pageName' => 'p']);
+        $paginatorPerPage = ($pagination['perPage'] ?? 10) > 0 ? $pagination['perPage'] : max(1, $pagination['total'] ?? 0);
+        $paginator = new \Illuminate\Pagination\LengthAwarePaginator($agreements, $pagination['total'] ?? 0, $paginatorPerPage, $pagination['currentPage'] ?? 1, ['pageName' => 'p']);
         $stages = array_values(array_filter(\App\Enums\DraftingField::cases(), fn ($field) => $field !== \App\Enums\DraftingField::REQUESTED_DATE));
     @endphp
 
