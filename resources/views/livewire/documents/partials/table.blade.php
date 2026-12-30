@@ -15,12 +15,12 @@
         $paginator = new \Illuminate\Pagination\LengthAwarePaginator($agreements, $pagination['total'] ?? 0, $paginatorPerPage, $pagination['currentPage'] ?? 1, ['pageName' => 'p']);
     @endphp
 
-    <div class="overflow-x-auto px-4">
+    <div class="overflow-x-auto px-0">
         <div class="table-container">
             <table class="table w-full xl:min-w-[960px] text-sm">
                 <thead class="bg-muted/40 text-xs text-muted-foreground">
                     <tr class="border-b text-left hover:bg-transparent">
-                        <th class="w-10 px-2 py-3 font-medium">
+                        <th class="w-10 py-3 pl-4 pr-2 font-medium">
                             <input
                                 type="checkbox"
                                 aria-label="Pilih semua"
@@ -56,7 +56,7 @@
                                 </button>
                             </th>
                         @endforeach
-                        <th class="sticky right-0 z-10 w-px border-l bg-muted px-2 py-3 font-medium">Aksi</th>
+                        <th class="sticky right-0 z-10 w-px border-l bg-muted py-3 pl-2 pr-4 font-medium">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -75,7 +75,7 @@
                             data-href="{{ route('documents.show', ['document' => $row['uuid']]) }}"
                             class="cursor-pointer border-b align-top transition-colors last:border-0 {{ $rowClass }}"
                         >
-                            <td class="cursor-default px-2 py-3 align-top" data-no-row-click>
+                            <td class="cursor-default py-3 pl-4 pr-2 align-top" data-no-row-click>
                                 <input
                                     type="checkbox"
                                     aria-label="Pilih dokumen {{ $row['id'] }}"
@@ -109,7 +109,7 @@
                                     <div class="text-xs {{ $expiryLabelClass }}">{{ $row['expiry_info']['label'] }}</div>
                                 @endif
                             </td>
-                            <td class="sticky right-0 z-10 cursor-default border-l bg-card px-2 py-3 align-top whitespace-nowrap" data-no-row-click>
+                            <td class="sticky right-0 z-10 cursor-default border-l bg-inherit py-3 pl-2 pr-4 align-top whitespace-nowrap" data-no-row-click>
                                 <div class="grid w-max grid-cols-2 gap-1 sm:flex">
                                     @php
                                         $isDraft = ($row['doc_type'] ?? '') === 'DRAFTING_REVIEW';
