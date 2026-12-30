@@ -15,7 +15,7 @@
         $paginator = new \Illuminate\Pagination\LengthAwarePaginator($agreements, $pagination['total'] ?? 0, $paginatorPerPage, $pagination['currentPage'] ?? 1, ['pageName' => 'p']);
     @endphp
 
-    <div class="overflow-x-auto px-0">
+    <div class="overflow-x-auto px-4">
         <div class="table-container">
             <table class="table w-full xl:min-w-[960px] text-sm">
                 <thead class="bg-muted/40 text-xs text-muted-foreground">
