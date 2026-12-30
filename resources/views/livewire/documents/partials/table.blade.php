@@ -125,10 +125,10 @@
                                         <button type="button" class="btn max-2xl:px-2" data-variant="destructive" data-size="sm" x-on:click="{{ $deleteClick }}" title="Hapus"><x-heroicon name="trash" class="size-4 2xl:hidden" /><span class="sr-only 2xl:not-sr-only">Hapus</span></button>
                                     @endcan
                                     @if ($isDraft && auth()->user()->can('edit-agreements'))
-                                        <button type="button" class="btn px-2" data-variant="outline" data-size="sm" wire:click="openModal('draft', '{{ $row['uuid'] }}')" title="Tanggal draf"><x-heroicon name="calendar-days" class="size-4" /><span class="sr-only">Tanggal draf</span></button>
+                                        <button type="button" class="btn max-2xl:px-2" data-variant="outline" data-size="sm" wire:click="openModal('draft', '{{ $row['uuid'] }}')" title="Tanggal draf"><x-heroicon name="calendar-days" class="size-4" /><span class="sr-only 2xl:not-sr-only">Tanggal draf</span></button>
                                     @endif
                                     @if ($canFill)
-                                        <button type="button" class="btn px-2" data-variant="outline" data-size="sm" wire:click="openModal('docno', '{{ $row['uuid'] }}')" title="Isi nomor dokumen"><x-heroicon name="hashtag" class="size-4" /><span class="sr-only">Isi nomor dokumen</span></button>
+                                        <button type="button" class="btn max-2xl:px-2" data-variant="outline" data-size="sm" wire:click="openModal('docno', '{{ $row['uuid'] }}')" title="Isi nomor dokumen"><x-heroicon name="hashtag" class="size-4" /><span class="sr-only 2xl:not-sr-only">Isi nomor dokumen</span></button>
                                     @endif
                                 </div>
                             </td>
