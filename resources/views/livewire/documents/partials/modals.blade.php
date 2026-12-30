@@ -61,43 +61,46 @@
         <header>
             <h2 id="drafting-dates-modal-title">Perbarui tanggal draf</h2>
         </header>
-        <section class="grid gap-3 md:grid-cols-2">
+        <section class="grid gap-4 md:grid-cols-2">
             @foreach ($draftingFields as $field)
-                @if (\App\Enums\DraftingField::isReview($field))
+                @php
+                    $naValue = ! empty($draftingNa[$field]);
+                    $isReview = \App\Enums\DraftingField::isReview($field);
+                @endphp
+                @if ($isReview)
                     <div class="space-y-1" role="group" wire:key="draft-{{ $modalUuid }}-{{ $field }}">
                         <div class="flex items-center justify-between gap-2">
-                            <label for="{{ $field }}_0" class="text-xs">{{ \App\Enums\DraftingField::from($field)->label() }}</label>
+                            <label for="{{ $field }}_0">{{ \App\Enums\DraftingField::from($field)->label() }}</label>
                             <div class="flex shrink-0 items-center gap-1 text-xs">
-                                <input id="{{ $field }}_na" type="checkbox" wire:model.live="draftingNa.{{ $field }}">
+                                <input id="{{ $field }}_na" type="checkbox" wire:model.live="draftingNa.{{ $field }}" @checked($naValue)>
                                 <label for="{{ $field }}_na" class="text-xs font-normal">N/A</label>
                             </div>
                         </div>
                         <div class="space-y-2">
                             @foreach ((array) ($draftingForm[$field] ?? ['']) as $i => $dateValue)
                                 <div class="flex items-center gap-2" wire:key="draft-row-{{ $modalUuid }}-{{ $field }}-{{ $i }}">
-                                    <x-date-input :id="$field.'_'.$i" :model="'draftingForm.'.$field.'.'.$i" :disabled="! empty($draftingNa[$field])" :autofocus="$loop->parent->first && $loop->first" :named-month="true" />
+                                    <x-date-input :id="$field.'_'.$i" :model="'draftingForm.'.$field.'.'.$i" :disabled="$naValue" :named-month="true" />
                                     <button type="button" class="btn px-2" data-variant="outline" data-size="sm" wire:click="removeDraftingDate('{{ $field }}', {{ $i }})" title="Hapus tanggal" aria-label="Hapus tanggal"><x-heroicon name="trash" class="size-4" /></button>
                                 </div>
                             @endforeach
-                            <button type="button" class="btn" data-variant="outline" data-size="sm" wire:click="addDraftingDate('{{ $field }}')" @disabled(! empty($draftingNa[$field]))>+ Tambah tanggal</button>
+                            <button type="button" class="btn" data-variant="outline" data-size="sm" wire:click="addDraftingDate('{{ $field }}')" @disabled($naValue)>+ Tambah tanggal</button>
                         </div>
                     </div>
                 @else
-                <div class="space-y-1" role="group" wire:key="draft-{{ $modalUuid }}-{{ $field }}">
-                    <label for="{{ $field }}" class="text-xs">{{ \App\Enums\DraftingField::from($field)->label() }}</label>
-                    <div class="flex items-center gap-2">
-                        @if (in_array($field, $draftingFreeText, true))
-                            <textarea id="{{ $field }}" wire:model="draftingForm.{{ $field }}" class="textarea w-full" rows="2"
-                                placeholder="dd/mm/yyyy" @disabled(! empty($draftingNa[$field]))></textarea>
-                        @else
-                            <x-date-input :id="$field" :model="'draftingForm.'.$field" :disabled="! empty($draftingNa[$field])" :autofocus="$loop->first" />
-                        @endif
-                        <div class="flex shrink-0 items-center gap-1 text-xs">
-                            <input id="{{ $field }}_na" type="checkbox" wire:model.live="draftingNa.{{ $field }}">
-                            <label for="{{ $field }}_na" class="text-xs font-normal">N/A</label>
+                    <div class="space-y-1" role="group" wire:key="draft-{{ $modalUuid }}-{{ $field }}">
+                        <label for="{{ $field }}">{{ \App\Enums\DraftingField::from($field)->label() }}</label>
+                        <div class="flex items-center gap-2">
+                            @if (in_array($field, ['requested_date', 'archived_lac_date'], true))
+                                <textarea id="{{ $field }}" wire:model="draftingForm.{{ $field }}" class="textarea w-full" rows="2" placeholder="dd/mm/yyyy" @disabled($naValue)></textarea>
+                            @else
+                                <input id="{{ $field }}" type="text" wire:model="draftingForm.{{ $field }}" class="input w-full" placeholder="dd/mm/yyyy" @disabled($naValue)>
+                            @endif
+                            <div class="flex shrink-0 items-center gap-1 text-xs">
+                                <input id="{{ $field }}_na" type="checkbox" wire:model.live="draftingNa.{{ $field }}" @checked($naValue)>
+                                <label for="{{ $field }}_na" class="text-xs font-normal">N/A</label>
+                            </div>
                         </div>
                     </div>
-                </div>
                 @endif
             @endforeach
         </section>
