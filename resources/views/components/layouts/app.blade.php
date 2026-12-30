@@ -9,8 +9,8 @@
     $departmentsActive = request()->routeIs('departments.*');
     $notificationsActive = request()->routeIs('notifications.index');
     $usersActive = request()->routeIs('settings.users.*') || request()->routeIs('settings.roles.*') || request()->routeIs('settings.permissions.*');
-    $navLinkClass = 'flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground';
-    $subNavLinkClass = 'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground';
+    $navLinkClass = 'flex w-full items-center gap-2 rounded-md px-2.5 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground';
+    $subNavLinkClass = 'flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground';
 
     $displayName = $user['nama_lengkap'] ?? $user['kode_singkatan'] ?? '?';
     $initials = '';
@@ -36,7 +36,7 @@
 
                 <section class="scrollbar">
                     <div role="group" class="p-2">
-                        <ul>
+                        <ul class="space-y-1">
                             <li>
                                 <a href="{{ route('dashboard.index') }}" class="{{ $navLinkClass }}" @if (request()->routeIs('dashboard.index')) aria-current="page" @endif>
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1" /><rect width="7" height="5" x="14" y="3" rx="1" /><rect width="7" height="9" x="14" y="12" rx="1" /><rect width="7" height="5" x="3" y="16" rx="1" /></svg>
@@ -46,11 +46,11 @@
 
                             <li>
                                 <details @if ($documentsActive) open @endif>
-                                    <summary class="flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                                    <summary class="flex w-full items-center gap-2 rounded-md px-2.5 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg>
                                         <span>Dokumen</span>
                                     </summary>
-                                    <ul class="ms-4 border-s ps-2">
+                                    <ul class="ms-4 space-y-0.5 border-s ps-2">
                                         @if ($permissions['canViewAgreements'] ?? false)
                                             <li>
                                                 <a href="{{ route('documents.index') }}" class="{{ $subNavLinkClass }}" @if (request()->routeIs('documents.index')) aria-current="page" @endif>
@@ -82,11 +82,11 @@
                             @if (($permissions['canViewCompanies'] ?? false) || ($permissions['canViewDepartments'] ?? false))
                                 <li>
                                     <details @if ($companiesActive || $departmentsActive) open @endif>
-                                        <summary class="flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                                        <summary class="flex w-full items-center gap-2 rounded-md px-2.5 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
                                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" /><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" /><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" /><path d="M10 6h4" /><path d="M10 10h4" /><path d="M10 14h4" /><path d="M10 18h4" /></svg>
                                             <span>Perusahaan</span>
                                         </summary>
-                                        <ul class="ms-4 border-s ps-2">
+                                        <ul class="ms-4 space-y-0.5 border-s ps-2">
                                             @if ($permissions['canViewCompanies'] ?? false)
                                                 <li>
                                                     <a href="{{ route('companies.index') }}" class="{{ $subNavLinkClass }}" @if (request()->routeIs('companies.*')) aria-current="page" @endif>
@@ -132,15 +132,15 @@
                     @if ($permissions['canManageUsers'] ?? false)
                         <div role="group" class="p-2">
                             <h3 class="px-2 py-1.5 text-xs font-medium text-sidebar-foreground/70">Pengaturan</h3>
-                            <ul>
+                            <ul class="space-y-1">
                                 @if ($permissions['canManageUsers'] ?? false)
                                     <li>
                                         <details @if ($usersActive) open @endif>
-                                            <summary class="flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                                            <summary class="flex w-full items-center gap-2 rounded-md px-2.5 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
                                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
                                                 <span>Pengguna</span>
                                             </summary>
-                                            <ul class="ms-4 border-s ps-2">
+                                            <ul class="ms-4 space-y-0.5 border-s ps-2">
                                                 <li>
                                                     <a href="{{ route('settings.users.index') }}" class="{{ $subNavLinkClass }}" @if (request()->routeIs('settings.users.*')) aria-current="page" @endif>
                                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
