@@ -109,7 +109,7 @@
                                     <div class="text-xs {{ $expiryLabelClass }}">{{ $row['expiry_info']['label'] }}</div>
                                 @endif
                             </td>
-                            <td class="sticky right-0 z-10 cursor-default border-l bg-inherit py-3 pl-2 pr-4 align-top whitespace-nowrap" data-no-row-click>
+                            <td class="sticky right-0 z-10 cursor-default border-l bg-card py-3 pl-2 pr-4 align-top whitespace-nowrap" data-no-row-click>
                                 <div class="grid w-max grid-cols-2 gap-1 sm:flex">
                                     @php
                                         $isDraft = ($row['doc_type'] ?? '') === 'DRAFTING_REVIEW';
