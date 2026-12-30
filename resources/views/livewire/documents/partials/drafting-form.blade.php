@@ -3,7 +3,7 @@
         <header class="border-b pb-4">
             <h2>Log penyusunan / review</h2>
         </header>
-        <section class="grid gap-4 md:grid-cols-2">
+        <section class="grid gap-4">
             <div class="space-y-1" role="group">
                 <label for="parent_agreement_id">Perjanjian induk</label>
                 <select id="parent_agreement_id" wire:model="parent_agreement_id" class="select w-full">
@@ -29,7 +29,7 @@
             @foreach ($draftingFields as $field)
                 @php
                     $naValue = ! empty($this->{$field.'_na'});
-                    $isReview = \App\Enums\DraftingField::isReview($field);
+                    $isReview = \App\Enums\DraftingField::isRepeatable($field);
                 @endphp
                 @if ($isReview)
                     <div class="space-y-1" role="group" wire:key="drafting-field-{{ $field }}">
@@ -54,7 +54,7 @@
                     <div class="space-y-1" role="group">
                         <label for="{{ $field }}">{{ \App\Enums\DraftingField::from($field)->label() }}</label>
                         <div class="flex items-center gap-2">
-                            @if (in_array($field, ['requested_date', 'archived_lac_date'], true))
+                            @if ($field === 'archived_lac_date')
                                 <textarea id="{{ $field }}" wire:model="{{ $field }}" class="textarea w-full" rows="2" placeholder="dd/mm/yyyy" @disabled($naValue)></textarea>
                             @else
                                 <input id="{{ $field }}" type="text" wire:model="{{ $field }}" class="input w-full" placeholder="dd/mm/yyyy" @disabled($naValue)>

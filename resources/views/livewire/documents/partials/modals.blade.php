@@ -61,11 +61,11 @@
         <header>
             <h2 id="drafting-dates-modal-title">Perbarui tanggal draf</h2>
         </header>
-        <section class="grid gap-4 md:grid-cols-2">
+        <section class="grid gap-4">
             @foreach ($draftingFields as $field)
                 @php
                     $naValue = ! empty($draftingNa[$field]);
-                    $isReview = \App\Enums\DraftingField::isReview($field);
+                    $isReview = \App\Enums\DraftingField::isRepeatable($field);
                 @endphp
                 @if ($isReview)
                     <div class="space-y-1" role="group" wire:key="draft-{{ $modalUuid }}-{{ $field }}">
@@ -90,7 +90,7 @@
                     <div class="space-y-1" role="group" wire:key="draft-{{ $modalUuid }}-{{ $field }}">
                         <label for="{{ $field }}">{{ \App\Enums\DraftingField::from($field)->label() }}</label>
                         <div class="flex items-center gap-2">
-                            @if (in_array($field, ['requested_date', 'archived_lac_date'], true))
+                            @if ($field === 'archived_lac_date')
                                 <textarea id="{{ $field }}" wire:model="draftingForm.{{ $field }}" class="textarea w-full" rows="2" placeholder="dd/mm/yyyy" @disabled($naValue)></textarea>
                             @else
                                 <input id="{{ $field }}" type="text" wire:model="draftingForm.{{ $field }}" class="input w-full" placeholder="dd/mm/yyyy" @disabled($naValue)>

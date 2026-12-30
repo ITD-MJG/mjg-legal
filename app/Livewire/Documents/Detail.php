@@ -9,6 +9,7 @@ use App\Actions\Agreements\DeleteAgreement;
 use App\Actions\Agreements\FillDocumentNumber;
 use App\Actions\Agreements\RecordAgreementNote;
 use App\Actions\Agreements\UpdateDraftingDates;
+use App\Enums\DraftingField;
 use App\Enums\ProcessStatus;
 use App\Http\Requests\Agreements\FillDocumentNumberRequest;
 use App\Http\Requests\Agreements\StoreDepartmentRequest;
@@ -26,6 +27,7 @@ use App\Services\Agreements\StatusWorkflow;
 use App\Services\Agreements\DateFormatter;
 use App\Services\Agreements\ExpiryCalculator;
 use App\Services\DraftingReview\DraftingCatalog;
+use App\Services\DraftingReview\DraftingPayload;
 use App\Support\PermissionPayload;
 use App\Support\Toast;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -435,6 +437,8 @@ class Detail extends Component
         foreach (self::DRAFTING_FIELDS as $field) {
             if (! empty($this->draftingNa[$field])) {
                 $payload[$field.'_na'] = '1';
+            } elseif (DraftingField::isRepeatable($field)) {
+                $payload[$field] = DraftingPayload::joinLines($this->draftingForm[$field] ?? '');
             } else {
                 $payload[$field] = (string) ($this->draftingForm[$field] ?? '');
             }
@@ -478,9 +482,10 @@ class Detail extends Component
             $raw = $agreement->{$field};
             $isNa = $raw === 'N/A';
             $this->draftingNa[$field] = $isNa;
-            $this->draftingForm[$field] = $isNa || $raw === null
-                ? ''
-                : $dates->formatOptionalInput((string) $raw);
+            $formatted = $isNa || $raw === null ? '' : $dates->formatOptionalInput((string) $raw);
+            $this->draftingForm[$field] = DraftingField::isRepeatable($field)
+                ? ($formatted === '' ? [''] : explode("\n", $formatted))
+                : $formatted;
         }
     }
 }

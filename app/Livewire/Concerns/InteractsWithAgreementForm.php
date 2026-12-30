@@ -74,7 +74,7 @@ trait InteractsWithAgreementForm
 
     public $file_dokumen = null;
 
-    public string $requested_date = '';
+    public array $requested_date = [''];
 
     public bool $requested_date_na = false;
 
@@ -234,7 +234,7 @@ trait InteractsWithAgreementForm
                 if ($na) {
                     $payload[$field.'_na'] = '1';
                     $payload[$field] = '';
-                } elseif (DraftingField::isReview($field)) {
+                } elseif (DraftingField::isRepeatable($field)) {
                     $payload[$field] = DraftingPayload::joinLines($this->{$field});
                 } else {
                     $payload[$field] = $this->{$field};
@@ -247,7 +247,7 @@ trait InteractsWithAgreementForm
 
     public function addReviewDate(string $field): void
     {
-        if (! DraftingField::isReview($field) || ! empty($this->{$field.'_na'})) {
+        if (! DraftingField::isRepeatable($field) || ! empty($this->{$field.'_na'})) {
             return;
         }
 
@@ -256,7 +256,7 @@ trait InteractsWithAgreementForm
 
     public function removeReviewDate(string $field, int $index): void
     {
-        if (! DraftingField::isReview($field) || ! isset($this->{$field}[$index])) {
+        if (! DraftingField::isRepeatable($field) || ! isset($this->{$field}[$index])) {
             return;
         }
 

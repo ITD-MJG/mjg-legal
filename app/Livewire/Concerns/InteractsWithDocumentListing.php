@@ -316,7 +316,7 @@ trait InteractsWithDocumentListing
                 $this->draftingNa[$field] = $isNa;
                 $lines = $isNa ? [] : (preg_split('/\R/', trim((string) $raw), -1, PREG_SPLIT_NO_EMPTY) ?: []);
                 $value = implode("\n", array_map(fn (string $line) => $dates->formatInput($line, trim($line)), $lines));
-                if (DraftingField::isReview($field)) {
+                if (DraftingField::isRepeatable($field)) {
                     $this->draftingForm[$field] = $value === '' ? [''] : explode("\n", $value);
 
                     continue;
@@ -355,7 +355,7 @@ trait InteractsWithDocumentListing
         foreach (self::LISTING_DRAFTING_FIELDS as $field) {
             if (! empty($this->draftingNa[$field])) {
                 $payload[$field.'_na'] = '1';
-            } elseif (DraftingField::isReview($field)) {
+            } elseif (DraftingField::isRepeatable($field)) {
                 $payload[$field] = DraftingPayload::joinLines($this->draftingForm[$field] ?? '');
             } else {
                 $payload[$field] = (string) ($this->draftingForm[$field] ?? '');
@@ -367,7 +367,7 @@ trait InteractsWithDocumentListing
 
     public function addDraftingDate(string $field): void
     {
-        if (! DraftingField::isReview($field) || ! empty($this->draftingNa[$field])) {
+        if (! DraftingField::isRepeatable($field) || ! empty($this->draftingNa[$field])) {
             return;
         }
 
@@ -378,7 +378,7 @@ trait InteractsWithDocumentListing
 
     public function removeDraftingDate(string $field, int $index): void
     {
-        if (! DraftingField::isReview($field) || ! isset($this->draftingForm[$field][$index])) {
+        if (! DraftingField::isRepeatable($field) || ! isset($this->draftingForm[$field][$index])) {
             return;
         }
 

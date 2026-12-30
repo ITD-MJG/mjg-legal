@@ -26,6 +26,17 @@ enum DraftingField: string
         return in_array($field, self::reviewValues(), true);
     }
 
+    /** Date fields entered as repeatable rows. */
+    public static function repeatableValues(): array
+    {
+        return [self::REQUESTED_DATE->value, ...self::reviewValues()];
+    }
+
+    public static function isRepeatable(string $field): bool
+    {
+        return in_array($field, self::repeatableValues(), true);
+    }
+
     public function label(): string
     {
         return match ($this) {

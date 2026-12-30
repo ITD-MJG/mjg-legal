@@ -210,7 +210,7 @@ class Edit extends Component
             $formatted = ($isNa || $raw === null || $raw === '')
                 ? ''
                 : $dates->formatOptionalInput((string) $raw);
-            $this->{$field} = DraftingField::isReview($field)
+            $this->{$field} = DraftingField::isRepeatable($field)
                 ? ($formatted === '' ? [''] : explode("\n", $formatted))
                 : $formatted;
         }
