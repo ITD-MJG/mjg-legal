@@ -15,7 +15,7 @@ php artisan migrate --force
 php artisan db:seed --class=RolesAndPermissionsSeeder --force
 ```
 
-`ReferenceDataSeeder` is safe and idempotent for production companies and departments. Mail is configured only through the `MAIL_*` values in `.env`:
+`ReferenceDataSeeder` is safe and idempotent for production companies and departments. Mail is configured only through the `MAIL_*` values in `.env`. Set `MAIL_VERIFY_PEER=false` only when the SMTP server uses a self-signed certificate (this disables TLS peer verification and allows network impersonation):
 
 ```bash
 php artisan db:seed --class=ReferenceDataSeeder --force
